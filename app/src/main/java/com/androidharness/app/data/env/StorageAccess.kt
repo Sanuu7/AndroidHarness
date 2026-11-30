@@ -38,14 +38,14 @@ object StorageAccess {
 
     /**
      * The everyday storage dialog. Up to Android 10 it is the same read and write pair as full
-     * access. Android 11 and 12 can still ask to read shared storage, and Android 13 split that
-     * into photos and videos plus music, with partial photo access on 14 and later.
+     * access. Android 11 and 12 can still ask to read shared storage. Android 13 split that into
+     * photos and videos plus music, and only music is asked for: Play policy keeps photo and video
+     * reads behind the system photo picker.
      */
     fun mediaPermissions(sdkInt: Int = Build.VERSION.SDK_INT): Array<String> = when {
         sdkInt < 30 -> runtimePermissions(sdkInt)
         sdkInt < 33 -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-        sdkInt < 34 -> arrayOf(MEDIA_IMAGES, MEDIA_VIDEO, MEDIA_AUDIO)
-        else -> arrayOf(MEDIA_IMAGES, MEDIA_VIDEO, MEDIA_AUDIO, MEDIA_USER_SELECTED)
+        else -> arrayOf(MEDIA_AUDIO)
     }
 
     fun isMediaGranted(context: Context): Boolean = isMediaGranted(Build.VERSION.SDK_INT) {
@@ -58,8 +58,5 @@ object StorageAccess {
         else mediaPermissions(sdkInt).any(permissionGranted)
 
     // Spelled out so the checks compile against any SDK level and stay readable in tests.
-    internal const val MEDIA_IMAGES = "android.permission.READ_MEDIA_IMAGES"
-    internal const val MEDIA_VIDEO = "android.permission.READ_MEDIA_VIDEO"
     internal const val MEDIA_AUDIO = "android.permission.READ_MEDIA_AUDIO"
-    internal const val MEDIA_USER_SELECTED = "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
 }

@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"டெர்மினலும் கோப்பு கருவிகளும் எதிர்பார்ப்பது போல எந்தக் கோப்புறையையும் படித்து திருத்துங்கள். கோடிங்கிற்கு சிறந்தது."</string>
     <string name="setup_storage_legacy">"சேமிப்பக அனுமதி"</string>
     <string name="setup_storage_legacy_body">"உங்கள் மொபைலின் கோப்புகளையும் கோப்புறைகளையும் படித்து திருத்துங்கள்."</string>
-    <string name="setup_storage_media">"படங்கள் மற்றும் மீடியா"</string>
     <string name="setup_storage_read">"சேமிப்பகத்தைப் படி"</string>
-    <string name="setup_storage_media_body">"உங்கள் படங்கள், வீடியோக்கள், இசையைப் படியுங்கள்."</string>
     <string name="setup_storage_read_body">"படங்கள், வீடியோக்கள், இசை மற்றும் பிற பகிரப்பட்ட கோப்புகளைப் படியுங்கள்."</string>
+    <string name="setup_storage_audio">"இசை மற்றும் ஒலி"</string>
+    <string name="setup_storage_audio_body">"உங்கள் இசை மற்றும் பிற ஒலிக் கோப்புகளைப் படியுங்கள். படங்களுக்கு, ஒன்றை இணைக்கும்போது செயலி கணினி தேர்வியைத் திறக்கும்."</string>
     <string name="setup_storage_unavailable">"இந்த மொபைலில் அனைத்து கோப்புகளுக்கும் அணுகல் அமைப்பு இல்லை, எனவே திட்டங்கள் செயலியின் சொந்த கோப்புறையில் இருக்கும்."</string>
     <string name="setup_storage_skip">"இப்போது தவிர்"</string>
     <string name="setup_storage_granted">"கோப்பு அணுகல் இயக்கத்தில் உள்ளது"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"Linux கருவிகள்"</string>
     <string name="setup_ready_battery">"பின்னணி இயக்கங்கள்"</string>
     <string name="setup_ready_media">"படங்கள் மற்றும் மீடியா"</string>
+    <string name="setup_ready_audio">"இசை மற்றும் ஒலி"</string>
     <string name="setup_ready_settings">"அமைப்புகள் மீட்டெடுக்கப்பட்டன"</string>
 
     <string name="setup_continue">"தொடர்"</string>

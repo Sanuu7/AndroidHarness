@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"터미널과 파일 도구가 기대하는 대로 모든 폴더를 읽고 편집합니다. 코딩에 가장 적합합니다."</string>
     <string name="setup_storage_legacy">"저장소 권한"</string>
     <string name="setup_storage_legacy_body">"휴대폰의 파일과 폴더를 읽고 편집합니다."</string>
-    <string name="setup_storage_media">"사진 및 미디어"</string>
     <string name="setup_storage_read">"저장소 읽기"</string>
-    <string name="setup_storage_media_body">"사진, 동영상, 음악을 읽습니다."</string>
     <string name="setup_storage_read_body">"사진, 동영상, 음악 및 기타 공유 파일을 읽습니다."</string>
+    <string name="setup_storage_audio">"음악 및 오디오"</string>
+    <string name="setup_storage_audio_body">"음악과 기타 오디오 파일을 읽습니다. 사진은 첨부할 때 시스템 선택기가 열립니다."</string>
     <string name="setup_storage_unavailable">"이 휴대폰에는 모든 파일 접근 설정이 없어 프로젝트가 앱 전용 폴더에 저장됩니다."</string>
     <string name="setup_storage_skip">"나중에 건너뛰기"</string>
     <string name="setup_storage_granted">"파일 접근이 켜져 있습니다"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"Linux 도구"</string>
     <string name="setup_ready_battery">"백그라운드 실행"</string>
     <string name="setup_ready_media">"사진 및 미디어"</string>
+    <string name="setup_ready_audio">"음악 및 오디오"</string>
     <string name="setup_ready_settings">"설정 복원됨"</string>
 
     <string name="setup_continue">"계속"</string>

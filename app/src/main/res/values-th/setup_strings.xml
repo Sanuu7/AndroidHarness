@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"อ่านและแก้ไขโฟลเดอร์ใดก็ได้ตามที่เทอร์มินัลและเครื่องมือไฟล์คาดหวัง เหมาะกับการเขียนโค้ดที่สุด"</string>
     <string name="setup_storage_legacy">"สิทธิ์พื้นที่เก็บข้อมูล"</string>
     <string name="setup_storage_legacy_body">"อ่านและแก้ไขไฟล์และโฟลเดอร์ในโทรศัพท์ของคุณ"</string>
-    <string name="setup_storage_media">"รูปภาพและสื่อ"</string>
     <string name="setup_storage_read">"อ่านพื้นที่เก็บข้อมูล"</string>
-    <string name="setup_storage_media_body">"อ่านรูปภาพ วิดีโอ และเพลงของคุณ"</string>
     <string name="setup_storage_read_body">"อ่านรูปภาพ วิดีโอ เพลง และไฟล์ที่แชร์อื่นๆ"</string>
+    <string name="setup_storage_audio">"เพลงและเสียง"</string>
+    <string name="setup_storage_audio_body">"อ่านเพลงและไฟล์เสียงอื่นๆ ของคุณ สำหรับรูปภาพ แอปจะเปิดตัวเลือกของระบบเมื่อคุณแนบ"</string>
     <string name="setup_storage_unavailable">"โทรศัพท์นี้ไม่มีการตั้งค่าการเข้าถึงไฟล์ทั้งหมด โปรเจกต์จึงอยู่ในโฟลเดอร์ของแอปเอง"</string>
     <string name="setup_storage_skip">"ข้ามไปก่อน"</string>
     <string name="setup_storage_granted">"เปิดการเข้าถึงไฟล์แล้ว"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"เครื่องมือ Linux"</string>
     <string name="setup_ready_battery">"การทำงานเบื้องหลัง"</string>
     <string name="setup_ready_media">"รูปภาพและสื่อ"</string>
+    <string name="setup_ready_audio">"เพลงและเสียง"</string>
     <string name="setup_ready_settings">"กู้คืนการตั้งค่าแล้ว"</string>
 
     <string name="setup_continue">"ดำเนินการต่อ"</string>

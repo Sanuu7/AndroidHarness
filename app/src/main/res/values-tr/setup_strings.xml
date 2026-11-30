@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"Terminalin ve dosya araçlarının beklediği gibi her klasörü okuyup düzenleyin. Kodlama için en iyisi."</string>
     <string name="setup_storage_legacy">"Depolama izni"</string>
     <string name="setup_storage_legacy_body">"Telefonunuzdaki dosya ve klasörleri okuyup düzenleyin."</string>
-    <string name="setup_storage_media">"Fotoğraflar ve medya"</string>
     <string name="setup_storage_read">"Depolamayı oku"</string>
-    <string name="setup_storage_media_body">"Fotoğraflarınızı, videolarınızı ve müziğinizi okuyun."</string>
     <string name="setup_storage_read_body">"Fotoğrafları, videoları, müziği ve diğer paylaşılan dosyaları okuyun."</string>
+    <string name="setup_storage_audio">"Müzik ve ses"</string>
+    <string name="setup_storage_audio_body">"Müziğinizi ve diğer ses dosyalarınızı okuyun. Fotoğraflar için bir tane eklediğinizde uygulama sistem seçicisini açar."</string>
     <string name="setup_storage_unavailable">"Bu telefonda tüm dosyalara erişim ayarı yok, bu yüzden projeler uygulamanın kendi klasöründe durur."</string>
     <string name="setup_storage_skip">"Şimdilik atla"</string>
     <string name="setup_storage_granted">"Dosya erişimi açık"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"Linux araçları"</string>
     <string name="setup_ready_battery">"Arka plan çalışmaları"</string>
     <string name="setup_ready_media">"Fotoğraflar ve medya"</string>
+    <string name="setup_ready_audio">"Müzik ve ses"</string>
     <string name="setup_ready_settings">"Ayarlar geri yüklendi"</string>
 
     <string name="setup_continue">"Devam et"</string>

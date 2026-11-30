@@ -61,7 +61,7 @@ class PluginDownloadsTest {
             exchange.responseBody.use { it.write(bytes) }
         }
         fun downloads(token: String? = null) = PluginDownloads(npmRegistry = url, githubApi = url,
-            githubToken = { token }, allowLocalHttp = true)
+            githubWeb = url, githubCodeload = url, githubRaw = url, githubToken = { token }, allowLocalHttp = true)
         override fun close() { server.close(); worker.join(1000) }
     }
 
@@ -113,6 +113,86 @@ class PluginDownloadsTest {
             assertTrue(registry.requests.any { it.first.endsWith("/commits/feature%2Fplugins") })
             assertTrue(registry.requests.all { it.second == "Bearer fixture-token" })
         }
+    }
+
+    private fun pkt(line: String) = "%04x".format(line.length + 4) + line
+    private fun advertisement(vararg refs: Pair<String, String>, head: String = "main") =
+        pkt("# service=git-upload-pack\n") + "0000" + refs.mapIndexed { i, (name, sha) ->
+            pkt(if (i == 0) "$sha $name\u0000multi_ack symref=HEAD:refs/heads/$head agent=git/github\n" else "$sha $name\n")
+        }.joinToString("") + "0000"
+
+    @Test fun `signed out github installs resolve through git refs and codeload without the rest api`() = runBlocking {
+        Registry().use { registry ->
+            val main = "c".repeat(40); val tagObject = "d".repeat(40); val tagged = "e".repeat(40)
+            registry.handler = { exchange -> registry.reply(exchange, when (exchange.requestURI.path) {
+                "/team/repo.git/info/refs" -> advertisement("HEAD" to main, "refs/heads/main" to main, "refs/heads/v2" to main,
+                    "refs/tags/v2" to tagObject, "refs/tags/v2^{}" to tagged).toByteArray()
+                else -> "zip bytes".toByteArray()
+            }) }
+            val downloads = registry.downloads()
+            val latest = downloads.resolve(PluginOrigin("github", "team/repo", subdirectory = "plugins/review"))
+            assertEquals(main, latest.revision)
+            assertEquals(PluginOrigin("github", "team/repo", "main", "plugins/review"), latest.origin)
+            assertEquals("${registry.url}/team/repo/zip/$main", latest.url)
+            assertEquals(tagged, downloads.resolve(PluginOrigin("github", "team/repo", "v2")).revision)
+            downloads.download(latest, tmp.newFile())
+            assertTrue(registry.requests.none { it.first.startsWith("/repos/") })
+            val refRequests = registry.requests.filter { it.first.endsWith("/info/refs?service=git-upload-pack") }
+            assertEquals(2, refRequests.size)
+            assertTrue(refRequests.all { it.second == null })
+        }
+    }
+
+    @Test fun `signed out github falls back to the rest api and still downloads from codeload`() = runBlocking {
+        Registry().use { registry ->
+            val sha = "f".repeat(40)
+            registry.handler = { exchange -> when {
+                exchange.requestURI.path.endsWith("/info/refs") -> { exchange.sendResponseHeaders(404, -1); exchange.close() }
+                exchange.requestURI.path.contains("/commits/") -> registry.reply(exchange, """{"sha":"$sha"}""".toByteArray())
+                else -> registry.reply(exchange, "zip".toByteArray())
+            } }
+            val resolved = registry.downloads().resolve(PluginOrigin("github", "team/repo", "abc1234"))
+            assertEquals("${registry.url}/team/repo/zip/$sha", resolved.url)
+        }
+    }
+
+    @Test fun `github rate limit refusals say when the limit resets and how to raise it`() = runBlocking {
+        Registry().use { registry ->
+            registry.handler = { exchange ->
+                exchange.responseHeaders["x-ratelimit-remaining"] = "0"
+                exchange.responseHeaders["x-ratelimit-reset"] = "1800000000"
+                exchange.sendResponseHeaders(403, -1); exchange.close()
+            }
+            val downloads = registry.downloads()
+            try { downloads.resolve(PluginOrigin("github", "team/repo", "main")); fail("A rate limit must be reported") }
+            catch (e: GitHubRateLimitException) {
+                assertTrue(e.message.orEmpty().contains("hourly request limit"))
+                assertTrue(e.message.orEmpty().contains("It resets at "))
+                assertTrue(e.message.orEmpty().contains("sign in to GitHub"))
+            }
+            // A marketplace hitting the limit says so instead of claiming the file is missing.
+            try { downloads.marketplace(MarketplaceSource("team/market")); fail("A rate limit must be reported") }
+            catch (e: GitHubRateLimitException) { assertTrue(e.message.orEmpty().contains("hourly request limit")) }
+        }
+    }
+
+    @Test fun `signed out marketplaces load from raw files and signed in ones from the api`() = runBlocking {
+        Registry().use { registry ->
+            registry.handler = { registry.reply(it, """{"name":"market","plugins":[]}""".toByteArray()) }
+            assertEquals("market", registry.downloads().marketplace(MarketplaceSource("team/market")).getValue("name").jsonPrimitive.content)
+            assertEquals("/team/market/HEAD/.claude-plugin/marketplace.json", registry.requests.last().first)
+            registry.downloads("fixture-token").marketplace(MarketplaceSource("team/market", "dev"))
+            assertEquals("/repos/team/market/contents/.claude-plugin/marketplace.json?ref=dev", registry.requests.last().first)
+            assertFalse(registry.downloads().githubSignedIn())
+            assertTrue(registry.downloads("fixture-token").githubSignedIn())
+        }
+    }
+
+    @Test fun `git ref advertisements yield refs and the default branch`() {
+        val (refs, head) = PluginDownloads.gitRefAdvertisement(advertisement("HEAD" to "1".repeat(40), "refs/heads/trunk" to "1".repeat(40), head = "trunk"))
+        assertEquals("trunk", head)
+        assertEquals("1".repeat(40), refs["refs/heads/trunk"])
+        assertTrue(runCatching { PluginDownloads.gitRefAdvertisement("<html>") }.isFailure)
     }
 
     @Test fun `github archive redirect does not forward credentials to a different origin`() = runBlocking {

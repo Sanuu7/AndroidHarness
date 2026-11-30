@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"Читайте и изменяйте любые папки так, как ожидают терминал и файловые инструменты. Лучше всего для программирования."</string>
     <string name="setup_storage_legacy">"Разрешение на хранилище"</string>
     <string name="setup_storage_legacy_body">"Читать и изменять файлы и папки на телефоне."</string>
-    <string name="setup_storage_media">"Фото и медиа"</string>
     <string name="setup_storage_read">"Чтение хранилища"</string>
-    <string name="setup_storage_media_body">"Читать ваши фото, видео и музыку."</string>
     <string name="setup_storage_read_body">"Читать фото, видео, музыку и другие общие файлы."</string>
+    <string name="setup_storage_audio">"Музыка и аудио"</string>
+    <string name="setup_storage_audio_body">"Читать музыку и другие аудиофайлы. Для фото приложение открывает системный выбор, когда вы прикрепляете файл."</string>
     <string name="setup_storage_unavailable">"На этом телефоне нет настройки доступа ко всем файлам, поэтому проекты хранятся в собственной папке приложения."</string>
     <string name="setup_storage_skip">"Пропустить пока"</string>
     <string name="setup_storage_granted">"Доступ к файлам включён"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"Инструменты Linux"</string>
     <string name="setup_ready_battery">"Фоновые запуски"</string>
     <string name="setup_ready_media">"Фото и медиа"</string>
+    <string name="setup_ready_audio">"Музыка и аудио"</string>
     <string name="setup_ready_settings">"Настройки восстановлены"</string>
 
     <string name="setup_continue">"Продолжить"</string>

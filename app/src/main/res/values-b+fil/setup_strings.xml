@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"Basahin at i-edit ang anumang folder, gaya ng inaasahan ng terminal at mga tool sa file. Pinakamainam para sa coding."</string>
     <string name="setup_storage_legacy">"Pahintulot sa storage"</string>
     <string name="setup_storage_legacy_body">"Basahin at i-edit ang mga file at folder sa telepono mo."</string>
-    <string name="setup_storage_media">"Mga larawan at media"</string>
     <string name="setup_storage_read">"Basahin ang storage"</string>
-    <string name="setup_storage_media_body">"Basahin ang iyong mga larawan, video at musika."</string>
     <string name="setup_storage_read_body">"Basahin ang mga larawan, video, musika at iba pang shared na file."</string>
+    <string name="setup_storage_audio">"Musika at audio"</string>
+    <string name="setup_storage_audio_body">"Basahin ang iyong musika at iba pang audio file. Para sa mga larawan, binubuksan ng app ang system picker kapag nag-attach ka ng isa."</string>
     <string name="setup_storage_unavailable">"Walang setting ang teleponong ito para sa access sa lahat ng file, kaya nasa sariling folder ng app ang mga proyekto."</string>
     <string name="setup_storage_skip">"Laktawan muna"</string>
     <string name="setup_storage_granted">"Naka-on ang access sa file"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"Mga tool sa Linux"</string>
     <string name="setup_ready_battery">"Mga pagtakbo sa background"</string>
     <string name="setup_ready_media">"Mga larawan at media"</string>
+    <string name="setup_ready_audio">"Musika at audio"</string>
     <string name="setup_ready_settings">"Naibalik ang mga setting"</string>
 
     <string name="setup_continue">"Magpatuloy"</string>

@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"Baca dan edit mana-mana folder seperti yang dijangka terminal dan alat fail. Terbaik untuk pengekodan."</string>
     <string name="setup_storage_legacy">"Kebenaran storan"</string>
     <string name="setup_storage_legacy_body">"Baca dan edit fail dan folder pada telefon anda."</string>
-    <string name="setup_storage_media">"Foto dan media"</string>
     <string name="setup_storage_read">"Baca storan"</string>
-    <string name="setup_storage_media_body">"Baca foto, video dan muzik anda."</string>
     <string name="setup_storage_read_body">"Baca foto, video, muzik dan fail dikongsi lain."</string>
+    <string name="setup_storage_audio">"Muzik dan audio"</string>
+    <string name="setup_storage_audio_body">"Baca muzik dan fail audio anda yang lain. Untuk foto, aplikasi membuka pemilih sistem apabila anda melampirkan satu."</string>
     <string name="setup_storage_unavailable">"Telefon ini tiada tetapan akses semua fail, jadi projek kekal dalam folder aplikasi sendiri."</string>
     <string name="setup_storage_skip">"Langkau buat masa ini"</string>
     <string name="setup_storage_granted">"Akses fail dihidupkan"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"Alat Linux"</string>
     <string name="setup_ready_battery">"Proses latar belakang"</string>
     <string name="setup_ready_media">"Foto dan media"</string>
+    <string name="setup_ready_audio">"Muzik dan audio"</string>
     <string name="setup_ready_settings">"Tetapan dipulihkan"</string>
 
     <string name="setup_continue">"Teruskan"</string>

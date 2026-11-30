@@ -61,6 +61,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.RocketLaunch
@@ -285,7 +286,8 @@ fun SetupScreen(
                                 )
                                 Step.READY -> ReadyPage(buildList {
                                     if (storageGranted) add(stringResource(R.string.setup_ready_storage))
-                                    else if (mediaAccess.granted) add(stringResource(R.string.setup_ready_media))
+                                    else if (mediaAccess.granted) add(stringResource(
+                                        if (android.os.Build.VERSION.SDK_INT >= 33) R.string.setup_ready_audio else R.string.setup_ready_media))
                                     if (chatsRestored > 0) add(pluralStringResource(R.plurals.setup_restored_chats, chatsRestored, chatsRestored))
                                     if (settingsDone) add(stringResource(R.string.setup_ready_settings))
                                     if (notifGranted) add(stringResource(R.string.setup_ready_notifications))
@@ -421,14 +423,15 @@ private fun StoragePage(
             }
         }
     }
-    // Full access already reads everything the media dialog would.
+    // Full access already reads everything the media dialog would. On Android 13+ that dialog is
+    // music only, since photos and videos go through the system picker.
     if (!legacy && !allFiles) {
         Rise(2) {
             val modern = sdk >= 33
             PowerCard(
-                icon = Icons.Rounded.PhotoLibrary,
-                title = stringResource(if (modern) R.string.setup_storage_media else R.string.setup_storage_read),
-                status = stringResource(if (modern) R.string.setup_storage_media_body else R.string.setup_storage_read_body),
+                icon = if (modern) Icons.Rounded.LibraryMusic else Icons.Rounded.PhotoLibrary,
+                title = stringResource(if (modern) R.string.setup_storage_audio else R.string.setup_storage_read),
+                status = stringResource(if (modern) R.string.setup_storage_audio_body else R.string.setup_storage_read_body),
                 done = media, seed = MaterialShapes.Flower,
             ) {
                 if (allFilesAvailable) OutlinedButton(onClick = onMedia) { Text(stringResource(R.string.ui_allow)) }

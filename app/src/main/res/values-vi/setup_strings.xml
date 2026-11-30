@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"Đọc và sửa mọi thư mục như terminal và công cụ tệp mong đợi. Tốt nhất cho lập trình."</string>
     <string name="setup_storage_legacy">"Quyền lưu trữ"</string>
     <string name="setup_storage_legacy_body">"Đọc và sửa tệp và thư mục trên điện thoại của bạn."</string>
-    <string name="setup_storage_media">"Ảnh và phương tiện"</string>
     <string name="setup_storage_read">"Đọc bộ nhớ"</string>
-    <string name="setup_storage_media_body">"Đọc ảnh, video và nhạc của bạn."</string>
     <string name="setup_storage_read_body">"Đọc ảnh, video, nhạc và các tệp chia sẻ khác."</string>
+    <string name="setup_storage_audio">"Nhạc và âm thanh"</string>
+    <string name="setup_storage_audio_body">"Đọc nhạc và các tệp âm thanh khác của bạn. Với ảnh, ứng dụng mở bộ chọn hệ thống khi bạn đính kèm ảnh."</string>
     <string name="setup_storage_unavailable">"Điện thoại này không có cài đặt truy cập tất cả tệp, nên dự án nằm trong thư mục riêng của ứng dụng."</string>
     <string name="setup_storage_skip">"Bỏ qua lúc này"</string>
     <string name="setup_storage_granted">"Đã bật quyền truy cập tệp"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"Công cụ Linux"</string>
     <string name="setup_ready_battery">"Chạy nền"</string>
     <string name="setup_ready_media">"Ảnh và phương tiện"</string>
+    <string name="setup_ready_audio">"Nhạc và âm thanh"</string>
     <string name="setup_ready_settings">"Đã khôi phục cài đặt"</string>
 
     <string name="setup_continue">"Tiếp tục"</string>

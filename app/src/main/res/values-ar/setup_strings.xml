@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"اقرأ أي مجلد وعدّله كما تتوقع المحطة الطرفية وأدوات الملفات. الأفضل للبرمجة."</string>
     <string name="setup_storage_legacy">"إذن التخزين"</string>
     <string name="setup_storage_legacy_body">"اقرأ الملفات والمجلدات على هاتفك وعدّلها."</string>
-    <string name="setup_storage_media">"الصور والوسائط"</string>
     <string name="setup_storage_read">"قراءة التخزين"</string>
-    <string name="setup_storage_media_body">"اقرأ صورك ومقاطع الفيديو والموسيقى."</string>
     <string name="setup_storage_read_body">"اقرأ الصور ومقاطع الفيديو والموسيقى والملفات المشتركة الأخرى."</string>
+    <string name="setup_storage_audio">"الموسيقى والصوت"</string>
+    <string name="setup_storage_audio_body">"اقرأ موسيقاك وملفات الصوت الأخرى. أما الصور، فيفتح التطبيق منتقي النظام عند إرفاق صورة."</string>
     <string name="setup_storage_unavailable">"لا يحتوي هذا الهاتف على إعداد الوصول إلى جميع الملفات، لذا تبقى المشاريع في مجلد التطبيق الخاص."</string>
     <string name="setup_storage_skip">"تخطي الآن"</string>
     <string name="setup_storage_granted">"الوصول إلى الملفات مفعّل"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"أدوات Linux"</string>
     <string name="setup_ready_battery">"التشغيل في الخلفية"</string>
     <string name="setup_ready_media">"الصور والوسائط"</string>
+    <string name="setup_ready_audio">"الموسيقى والصوت"</string>
     <string name="setup_ready_settings">"الإعدادات مستعادة"</string>
 
     <string name="setup_continue">"متابعة"</string>

@@ -82,10 +82,8 @@ class StorageAccessTest {
     fun `the everyday storage dialog asks for what each Android version understands`() {
         for (sdk in 26..29) assertArrayEquals(arrayOf(read, write), StorageAccess.mediaPermissions(sdk))
         for (sdk in 30..32) assertArrayEquals(arrayOf(read), StorageAccess.mediaPermissions(sdk))
-        val media = arrayOf(StorageAccess.MEDIA_IMAGES, StorageAccess.MEDIA_VIDEO, StorageAccess.MEDIA_AUDIO)
-        assertArrayEquals(media, StorageAccess.mediaPermissions(33))
-        for (sdk in listOf(34, 36, 37)) {
-            assertArrayEquals(media + StorageAccess.MEDIA_USER_SELECTED, StorageAccess.mediaPermissions(sdk))
+        for (sdk in listOf(33, 34, 36, 37)) {
+            assertArrayEquals(arrayOf(StorageAccess.MEDIA_AUDIO), StorageAccess.mediaPermissions(sdk))
         }
     }
 
@@ -96,7 +94,7 @@ class StorageAccessTest {
         assertTrue(StorageAccess.isMediaGranted(31, setOf(read)::contains))
         assertFalse(StorageAccess.isMediaGranted(33, setOf(read)::contains))
         assertTrue(StorageAccess.isMediaGranted(33, setOf(StorageAccess.MEDIA_AUDIO)::contains))
-        assertTrue(StorageAccess.isMediaGranted(34, setOf(StorageAccess.MEDIA_USER_SELECTED)::contains))
+        assertFalse(StorageAccess.isMediaGranted(34, setOf("android.permission.READ_MEDIA_IMAGES")::contains))
         assertFalse(StorageAccess.isMediaGranted(36, emptySet<String>()::contains))
     }
 }

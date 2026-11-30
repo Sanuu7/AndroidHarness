@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"像終端機和檔案工具所預期的那樣讀取與編輯任何資料夾。最適合程式設計。"</string>
     <string name="setup_storage_legacy">"儲存權限"</string>
     <string name="setup_storage_legacy_body">"讀取並編輯手機上的檔案與資料夾。"</string>
-    <string name="setup_storage_media">"照片與媒體"</string>
     <string name="setup_storage_read">"讀取儲存空間"</string>
-    <string name="setup_storage_media_body">"讀取你的照片、影片和音樂。"</string>
     <string name="setup_storage_read_body">"讀取照片、影片、音樂和其他共用檔案。"</string>
+    <string name="setup_storage_audio">"音樂與音訊"</string>
+    <string name="setup_storage_audio_body">"讀取你的音樂和其他音訊檔案。照片會在你附加時由應用程式開啟系統選擇器。"</string>
     <string name="setup_storage_unavailable">"這支手機沒有「所有檔案存取權」設定，因此專案會放在應用程式專屬資料夾中。"</string>
     <string name="setup_storage_skip">"暫時跳過"</string>
     <string name="setup_storage_granted">"檔案存取已開啟"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"Linux 工具"</string>
     <string name="setup_ready_battery">"背景執行"</string>
     <string name="setup_ready_media">"照片與媒體"</string>
+    <string name="setup_ready_audio">"音樂與音訊"</string>
     <string name="setup_ready_settings">"設定已還原"</string>
 
     <string name="setup_continue">"繼續"</string>

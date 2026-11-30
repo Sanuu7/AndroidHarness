@@ -200,6 +200,8 @@ class PluginManager(
      * unauthenticated rate limit is never spent on one screen. A repository that fails stays unranked.
      */
     suspend fun withRepoStats(sections: List<CatalogSection>, limit: Int = 24): List<CatalogSection> = coroutineScope {
+        // Signed out, GitHub allows 60 requests an hour per address, which star counts alone would use up before an install.
+        if (!downloads.githubSignedIn()) return@coroutineScope sections
         val now = System.currentTimeMillis()
         val wanted = sections.flatMap { it.listings }.filter { it.stars == null }.mapNotNull(PluginCatalog::githubRepo)
             .map(String::lowercase).distinct().filter { repo ->

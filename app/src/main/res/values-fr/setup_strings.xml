@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"Lire et modifier n\'importe quel dossier, comme le terminal et les outils de fichiers l\'attendent. Idéal pour programmer."</string>
     <string name="setup_storage_legacy">"Autorisation de stockage"</string>
     <string name="setup_storage_legacy_body">"Lire et modifier les fichiers et dossiers de votre téléphone."</string>
-    <string name="setup_storage_media">"Photos et médias"</string>
     <string name="setup_storage_read">"Lire le stockage"</string>
-    <string name="setup_storage_media_body">"Lire vos photos, vidéos et musique."</string>
     <string name="setup_storage_read_body">"Lire les photos, vidéos, musique et autres fichiers partagés."</string>
+    <string name="setup_storage_audio">"Musique et audio"</string>
+    <string name="setup_storage_audio_body">"Lire votre musique et vos autres fichiers audio. Pour les photos, l\'app ouvre le sélecteur du système quand vous en joignez une."</string>
     <string name="setup_storage_unavailable">"Ce téléphone n\'a pas de réglage « Accès à tous les fichiers », les projets vivent donc dans le dossier propre à l\'app."</string>
     <string name="setup_storage_skip">"Ignorer pour l\'instant"</string>
     <string name="setup_storage_granted">"L\'accès aux fichiers est actif"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"Outils Linux"</string>
     <string name="setup_ready_battery">"Exécutions en arrière-plan"</string>
     <string name="setup_ready_media">"Photos et médias"</string>
+    <string name="setup_ready_audio">"Musique et audio"</string>
     <string name="setup_ready_settings">"Réglages restaurés"</string>
 
     <string name="setup_continue">"Continuer"</string>

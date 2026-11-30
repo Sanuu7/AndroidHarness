@@ -4,6 +4,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.*
 import okhttp3.*
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -20,6 +21,10 @@ class PluginDownloads(
     private val npmRegistry: String = "https://registry.npmjs.org",
     private val githubApi: String = "https://api.github.com",
     private val mcpRegistry: String = "https://registry.modelcontextprotocol.io",
+    // Hosts that GitHub's hourly REST limit (60 an hour per address when signed out) does not cover.
+    private val githubWeb: String = "https://github.com",
+    private val githubCodeload: String = "https://codeload.github.com",
+    private val githubRaw: String = "https://raw.githubusercontent.com",
     private val githubToken: suspend () -> String? = { null },
     private val allowLocalHttp: Boolean = false,
 ) {
@@ -42,6 +47,7 @@ class PluginDownloads(
                     try {
                         val result = response.use {
                             checked(it.request.url.toString())
+                            rateLimit(it)?.let { message -> throw GitHubRateLimitException(message) }
                             check(it.isSuccessful) { "Plugin source returned HTTP ${it.code}. Check the package, repository, version and access." }
                             read(it)
                         }
@@ -50,6 +56,20 @@ class PluginDownloads(
                 }
             })
         }
+    /** Why GitHub refused, when the refusal is its rate limit rather than a missing or private repository. */
+    private fun rateLimit(response: Response): String? {
+        if (response.code != 403 && response.code != 429) return null
+        val githubHosts = listOf(githubApi, githubWeb, githubCodeload, githubRaw).mapNotNull { it.toHttpUrlOrNull()?.host }
+        if (response.request.url.host !in githubHosts) return null
+        if (response.header("x-ratelimit-remaining") != "0" && response.header("retry-after") == null) return null
+        val reset = response.header("x-ratelimit-reset")?.toLongOrNull()?.let {
+            java.time.format.DateTimeFormatter.ofPattern("HH:mm").format(java.time.Instant.ofEpochSecond(it).atZone(java.time.ZoneId.systemDefault()))
+        }
+        return "GitHub's hourly request limit is used up. " + (reset?.let { "It resets at $it" } ?: "Try again within the hour") +
+            ". GitHub allows 60 requests an hour without signing in, or 5,000 after you sign in to GitHub in Settings."
+    }
+    /** True when GitHub requests carry the account token, which raises the hourly limit from 60 to 5,000. */
+    suspend fun githubSignedIn(): Boolean = !githubToken().isNullOrBlank()
     private suspend fun metadata(url: String, headers: Map<String, String> = emptyMap()): JsonObject = request(url, headers) { response ->
         val bytes = requireNotNull(response.body).byteStream().use { PluginArchives.readLimited(it, 256L * 1024 * 1024) }
         Json.parseToJsonElement(bytes.toString(Charsets.UTF_8)).jsonObject
@@ -69,9 +89,13 @@ class PluginDownloads(
             ResolvedPluginDownload(PluginOrigin("npm", name, version), resolved,
                 checked(dist["tarball"]?.jsonPrimitive?.content ?: error("npm package has no tarball.")).toString(), integrity)
         }
-        "github" -> {
+        "github" -> run github@{
             val repo = githubTarget(origin.target)
             val token = githubToken()
+            // Signed out, public repositories resolve through Git and download from codeload, so installs spend none of the REST limit.
+            if (token.isNullOrBlank()) gitRef(repo, origin.ref)?.let { (ref, sha) ->
+                return@github ResolvedPluginDownload(PluginOrigin("github", repo, ref, origin.subdirectory), sha, codeload(repo, sha))
+            }
             val headers = buildMap { put("Accept", "application/vnd.github+json"); if (!token.isNullOrBlank()) put("Authorization", "Bearer $token") }
             val base = githubApi.toHttpUrl().newBuilder().addPathSegment("repos").addPathSegments(repo).build()
             val ref = origin.ref.ifBlank { metadata(base.toString(), headers)["default_branch"]?.jsonPrimitive?.content ?: "HEAD" }
@@ -79,12 +103,31 @@ class PluginDownloads(
             val commitUrl = base.newBuilder().addPathSegment("commits").addPathSegment(ref).build()
             val sha = metadata(commitUrl.toString(), headers)["sha"]?.jsonPrimitive?.content.orEmpty()
             require(Regex("[a-f0-9]{40}").matches(sha)) { "GitHub did not resolve an immutable commit." }
-            val archive = base.newBuilder().addPathSegment("zipball").addPathSegment(sha).build()
-            ResolvedPluginDownload(PluginOrigin("github", repo, ref, origin.subdirectory), sha, archive.toString(), headers = headers)
+            val archive = if (token.isNullOrBlank()) codeload(repo, sha) else base.newBuilder().addPathSegment("zipball").addPathSegment(sha).build().toString()
+            ResolvedPluginDownload(PluginOrigin("github", repo, ref, origin.subdirectory), sha, archive, headers = headers)
         }
         "url" -> ResolvedPluginDownload(origin, origin.target, checked(origin.target).toString())
         "git" -> resolveGit(origin)
         else -> error("Choose npm, GitHub or a local plugin bundle.")
+    }
+    private fun codeload(repo: String, sha: String) =
+        checked(githubCodeload).newBuilder().addPathSegments(repo).addPathSegment("zip").addPathSegment(sha).build().toString()
+    /**
+     * The branch (or tag) and commit [ref] names, read from the refs GitHub's Git endpoint advertises. Null when that
+     * endpoint is unreachable or [ref] is not a branch or tag there, so the REST API can try instead.
+     */
+    private suspend fun gitRef(repo: String, ref: String): Pair<String, String>? {
+        if (Regex("[a-f0-9]{40}").matches(ref)) return ref to ref
+        val url = checked(githubWeb).newBuilder().addPathSegment(repo.substringBefore('/')).addPathSegment(repo.substringAfter('/') + ".git")
+            .addPathSegments("info/refs").addQueryParameter("service", "git-upload-pack").build()
+        val text = try {
+            request(url.toString()) { response -> requireNotNull(response.body).byteStream().use { PluginArchives.readLimited(it, 16L * 1024 * 1024) } }
+                .toString(Charsets.ISO_8859_1)
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { return null }
+        val (refs, head) = runCatching { gitRefAdvertisement(text) }.getOrNull() ?: return null
+        if (ref.isBlank()) return head?.let { branch -> refs["refs/heads/$branch"]?.let { branch to it } }
+        // Git's own order: a tag wins over a branch of the same name, and annotated tags are followed to their commit.
+        return (refs["refs/tags/$ref^{}"] ?: refs["refs/tags/$ref"] ?: refs["refs/heads/$ref"])?.let { ref to it }
     }
     /**
      * Git hosts other than GitHub, pinned to one commit and fetched as an archive: GitLab (and self-hosted GitLab),
@@ -162,9 +205,17 @@ class PluginDownloads(
             return try { metadata(raw) } catch (e: IllegalStateException) { throw IllegalStateException("${source.repo} has no readable .claude-plugin/marketplace.json.", e) }
         }
         val repo = githubTarget(source.repo)
+        if (!githubSignedIn()) {
+            val raw = checked(githubRaw).newBuilder().addPathSegments(repo).addPathSegment(source.ref.ifBlank { "HEAD" })
+                .addPathSegments(".claude-plugin/marketplace.json").build()
+            return try { metadata(raw.toString()) }
+            catch (e: GitHubRateLimitException) { throw e }
+            catch (e: IllegalStateException) { throw IllegalStateException("${source.repo} has no readable .claude-plugin/marketplace.json.", e) }
+        }
         val url = githubApi.toHttpUrl().newBuilder().addPathSegment("repos").addPathSegments(repo)
             .addPathSegments("contents/.claude-plugin/marketplace.json").apply { if (source.ref.isNotBlank()) addQueryParameter("ref", source.ref) }.build()
         return try { metadata(url.toString(), githubHeaders(raw = true)) }
+        catch (e: GitHubRateLimitException) { throw e }
         catch (e: IllegalStateException) { throw IllegalStateException("${source.repo} has no readable .claude-plugin/marketplace.json.", e) }
     }
     suspend fun download(resolved: ResolvedPluginDownload, destination: File, progress: (Long, Long?) -> Unit = { _, _ -> }) {
@@ -262,6 +313,29 @@ class PluginDownloads(
     data class RepoStats(val stars: Int, val updatedAt: Long?, val createdAt: Long?)
     private fun JsonElement?.string(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
     companion object {
+        /**
+         * Refs and the default branch from Git's smart HTTP advertisement (pkt-lines of "sha name", the first carrying
+         * capabilities such as symref=HEAD:refs/heads/main).
+         */
+        fun gitRefAdvertisement(text: String): Pair<Map<String, String>, String?> {
+            val refs = mutableMapOf<String, String>()
+            var head: String? = null
+            var i = 0
+            while (i + 4 <= text.length) {
+                val length = text.substring(i, i + 4).toInt(16)
+                if (length == 0) { i += 4; continue }
+                require(length >= 4 && i + length <= text.length) { "Malformed Git reference list." }
+                val line = text.substring(i + 4, i + length).trimEnd('\n')
+                i += length
+                if (line.startsWith("#")) continue
+                val (refPart, capabilities) = line.split('\u0000', limit = 2).let { it[0] to it.getOrNull(1).orEmpty() }
+                val sha = refPart.substringBefore(' ')
+                val name = refPart.substringAfter(' ', "")
+                if (Regex("[a-f0-9]{40}").matches(sha) && name.isNotBlank()) refs[name] = sha
+                capabilities.split(' ').firstOrNull { it.startsWith("symref=HEAD:refs/heads/") }?.let { head = it.removePrefix("symref=HEAD:refs/heads/") }
+            }
+            return refs to head
+        }
         /** ISO 8601 time from a registry, or null when it is missing or malformed. */
         fun epochMillis(text: String?): Long? = text?.takeIf(String::isNotBlank)?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull()
             ?: runCatching { java.time.OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() }
@@ -336,3 +410,6 @@ class PluginDownloads(
         }
     }
 }
+
+/** GitHub refused because its hourly request limit is used up; the message says when it resets and how to raise it. */
+class GitHubRateLimitException(message: String) : IllegalStateException(message)

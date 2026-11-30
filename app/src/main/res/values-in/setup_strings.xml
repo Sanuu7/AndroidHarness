@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"Baca dan edit folder mana pun seperti yang diharapkan terminal dan alat berkas. Terbaik untuk coding."</string>
     <string name="setup_storage_legacy">"Izin penyimpanan"</string>
     <string name="setup_storage_legacy_body">"Baca dan edit berkas dan folder di ponsel Anda."</string>
-    <string name="setup_storage_media">"Foto dan media"</string>
     <string name="setup_storage_read">"Baca penyimpanan"</string>
-    <string name="setup_storage_media_body">"Baca foto, video, dan musik Anda."</string>
     <string name="setup_storage_read_body">"Baca foto, video, musik, dan berkas bersama lainnya."</string>
+    <string name="setup_storage_audio">"Musik dan audio"</string>
+    <string name="setup_storage_audio_body">"Baca musik dan berkas audio lain Anda. Untuk foto, aplikasi membuka pemilih sistem saat Anda melampirkan satu."</string>
     <string name="setup_storage_unavailable">"Ponsel ini tidak memiliki setelan akses semua berkas, jadi proyek berada di folder aplikasi sendiri."</string>
     <string name="setup_storage_skip">"Lewati untuk sekarang"</string>
     <string name="setup_storage_granted">"Akses berkas aktif"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"Alat Linux"</string>
     <string name="setup_ready_battery">"Proses latar belakang"</string>
     <string name="setup_ready_media">"Foto dan media"</string>
+    <string name="setup_ready_audio">"Musik dan audio"</string>
     <string name="setup_ready_settings">"Setelan dipulihkan"</string>
 
     <string name="setup_continue">"Lanjutkan"</string>

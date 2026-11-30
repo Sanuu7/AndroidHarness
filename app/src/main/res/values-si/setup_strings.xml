@@ -13,10 +13,10 @@
     <string name="setup_storage_all_files_body">"ටර්මිනලය සහ ගොනු මෙවලම් අපේක්ෂා කරන පරිදි ඕනෑම ෆෝල්ඩරයක් කියවා සංස්කරණය කරන්න. කේතනයට හොඳම."</string>
     <string name="setup_storage_legacy">"ගබඩා අවසරය"</string>
     <string name="setup_storage_legacy_body">"ඔබේ දුරකථනයේ ගොනු සහ ෆෝල්ඩර කියවා සංස්කරණය කරන්න."</string>
-    <string name="setup_storage_media">"පින්තූර සහ මාධ්‍ය"</string>
     <string name="setup_storage_read">"ගබඩාව කියවන්න"</string>
-    <string name="setup_storage_media_body">"ඔබේ පින්තූර, වීඩියෝ සහ සංගීතය කියවන්න."</string>
     <string name="setup_storage_read_body">"පින්තූර, වීඩියෝ, සංගීත සහ අනෙකුත් හවුල් ගොනු කියවන්න."</string>
+    <string name="setup_storage_audio">"සංගීත සහ ශ්‍රව්‍ය"</string>
+    <string name="setup_storage_audio_body">"ඔබේ සංගීත සහ අනෙකුත් ශ්‍රව්‍ය ගොනු කියවන්න. පින්තූර සඳහා, ඔබ එකක් අමුණන විට යෙදුම පද්ධති තේරීම විවෘත කරයි."</string>
     <string name="setup_storage_unavailable">"මෙම දුරකථනයට සියලු ගොනු ප්‍රවේශ සැකසුමක් නැත, එබැවින් ව්‍යාපෘති යෙදුමේම ෆෝල්ඩරයේ රැඳේ."</string>
     <string name="setup_storage_skip">"දැන් මඟ හරින්න"</string>
     <string name="setup_storage_granted">"ගොනු ප්‍රවේශය සක්‍රීයයි"</string>
@@ -43,6 +43,7 @@
     <string name="setup_ready_linux">"Linux මෙවලම්"</string>
     <string name="setup_ready_battery">"පසුබිම් ධාවන"</string>
     <string name="setup_ready_media">"පින්තූර සහ මාධ්‍ය"</string>
+    <string name="setup_ready_audio">"සංගීත සහ ශ්‍රව්‍ය"</string>
     <string name="setup_ready_settings">"සැකසුම් ප්‍රතිසාධනය කර ඇත"</string>
 
     <string name="setup_continue">"ඉදිරියට යන්න"</string>
