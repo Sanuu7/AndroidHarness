@@ -5,6 +5,9 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.AlarmClock
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.DayOfWeek
 
 /** What the Chat alarm tools need, so they can be tested without Android. */
@@ -12,6 +15,11 @@ interface ClockBackend {
     fun clockAvailable(): Boolean
     /** Android only lets an app open the Clock app while the app is on screen. */
     fun inForeground(): Boolean
+    /**
+     * Waits briefly when another Clock intent just fired so the Clock app's trampoline
+     * activity (`HandleApiCalls`) finishes before the next intent arrives.
+     */
+    suspend fun awaitLaunchWindow() {}
     /** Returns null on success, or a reason it failed. */
     fun setAlarm(hour: Int, minute: Int, label: String?, days: List<DayOfWeek>): String?
     fun setTimer(seconds: Int, label: String?): String?
@@ -23,6 +31,24 @@ interface ClockBackend {
  * owns the alarm afterwards, so it cannot be listed or removed from here.
  */
 class ClockAlarms(private val context: Context) : ClockBackend {
+    internal var clockNowMs: () -> Long = { System.currentTimeMillis() }
+    private val launchMutex = Mutex()
+    @Volatile private var lastLaunchAtMs: Long = 0L
+
+    companion object {
+        /** Minimum gap between back-to-back Clock intents so HandleApiCalls doesn't drop the 2nd one. */
+        internal const val MIN_LAUNCH_SPACING_MS = 850L
+    }
+
+    override suspend fun awaitLaunchWindow() {
+        launchMutex.withLock {
+            val prev = lastLaunchAtMs
+            if (prev > 0L) {
+                val remaining = MIN_LAUNCH_SPACING_MS - (clockNowMs() - prev)
+                if (remaining > 0L) delay(remaining)
+            }
+        }
+    }
     override fun clockAvailable(): Boolean =
         Intent(AlarmClock.ACTION_SET_ALARM).resolveActivity(context.packageManager) != null
 
@@ -51,6 +77,7 @@ class ClockAlarms(private val context: Context) : ClockBackend {
         if (intent.resolveActivity(context.packageManager) == null) return "No Clock app on this phone accepts alarms or timers."
         return try {
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            lastLaunchAtMs = clockNowMs()
             null
         } catch (_: ActivityNotFoundException) {
             "No Clock app on this phone accepts alarms or timers."
