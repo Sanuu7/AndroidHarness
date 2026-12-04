@@ -140,7 +140,8 @@ private fun clockProblem(clock: ClockBackend): String? = when {
 class AlarmSetTool(private val clock: () -> ClockBackend) : Tool {
     override val name = ReminderTools.ALARM
     override val description = "Set a real alarm in the phone's Clock app, which rings like any alarm the user sets by hand. " +
-        "Use it for wake-up alarms or whenever the user asks for an alarm. It can be one-time (the next time the clock shows time) " +
+        "Use it for wake-up alarms or whenever the user asks for an alarm; call once per alarm when asked for multiple alarms. " +
+        "It can be one-time (the next time the clock shows time) " +
         "or repeat on chosen weekdays. Once set, the Clock app owns it: you cannot list, change or delete it, so tell the user " +
         "to do that in the Clock app. The user approves each alarm first."
     override val isReadOnly = false
@@ -185,6 +186,7 @@ class AlarmSetTool(private val clock: () -> ClockBackend) : Tool {
     override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
         val draft = try { draft(args) } catch (e: IllegalArgumentException) { return ToolResult(false, e.message ?: "Invalid alarm") }
         val backend = clock()
+        backend.awaitLaunchWindow()
         clockProblem(backend)?.let { return ToolResult(false, it) }
         backend.setAlarm(draft.time.hour, draft.time.minute, draft.label, draft.days)?.let { return ToolResult(false, it) }
         return ToolResult(true, describe(draft).removeSuffix(" It goes into your Clock app.") + " Sent to the Clock app. " +
@@ -225,6 +227,7 @@ class TimerSetTool(private val clock: () -> ClockBackend) : Tool {
     override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
         val seconds = try { length(args) } catch (e: IllegalArgumentException) { return ToolResult(false, e.message ?: "Invalid timer") }
         val backend = clock()
+        backend.awaitLaunchWindow()
         clockProblem(backend)?.let { return ToolResult(false, it) }
         val label = args.text("label")?.take(80)
         backend.setTimer(seconds, label)?.let { return ToolResult(false, it) }

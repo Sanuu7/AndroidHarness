@@ -108,13 +108,19 @@ class ReminderTest {
 class ClockAlarmToolsTest {
     private class FakeClock(var available: Boolean = true, var foreground: Boolean = true) : ClockBackend {
         val alarms = mutableListOf<Triple<Int, Int, List<java.time.DayOfWeek>>>()
+        val events = mutableListOf<String>()
         var timer: Int? = null
         override fun clockAvailable() = available
         override fun inForeground() = foreground
+        override suspend fun awaitLaunchWindow() { events += "wait" }
         override fun setAlarm(hour: Int, minute: Int, label: String?, days: List<java.time.DayOfWeek>): String? {
+            events += "alarm:$hour:$minute"
             alarms += Triple(hour, minute, days); return null
         }
-        override fun setTimer(seconds: Int, label: String?): String? { timer = seconds; return null }
+        override fun setTimer(seconds: Int, label: String?): String? {
+            events += "timer:$seconds"
+            timer = seconds; return null
+        }
     }
 
     private val ctx = ToolContext(com.androidharness.app.workspace.FileFs(java.io.File(".")))
@@ -147,5 +153,15 @@ class ClockAlarmToolsTest {
         assertTrue(tool.execute(buildJsonObject { put("minutes", JsonPrimitive(2)); put("seconds", JsonPrimitive(30)) }, ctx).ok)
         assertEquals(150, clock.timer)
         assertFalse(tool.execute(buildJsonObject {}, ctx).ok)
+    }
+
+    @Test fun consecutiveAlarmsAndTimersAwaitLaunchWindow() = runBlocking {
+        val clock = FakeClock()
+        val alarmTool = com.androidharness.app.tools.AlarmSetTool { clock }
+        val timerTool = com.androidharness.app.tools.TimerSetTool { clock }
+        assertTrue(alarmTool.execute(buildJsonObject { put("time", "07:00") }, ctx).ok)
+        assertTrue(alarmTool.execute(buildJsonObject { put("time", "07:15") }, ctx).ok)
+        assertTrue(timerTool.execute(buildJsonObject { put("minutes", JsonPrimitive(5)) }, ctx).ok)
+        assertEquals(listOf("wait", "alarm:7:0", "wait", "alarm:7:15", "wait", "timer:300"), clock.events)
     }
 }
