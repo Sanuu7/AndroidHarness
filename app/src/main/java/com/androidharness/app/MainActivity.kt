@@ -76,6 +76,7 @@ class MainActivity : AppCompatActivity() {
         container = (application as HarnessApp).container
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                container.mcp.reconnectBackground()
                 kotlinx.coroutines.delay(2_000)
                 container.updates.checkOnForeground()
             }
