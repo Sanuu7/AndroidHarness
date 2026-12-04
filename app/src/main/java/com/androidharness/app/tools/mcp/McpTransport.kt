@@ -4,10 +4,15 @@ import com.androidharness.app.tools.ToolFailure
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
@@ -34,6 +39,9 @@ internal object McpProtocol {
         wwwAuthenticate?.let { Regex("resource_metadata=\"([^\"]+)\"").find(it)?.groupValues?.get(1) }
 }
 
+/** Signals that a remote MCP transport could not reach the server or lost its connection. */
+internal class McpTransportUnreachableException(message: String) : Exception(message)
+
 /**
  * Carries JSON-RPC messages in both directions for one MCP server.
  * Implementations push every raw server message (responses and
@@ -43,8 +51,8 @@ internal object McpProtocol {
  */
 internal interface McpTransport {
     val incoming: Channel<String>
-    suspend fun start(cwd: File)
-    suspend fun send(message: String)
+    suspend fun start(cwd: File, timeoutMs: Long = 15_000)
+    suspend fun send(message: String, timeoutMs: Long = 60_000)
     fun close()
 }
 
@@ -63,7 +71,7 @@ internal class StdioTransport(
     private var writer: BufferedWriter? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    override suspend fun start(cwd: File) {
+    override suspend fun start(cwd: File, timeoutMs: Long) {
         val proc = try {
             processFactory(cwd)
         } catch (e: Exception) {
@@ -89,7 +97,7 @@ internal class StdioTransport(
         }
     }
 
-    override suspend fun send(message: String) {
+    override suspend fun send(message: String, timeoutMs: Long) {
         val w = writer ?: throw ToolFailure("MCP server '$serverName' is not running")
         withContext(Dispatchers.IO) {
             w.write(message)
@@ -103,6 +111,7 @@ internal class StdioTransport(
         process = null
         runCatching { proc?.destroy() }
         incoming.close()
+        scope.cancel()
     }
 
     fun processAlive(): Boolean = process?.isAlive == true
@@ -131,9 +140,9 @@ internal class StreamableHttpTransport(
     private val mediaJson = "application/json".toMediaTypeOrNull()
     @Volatile private var sessionId: String? = null
 
-    override suspend fun start(cwd: File) {}
+    override suspend fun start(cwd: File, timeoutMs: Long) {}
 
-    override suspend fun send(message: String) = withContext(Dispatchers.IO) {
+    override suspend fun send(message: String, timeoutMs: Long) = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/json, text/event-stream")
@@ -145,8 +154,17 @@ internal class StreamableHttpTransport(
                 staticHeaders.forEach { (k, v) -> header(k, v) }
             }
             .build()
+        val callClient = if (timeoutMs > 0) {
+            client.newBuilder()
+                .connectTimeout(minOf(timeoutMs, 10_000), TimeUnit.MILLISECONDS)
+                .callTimeout(timeoutMs, TimeUnit.MILLISECONDS)
+                .build()
+        } else {
+            client
+        }
+        val call = callClient.newCall(request)
         try {
-            client.newCall(request).execute().use { resp ->
+            executeCancellable(call).use { resp ->
                 if (resp.code == 401) {
                     throw McpAuthRequiredException(
                         McpProtocol.resourceMetadataFromChallenge(resp.header("WWW-Authenticate")),
@@ -166,7 +184,8 @@ internal class StreamableHttpTransport(
                 }
             }
         } catch (e: java.io.IOException) {
-            throw ToolFailure("MCP endpoint unreachable: ${e.message ?: e.javaClass.simpleName}")
+            coroutineContext.ensureActive()
+            throw McpTransportUnreachableException("MCP endpoint unreachable: ${e.message ?: e.javaClass.simpleName}")
         }
     }
 
@@ -196,7 +215,7 @@ internal class SseLegacyTransport(
     @Volatile private var call: okhttp3.Call? = null
     @Volatile private var postUrl: String? = null
 
-    override suspend fun start(cwd: File) = withContext(Dispatchers.IO) {
+    override suspend fun start(cwd: File, timeoutMs: Long) = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(url)
             .header("Accept", "text/event-stream")
@@ -205,13 +224,20 @@ internal class SseLegacyTransport(
                 staticHeaders.forEach { (k, v) -> header(k, v) }
             }
             .build()
-        val getCall = client.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build()
+        val getCall = client.newBuilder()
+            .connectTimeout(minOf(timeoutMs, 10_000), TimeUnit.MILLISECONDS)
+            .readTimeout(0, TimeUnit.MILLISECONDS)
+            .callTimeout(0, TimeUnit.MILLISECONDS)
+            .build()
             .newCall(request)
         call = getCall
-        val resp = try {
-            getCall.execute()
-        } catch (e: java.io.IOException) {
-            throw ToolFailure("MCP endpoint unreachable: ${e.message ?: e.javaClass.simpleName}")
+        val resp = withTimeout(timeoutMs) {
+            try {
+                executeCancellable(getCall)
+            } catch (e: java.io.IOException) {
+                coroutineContext.ensureActive()
+                throw McpTransportUnreachableException("MCP endpoint unreachable: ${e.message ?: e.javaClass.simpleName}")
+            }
         }
         if (resp.code == 401) {
             resp.close()
@@ -258,13 +284,18 @@ internal class SseLegacyTransport(
             } catch (_: Exception) {
                 // Cancelled or connection dropped, channel close signals it.
             }
+            if (!endpointReady.isCompleted) {
+                endpointReady.completeExceptionally(
+                    McpTransportUnreachableException("MCP SSE stream closed before announcing its message endpoint"),
+                )
+            }
             incoming.close()
         }
         // initialize must not race the endpoint announcement.
-        withTimeout(15_000) { endpointReady.await() }
+        withTimeout(timeoutMs) { endpointReady.await() }
     }
 
-    override suspend fun send(message: String) = withContext(Dispatchers.IO) {
+    override suspend fun send(message: String, timeoutMs: Long) = withContext(Dispatchers.IO) {
         val target = postUrl
             ?: throw ToolFailure("MCP server has not announced its message endpoint yet")
         val request = Request.Builder()
@@ -276,8 +307,17 @@ internal class SseLegacyTransport(
                 staticHeaders.forEach { (k, v) -> header(k, v) }
             }
             .build()
+        val callClient = if (timeoutMs > 0) {
+            client.newBuilder()
+                .connectTimeout(minOf(timeoutMs, 10_000), TimeUnit.MILLISECONDS)
+                .callTimeout(timeoutMs, TimeUnit.MILLISECONDS)
+                .build()
+        } else {
+            client
+        }
+        val postCall = callClient.newCall(request)
         try {
-            client.newCall(request).execute().use { resp ->
+            executeCancellable(postCall).use { resp ->
                 if (resp.code == 401) {
                     throw McpAuthRequiredException(
                         McpProtocol.resourceMetadataFromChallenge(resp.header("WWW-Authenticate")),
@@ -290,13 +330,15 @@ internal class SseLegacyTransport(
                 // The response, if any, arrives on the SSE stream.
             }
         } catch (e: java.io.IOException) {
-            throw ToolFailure("MCP endpoint unreachable: ${e.message ?: e.javaClass.simpleName}")
+            coroutineContext.ensureActive()
+            throw McpTransportUnreachableException("MCP endpoint unreachable: ${e.message ?: e.javaClass.simpleName}")
         }
     }
 
     override fun close() {
         runCatching { call?.cancel() }
         incoming.close()
+        scope.cancel()
     }
 
     private fun resolveUrl(ref: String): String = try {
@@ -330,9 +372,23 @@ internal fun sseEvents(body: String): List<Pair<String?, String>> {
     return out
 }
 
+/** Runs an OkHttp call asynchronously and cancels the socket immediately on coroutine cancellation. */
+private suspend fun executeCancellable(call: okhttp3.Call): okhttp3.Response =
+    suspendCancellableCoroutine { cont ->
+        cont.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : okhttp3.Callback {
+            override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
+                if (cont.isActive) cont.resumeWithException(e)
+            }
+            override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
+                if (cont.isActive) cont.resume(response) else response.close()
+            }
+        })
+    }
+
 /** Shared OkHttp client for remote MCP transports (tools can be slow: 5 min read). */
 internal fun mcpHttpClient(): OkHttpClient = OkHttpClient.Builder()
-    .connectTimeout(15, TimeUnit.SECONDS)
+    .connectTimeout(5, TimeUnit.SECONDS)
     .readTimeout(5, TimeUnit.MINUTES)
     .callTimeout(0, TimeUnit.MILLISECONDS)
     .build()

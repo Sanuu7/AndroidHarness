@@ -48,4 +48,52 @@ class McpReconnectPolicyTest {
         assertTrue(McpReconnectPolicy.parseStored("").isEmpty())
         assertTrue(McpReconnectPolicy.parseStored("{\"files\": \"bogus\"}").isEmpty())
     }
+
+    @Test
+    fun `background reconnect respects enabled state, auth pause, and failure cooldown`() {
+        val now = 100_000L
+        assertTrue(
+            McpReconnectPolicy.shouldAttemptBackgroundConnect(
+                enabled = true, isAlive = false, statusState = null,
+                lastFailedAtMs = null, nowMs = now,
+            ),
+        )
+        assertTrue(
+            !McpReconnectPolicy.shouldAttemptBackgroundConnect(
+                enabled = false, isAlive = false, statusState = null,
+                lastFailedAtMs = null, nowMs = now,
+            ),
+        )
+        assertTrue(
+            !McpReconnectPolicy.shouldAttemptBackgroundConnect(
+                enabled = true, isAlive = true, statusState = "connected",
+                lastFailedAtMs = null, nowMs = now,
+            ),
+        )
+        assertTrue(
+            !McpReconnectPolicy.shouldAttemptBackgroundConnect(
+                enabled = true, isAlive = false, statusState = "auth",
+                lastFailedAtMs = null, nowMs = now,
+            ),
+        )
+        assertTrue(
+            !McpReconnectPolicy.shouldAttemptBackgroundConnect(
+                enabled = true, isAlive = false, statusState = "failed",
+                lastFailedAtMs = now - 5_000L, nowMs = now, cooldownMs = 30_000L,
+            ),
+        )
+        assertTrue(
+            McpReconnectPolicy.shouldAttemptBackgroundConnect(
+                enabled = true, isAlive = false, statusState = "failed",
+                lastFailedAtMs = now - 30_000L, nowMs = now, cooldownMs = 30_000L,
+            ),
+        )
+        assertTrue(
+            McpReconnectPolicy.shouldAttemptBackgroundConnect(
+                enabled = true, isAlive = false, statusState = "failed",
+                lastFailedAtMs = now - 1_000L, nowMs = now, cooldownMs = 30_000L,
+                force = true,
+            ),
+        )
+    }
 }
