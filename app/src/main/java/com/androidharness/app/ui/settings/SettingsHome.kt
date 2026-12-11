@@ -289,6 +289,7 @@ internal fun settingsIcon(page: SettingsPage): ImageVector = when (page) {
     SettingsPage.PLUGINS -> Icons.Rounded.Extension
     SettingsPage.CONFIGURATION -> Icons.Rounded.DataObject
     SettingsPage.AGENT -> Icons.Rounded.Tune
+    SettingsPage.PROMPT_IMPROVE -> Icons.Rounded.AutoAwesome
     SettingsPage.CHAT -> Icons.Rounded.ChatBubbleOutline
     SettingsPage.CODE_INTELLIGENCE -> Icons.Rounded.AccountTree
     SettingsPage.CAVEMAN -> Icons.Rounded.ShortText

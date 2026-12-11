@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">Pagbutihin ang prompt</string>
+    <string name="prompt_improve_title">Pagbutihin ang prompt</string>
+    <string name="prompt_improve_busy">Isinusulat muli ang prompt mo…</string>
+    <string name="prompt_improve_note">Parehong layunin, mas malinaw na pananalita. Walang ipapadala hanggang gamitin mo.</string>
+    <string name="prompt_improve_result">Pinabuting prompt</string>
+    <string name="prompt_improve_accept">Gamitin ang pinabuti</string>
+    <string name="prompt_improve_reject">Itago ang akin</string>
+    <string name="prompt_improve_retry">Subukan muli</string>
+    <string name="prompt_improve_failed">Nabigo ang pagsulat muli.</string>
+    <string name="prompt_improve_error">Nabigo ang pagsulat muli. Subukan muli.</string>
+    <string name="prompt_improve_slash">Hindi isinusulat muli ang mga command. Mag-type muna ng prompt.</string>
+    <string name="prompt_improve_too_long">Masyadong mahaba ang prompt para pagbutihin. Paikliin muna.</string>
+    <string name="prompt_improve_no_model">Pumili ng model bago pagbutihin ang prompt.</string>
+    <string name="prompt_improve_no_key">Idagdag ang API key ng provider na ito bago pagbutihin ang prompt.</string>
+    <string name="settings_page_prompt_improve_title">Pagbutihin ang prompt</string>
+    <string name="settings_page_prompt_improve_desc">Isulat muli ang draft nang mas malinaw bago ipadala, gamit ang sariling model at istilo.</string>
+    <string name="settings_anchor_prompt_improve_model">Model sa pagsulat muli</string>
+    <string name="settings_anchor_prompt_improve_options">Mga opsyon sa pagpapabuti</string>
+    <string name="prompt_improve_settings_choose_model">Piliin ang model sa pagsulat muli</string>
+    <string name="prompt_improve_settings_model_hint">Default ay model ng chat na ito. Mas maliit na model ang nagpapamura sa bawat pagsulat muli.</string>
+    <string name="prompt_improve_use_chat_model">Gamitin ang model ng chat</string>
+    <string name="prompt_improve_show_title">Ipakita ang button sa field ng mensahe</string>
+    <string name="prompt_improve_show_desc">I-tap para isulat muli ang tinype mo. Ipinapakita ng sheet ang resulta, at walang ipapadala hanggang gamitin mo.</string>
+    <string name="prompt_improve_style_title">Istilo ng pagsulat muli</string>
+    <string name="prompt_improve_style_balanced">Balanse</string>
+    <string name="prompt_improve_style_balanced_desc">Halos parehong haba, mas malinaw lang.</string>
+    <string name="prompt_improve_style_shorter">Mas maikli</string>
+    <string name="prompt_improve_style_shorter_desc">Alisin ang pag-uulit at palamuti, itago ang bawat kinakailangan.</string>
+    <string name="prompt_improve_style_structured">Nakaayos</string>
+    <string name="prompt_improve_style_structured_desc">Isang maikling panimulang linya, tapos compact na listahan kung may ilang bahagi ang hiling.</string>
+    <string name="prompt_improve_style_note">Pinapanatili ng bawat istilo ang layunin, wika, code, path at numero mo, at hindi nagdadagdag ng kinakailangan.</string>
+    <string name="settings_anchor_prompt_improve_custom">Mga custom na tagubilin</string>
+    <string name="prompt_improve_custom_desc">Idinaragdag pagkatapos ng built-in na mga patakaran, para sa tono, format o pananalitang dapat unahin ng pagsulat muli.</string>
+    <string name="prompt_improve_custom_empty">Ginagamit ang built-in na tagubilin</string>
+    <string name="prompt_improve_custom_replace">Palitan ang built-in na tagubilin</string>
+    <string name="prompt_improve_custom_replace_desc">Naka-on, ang teksto mo ang buong tagubilin; binabalewala ang built-in na patakaran, halimbawa at istilo.</string>
+    <string name="prompt_improve_custom_edit">I-edit ang custom na tagubilin</string>
+    <string name="prompt_improve_custom_hint">Halimbawa: gamitin ang British English, wala pang 80 salita, unahin ang bullet.</string>
+    <string name="prompt_improve_custom_clear">Burahin</string>
+</resources>

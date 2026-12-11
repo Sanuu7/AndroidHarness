@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">प्रॉम्प्ट सुधारें</string>
+    <string name="prompt_improve_title">प्रॉम्प्ट सुधारें</string>
+    <string name="prompt_improve_busy">आपका प्रॉम्प्ट फिर से लिखा जा रहा है…</string>
+    <string name="prompt_improve_note">वही इरादा, साफ़ शब्द। जब तक आप इसका उपयोग न करें, कुछ भी नहीं भेजा जाता।</string>
+    <string name="prompt_improve_result">सुधरा हुआ प्रॉम्प्ट</string>
+    <string name="prompt_improve_accept">सुधरा हुआ इस्तेमाल करें</string>
+    <string name="prompt_improve_reject">मेरा ही रखें</string>
+    <string name="prompt_improve_retry">फिर कोशिश करें</string>
+    <string name="prompt_improve_failed">फिर से लिखना विफल रहा।</string>
+    <string name="prompt_improve_error">फिर से लिखना विफल रहा। फिर कोशिश करें।</string>
+    <string name="prompt_improve_slash">कमांड फिर से नहीं लिखे जाते। पहले प्रॉम्प्ट लिखें।</string>
+    <string name="prompt_improve_too_long">यह प्रॉम्प्ट सुधारने के लिए बहुत लंबा है। पहले छोटा करें।</string>
+    <string name="prompt_improve_no_model">प्रॉम्प्ट सुधारने से पहले मॉडल चुनें।</string>
+    <string name="prompt_improve_no_key">प्रॉम्प्ट सुधारने से पहले इस प्रदाता की API कुंजी जोड़ें।</string>
+    <string name="settings_page_prompt_improve_title">प्रॉम्प्ट सुधारें</string>
+    <string name="settings_page_prompt_improve_desc">भेजने से पहले ड्राफ़्ट को अपने मॉडल और शैली के साथ साफ़ प्रॉम्प्ट में बदलें।</string>
+    <string name="settings_anchor_prompt_improve_model">फिर से लिखने का मॉडल</string>
+    <string name="settings_anchor_prompt_improve_options">सुधार विकल्प</string>
+    <string name="prompt_improve_settings_choose_model">फिर से लिखने का मॉडल चुनें</string>
+    <string name="prompt_improve_settings_model_hint">डिफ़ॉल्ट इस चैट का मॉडल है। छोटा मॉडल हर बदलाव को सस्ता रखता है।</string>
+    <string name="prompt_improve_use_chat_model">चैट मॉडल इस्तेमाल करें</string>
+    <string name="prompt_improve_show_title">संदेश फ़ील्ड में बटन दिखाएँ</string>
+    <string name="prompt_improve_show_desc">अपना लिखा फिर से लिखने के लिए टैप करें। शीट नतीजा दिखाती है और उपयोग करने तक कुछ नहीं भेजा जाता।</string>
+    <string name="prompt_improve_style_title">फिर से लिखने की शैली</string>
+    <string name="prompt_improve_style_balanced">संतुलित</string>
+    <string name="prompt_improve_style_balanced_desc">लगभग वही लंबाई, बस साफ़ शब्द।</string>
+    <string name="prompt_improve_style_shorter">छोटा</string>
+    <string name="prompt_improve_style_shorter_desc">दोहराव और भराव हटाएँ, हर आवश्यकता रखें।</string>
+    <string name="prompt_improve_style_structured">संरचित</string>
+    <string name="prompt_improve_style_structured_desc">एक छोटी शुरुआती पंक्ति, फिर संक्षिप्त सूची जब अनुरोध के कई हिस्से हों।</string>
+    <string name="prompt_improve_style_note">हर शैली आपका इरादा, भाषा, कोड, पथ और संख्याएँ रखती है और कभी आवश्यकताएँ नहीं जोड़ती।</string>
+    <string name="settings_anchor_prompt_improve_custom">कस्टम निर्देश</string>
+    <string name="prompt_improve_custom_desc">अंतर्निहित नियमों के बाद जोड़े जाते हैं, ताकि लहजा, प्रारूप या शब्दावली तय हो सके।</string>
+    <string name="prompt_improve_custom_empty">अंतर्निहित निर्देश इस्तेमाल हो रहे हैं</string>
+    <string name="prompt_improve_custom_replace">अंतर्निहित निर्देश बदलें</string>
+    <string name="prompt_improve_custom_replace_desc">चालू होने पर आपका टेक्स्ट पूरा निर्देश बन जाता है; अंतर्निहित नियम, उदाहरण और शैली अनदेखे रहते हैं।</string>
+    <string name="prompt_improve_custom_edit">कस्टम निर्देश संपादित करें</string>
+    <string name="prompt_improve_custom_hint">उदाहरण: ब्रिटिश अंग्रेज़ी, 80 शब्दों से कम, बुलेट सूची पसंद करें।</string>
+    <string name="prompt_improve_custom_clear">साफ़ करें</string>
+</resources>

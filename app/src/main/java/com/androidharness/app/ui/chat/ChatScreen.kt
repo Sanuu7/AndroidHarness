@@ -728,6 +728,25 @@ private fun ChatScreenContent(
             onDismiss = { imagePreview = null },
         )
     }
+    // A preview belongs to the chat it was written in; switching chats closes it.
+    LaunchedEffect(state.sessionId) {
+        if (state.promptImprovement != null) viewModel.dismissPromptImprovement()
+    }
+    // A rewrite is preview-only: the sheet hands the text back and the composer
+    // decides, so rejecting it leaves the draft untouched.
+    state.promptImprovement?.let { preview ->
+        com.androidharness.app.ui.chat.components.PromptImprovementSheet(
+            preview = preview,
+            onAccept = {
+                viewModel.acceptPromptImprovement()?.let { improved ->
+                    setComposerText(improved)
+                    viewModel.saveDraft(improved, immediate = true)
+                }
+            },
+            onRetry = viewModel::retryPromptImprovement,
+            onDismiss = viewModel::dismissPromptImprovement,
+        )
+    }
     LaunchedEffect(showChatSources) {
         if (!showChatSources) return@LaunchedEffect
         chatSources = null
@@ -3014,6 +3033,9 @@ private fun ChatScreenContent(
                     onAttachImage = { galleryLauncher.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     onAttachFile = { fileLauncher.launch("*/*") },
                     onLiveMode = startLive,
+                    onImprovePrompt = if (state.promptImprovement == null && globalSettings.promptImproveEnabled) {
+                        { viewModel.improvePrompt(composerText) }
+                    } else null,
                     voiceEngine = state.voiceEngine,
                     groqRecordState = voiceController.groqRecordState,
                     recordingDurationMs = voiceController.recordingDurationMs,

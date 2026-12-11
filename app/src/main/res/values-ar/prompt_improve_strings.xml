@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">تحسين الطلب</string>
+    <string name="prompt_improve_title">تحسين الطلب</string>
+    <string name="prompt_improve_busy">جارٍ إعادة صياغة طلبك…</string>
+    <string name="prompt_improve_note">المعنى نفسه بصياغة أوضح. لا يُرسل شيء حتى تستخدمه.</string>
+    <string name="prompt_improve_result">الطلب المحسَّن</string>
+    <string name="prompt_improve_accept">استخدام المحسَّن</string>
+    <string name="prompt_improve_reject">الإبقاء على نصّي</string>
+    <string name="prompt_improve_retry">إعادة المحاولة</string>
+    <string name="prompt_improve_failed">فشلت إعادة الصياغة.</string>
+    <string name="prompt_improve_error">فشلت إعادة الصياغة. أعد المحاولة.</string>
+    <string name="prompt_improve_slash">لا تُعاد صياغة الأوامر. اكتب طلبًا أولًا.</string>
+    <string name="prompt_improve_too_long">هذا الطلب طويل جدًا للتحسين. اختصره أولًا.</string>
+    <string name="prompt_improve_no_model">اختر نموذجًا قبل تحسين الطلب.</string>
+    <string name="prompt_improve_no_key">أضف مفتاح API لهذا المزوّد قبل تحسين الطلب.</string>
+    <string name="settings_page_prompt_improve_title">تحسين الطلب</string>
+    <string name="settings_page_prompt_improve_desc">أعد صياغة المسودة لتكون أوضح قبل الإرسال، بنموذج وأسلوب خاصين.</string>
+    <string name="settings_anchor_prompt_improve_model">نموذج إعادة الصياغة</string>
+    <string name="settings_anchor_prompt_improve_options">خيارات التحسين</string>
+    <string name="prompt_improve_settings_choose_model">اختيار نموذج إعادة الصياغة</string>
+    <string name="prompt_improve_settings_model_hint">الافتراضي هو نموذج هذه المحادثة. النموذج الأصغر يجعل كل إعادة صياغة أرخص.</string>
+    <string name="prompt_improve_use_chat_model">استخدام نموذج المحادثة</string>
+    <string name="prompt_improve_show_title">إظهار الزر في حقل الرسالة</string>
+    <string name="prompt_improve_show_desc">اضغط عليه لإعادة صياغة ما كتبته. تعرض اللوحة النتيجة، ولا يُرسل شيء حتى تستخدمه.</string>
+    <string name="prompt_improve_style_title">أسلوب إعادة الصياغة</string>
+    <string name="prompt_improve_style_balanced">متوازن</string>
+    <string name="prompt_improve_style_balanced_desc">الطول نفسه تقريبًا، بصياغة أوضح فقط.</string>
+    <string name="prompt_improve_style_shorter">أقصر</string>
+    <string name="prompt_improve_style_shorter_desc">احذف التكرار والحشو وأبقِ كل متطلب.</string>
+    <string name="prompt_improve_style_structured">منظَّم</string>
+    <string name="prompt_improve_style_structured_desc">سطر تمهيدي قصير ثم قائمة موجزة إذا كان الطلب عدة أجزاء.</string>
+    <string name="prompt_improve_style_note">كل أسلوب يحافظ على القصد واللغة والرموز والمسارات والأرقام، ولا يضيف متطلبات.</string>
+    <string name="settings_anchor_prompt_improve_custom">تعليمات مخصصة</string>
+    <string name="prompt_improve_custom_desc">تُضاف بعد القواعد المدمجة لتحديد النبرة أو التنسيق أو الصياغة التي تفضلها إعادة الصياغة.</string>
+    <string name="prompt_improve_custom_empty">تُستخدم التعليمات المدمجة</string>
+    <string name="prompt_improve_custom_replace">استبدال التعليمات المدمجة</string>
+    <string name="prompt_improve_custom_replace_desc">عند التشغيل يصبح نصك هو التعليمات كاملة، وتُهمل القواعد والأمثلة والأسلوب المدمجة.</string>
+    <string name="prompt_improve_custom_edit">تعديل التعليمات المخصصة</string>
+    <string name="prompt_improve_custom_hint">مثال: استخدم الإنجليزية البريطانية، ولا تتجاوز 80 كلمة، وفضّل النقاط.</string>
+    <string name="prompt_improve_custom_clear">مسح</string>
+</resources>

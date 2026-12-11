@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">প্রম্পট উন্নত করুন</string>
+    <string name="prompt_improve_title">প্রম্পট উন্নত করুন</string>
+    <string name="prompt_improve_busy">আপনার প্রম্পট আবার লেখা হচ্ছে…</string>
+    <string name="prompt_improve_note">একই উদ্দেশ্য, আরও স্পষ্ট ভাষা। ব্যবহার না করলে কিছুই পাঠানো হয় না।</string>
+    <string name="prompt_improve_result">উন্নত প্রম্পট</string>
+    <string name="prompt_improve_accept">উন্নতটি ব্যবহার করুন</string>
+    <string name="prompt_improve_reject">আমারটি রাখুন</string>
+    <string name="prompt_improve_retry">আবার চেষ্টা করুন</string>
+    <string name="prompt_improve_failed">আবার লেখা ব্যর্থ হয়েছে।</string>
+    <string name="prompt_improve_error">আবার লেখা ব্যর্থ হয়েছে। আবার চেষ্টা করুন।</string>
+    <string name="prompt_improve_slash">কমান্ড আবার লেখা হয় না। আগে একটি প্রম্পট লিখুন।</string>
+    <string name="prompt_improve_too_long">এই প্রম্পট উন্নত করার জন্য খুব দীর্ঘ। আগে ছোট করুন।</string>
+    <string name="prompt_improve_no_model">প্রম্পট উন্নত করার আগে একটি মডেল বেছে নিন।</string>
+    <string name="prompt_improve_no_key">প্রম্পট উন্নত করার আগে এই প্রদানকারীর API কী যোগ করুন।</string>
+    <string name="settings_page_prompt_improve_title">প্রম্পট উন্নত করুন</string>
+    <string name="settings_page_prompt_improve_desc">পাঠানোর আগে নিজের মডেল ও স্টাইল দিয়ে খসড়াটি আরও স্পষ্ট প্রম্পটে লিখুন।</string>
+    <string name="settings_anchor_prompt_improve_model">পুনর্লিখনের মডেল</string>
+    <string name="settings_anchor_prompt_improve_options">উন্নতির বিকল্প</string>
+    <string name="prompt_improve_settings_choose_model">পুনর্লিখনের মডেল বেছে নিন</string>
+    <string name="prompt_improve_settings_model_hint">ডিফল্ট এই চ্যাটের মডেল। ছোট মডেল প্রতিটি পুনর্লিখন সস্তা রাখে।</string>
+    <string name="prompt_improve_use_chat_model">চ্যাট মডেল ব্যবহার করুন</string>
+    <string name="prompt_improve_show_title">বার্তা ফিল্ডে বোতাম দেখান</string>
+    <string name="prompt_improve_show_desc">আপনার লেখা আবার লিখতে ট্যাপ করুন। শিট ফলাফল দেখায় এবং ব্যবহার না করলে কিছু পাঠানো হয় না।</string>
+    <string name="prompt_improve_style_title">পুনর্লিখনের স্টাইল</string>
+    <string name="prompt_improve_style_balanced">ভারসাম্যপূর্ণ</string>
+    <string name="prompt_improve_style_balanced_desc">প্রায় একই দৈর্ঘ্য, শুধু আরও স্পষ্ট।</string>
+    <string name="prompt_improve_style_shorter">ছোট</string>
+    <string name="prompt_improve_style_shorter_desc">পুনরাবৃত্তি ও ভরাট বাদ দিন, প্রতিটি প্রয়োজন রাখুন।</string>
+    <string name="prompt_improve_style_structured">কাঠামোবদ্ধ</string>
+    <string name="prompt_improve_style_structured_desc">একটি ছোট সূচনা লাইন, অনুরোধে কয়েকটি অংশ থাকলে সংক্ষিপ্ত তালিকা।</string>
+    <string name="prompt_improve_style_note">প্রতিটি স্টাইল আপনার উদ্দেশ্য, ভাষা, কোড, পথ ও সংখ্যা রাখে এবং কখনও প্রয়োজন যোগ করে না।</string>
+    <string name="settings_anchor_prompt_improve_custom">কাস্টম নির্দেশনা</string>
+    <string name="prompt_improve_custom_desc">অন্তর্নির্মিত নিয়মের পরে যোগ হয়, যাতে সুর, বিন্যাস বা শব্দচয়ন নির্ধারণ করা যায়।</string>
+    <string name="prompt_improve_custom_empty">অন্তর্নির্মিত নির্দেশনা ব্যবহার হচ্ছে</string>
+    <string name="prompt_improve_custom_replace">অন্তর্নির্মিত নির্দেশনা প্রতিস্থাপন করুন</string>
+    <string name="prompt_improve_custom_replace_desc">চালু থাকলে আপনার লেখাই সম্পূর্ণ নির্দেশনা; অন্তর্নির্মিত নিয়ম, উদাহরণ ও স্টাইল উপেক্ষিত হয়।</string>
+    <string name="prompt_improve_custom_edit">কাস্টম নির্দেশনা সম্পাদনা করুন</string>
+    <string name="prompt_improve_custom_hint">উদাহরণ: ব্রিটিশ ইংরেজি, ৮০ শব্দের মধ্যে, বুলেট তালিকা পছন্দ।</string>
+    <string name="prompt_improve_custom_clear">মুছুন</string>
+</resources>

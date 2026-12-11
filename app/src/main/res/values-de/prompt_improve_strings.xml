@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">Prompt verbessern</string>
+    <string name="prompt_improve_title">Prompt verbessern</string>
+    <string name="prompt_improve_busy">Prompt wird umgeschrieben…</string>
+    <string name="prompt_improve_note">Gleiche Absicht, klarere Formulierung. Erst beim Übernehmen wird etwas gesendet.</string>
+    <string name="prompt_improve_result">Verbesserter Prompt</string>
+    <string name="prompt_improve_accept">Übernehmen</string>
+    <string name="prompt_improve_reject">Original behalten</string>
+    <string name="prompt_improve_retry">Erneut versuchen</string>
+    <string name="prompt_improve_failed">Das Umschreiben ist fehlgeschlagen.</string>
+    <string name="prompt_improve_error">Das Umschreiben ist fehlgeschlagen. Erneut versuchen.</string>
+    <string name="prompt_improve_slash">Befehle werden nicht umgeschrieben. Gib zuerst einen Prompt ein.</string>
+    <string name="prompt_improve_too_long">Dieser Prompt ist zu lang zum Verbessern. Kürze ihn zuerst.</string>
+    <string name="prompt_improve_no_model">Wähle ein Modell, bevor du den Prompt verbesserst.</string>
+    <string name="prompt_improve_no_key">Füge den API-Schlüssel dieses Anbieters hinzu, bevor du einen Prompt verbesserst.</string>
+    <string name="settings_page_prompt_improve_title">Prompt verbessern</string>
+    <string name="settings_page_prompt_improve_desc">Formuliere einen Entwurf vor dem Senden klarer, mit eigenem Modell und Stil.</string>
+    <string name="settings_anchor_prompt_improve_model">Modell zum Umschreiben</string>
+    <string name="settings_anchor_prompt_improve_options">Optionen zum Verbessern</string>
+    <string name="prompt_improve_settings_choose_model">Modell zum Umschreiben wählen</string>
+    <string name="prompt_improve_settings_model_hint">Standard ist das Modell dieses Chats. Ein kleineres Modell hält jede Umformulierung günstig.</string>
+    <string name="prompt_improve_use_chat_model">Chat-Modell verwenden</string>
+    <string name="prompt_improve_show_title">Schaltfläche im Nachrichtenfeld anzeigen</string>
+    <string name="prompt_improve_show_desc">Tippe darauf, um deinen Text umzuschreiben. Das Blatt zeigt das Ergebnis; gesendet wird erst beim Übernehmen.</string>
+    <string name="prompt_improve_style_title">Stil</string>
+    <string name="prompt_improve_style_balanced">Ausgewogen</string>
+    <string name="prompt_improve_style_balanced_desc">Etwa gleiche Länge, nur klarer formuliert.</string>
+    <string name="prompt_improve_style_shorter">Kürzer</string>
+    <string name="prompt_improve_style_shorter_desc">Wiederholungen und Füllwörter entfernen, jede Anforderung behalten.</string>
+    <string name="prompt_improve_style_structured">Strukturiert</string>
+    <string name="prompt_improve_style_structured_desc">Eine kurze Einleitung, dann eine kompakte Liste, wenn die Anfrage mehrere Teile hat.</string>
+    <string name="prompt_improve_style_note">Jeder Stil behält Absicht, Sprache, Code, Pfade und Zahlen und fügt keine Anforderungen hinzu.</string>
+    <string name="settings_anchor_prompt_improve_custom">Eigene Anweisungen</string>
+    <string name="prompt_improve_custom_desc">Wird nach den eingebauten Regeln angehängt, für Ton, Format oder Formulierung, die das Umschreiben bevorzugen soll.</string>
+    <string name="prompt_improve_custom_empty">Eingebaute Anweisungen werden verwendet</string>
+    <string name="prompt_improve_custom_replace">Eingebaute Anweisungen ersetzen</string>
+    <string name="prompt_improve_custom_replace_desc">An: Dein Text ist die ganze Anweisung; eingebaute Regeln, Beispiele und Stil werden ignoriert.</string>
+    <string name="prompt_improve_custom_edit">Eigene Anweisungen bearbeiten</string>
+    <string name="prompt_improve_custom_hint">Zum Beispiel: britisches Englisch, unter 80 Wörtern bleiben, Aufzählungen bevorzugen.</string>
+    <string name="prompt_improve_custom_clear">Leeren</string>
+</resources>

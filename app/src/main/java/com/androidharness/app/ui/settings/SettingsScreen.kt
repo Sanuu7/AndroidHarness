@@ -559,6 +559,7 @@ private fun SettingsScreenContent(
                         SettingsPage.PLUGINS -> PluginManagerSection(container)
                         SettingsPage.CONFIGURATION -> ConfigurationSection(container)
                         SettingsPage.AGENT -> AgentSection(container, settings, scope)
+                        SettingsPage.PROMPT_IMPROVE -> PromptImproveSection(container, settings)
                         SettingsPage.CHAT -> {
                             ChatBehaviorSection(container, settings, scope)
                             SlashCommandsSection(container)
