@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.androidharness.app.AppContainer
 import com.androidharness.app.R
+import com.androidharness.app.assistant.SpeechRecognizers
 import com.androidharness.app.data.AppSettings
 import com.androidharness.app.data.audio.EdgeVoiceGroup
 import com.androidharness.app.data.audio.TtsController
@@ -109,8 +110,11 @@ internal fun VoiceProvidersSection(
     val keyed = remember(providers, keyEpoch) {
         providers.filter { container.voiceProviders.apiKeyFor(it.id) != null }.map { it.id }.toSet()
     }
-    val listen = remember(settings.voiceEngine, providers, keyed) {
-        engineState(providers, keyed, settings.voiceEngine, AppSettings.VOICE_ENGINE_INBUILT, forTts = false)
+    // GrapheneOS and bare AOSP builds ship no recognizer; "this phone" is then not ready.
+    val systemRecognizer = remember { SpeechRecognizers.isAvailable(uiContext) }
+    val listen = remember(settings.voiceEngine, providers, keyed, systemRecognizer) {
+        engineState(providers, keyed, settings.voiceEngine, AppSettings.VOICE_ENGINE_INBUILT,
+            forTts = false, systemAvailable = systemRecognizer)
     }
     val speak = remember(settings.ttsEngine, providers, keyed) {
         engineState(providers, keyed, settings.ttsEngine, AppSettings.TTS_ENGINE_SYSTEM, forTts = true)
@@ -274,8 +278,9 @@ private fun engineState(
     id: String,
     phoneId: String,
     forTts: Boolean,
+    systemAvailable: Boolean = true,
 ): VoiceEngineState {
-    if (id == phoneId) return VoiceEngineState(provider = null, onPhone = true, keyReady = true)
+    if (id == phoneId) return VoiceEngineState(provider = null, onPhone = true, keyReady = true, systemAvailable = systemAvailable)
     val provider = providers.firstOrNull { it.id == id && (if (forTts) it.supportsTts else it.supportsStt) }
         ?: return VoiceEngineState(provider = null, onPhone = false, keyReady = false)
     return VoiceEngineState(provider, onPhone = false, keyReady = !provider.requiresKey || provider.id in keyed)
@@ -320,6 +325,10 @@ private fun VoiceStatusHero(
         keyProvider != null -> HeroText(
             stringResource(R.string.settings_voice_status_attention),
             stringResource(R.string.settings_voice_status_attention_body, keyProvider.name),
+        )
+        problem.onPhone -> HeroText(
+            stringResource(R.string.settings_voice_status_attention),
+            stringResource(R.string.settings_voice_system_missing_body),
         )
         else -> HeroText(
             stringResource(R.string.settings_voice_status_attention),

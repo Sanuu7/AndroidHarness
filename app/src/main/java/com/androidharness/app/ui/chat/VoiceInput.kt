@@ -20,6 +20,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.androidharness.app.AppContainer
+import com.androidharness.app.R
+import com.androidharness.app.assistant.SpeechRecognizers
 import com.androidharness.app.data.AppSettings
 import com.androidharness.app.data.audio.VoicePresets
 import com.androidharness.app.data.audio.GroqWhisperClient
@@ -102,15 +104,21 @@ class VoiceInputController(
     private var groqLastPeak = 0
     private var groqSilenceFired = false
 
+    /** Whether this phone has a recognizer of its own; AndroidHarness only adds a placeholder. */
     val isNativeAvailable: Boolean
-        get() = SpeechRecognizer.isRecognitionAvailable(context)
+        get() = SpeechRecognizers.isAvailable(context)
 
     // -----------------------------------------------------------------------
     // Native Inbuilt SpeechRecognizer
     // -----------------------------------------------------------------------
 
     fun startNativeListening(onResult: (text: String, isFinal: Boolean) -> Unit, silenceTimeoutMs: Long? = null) {
-        if (!isNativeAvailable) return
+        // GrapheneOS and bare AOSP builds ship no recognition service. Saying so is the
+        // difference between a button that looks broken and one that explains itself.
+        if (!isNativeAvailable) {
+            errorMessage = context.getString(R.string.voice_error_no_recognizer)
+            return
+        }
         stopNativeListening()
         errorMessage = null
         nativeHasSpoken = false
@@ -139,7 +147,11 @@ class VoiceInputController(
         }
 
         try {
-            val sr = com.androidharness.app.assistant.SpeechRecognizers.create(context)
+            val sr = SpeechRecognizers.create(context)
+                ?: run {
+                    errorMessage = context.getString(R.string.voice_error_no_recognizer)
+                    return
+                }
             recognizer = sr
             sr.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {
@@ -164,8 +176,12 @@ class VoiceInputController(
                 }
 
                 override fun onError(error: Int) {
+                    // ERROR_CLIENT is also how a bind failure surfaces: the phone had no
+                    // recognizer to reach after all, so report it like the early return above.
+                    val unbound = error == SpeechRecognizer.ERROR_CLIENT && !isNativeAvailable
                     isListeningInbuilt = false
                     cleanupNative()
+                    if (unbound) errorMessage = context.getString(R.string.voice_error_no_recognizer)
                 }
 
                 override fun onResults(results: Bundle?) {
@@ -455,6 +471,11 @@ class VoiceInputController(
     fun releaseAll() {
         stopNativeListening()
         cancelGroqRecording()
+    }
+
+    /** Clears a shown error so tapping the microphone again reports it again. */
+    fun consumeError() {
+        errorMessage = null
     }
 }
 

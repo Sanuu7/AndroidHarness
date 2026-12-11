@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.androidharness.app.R
+import com.androidharness.app.assistant.SpeechRecognizers
 import com.androidharness.app.data.audio.GroqWhisperClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -121,12 +122,14 @@ class LiveListener(
     // ------------------------------------------------------------------
 
     private fun openRecognizer() {
-        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+        // isRecognitionAvailable() can be true on a phone whose only service is this app's
+        // own placeholder, so ask for a real one instead.
+        if (!SpeechRecognizers.isAvailable(context)) {
             error = context.getString(R.string.live_error_no_recognizer)
             return
         }
         val session = generation
-        val sr = recognizer ?: runCatching { com.androidharness.app.assistant.SpeechRecognizers.create(context) }.getOrNull()
+        val sr = recognizer ?: runCatching { SpeechRecognizers.create(context) }.getOrNull()
             ?: run { error = context.getString(R.string.live_error_no_recognizer); return }
         recognizer = sr
         sr.setRecognitionListener(object : RecognitionListener {

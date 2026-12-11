@@ -344,7 +344,7 @@ private fun AssistantPanel(
             onText = { send(it, spoken = true) },
             onNoMic = { voiceMode = false; controller.showError(noMic) })
     }
-    voiceController.errorMessage?.let { message -> LaunchedEffect(message) { controller.showError(message) } }
+    voiceController.errorMessage?.let { message -> LaunchedEffect(message) { controller.showError(message); voiceController.consumeError() } }
 
     // Entrance, on Material's expressive spatial spring: a small circle rises with the light,
     // then stretches sideways into the pill.

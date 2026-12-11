@@ -498,6 +498,8 @@
     <string name="settings_voice_engine_phone">This phone</string>
     <string name="settings_voice_engine_phone_lower">this phone</string>
     <string name="settings_voice_engine_phone_hear">Uses the speech recognizer built into Android. It works offline and your audio stays on this phone.</string>
+    <string name="settings_voice_system_missing_body">此手機沒有語音辨識服務。請安裝一個，或在下方選擇語音提供者。</string>
+    <string name="voice_error_no_recognizer">此手機沒有語音辨識服務。請在「設定 → 語音與朗讀」中選擇語音提供者。</string>
     <string name="settings_voice_engine_phone_speak">Uses the text-to-speech voice installed on this phone. It works offline.</string>
     <string name="settings_voice_chip_add">Add</string>
     <string name="settings_voice_pill_ready">Ready</string>
