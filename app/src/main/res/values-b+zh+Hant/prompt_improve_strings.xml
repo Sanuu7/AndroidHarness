@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">改善提示詞</string>
+    <string name="prompt_improve_title">改善提示詞</string>
+    <string name="prompt_improve_busy">正在改寫提示詞…</string>
+    <string name="prompt_improve_note">保留原意，只讓表述更清楚。你按下使用前不會送出任何內容。</string>
+    <string name="prompt_improve_result">改寫後的提示詞</string>
+    <string name="prompt_improve_accept">使用改寫</string>
+    <string name="prompt_improve_reject">保留原文</string>
+    <string name="prompt_improve_retry">重試</string>
+    <string name="prompt_improve_failed">改寫失敗。</string>
+    <string name="prompt_improve_error">改寫失敗，請重試。</string>
+    <string name="prompt_improve_slash">命令不會被改寫。請先輸入提示詞。</string>
+    <string name="prompt_improve_too_long">提示詞太長，無法改善。請先精簡。</string>
+    <string name="prompt_improve_no_model">改善提示詞前請先選擇模型。</string>
+    <string name="prompt_improve_no_key">改善提示詞前請先加入此提供方的 API 金鑰。</string>
+    <string name="settings_page_prompt_improve_title">提示詞改善</string>
+    <string name="settings_page_prompt_improve_desc">送出前把草稿改寫成更清楚的提示詞，可另外選擇模型和風格。</string>
+    <string name="settings_anchor_prompt_improve_model">改寫模型</string>
+    <string name="settings_anchor_prompt_improve_options">提示詞改善選項</string>
+    <string name="prompt_improve_settings_choose_model">選擇用於改寫的模型</string>
+    <string name="prompt_improve_settings_model_hint">預設使用目前對話的模型。選一個小模型可以降低每次改寫的成本。</string>
+    <string name="prompt_improve_use_chat_model">使用對話模型</string>
+    <string name="prompt_improve_show_title">在輸入框中顯示按鈕</string>
+    <string name="prompt_improve_show_desc">點一下即可改寫已輸入的內容。彈層會顯示結果，使用前不會送出任何內容。</string>
+    <string name="prompt_improve_style_title">改寫風格</string>
+    <string name="prompt_improve_style_balanced">均衡</string>
+    <string name="prompt_improve_style_balanced_desc">長度大致不變，只讓表述更清楚。</string>
+    <string name="prompt_improve_style_shorter">更短</string>
+    <string name="prompt_improve_style_shorter_desc">去掉重複和多餘字句，保留每一項要求。</string>
+    <string name="prompt_improve_style_structured">結構化</string>
+    <string name="prompt_improve_style_structured_desc">先一句概述，再在有多項要求時整理成精簡列表。</string>
+    <string name="prompt_improve_style_note">每種風格都會保留你的意圖、語言、程式碼、路徑和數字，也不會加入你沒有提出的要求。</string>
+    <string name="settings_anchor_prompt_improve_custom">自訂指令</string>
+    <string name="prompt_improve_custom_desc">附加在內建規則之後，用來說明改寫應偏好的語氣、格式或措辭。</string>
+    <string name="prompt_improve_custom_empty">使用內建指令</string>
+    <string name="prompt_improve_custom_replace">取代內建指令</string>
+    <string name="prompt_improve_custom_replace_desc">開啟後，你的文字就是完整指令；內建規則、範例和風格都不再生效。</string>
+    <string name="prompt_improve_custom_edit">編輯自訂指令</string>
+    <string name="prompt_improve_custom_hint">例如：使用英式英語，控制在 80 字以內，優先使用清單。</string>
+    <string name="prompt_improve_custom_clear">清除</string>
+</resources>

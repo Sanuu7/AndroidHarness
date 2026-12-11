@@ -177,6 +177,11 @@
           "kind": "screen",
           "target": "PROVIDERS",
           "label": "Manage providers"
+        },
+        {
+          "kind": "settings",
+          "target": "PROMPT_IMPROVE",
+          "label": "Improve prompt"
         }
       ],
       "sources": [

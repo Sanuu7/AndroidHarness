@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">கட்டளையை மேம்படுத்து</string>
+    <string name="prompt_improve_title">கட்டளையை மேம்படுத்து</string>
+    <string name="prompt_improve_busy">உங்கள் கட்டளை மீண்டும் எழுதப்படுகிறது…</string>
+    <string name="prompt_improve_note">அதே நோக்கம், தெளிவான சொற்கள். பயன்படுத்தும் வரை எதுவும் அனுப்பப்படாது.</string>
+    <string name="prompt_improve_result">மேம்படுத்தப்பட்ட கட்டளை</string>
+    <string name="prompt_improve_accept">மேம்பட்டதைப் பயன்படுத்து</string>
+    <string name="prompt_improve_reject">என்னுடையதை வைத்திரு</string>
+    <string name="prompt_improve_retry">மீண்டும் முயற்சி</string>
+    <string name="prompt_improve_failed">மீண்டும் எழுதுதல் தோல்வியடைந்தது.</string>
+    <string name="prompt_improve_error">மீண்டும் எழுதுதல் தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="prompt_improve_slash">கட்டளைகள் மீண்டும் எழுதப்படுவதில்லை. முதலில் கட்டளையைத் தட்டச்சு செய்யவும்.</string>
+    <string name="prompt_improve_too_long">இந்தக் கட்டளை மேம்படுத்த மிக நீளமானது. முதலில் சுருக்கவும்.</string>
+    <string name="prompt_improve_no_model">கட்டளையை மேம்படுத்தும் முன் ஒரு மாதிரியைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="prompt_improve_no_key">கட்டளையை மேம்படுத்தும் முன் இந்த வழங்குநரின் API விசையைச் சேர்க்கவும்.</string>
+    <string name="settings_page_prompt_improve_title">கட்டளையை மேம்படுத்து</string>
+    <string name="settings_page_prompt_improve_desc">அனுப்பும் முன் வரைவைத் தனி மாதிரி மற்றும் பாணியுடன் தெளிவான கட்டளையாக மீண்டும் எழுதுங்கள்.</string>
+    <string name="settings_anchor_prompt_improve_model">மீண்டும் எழுதும் மாதிரி</string>
+    <string name="settings_anchor_prompt_improve_options">மேம்பாட்டு விருப்பங்கள்</string>
+    <string name="prompt_improve_settings_choose_model">மீண்டும் எழுதும் மாதிரியைத் தேர்ந்தெடு</string>
+    <string name="prompt_improve_settings_model_hint">இயல்புநிலை இந்த அரட்டையின் மாதிரி. சிறிய மாதிரி ஒவ்வொரு மீண்டும் எழுதுதலையும் மலிவாக்கும்.</string>
+    <string name="prompt_improve_use_chat_model">அரட்டை மாதிரியைப் பயன்படுத்து</string>
+    <string name="prompt_improve_show_title">செய்திப் புலத்தில் பொத்தானைக் காட்டு</string>
+    <string name="prompt_improve_show_desc">நீங்கள் எழுதியதை மீண்டும் எழுதத் தட்டவும். தாள் முடிவைக் காட்டும், பயன்படுத்தும் வரை எதுவும் அனுப்பப்படாது.</string>
+    <string name="prompt_improve_style_title">மீண்டும் எழுதும் பாணி</string>
+    <string name="prompt_improve_style_balanced">சமநிலை</string>
+    <string name="prompt_improve_style_balanced_desc">ஏறக்குறைய அதே நீளம், தெளிவாக மட்டும்.</string>
+    <string name="prompt_improve_style_shorter">குறுகியது</string>
+    <string name="prompt_improve_style_shorter_desc">மீள்வரைவு மற்றும் நிரப்பை நீக்கி ஒவ்வொரு தேவையையும் வைத்திருங்கள்.</string>
+    <string name="prompt_improve_style_structured">கட்டமைக்கப்பட்டது</string>
+    <string name="prompt_improve_style_structured_desc">ஒரு குறுகிய முன்னுரை வரி, கோரிக்கையில் பல பகுதிகள் இருந்தால் சுருக்கமான பட்டியல்.</string>
+    <string name="prompt_improve_style_note">ஒவ்வொரு பாணியும் உங்கள் நோக்கம், மொழி, குறியீடு, பாதைகள், எண்களை வைத்திருக்கும்; தேவைகளை ஒருபோதும் சேர்க்காது.</string>
+    <string name="settings_anchor_prompt_improve_custom">தனிப்பயன் வழிமுறைகள்</string>
+    <string name="prompt_improve_custom_desc">உள்ளமைந்த விதிகளுக்குப் பிறகு சேர்க்கப்படும்; மீண்டும் எழுதுதல் விரும்ப வேண்டிய தொனி, வடிவம் அல்லது சொற்களைக் குறிப்பிடும்.</string>
+    <string name="prompt_improve_custom_empty">உள்ளமைந்த வழிமுறைகள் பயன்படுகின்றன</string>
+    <string name="prompt_improve_custom_replace">உள்ளமைந்த வழிமுறைகளை மாற்று</string>
+    <string name="prompt_improve_custom_replace_desc">இயக்கத்தில் உங்கள் உரையே முழு வழிமுறை; உள்ளமைந்த விதிகள், எடுத்துக்காட்டுகள், பாணி புறக்கணிக்கப்படும்.</string>
+    <string name="prompt_improve_custom_edit">தனிப்பயன் வழிமுறைகளைத் திருத்து</string>
+    <string name="prompt_improve_custom_hint">எடுத்துக்காட்டு: பிரிட்டிஷ் ஆங்கிலம், 80 சொற்களுக்குள், புல்லெட் பட்டியலை விரும்பு.</string>
+    <string name="prompt_improve_custom_clear">அழி</string>
+</resources>

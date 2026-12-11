@@ -336,21 +336,37 @@ object OpenAiAudioClient {
         }
     }
 
-    private suspend fun execute(client: OkHttpClient, request: Request): Response =
-        suspendCancellableCoroutine { continuation ->
-            val call = client.newCall(request)
-            continuation.invokeOnCancellation { runCatching { call.cancel() } }
-            call.enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) {
-                    if (continuation.isActive) continuation.resumeWithException(e)
-                }
-
-                override fun onResponse(call: Call, response: Response) {
-                    if (continuation.isActive) continuation.resume(response)
-                    else response.close()
-                }
-            })
+    /**
+     * Runs [request] and returns the response, cancelling the HTTP call if the
+     * caller is cancelled. The response body is read after this returns, and a
+     * blocking body read does not notice coroutine cancellation on its own, so
+     * the call is also cancelled when the surrounding job ends: otherwise a
+     * stopped transcription keeps its socket open until the server gives up.
+     */
+    private suspend fun execute(client: OkHttpClient, request: Request): Response {
+        val call = client.newCall(request)
+        val cancelWithJob = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]?.invokeOnCompletion { cause ->
+            if (cause is CancellationException) runCatching { call.cancel() }
         }
+        return try {
+            suspendCancellableCoroutine { continuation ->
+                continuation.invokeOnCancellation { runCatching { call.cancel() } }
+                call.enqueue(object : Callback {
+                    override fun onFailure(call: Call, e: IOException) {
+                        if (continuation.isActive) continuation.resumeWithException(e)
+                    }
+
+                    override fun onResponse(call: Call, response: Response) {
+                        if (continuation.isActive) continuation.resume(response)
+                        else response.close()
+                    }
+                })
+            }
+        } catch (e: Throwable) {
+            cancelWithJob?.dispose()
+            throw e
+        }
+    }
 
     /**
      * Orpheus streams WAV and leaves the RIFF/data sizes at 0xFFFFFFFF. Android's

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">Улучшить промпт</string>
+    <string name="prompt_improve_title">Улучшить промпт</string>
+    <string name="prompt_improve_busy">Переписываем промпт…</string>
+    <string name="prompt_improve_note">Тот же смысл, яснее формулировка. Ничего не отправится, пока вы не примените.</string>
+    <string name="prompt_improve_result">Улучшенный промпт</string>
+    <string name="prompt_improve_accept">Применить</string>
+    <string name="prompt_improve_reject">Оставить свой</string>
+    <string name="prompt_improve_retry">Повторить</string>
+    <string name="prompt_improve_failed">Не удалось переписать.</string>
+    <string name="prompt_improve_error">Не удалось переписать. Попробуйте ещё раз.</string>
+    <string name="prompt_improve_slash">Команды не переписываются. Сначала введите промпт.</string>
+    <string name="prompt_improve_too_long">Промпт слишком длинный для улучшения. Сначала сократите его.</string>
+    <string name="prompt_improve_no_model">Выберите модель перед улучшением промпта.</string>
+    <string name="prompt_improve_no_key">Добавьте API-ключ этого провайдера перед улучшением промпта.</string>
+    <string name="settings_page_prompt_improve_title">Улучшить промпт</string>
+    <string name="settings_page_prompt_improve_desc">Перепишите черновик яснее перед отправкой, со своей моделью и стилем.</string>
+    <string name="settings_anchor_prompt_improve_model">Модель переписывания</string>
+    <string name="settings_anchor_prompt_improve_options">Параметры улучшения</string>
+    <string name="prompt_improve_settings_choose_model">Выбрать модель переписывания</string>
+    <string name="prompt_improve_settings_model_hint">По умолчанию — модель этого чата. Меньшая модель удешевляет каждое переписывание.</string>
+    <string name="prompt_improve_use_chat_model">Использовать модель чата</string>
+    <string name="prompt_improve_show_title">Показывать кнопку в поле сообщения</string>
+    <string name="prompt_improve_show_desc">Нажмите, чтобы переписать введённый текст. В панели виден результат, и ничего не отправится, пока вы не примените.</string>
+    <string name="prompt_improve_style_title">Стиль переписывания</string>
+    <string name="prompt_improve_style_balanced">Сбалансированный</string>
+    <string name="prompt_improve_style_balanced_desc">Примерно та же длина, только яснее.</string>
+    <string name="prompt_improve_style_shorter">Короче</string>
+    <string name="prompt_improve_style_shorter_desc">Убрать повторы и воду, сохранить каждое требование.</string>
+    <string name="prompt_improve_style_structured">Структурированный</string>
+    <string name="prompt_improve_style_structured_desc">Короткая вводная строка, затем компактный список, если в запросе несколько частей.</string>
+    <string name="prompt_improve_style_note">Любой стиль сохраняет смысл, язык, код, пути и числа и не добавляет требований.</string>
+    <string name="settings_anchor_prompt_improve_custom">Свои инструкции</string>
+    <string name="prompt_improve_custom_desc">Добавляются после встроенных правил: тон, формат или формулировки, которым должно следовать переписывание.</string>
+    <string name="prompt_improve_custom_empty">Используются встроенные инструкции</string>
+    <string name="prompt_improve_custom_replace">Заменить встроенные инструкции</string>
+    <string name="prompt_improve_custom_replace_desc">Включено: ваш текст — вся инструкция; встроенные правила, примеры и стиль игнорируются.</string>
+    <string name="prompt_improve_custom_edit">Изменить свои инструкции</string>
+    <string name="prompt_improve_custom_hint">Например: британский английский, не больше 80 слов, предпочитать списки.</string>
+    <string name="prompt_improve_custom_clear">Очистить</string>
+</resources>

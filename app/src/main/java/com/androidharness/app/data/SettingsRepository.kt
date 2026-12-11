@@ -22,6 +22,10 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
 @kotlinx.serialization.Serializable
 enum class ProgressBarStyle { FLAT, SQUIGGLY }
 
+/** How much rewriting the prompt improver may do. */
+@kotlinx.serialization.Serializable
+enum class PromptImproveStyle { BALANCED, SHORTER, STRUCTURED }
+
 @kotlinx.serialization.Serializable
 data class AppSettings(
     val permissionMode: PermissionMode = PermissionMode.CONFIRM_RISKY,
@@ -30,6 +34,14 @@ data class AppSettings(
     val subagentCompletionNotifications: Boolean = true,
     val subagentProviderId: String? = null,
     val subagentModel: String? = null,
+    /** Composer "improve prompt" action: its switch, model and rewrite style. */
+    val promptImproveEnabled: Boolean = true,
+    val promptImproveProviderId: String? = null,
+    val promptImproveModel: String? = null,
+    val promptImproveStyle: PromptImproveStyle = PromptImproveStyle.BALANCED,
+    /** Extra instructions appended to the built-in rewrite prompt, or the whole prompt when [promptImproveReplaceInstructions] is on. */
+    val promptImproveInstructions: String = "",
+    val promptImproveReplaceInstructions: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
     val colorPalette: ThemePalette = ThemePalette.BLUE,
@@ -269,6 +281,7 @@ data class AppSettings(
         const val VOICE_PROVIDER_GROQ = "groq"
         const val DEFAULT_TTS_GROQ_MODEL = "playai-tts"
         const val DEFAULT_TTS_GROQ_VOICE = "Fritz-PlayAI"
+        const val MAX_PROMPT_IMPROVE_INSTRUCTIONS = 2_000
     }
 }
 
@@ -340,6 +353,12 @@ class SettingsRepository(private val context: Context) {
         val SUBAGENT_COMPLETION_NOTIFICATIONS = booleanPreferencesKey("subagent_completion_notifications")
         val SUBAGENT_PROVIDER = stringPreferencesKey("subagent_provider_id")
         val SUBAGENT_MODEL = stringPreferencesKey("subagent_model")
+        val PROMPT_IMPROVE_ENABLED = booleanPreferencesKey("prompt_improve_enabled")
+        val PROMPT_IMPROVE_PROVIDER = stringPreferencesKey("prompt_improve_provider_id")
+        val PROMPT_IMPROVE_MODEL = stringPreferencesKey("prompt_improve_model")
+        val PROMPT_IMPROVE_STYLE = stringPreferencesKey("prompt_improve_style")
+        val PROMPT_IMPROVE_INSTRUCTIONS = stringPreferencesKey("prompt_improve_instructions")
+        val PROMPT_IMPROVE_REPLACE_INSTRUCTIONS = booleanPreferencesKey("prompt_improve_replace_instructions")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val DEBUG_CONSOLE_ENABLED = booleanPreferencesKey("debug_console_enabled")
@@ -559,6 +578,14 @@ class SettingsRepository(private val context: Context) {
             executionModel = prefs[Keys.EXECUTION_MODEL],
             subagentProviderId = prefs[Keys.SUBAGENT_PROVIDER],
             subagentModel = prefs[Keys.SUBAGENT_MODEL],
+            promptImproveEnabled = prefs[Keys.PROMPT_IMPROVE_ENABLED] ?: true,
+            promptImproveProviderId = prefs[Keys.PROMPT_IMPROVE_PROVIDER]?.ifBlank { null },
+            promptImproveModel = prefs[Keys.PROMPT_IMPROVE_MODEL]?.ifBlank { null },
+            promptImproveStyle = prefs[Keys.PROMPT_IMPROVE_STYLE]?.let { name ->
+                runCatching { PromptImproveStyle.valueOf(name) }.getOrNull()
+            } ?: PromptImproveStyle.BALANCED,
+            promptImproveInstructions = prefs[Keys.PROMPT_IMPROVE_INSTRUCTIONS].orEmpty(),
+            promptImproveReplaceInstructions = prefs[Keys.PROMPT_IMPROVE_REPLACE_INSTRUCTIONS] ?: false,
             planningModelsPromoSeen = prefs[Keys.PLANNING_PROMO_SEEN] ?: false,
             forkPromoSeen = prefs[Keys.FORK_PROMO_SEEN] ?: false,
             biometricLockEnabled = prefs[Keys.BIOMETRIC_LOCK_ENABLED] ?: false,
@@ -761,11 +788,16 @@ class SettingsRepository(private val context: Context) {
             p[Keys.CAVEMAN_WENYAN] = s.cavemanWenyan
             p[Keys.PLANNING_MODELS_ENABLED] = s.planningModelsEnabled
             p[Keys.SAME_MODEL_ACROSS_CHATS] = s.sameModelAcrossChats
+            p[Keys.PROMPT_IMPROVE_ENABLED] = s.promptImproveEnabled
+            p[Keys.PROMPT_IMPROVE_STYLE] = s.promptImproveStyle.name
+            p[Keys.PROMPT_IMPROVE_INSTRUCTIONS] = s.promptImproveInstructions
+            p[Keys.PROMPT_IMPROVE_REPLACE_INSTRUCTIONS] = s.promptImproveReplaceInstructions
             listOf(Keys.ACTIVE_PROVIDER to s.activeProviderId, Keys.ACTIVE_MODEL to s.activeModel,
                 Keys.PLANNING_PROVIDER to s.planningProviderId, Keys.PLANNING_MODEL to s.planningModel,
                 Keys.EXECUTION_PROVIDER to s.executionProviderId, Keys.EXECUTION_MODEL to s.executionModel,
                 Keys.SUBAGENT_PROVIDER to s.subagentProviderId, Keys.SUBAGENT_MODEL to s.subagentModel,
-                Keys.ASSISTANT_PROVIDER to s.assistantProviderId, Keys.ASSISTANT_MODEL to s.assistantModel
+                Keys.ASSISTANT_PROVIDER to s.assistantProviderId, Keys.ASSISTANT_MODEL to s.assistantModel,
+                Keys.PROMPT_IMPROVE_PROVIDER to s.promptImproveProviderId, Keys.PROMPT_IMPROVE_MODEL to s.promptImproveModel
             ).forEach { (key, value) -> if (value == null) p.remove(key) else p[key] = value }
         }
     }
@@ -1181,6 +1213,40 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    suspend fun setPromptImproveEnabled(enabled: Boolean) {
+        context.settingsStore.edit { it[Keys.PROMPT_IMPROVE_ENABLED] = enabled }
+    }
+
+    /** A null provider means "use the chat's own model". */
+    suspend fun setPromptImproveModel(providerId: String?, model: String?) {
+        context.settingsStore.edit { prefs ->
+            if (providerId.isNullOrBlank()) {
+                prefs.remove(Keys.PROMPT_IMPROVE_PROVIDER)
+                prefs.remove(Keys.PROMPT_IMPROVE_MODEL)
+            } else {
+                prefs[Keys.PROMPT_IMPROVE_PROVIDER] = providerId
+                if (model.isNullOrBlank()) prefs.remove(Keys.PROMPT_IMPROVE_MODEL)
+                else prefs[Keys.PROMPT_IMPROVE_MODEL] = model
+            }
+        }
+    }
+
+    suspend fun setPromptImproveStyle(style: PromptImproveStyle) {
+        context.settingsStore.edit { it[Keys.PROMPT_IMPROVE_STYLE] = style.name }
+    }
+
+    suspend fun setPromptImproveInstructions(instructions: String) {
+        val text = instructions.trim().take(AppSettings.MAX_PROMPT_IMPROVE_INSTRUCTIONS)
+        context.settingsStore.edit { prefs ->
+            if (text.isEmpty()) prefs.remove(Keys.PROMPT_IMPROVE_INSTRUCTIONS)
+            else prefs[Keys.PROMPT_IMPROVE_INSTRUCTIONS] = text
+        }
+    }
+
+    suspend fun setPromptImproveReplaceInstructions(replace: Boolean) {
+        context.settingsStore.edit { it[Keys.PROMPT_IMPROVE_REPLACE_INSTRUCTIONS] = replace }
+    }
+
     suspend fun setActiveProvider(id: String?) {
         context.settingsStore.edit { prefs ->
             if (id == null) prefs.remove(Keys.ACTIVE_PROVIDER)
@@ -1225,7 +1291,8 @@ class SettingsRepository(private val context: Context) {
                 Keys.PLANNING_PROVIDER to Keys.PLANNING_MODEL,
                 Keys.EXECUTION_PROVIDER to Keys.EXECUTION_MODEL,
                 Keys.SUBAGENT_PROVIDER to Keys.SUBAGENT_MODEL,
-                Keys.ASSISTANT_PROVIDER to Keys.ASSISTANT_MODEL).forEach { (providerKey, modelKey) ->
+                Keys.ASSISTANT_PROVIDER to Keys.ASSISTANT_MODEL,
+                Keys.PROMPT_IMPROVE_PROVIDER to Keys.PROMPT_IMPROVE_MODEL).forEach { (providerKey, modelKey) ->
                 val id = prefs[providerKey]
                 if (id != null && (com.androidharness.app.local.LocalModelCatalog.isLocal(id) || com.androidharness.app.chatgpt.ChatGptProtocol.isProvider(id)) && id !in availableIds) {
                     if (providerKey == Keys.ACTIVE_PROVIDER) {
