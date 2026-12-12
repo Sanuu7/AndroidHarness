@@ -199,7 +199,7 @@ fun FolderPickerDialog(
                 }
 
                 if (canList) {
-                    Surface(color = scheme.surfaceContainer, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
+                    Surface(color = scheme.surfaceContainer, shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),

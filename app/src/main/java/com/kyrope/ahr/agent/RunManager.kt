@@ -5,8 +5,11 @@ import com.kyrope.ahr.AgentService
 import com.kyrope.ahr.PendingPrompt
 import com.kyrope.ahr.RuntimeNotifier
 import com.kyrope.ahr.RunResultNotification
+import com.kyrope.ahr.core.ActivitySegment
+import com.kyrope.ahr.core.ActivitySegmentKind
 import com.kyrope.ahr.core.ChatMessage
 import com.kyrope.ahr.core.ImageRef
+import com.kyrope.ahr.core.mergeActivitySegments
 import com.kyrope.ahr.core.Role
 import com.kyrope.ahr.core.ToolCallData
 import com.kyrope.ahr.data.CheckpointStore
@@ -90,6 +93,8 @@ class RunManager(
         val turnId: String? = null,
         val streamingText: String? = null,
         val streamingThinking: String? = null,
+        /** Ordered live reasoning/text pieces for the current model request. */
+        val streamingSegments: List<ActivitySegment> = emptyList(),
         /** Id of the message currently streaming; the commit writes the row under this same id. */
         val liveMessageId: String? = null,
         /** Id of the most recently committed assistant message, for the UI's live→committed handoff. */
@@ -124,6 +129,8 @@ class RunManager(
     private class DeltaBuffers {
         val text = StringBuilder()
         val thinking = StringBuilder()
+        /** Ordered chunks; text and thinking are not allowed to lose their boundary. */
+        val segments = mutableListOf<ActivitySegment>()
         var dirty = false
     }
 
@@ -383,6 +390,7 @@ class RunManager(
         val buf = buffer(sessionId) ?: return
         var textOut: String? = null
         var thinkingOut: String? = null
+        var segmentsOut: List<ActivitySegment> = emptyList()
         synchronized(buf) {
             if (!buf.dirty) return
             if (buf.text.isNotEmpty()) {
@@ -393,11 +401,15 @@ class RunManager(
                 thinkingOut = buf.thinking.toString()
                 buf.thinking.setLength(0)
             }
+            if (buf.segments.isNotEmpty()) {
+                segmentsOut = buf.segments.toList()
+                buf.segments.clear()
+            }
             buf.dirty = false
         }
         val text = textOut
         val thinking = thinkingOut
-        if (text == null && thinking == null) return
+        if (text == null && thinking == null && segmentsOut.isEmpty()) return
         stateOf(sessionId).update { st ->
             st.copy(
                 // An iteration that starts streaming gets a stable id up front;
@@ -405,6 +417,7 @@ class RunManager(
                 liveMessageId = st.liveMessageId ?: UUID.randomUUID().toString(),
                 streamingText = if (text != null) (st.streamingText ?: "") + text else st.streamingText,
                 streamingThinking = if (thinking != null) (st.streamingThinking ?: "") + thinking else st.streamingThinking,
+                streamingSegments = mergeActivitySegments(st.streamingSegments + segmentsOut),
             )
         }
     }
@@ -622,6 +635,7 @@ class RunManager(
             it.copy(
                 running = true, cancelled = false, error = null, turnId = turnId,
                 streamingText = "", streamingThinking = null,
+                streamingSegments = emptyList(),
                 thinkingTiming = ThinkingTiming(), reasoningTokens = null,
                 turnStartedAt = ThinkingTiming.now(),
                 codeDrafts = emptyMap(), packageProgress = emptyMap(),
@@ -799,6 +813,7 @@ class RunManager(
                         turnId = null,
                         streamingText = null,
                         streamingThinking = null,
+                        streamingSegments = emptyList(),
                         turnStartedAt = null,
                         // Keep lastCommittedId: the UI's hold needs it to know
                         // which committed row it is waiting on.
@@ -910,6 +925,7 @@ class RunManager(
                 val buf = buffer(sessionId) ?: return
                 synchronized(buf) {
                     buf.text.append(event.delta)
+                    buf.segments += ActivitySegment(ActivitySegmentKind.TEXT, event.delta)
                     buf.dirty = true
                 }
                 live.update {
@@ -926,6 +942,7 @@ class RunManager(
                 val buf = buffer(sessionId) ?: return
                 synchronized(buf) {
                     buf.thinking.append(event.delta)
+                    buf.segments += ActivitySegment(ActivitySegmentKind.REASONING, event.delta)
                     buf.dirty = true
                 }
                 live.update {
@@ -946,6 +963,7 @@ class RunManager(
                 live.update {
                     it.copy(
                         streamingText = null, streamingThinking = null,
+                        streamingSegments = emptyList(),
                         liveMessageId = null, lastCommittedId = id,
                         thinkingTiming = ThinkingTiming(), reasoningTokens = null,
                         codeDrafts = it.codeDrafts.filterValues { draft -> draft.stage != CodeDraftStage.GENERATING },

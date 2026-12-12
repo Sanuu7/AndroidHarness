@@ -190,20 +190,12 @@ private fun CodeFileName(path: String, modifier: Modifier, showFolder: Boolean) 
     }
 }
 
-/** Odometer count: each changed digit rolls up (or down) on its own; a change also gives the number a small kick. */
+/** Odometer count: each changed digit rolls up (or down) on its own. */
 @Composable
 private fun AnimatedLineCount(count: Int, sign: Char, color: Color) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val kick = remember { androidx.compose.animation.core.Animatable(1f) }
-    var seen by remember { mutableIntStateOf(count) }
-    LaunchedEffect(count) {
-        if (count == seen) return@LaunchedEffect
-        seen = count
-        kick.snapTo(1.18f)
-        kick.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 600f))
-    }
     val style = MaterialTheme.typography.labelMedium.copy(fontFamily = HarnessMono, color = color)
-    Row(Modifier.graphicsLayer { scaleX = kick.value; scaleY = kick.value }
+    Row(Modifier
         .semantics(mergeDescendants = true) { contentDescription = uiContext.getString(R.string.ui_lines, (count).toString(), (if (sign == '+') uiContext.getString(R.string.ui_added_suffix) else uiContext.getString(R.string.ui_removed_suffix)).toString()) }) {
         Text("$sign", style = style)
         val digits = count.toString()
@@ -264,7 +256,7 @@ private fun LiveCodeTail(file: LiveCodeFile) {
                 tail.forEachIndexed { offset, line ->
                     key(firstIndex + offset) {
                         val enter = remember { androidx.compose.animation.core.Animatable(if (file.lines.size > 1) 0f else 1f) }
-                        LaunchedEffect(Unit) { enter.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 500f)) }
+                        LaunchedEffect(Unit) { enter.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 500f)) }
                         // Older lines fade back so the eye stays on the one being written.
                         val age = tail.size - 1 - offset
                         Box(Modifier.graphicsLayer {

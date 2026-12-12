@@ -49,7 +49,7 @@ internal fun PluginMcpServersSection(container: AppContainer, onOpenPlugins: () 
     val resolved = snapshot
     val servers = resolved?.servers.orEmpty().filter { resolved?.serverSources?.get(it.name)?.plugin != null }
     if (servers.isEmpty() && error == null) return
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.secondaryContainer,
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer,
         tonalElevation = 2.dp) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.pm_mcp_from_plugins), style = MaterialTheme.typography.titleMedium)

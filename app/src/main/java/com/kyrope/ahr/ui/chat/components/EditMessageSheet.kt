@@ -74,7 +74,7 @@ internal fun EditMessageSheet(
     val images = draft.images
     val files = draft.trayFiles
 
-    ModalBottomSheet(
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null,
         onDismissRequest = onCancel,
         sheetState = sheetState,
         containerColor = scheme.surfaceContainerLow,

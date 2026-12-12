@@ -57,6 +57,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.kyrope.ahr.agent.minimalToolCommand
 import com.kyrope.ahr.agent.toolPresentation
 import com.kyrope.ahr.core.ChatMessage
 import com.kyrope.ahr.core.ImageRef
@@ -78,9 +79,8 @@ import java.io.File
 /**
  * One tool call = one tonal card.
  *
- * The leading badge carries the state: it spins as a cookie while the tool runs
- * and springs into a circle (done) or squared tile (failed) when it returns.
- * Tapping opens the input and output as terminal panels.
+ * The leading badge carries the state in one quiet rounded shape. Tapping opens
+ * the input and output as terminal panels.
  */
 @Composable
 internal fun ToolCallCard(
@@ -153,11 +153,13 @@ internal fun ToolCallCard(
 
     val receipts = result?.generation?.execution?.distinctBy { it.label }.orEmpty()
     val images = result?.images?.takeIf { call.name != "read_image" && it.isNotEmpty() }
+    val compactCommand = minimalToolCommand(call)
     InlineActivityRow(
         icon = toolIcon(call.name),
-        title = presentation.title,
-        detail = presentation.detail,
-        detailMono = call.name in shellTools || call.name in pathTools,
+        title = compactCommand ?: presentation.title,
+        detail = if (compactCommand != null) null else presentation.detail,
+        detailMono = compactCommand != null || call.name in shellTools || call.name in pathTools,
+        leadingText = if (compactCommand != null) ">_" else null,
         state = state,
         expanded = expanded,
         onToggle = { expanded = !expanded },

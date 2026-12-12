@@ -124,7 +124,7 @@ internal fun ProviderDebugDetailSheet(
         scope.launch { listState.animateScrollToItem(bodyIndex, (top - lead).coerceAtLeast(0)) }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().height((LocalConfiguration.current.screenHeightDp * .92f).dp)
             .navigationBarsPadding().imePadding().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -358,14 +358,14 @@ private fun FindBar(query: String, onQuery: (String) -> Unit, count: Int?, curre
                 }
             }
         },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth(),
     )
 }
 
 @Composable
 private fun NoteCard(text: String, color: Color, content: Color, detail: String? = null) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = color, contentColor = content) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = color, contentColor = content) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(text, style = MaterialTheme.typography.bodyMedium)
             detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = HarnessMono) }
@@ -414,7 +414,7 @@ private fun DetailCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val context = LocalContext.current
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = scheme.surfaceContainerLow) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainerLow) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, bottom = 14.dp)) {
             Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))

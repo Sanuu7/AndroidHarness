@@ -70,7 +70,7 @@ fun HarnessLogoMorph(
 
 /**
  * The monogram as a live activity glyph: whenever [shape] changes it springs from
- * whatever it currently shows into the new outline (overshooting a touch), then keeps
+ * whatever it currently shows into the new outline without bouncing, then keeps
  * a small idle motion of its own: the eye scans and blinks, the magnifier circles, the
  * pencil scribbles, the terminal cursor blinks, the sparkles twinkle, the lines type.
  * With [animate] off it snaps between shapes and holds still.
@@ -92,7 +92,7 @@ fun HarnessActivityLogo(
         to = shape
         if (!animate) { progress.snapTo(1f); return@LaunchedEffect }
         progress.snapTo(0f)
-        progress.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 380f))
+        progress.animateTo(1f, spring(dampingRatio = 1f, stiffness = 380f))
     }
     val slots = remember(from, to) { slotsBetween(from, to) }
     val paths = remember { List(3) { Path() } }

@@ -116,7 +116,7 @@ fun AddWorkspaceDialog(
 
     SettingsExpressiveTheme {
         val scheme = MaterialTheme.colorScheme
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
                 ExpressiveSheetHeader(uiContext.getString(R.string.wp_add_sheet_title), uiContext.getString(R.string.wp_add_sheet_sub),
                     uiContext.getString(R.string.settings_action_close), onDismiss)

@@ -64,7 +64,7 @@ internal fun ChatSettingsSheet(
     var inherit by rememberSaveable { mutableStateOf(useGlobalInstructions) }
     var enabled by rememberSaveable { mutableStateOf(personalization) }
     var frequency by rememberSaveable { mutableStateOf(imageFrequency) }
-    ModalBottomSheet(onDismissRequest = { if (!saving) onDismiss() }, sheetState = sheetState) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = { if (!saving) onDismiss() }, sheetState = sheetState) {
         Column(
             Modifier.fillMaxWidth().imePadding()
                 .padding(horizontal = 20.dp).padding(bottom = 28.dp),

@@ -707,7 +707,7 @@ internal fun CodeEditorScreen(
     }
 
     selection?.let { captured ->
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { selection = null },
+        androidx.compose.material3.ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = { selection = null },
             sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -921,7 +921,7 @@ private fun CodeBlock(code: String, language: String, copySource: (() -> String)
                     exit = androidx.compose.animation.fadeOut(tween(160)) + androidx.compose.animation.shrinkHorizontally(shrinkTowards = Alignment.End)) {
                     Text(uiContext.getString(R.string.rich_copied), style = MaterialTheme.typography.labelMedium, color = scheme.primary)
                 }
-                // Expressive icon button: the shape morphs on press and the copy glyph springs into a check.
+                // The copy glyph quietly changes into a check after the code is copied.
                 com.kyrope.ahr.ui.common.IconButton(
                     onClick = {
                         clipboard.setText(AnnotatedString(copySource?.invoke() ?: code))
@@ -933,7 +933,7 @@ private fun CodeBlock(code: String, language: String, copySource: (() -> String)
                     },
                 ) {
                     androidx.compose.animation.AnimatedContent(copied, transitionSpec = {
-                        (androidx.compose.animation.scaleIn(androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 600f), initialScale = 0.4f) +
+                        (androidx.compose.animation.scaleIn(androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 600f), initialScale = 0.4f) +
                             androidx.compose.animation.fadeIn(tween(120))) togetherWith
                             (androidx.compose.animation.scaleOut(tween(120), targetScale = 0.4f) + androidx.compose.animation.fadeOut(tween(100)))
                     }, label = "Code copy") { done ->

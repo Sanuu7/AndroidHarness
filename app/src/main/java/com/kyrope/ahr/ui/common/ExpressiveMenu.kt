@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import com.kyrope.ahr.ui.theme.HarnessCardCorner
 import com.kyrope.ahr.ui.theme.expressiveSpatialSpec
 import com.kyrope.ahr.ui.theme.harnessGlassOverlay
 import com.kyrope.ahr.ui.theme.LocalHarnessGlass
@@ -49,16 +50,16 @@ internal fun ExpressiveDropdownMenu(
     val maxWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() - 32.dp }
         .coerceAtLeast(48.dp).coerceAtMost(360.dp)
     val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = onDismissRequest,
             modifier = modifier.widthIn(min = 208.dp.coerceAtMost(maxWidth), max = maxWidth)
-                .then(if (glass) Modifier.harnessGlassOverlay(RoundedCornerShape(28.dp)) else Modifier),
+                .then(if (glass) Modifier.harnessGlassOverlay(RoundedCornerShape(HarnessCardCorner)) else Modifier),
             offset = offset,
             scrollState = scrollState,
             properties = properties,
-            shape = RoundedCornerShape(if (glass) 28.dp else 24.dp),
+            shape = RoundedCornerShape(HarnessCardCorner),
             containerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
             tonalElevation = 0.dp,
             shadowElevation = 6.dp,
@@ -82,7 +83,7 @@ internal fun ExpressiveDropdownMenuItem(
     DropdownMenuItem(
         text = text, onClick = onClick,
         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-            .expressivePressFeedback(interactions).clip(RoundedCornerShape(16.dp)).then(modifier),
+            .expressivePressFeedback(interactions).clip(RoundedCornerShape(8.dp)).then(modifier),
         leadingIcon = leadingIcon, trailingIcon = trailingIcon, enabled = enabled,
         contentPadding = contentPadding, interactionSource = interactions,
     )

@@ -2,12 +2,10 @@ package com.kyrope.ahr.ui.common
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +23,6 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -58,16 +55,15 @@ import kotlinx.coroutines.launch
 import com.kyrope.ahr.ui.theme.HarnessRoundedShape
 
 /*
- * Expressive list pieces for the workspace, project and file surfaces. They follow the
- * settings vocabulary (tonal segments a hair apart, corners that round off under the
- * finger) and add what those lists need on top: long press, a dense variant for file
- * listings, a sheet header and an empty state.
+ * Shared list pieces for the workspace, project and file surfaces. They follow the
+ * settings vocabulary (tonal segments a hair apart and one quiet outer radius) and
+ * add what those lists need on top: long press, a dense variant for file listings,
+ * a sheet header and an empty state.
  */
 
 /**
  * One row of a segmented list. Row [index] of [count] takes the big outer corners at
- * the ends of the group; pressing or selecting it springs every corner out to the
- * full radius.
+ * the ends of the group and keeps the inner joins tight.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -90,16 +86,9 @@ internal fun ExpressiveListRow(
 ) {
     val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val round = pressed || selected
-    val top by animateDpAsState(if (round || index == 0) SettingsOuterCorner else SettingsInnerCorner,
-        expressiveSpatialSpec(), label = "rowTop")
-    val bottom by animateDpAsState(if (round || index == count - 1) SettingsOuterCorner else SettingsInnerCorner,
-        expressiveSpatialSpec(), label = "rowBottom")
-    // A spring can undershoot, and a corner size below zero is rejected.
-    val t = top.coerceAtLeast(0.dp)
-    val b = bottom.coerceAtLeast(0.dp)
-    val shape = RoundedCornerShape(topStart = t, topEnd = t, bottomStart = b, bottomEnd = b)
+    val top = if (index == 0) SettingsOuterCorner else SettingsInnerCorner
+    val bottom = if (index == count - 1) SettingsOuterCorner else SettingsInnerCorner
+    val shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
     val fill by animateColorAsState(if (selected) scheme.secondaryContainer else color, expressiveEffectsSpec(), label = "rowFill")
     val onFill by animateColorAsState(if (selected) scheme.onSecondaryContainer else scheme.onSurface, expressiveEffectsSpec(), label = "rowContent")
     HarnessGlassSurface(modifier = modifier.fillMaxWidth(), shape = shape, color = fill, contentColor = onFill, border = settingsPanelBorder()) {
@@ -126,7 +115,7 @@ internal fun ExpressiveListRow(
     }
 }
 
-/** Tonal badge behind a leading icon. The shape squares off a little while its row is selected. */
+/** Tonal badge behind a leading icon. Selection changes its color, not its shape. */
 @Composable
 internal fun ExpressiveIconBadge(
     icon: ImageVector,
@@ -137,10 +126,9 @@ internal fun ExpressiveIconBadge(
     tint: Color = MaterialTheme.colorScheme.onSecondaryContainer,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val corner by animateDpAsState(if (selected) size * 0.3f else size * 0.5f, expressiveSpatialSpec(), label = "badgeCorner")
     val fill by animateColorAsState(if (selected) scheme.primary else container, expressiveEffectsSpec(), label = "badgeFill")
     val on by animateColorAsState(if (selected) scheme.onPrimary else tint, expressiveEffectsSpec(), label = "badgeTint")
-    Box(modifier.size(size).background(fill, RoundedCornerShape(corner.coerceAtLeast(0.dp))), contentAlignment = Alignment.Center) {
+    Box(modifier.size(size).background(fill, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
         Icon(icon, null, Modifier.size(size * 0.5f), tint = on)
     }
 }
@@ -188,20 +176,16 @@ internal fun ExpressiveRefreshButton(contentDescription: String, onClick: () -> 
     }
 }
 
-/** An empty list: a Material shape that springs in with a small turn, and one line of text. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** An empty list: one quiet tonal badge and a line of text. */
 @Composable
 internal fun ExpressiveEmptyState(icon: ImageVector, text: String, modifier: Modifier = Modifier, seed: Int = 0) {
-    val entrance = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { entrance.animateTo(1f, expressiveDefaultSpatialSpec()) }
     Column(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Box(Modifier.size(88.dp).graphicsLayer {
-            val p = entrance.value
-            scaleX = 0.6f + 0.4f * p; scaleY = 0.6f + 0.4f * p; rotationZ = -40f * (1f - p)
-        }.background(MaterialTheme.colorScheme.secondaryContainer, settingsHeroShape(seed)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, Modifier.size(36.dp).graphicsLayer { rotationZ = 40f * (1f - entrance.value) },
-                tint = MaterialTheme.colorScheme.onSecondaryContainer)
+        Box(
+            Modifier.size(88.dp).background(MaterialTheme.colorScheme.secondaryContainer, settingsHeroShape(seed)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
         }
         Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)

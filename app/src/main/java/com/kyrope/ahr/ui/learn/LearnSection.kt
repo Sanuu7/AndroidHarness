@@ -56,11 +56,11 @@ import com.kyrope.ahr.ui.theme.HarnessRoundedShape
 @Composable
 internal fun LearnEntryCard(onClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val colors = MaterialTheme.colorScheme
-    Surface(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
+    Surface(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
         color = colors.primaryContainer, contentColor = colors.onPrimaryContainer) {
         Column(Modifier.padding(if (compact) 16.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Surface(shape = RoundedCornerShape(16.dp, 24.dp, 16.dp, 24.dp), color = colors.primary, contentColor = colors.onPrimary) {
+                Surface(shape = RoundedCornerShape(12.dp), color = colors.primary, contentColor = colors.onPrimary) {
                     Icon(Icons.Outlined.AutoStories, null, Modifier.padding(12.dp).size(24.dp))
                 }
                 if (!compact) Text(stringResource(R.string.learn_entry_hint), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
@@ -96,7 +96,7 @@ internal fun LearnSection(
         prefs.edit().putStringSet(if (bookmark) "saved" else "completed", next).apply()
         if (bookmark) saved = next else completed = next
     }
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         val result = catalogResult
         when {
             result == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -149,7 +149,7 @@ private fun LearnLibrary(
             placeholder = { Text(searchLabel) }, leadingIcon = { Icon(Icons.Outlined.Search, null) },
             trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { onQueryChange("") }) {
                 Icon(Icons.Outlined.Close, stringResource(R.string.learn_clear_search))
-            } }, singleLine = true, shape = RoundedCornerShape(24.dp),
+            } }, singleLine = true, shape = RoundedCornerShape(16.dp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); keyboard?.hide() }))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -167,7 +167,7 @@ private fun LearnLibrary(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (showIntro) {
                 item(key = "welcome") {
-                    Surface(shape = RoundedCornerShape(32.dp, 32.dp, 56.dp, 32.dp), color = scheme.primaryContainer,
+                    Surface(shape = RoundedCornerShape(16.dp), color = scheme.primaryContainer,
                         contentColor = scheme.onPrimaryContainer) {
                         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             Icon(Icons.Outlined.AutoStories, null, Modifier.size(36.dp))
@@ -238,7 +238,7 @@ private fun categoryIcon(category: String): ImageVector = when (category) {
 @Composable
 private fun LessonCard(lesson: LearnLesson, complete: Boolean, saved: Boolean, onClick: () -> Unit, featured: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
-    Surface(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+    Surface(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
         color = if (featured) scheme.secondaryContainer else scheme.surfaceContainerLow,
         contentColor = if (featured) scheme.onSecondaryContainer else scheme.onSurface) {
         Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -283,7 +283,7 @@ private fun LearnReader(
             }
         }
         item(key = "title") {
-            Surface(shape = RoundedCornerShape(32.dp, 32.dp, 48.dp, 32.dp), color = scheme.primaryContainer, contentColor = scheme.onPrimaryContainer) {
+            Surface(shape = RoundedCornerShape(16.dp), color = scheme.primaryContainer, contentColor = scheme.onPrimaryContainer) {
                 Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(categoryIcon(lesson.category), null, Modifier.size(20.dp))
@@ -389,7 +389,7 @@ private fun ReaderPanel(icon: ImageVector, title: String, color: Color = Materia
         scheme.tertiaryContainer -> scheme.onTertiaryContainer
         else -> scheme.onSurface
     }
-    Surface(shape = RoundedCornerShape(24.dp), color = color, contentColor = foreground) {
+    Surface(shape = RoundedCornerShape(16.dp), color = color, contentColor = foreground) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(icon, null, Modifier.size(20.dp))

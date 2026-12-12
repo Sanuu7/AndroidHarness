@@ -128,7 +128,7 @@ internal fun BackupRestoreSheet(
         confirmValueChange = { it != SheetValue.Hidden || !workingNow },
     )
     HarnessGlassModalBottomSheet(onDismissRequest = { if (!workingNow) onDismiss() }, sheetState = sheetState) {
-        MaterialTheme(motionScheme = MotionScheme.expressive()) {
+        MaterialTheme(motionScheme = MotionScheme.standard()) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding(),
             ) {
@@ -213,7 +213,7 @@ private fun ExportFlow(container: AppContainer, onWorking: (Boolean) -> Unit, on
                         value = query, onValueChange = { query = it }, singleLine = true,
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                         placeholder = { Text(stringResource(R.string.backup_search_hint)) },
-                        shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 val visible = chats.filter { query.isBlank() || it.title.contains(query.trim(), ignoreCase = true) }
@@ -467,7 +467,7 @@ private fun RestoreFlow(
 }
 
 private fun androidx.compose.animation.AnimatedContentTransitionScope<Phase>.phaseTransition() =
-    (fadeIn(tween(220, delayMillis = 60)) + scaleIn(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.94f))
+    (fadeIn(tween(220, delayMillis = 60)) + scaleIn(spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.94f))
         .togetherWith(fadeOut(tween(120)) + scaleOut(tween(160), targetScale = 0.98f))
 
 @Composable
@@ -536,14 +536,14 @@ private fun ChatRow(
     LaunchedEffect(chat.id) {
         if (entrance.value < 1f) {
             delay(index * 35L)
-            entrance.animateTo(1f, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow))
+            entrance.animateTo(1f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow))
         }
     }
     val alpha by animateFloatAsState(if (dimmed) 0.5f else 1f, label = "row dim")
-    val press by animateFloatAsState(if (checked) 1f else 0.97f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium), label = "row check")
+    val press by animateFloatAsState(if (checked) 1f else 0.97f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMedium), label = "row check")
     Surface(
         onClick = onToggle,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         color = if (checked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier.fillMaxWidth().graphicsLayer {
             this.alpha = entrance.value.coerceIn(0f, 1f) * alpha
@@ -577,7 +577,7 @@ private fun StatPill(text: String, index: Int, icon: ImageVector? = null) {
     val still = animationsOff()
     val pop = remember { Animatable(if (still) 1f else 0f) }
     LaunchedEffect(Unit) {
-        if (pop.value < 1f) { delay(120L + index * 70L); pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium)) }
+        if (pop.value < 1f) { delay(120L + index * 70L); pop.animateTo(1f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMedium)) }
     }
     Surface(
         shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -609,7 +609,7 @@ private fun CenteredLoading(label: String) {
 @Composable
 private fun WorkingPanel(progress: BackupProgress, label: String, note: String, onCancel: () -> Unit) {
     val fraction = if (progress.total <= 0) 0f else progress.done.toFloat() / progress.total
-    val ring by animateFloatAsState(fraction, spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessLow), label = "backup ring")
+    val ring by animateFloatAsState(fraction, spring(dampingRatio = 1f, stiffness = Spring.StiffnessLow), label = "backup ring")
     Column(Modifier.fillMaxWidth().padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.size(156.dp), contentAlignment = Alignment.Center) {
@@ -634,7 +634,7 @@ private fun WorkingPanel(progress: BackupProgress, label: String, note: String, 
     }
 }
 
-/** A check badge springs in with a little overshoot and a confirm tap, then the stats pop in. */
+/** A calm check badge confirms success before the stats appear. */
 @Composable
 private fun SuccessPanel(
     title: String,
@@ -645,10 +645,10 @@ private fun SuccessPanel(
 ) {
     val haptics = LocalHapticFeedback.current
     val still = animationsOff()
-    val badge = remember { Animatable(if (still) 1f else 0f) }
+    val badge = remember { Animatable(if (still) 1f else .92f) }
     LaunchedEffect(Unit) {
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-        if (badge.value < 1f) badge.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessMediumLow))
+        if (badge.value < 1f) badge.animateTo(1f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow))
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -656,7 +656,6 @@ private fun SuccessPanel(
             shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(96.dp).graphicsLayer {
                 scaleX = badge.value; scaleY = badge.value
-                rotationZ = (1f - badge.value) * -60f
             },
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -680,21 +679,18 @@ private fun SuccessPanel(
     }
 }
 
-/** A short head shake and a reject tap say "this did not work" before the words do. */
+/** A quiet error badge and reject tap say "this did not work" before the words do. */
 @Composable
 private fun FailurePanel(title: String, message: String, onRetry: (() -> Unit)?, onClose: () -> Unit) {
     val haptics = LocalHapticFeedback.current
-    val still = animationsOff()
-    val shake = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         haptics.performHapticFeedback(HapticFeedbackType.Reject)
-        if (!still) for (offset in listOf(-14f, 12f, -8f, 5f, 0f)) shake.animateTo(offset, tween(55))
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Surface(
             shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.errorContainer,
-            modifier = Modifier.size(88.dp).graphicsLayer { translationX = shake.value.dp.toPx() },
+            modifier = Modifier.size(88.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(46.dp))

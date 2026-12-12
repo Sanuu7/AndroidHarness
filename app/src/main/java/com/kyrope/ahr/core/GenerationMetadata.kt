@@ -59,6 +59,11 @@ data class GenerationMetadata(
     val settings: SettingsReceipt? = null,
     val chatHistory: ChatHistoryReceipt? = null,
     val storageAccess: StorageAccessReceipt? = null,
+    /**
+     * Ordered reasoning and visible-text pieces from this model response. Older
+     * messages have none and continue to use the flat thinking/text fields.
+     */
+    val activitySegments: List<ActivitySegment> = emptyList(),
 ) {
     companion object {
         private val json = Json { ignoreUnknownKeys = true }

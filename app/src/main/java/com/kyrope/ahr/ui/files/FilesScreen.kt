@@ -411,7 +411,7 @@ fun FilesScreen(
         },
         bottomBar = {
             if (selecting) {
-                Surface(color = scheme.surfaceContainerHigh, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
+                Surface(color = scheme.surfaceContainerHigh, shape = RoundedCornerShape(16.dp)) {
                     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp)) {
                         if (batchBusy) AppLinearProgressIndicator(Modifier.fillMaxWidth())
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -451,11 +451,11 @@ fun FilesScreen(
                 Surface(
                     color = scheme.secondaryContainer,
                     contentColor = scheme.onSecondaryContainer,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 6.dp)
-                        .clip(RoundedCornerShape(24.dp)),
+                        .clip(RoundedCornerShape(16.dp)),
                     onClick = onOpenChanges!!,
                 ) {
                     Row(
@@ -584,7 +584,7 @@ fun FilesScreen(
 
     // ---- long-press sheet: fully expanded, divider-separated tap targets ----
     menuNode?.let { node ->
-        @OptIn(ExperimentalMaterial3Api::class) ModalBottomSheet(onDismissRequest = { menuNode = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        @OptIn(ExperimentalMaterial3Api::class) ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = { menuNode = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Text(
                 node.name,
                 style = MaterialTheme.typography.titleMediumEmphasized,

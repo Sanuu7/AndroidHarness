@@ -34,7 +34,7 @@ import com.kyrope.ahr.ui.theme.HarnessGlassMode
 import androidx.compose.ui.graphics.Color
 import com.kyrope.ahr.ui.theme.HarnessRoundedShape
 
-/** Native press morphing inside the caller's existing bounds and touch target. */
+/** Native press feedback inside the caller's existing bounds and touch target. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ExpressiveIconButton(
@@ -50,10 +50,10 @@ internal fun ExpressiveIconButton(
 ) {
     val mode = LocalHarnessGlass.current.mode
     val glass = glassDecoration && mode != HarnessGlassMode.OFF && (colors.containerColor.alpha > 0f || mode == HarnessGlassMode.LIQUID)
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         IconButton(
             onClick = onClick,
-            shapes = IconButtonDefaults.shapes(shape = shape, pressedShape = RoundedCornerShape(12.dp)),
+            shapes = IconButtonDefaults.shapes(shape = shape, pressedShape = shape),
             modifier = modifier,
             enabled = enabled,
             colors = if (glass) colors.copy(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent) else colors,

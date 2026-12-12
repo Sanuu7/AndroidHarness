@@ -57,7 +57,7 @@ internal fun ChatAnswerVersions(sessionId: String, messages: List<ChatMessage>, 
                 catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                 catch (_: Exception) { emptyList() }
         }
-        ModalBottomSheet(onDismissRequest = { previewPosition = null }) {
+        ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = { previewPosition = null }) {
             Column(Modifier.fillMaxWidth().heightIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.chat_saved_answers), style = MaterialTheme.typography.titleLarge)

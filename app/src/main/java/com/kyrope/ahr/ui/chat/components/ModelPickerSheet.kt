@@ -4,8 +4,6 @@ import com.kyrope.ahr.ui.theme.*
 import com.kyrope.ahr.ui.theme.HarnessGlassSurface as Surface
 import com.kyrope.ahr.ui.theme.HarnessGlassAlertDialog as AlertDialog
 import com.kyrope.ahr.ui.theme.HarnessGlassModalBottomSheet as ModalBottomSheet
-import androidx.compose.ui.graphics.Color
-
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -206,12 +204,10 @@ fun ModelPickerSheet(
                 }) { Icon(Icons.Filled.Close, uiContext.getString(R.string.settings_search_clear), Modifier.size(18.dp)) } },
                 shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }
-    val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
-    val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = if (glass) sheetShape else BottomSheetDefaults.ExpandedShape,
-        dragHandle = if (compactHeight) null else ({ BottomSheetDefaults.DragHandle() }),
-        containerColor = if (glass) Color.Transparent else scheme.surface, contentColor = scheme.onSurface) {
+        shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape,
+        dragHandle = null,
+        containerColor = scheme.surface, contentColor = scheme.onSurface) {
         Column(Modifier.fillMaxWidth().height((LocalConfiguration.current.screenHeightDp * if (compactHeight) .96f else .86f).dp)
             .navigationBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {

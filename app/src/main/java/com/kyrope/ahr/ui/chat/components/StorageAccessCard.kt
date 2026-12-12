@@ -43,7 +43,7 @@ internal fun StorageAccessCard(receipt: StorageAccessReceipt, modifier: Modifier
     val access = rememberStorageAccess()
     Surface(
         modifier = modifier.fillMaxWidth().animateContentSize(),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(16.dp),
         color = if (access.granted) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         AnimatedContent(access.granted, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "storage-card") { granted ->

@@ -44,6 +44,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kyrope.ahr.R
@@ -76,7 +77,7 @@ internal fun WebSearchRow(
     }
     ThoughtRow({ Icon(Icons.Outlined.Search, null, Modifier.size(18.dp), tint = color) }, modifier, spacing) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = style, color = color)
+            Text(label, style = style.copy(fontWeight = FontWeight.Bold), color = color)
             if (found.isNotEmpty()) {
                 Spacer(Modifier.width(7.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy((-4).dp)) {

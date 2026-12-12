@@ -53,7 +53,7 @@ internal fun ProviderControlsSheet(container: AppContainer, connection: Provider
         password = if (proxy.type == ProviderProxyType.HTTP) proxy.password else "")
     val invalid = (if (canEditKeys) pool.error() else null) ?: draftProxy.error()
     val close = { if (!saving) onDismiss() }
-    ModalBottomSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         properties = ModalBottomSheetProperties(securePolicy = SecureFlagPolicy.SecureOn)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(.92f)) {
             Text(stringResource(if (connection == null) R.string.provider_global_proxy else R.string.provider_controls_title),

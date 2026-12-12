@@ -301,7 +301,7 @@ fun TerminalScreen(
                 )
 
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = scheme.surfaceContainerLow,
                     border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
                     modifier = Modifier

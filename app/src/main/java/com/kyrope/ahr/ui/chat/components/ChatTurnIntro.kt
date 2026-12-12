@@ -70,7 +70,7 @@ internal fun ChatTurnIntro(started: Boolean, onFinished: () -> Unit, modifier: M
     val finished by rememberUpdatedState(onFinished)
     val modelStarted by rememberUpdatedState(started)
     LaunchedEffect(Unit) {
-        launch { pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 380f)) }
+        launch { pop.animateTo(1f, spring(dampingRatio = 1f, stiffness = 380f)) }
         delay(120)
         reveal.animateTo(1f, tween(420, easing = Emphasized))
         delay(650)

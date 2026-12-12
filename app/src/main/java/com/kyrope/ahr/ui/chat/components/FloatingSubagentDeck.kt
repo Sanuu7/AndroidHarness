@@ -301,7 +301,7 @@ internal fun FloatingSubagentDeck(
                 scaleOut(tween(160, easing = FastOutLinearInEasing), targetScale = .92f, transformOrigin = origin)) {
             Column(horizontalAlignment = AbsoluteAlignment.Right) {
                 if (!panelAbove) Spacer(Modifier.height(12.dp))
-                val panelShape = RoundedCornerShape(22.dp)
+                val panelShape = RoundedCornerShape(16.dp)
                 Surface(Modifier.width(width).heightIn(max = maxPanelHeight).shimmerOutline(panelShape, outline, scheme.primary,
                     arcs = 2, intensity = { shimmer.value }, phase = { (phase.value + .5f) % 1f }),
                     shape = panelShape, color = scheme.surfaceContainerHigh, shadowElevation = 9.dp) {
@@ -364,14 +364,11 @@ internal fun FloatingSubagentDeck(
         val interaction = remember { MutableInteractionSource() }
         val pressed by interaction.collectIsPressedAsState()
         var lifted by remember { mutableStateOf(false) }
-        // Squish on press, rise while dragged, and square off a little while the panel is open.
-        val scale = animateFloatAsState(when { lifted -> 1.08f; pressed -> .93f; else -> 1f }, expressiveSpatialSpec(), label = "Subagent bubble scale")
-        // The curve settles without overshoot; a bouncy corner reads as the bubble wobbling on close.
-        val corner by animateDpAsState(if (expanded) 16.dp else 24.dp,
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow), label = "Subagent bubble corner")
-        val elevation by animateDpAsState(if (lifted) 10.dp else 3.dp, expressiveEffectsSpec(), label = "Subagent bubble elevation")
+        // Press and drag feedback stays restrained, with no springy deformation.
+        val scale = animateFloatAsState(when { lifted -> 1.04f; pressed -> .98f; else -> 1f }, expressiveSpatialSpec(), label = "Subagent bubble scale")
+        val elevation by animateDpAsState(if (lifted) 8.dp else 3.dp, expressiveEffectsSpec(), label = "Subagent bubble elevation")
         val edge by animateColorAsState(if (expanded) scheme.primary.copy(alpha = .8f) else outline, expressiveEffectsSpec(), label = "Subagent bubble edge")
-        val bubbleShape = RoundedCornerShape(corner)
+        val bubbleShape = RoundedCornerShape(16.dp)
         Box(Modifier.size(with(density) { controlSize.width.toDp() }, with(density) { controlSize.height.toDp() })
             .pointerInput(Unit) { detectDragGestures(onDragStart = { lifted = true; dragStart() }, onDragEnd = { lifted = false; dragEnd() },
                 onDragCancel = { lifted = false; dragEnd() }, onDrag = { change, delta -> change.consume(); dragMove(delta) }) }
@@ -458,7 +455,7 @@ private fun SubagentBubbleRow(run: SubagentRun, index: Int, onClick: () -> Unit)
     }
 }
 
-/** A slowly turning cookie while the agent works, a calm circle otherwise. */
+/** A quiet pulsing status chip while the agent works. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SubagentChip(running: Boolean) {
@@ -466,10 +463,10 @@ private fun SubagentChip(running: Boolean) {
     Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
         Crossfade(running, animationSpec = expressiveEffectsSpec(), label = "Subagent chip") { active ->
             if (active) {
-                val spin = rememberInfiniteTransition(label = "Subagent chip spin")
-                    .animateFloat(0f, 360f, infiniteRepeatable(tween(7000, easing = LinearEasing)), label = "Subagent chip angle")
-                Box(Modifier.size(32.dp).graphicsLayer { rotationZ = spin.value }
-                    .background(scheme.primaryContainer, MaterialShapes.Cookie6Sided.toShape()))
+                val pulse = rememberInfiniteTransition(label = "Subagent chip pulse")
+                    .animateFloat(0.62f, 1f, infiniteRepeatable(tween(1_200, easing = LinearEasing), RepeatMode.Reverse), label = "Subagent chip alpha")
+                Box(Modifier.size(32.dp).graphicsLayer { alpha = pulse.value }
+                    .background(scheme.primaryContainer, RoundedCornerShape(10.dp)))
             } else {
                 Box(Modifier.size(32.dp).background(scheme.secondaryContainer, HarnessRoundedShape))
             }

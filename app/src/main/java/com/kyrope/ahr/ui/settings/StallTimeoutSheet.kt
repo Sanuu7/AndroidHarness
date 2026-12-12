@@ -70,7 +70,7 @@ internal fun StallTimeoutSheet(
         customSeconds in StreamRetrier.MIN_STALL_TIMEOUT_SECONDS..StreamRetrier.MAX_STALL_TIMEOUT_SECONDS
     val pick = if (custom) customSeconds?.takeIf { customValid } else selected
 
-    ModalBottomSheet(
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null,
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {

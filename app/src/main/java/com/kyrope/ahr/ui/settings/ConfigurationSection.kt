@@ -103,7 +103,7 @@ internal fun ConfigurationSection(container: AppContainer, workspaceOverride: Wo
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
-                Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Icon(Icons.Rounded.DataObject, null, Modifier.size(32.dp))
                         Text(stringResource(if (global) R.string.config_global_title else R.string.config_project_title), style = MaterialTheme.typography.headlineSmall)
@@ -139,7 +139,7 @@ internal fun ConfigurationSection(container: AppContainer, workspaceOverride: Wo
             }
             if (loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             error?.let { message -> item {
-                Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.errorContainer) {
+                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.errorContainer) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.config_needs_attention), style = MaterialTheme.typography.titleMedium)
                         Text(message, style = MaterialTheme.typography.bodyMedium)

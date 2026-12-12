@@ -116,10 +116,9 @@ private fun cacheMoney(cost: Double): String = when {
 }
 
 /**
- * Turn footer in Material 3 Expressive style: a speed pill and a tonal cache pill whose
- * ring fills to the hit rate while the percentage rolls up to it. Tapping springs the
- * pill open into a panel with the cost, a wavy meter and one bar per request, which
- * cascade in one after another.
+ * Monochrome turn footer: a speed pill and a tonal cache pill whose ring fills
+ * to the hit rate while the percentage rolls up to it. Tapping opens a panel with
+ * the cost, a usage meter and one bar per request, which cascade in one after another.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -143,7 +142,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
     val rate = (indicator.rate ?: 0.0).toFloat() / 100f
     // Fills from empty the first time it shows, then glides to each new request's rate.
     val ring = remember { Animatable(0f) }
-    LaunchedEffect(rate) { ring.animateTo(rate, spring(dampingRatio = 0.7f, stiffness = 120f)) }
+    LaunchedEffect(rate) { ring.animateTo(rate, spring(dampingRatio = 1f, stiffness = 120f)) }
     val container by animateColorAsState(when {
         expanded -> scheme.secondaryContainer
         missed -> scheme.errorContainer.copy(alpha = 0.6f)
@@ -154,11 +153,8 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
         missed -> scheme.onErrorContainer
         else -> scheme.onSurfaceVariant
     }
-    val chevron by animateFloatAsState(if (expanded) 180f else 0f, spring(dampingRatio = 0.55f, stiffness = 500f), label = "Cache chevron")
+    val chevron by animateFloatAsState(if (expanded) 180f else 0f, spring(dampingRatio = 1f, stiffness = 500f), label = "Cache chevron")
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val squish by animateFloatAsState(if (pressed) 0.94f else 1f, spring(dampingRatio = 0.5f, stiffness = 700f), label = "Cache pill press")
-    val corner by animateDpAsState(if (pressed) 10.dp else 50.dp, spring(dampingRatio = 0.6f, stiffness = 600f), label = "Cache pill corner")
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(vertical = 2.dp),
@@ -178,8 +174,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
             Spacer(Modifier.weight(1f))
             Row(
                 Modifier
-                    .graphicsLayer { scaleX = squish; scaleY = squish }
-                    .clip(RoundedCornerShape(corner))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(container)
                     .clickable(interactionSource = interaction, indication = ripple(), enabled = rows.isNotEmpty()) { expanded = !expanded }
                     .padding(start = 6.dp, end = if (rows.isNotEmpty()) 6.dp else 10.dp, top = 4.dp, bottom = 4.dp),
@@ -219,15 +214,10 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
         }
         androidx.compose.animation.AnimatedVisibility(expanded,
             enter = androidx.compose.animation.fadeIn(tween(180)) +
-                androidx.compose.animation.expandVertically(spring(dampingRatio = 0.7f, stiffness = 380f), expandFrom = Alignment.Top) +
-                androidx.compose.animation.scaleIn(spring(dampingRatio = 0.6f, stiffness = 420f), initialScale = 0.92f,
-                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
-            // Closing is quick and decisive; only opening gets the springy overshoot.
+                androidx.compose.animation.expandVertically(spring(dampingRatio = 1f, stiffness = 380f), expandFrom = Alignment.Top),
             exit = androidx.compose.animation.fadeOut(tween(90)) +
-                androidx.compose.animation.shrinkVertically(tween(170, easing = androidx.compose.animation.core.FastOutLinearInEasing), shrinkTowards = Alignment.Top) +
-                androidx.compose.animation.scaleOut(tween(120), targetScale = 0.96f,
-                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f))) {
-            Surface(color = scheme.surfaceContainerLow, shape = RoundedCornerShape(24.dp),
+                androidx.compose.animation.shrinkVertically(tween(170, easing = androidx.compose.animation.core.FastOutLinearInEasing), shrinkTowards = Alignment.Top)) {
+            Surface(color = scheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 Column(Modifier.fillMaxWidth().heightIn(max = 320.dp).verticalScroll(rememberScrollState()).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -240,7 +230,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
                     }
                     val meter = remember { Animatable(0f) }
                     val target = ((summary.rate ?: 0.0) / 100.0).toFloat()
-                    LaunchedEffect(target) { meter.animateTo(target, spring(dampingRatio = 0.75f, stiffness = 90f)) }
+                    LaunchedEffect(target) { meter.animateTo(target, spring(dampingRatio = 1f, stiffness = 90f)) }
                     com.kyrope.ahr.ui.common.AppLinearProgressIndicator(progress = { meter.value }, modifier = Modifier.fillMaxWidth(),
                         color = if (summary.cached > 0) successColor else scheme.error, trackColor = scheme.surfaceContainerHighest)
                     if (running) Text(uiContext.getString(R.string.ui_last_completed_request, (indicator.label).toString()),
@@ -271,7 +261,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
 private fun CacheRing(progress: () -> Float, color: androidx.compose.ui.graphics.Color, track: androidx.compose.ui.graphics.Color,
     hit: Boolean, modifier: Modifier) {
     val pop = remember(hit) { Animatable(0f) }
-    LaunchedEffect(hit) { kotlinx.coroutines.delay(250); pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 500f)) }
+    LaunchedEffect(hit) { kotlinx.coroutines.delay(250); pop.animateTo(1f, spring(dampingRatio = 1f, stiffness = 500f)) }
     Box(modifier, contentAlignment = Alignment.Center) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val stroke = 2.5.dp.toPx()
@@ -298,11 +288,11 @@ private fun CacheRequestRow(index: Int, row: UsageEventEntity, success: androidx
     val fill = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(40L * index.coerceAtMost(12))
-        arrive.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 420f))
+        arrive.animateTo(1f, spring(dampingRatio = 1f, stiffness = 420f))
     }
     LaunchedEffect(share) {
         kotlinx.coroutines.delay(40L * index.coerceAtMost(12) + 80)
-        fill.animateTo(share, spring(dampingRatio = 0.8f, stiffness = 160f))
+        fill.animateTo(share, spring(dampingRatio = 1f, stiffness = 160f))
     }
     Column(Modifier.fillMaxWidth().graphicsLayer {
         alpha = arrive.value

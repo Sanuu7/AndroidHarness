@@ -76,7 +76,7 @@ fun SidebarBrandLogo(opened: Boolean, size: Dp, modifier: Modifier = Modifier, d
         }
         .graphicsLayer {
             val t = phase(clock.value, 0f, 0.5f)
-            val e = backOut(t)
+            val e = easeOut(t)
             scaleX = 0.25f + 0.75f * e
             scaleY = scaleX
             rotationZ = -140f * (1f - e)
@@ -137,7 +137,7 @@ fun SidebarBrandName(text: String, opened: Boolean, style: TextStyle, modifier: 
                 val start = 0.18f + 0.42f * i / n
                 val local = phase(t, start, start + 0.32f)
                 if (local <= 0f) continue
-                val e = backOut(local)
+                val e = easeOut(local)
                 val color = lerp(accent, ink, phase(t, start + 0.2f, start + 0.55f))
                 clipRect(box.left - 1f, -rise, box.right + 1f, this.size.height + rise) {
                     translate(0f, rise * (1f - e)) {
@@ -183,10 +183,3 @@ private fun rememberBrandClock(opened: Boolean, replay: Int): Animatable<Float, 
 private fun phase(t: Float, start: Float, end: Float) = ((t - start) / (end - start)).coerceIn(0f, 1f)
 private fun easeOut(t: Float) = 1f - (1f - t) * (1f - t) * (1f - t)
 private fun easeInOut(t: Float) = (0.5f - 0.5f * kotlin.math.cos(PI.toFloat() * t))
-
-/** Overshoots past 1 and settles back, the "pop" in the entrance. */
-private fun backOut(t: Float): Float {
-    val c = 1.9f
-    val u = t - 1f
-    return 1f + (c + 1f) * u * u * u + c * u * u
-}

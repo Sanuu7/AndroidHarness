@@ -50,7 +50,7 @@ internal fun VoiceRecorderCapsule(
     )
     Crossfade(
         targetState = state == GroqRecordState.TRANSCRIBING,
-        modifier = modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(surface),
+        modifier = modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(16.dp)).background(surface),
         animationSpec = expressiveEffectsSpec(), label = "voice capsule content",
     ) { processing ->
         Row(

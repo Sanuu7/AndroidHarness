@@ -1,4 +1,5 @@
 package com.kyrope.ahr.ui.chat.components
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -6,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material3.toShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +48,7 @@ internal fun ClaimCheckMarker(reason: String, sources: List<String>, onOpen: (St
         onDismissRequest = { open = false },
         properties = com.kyrope.ahr.ui.common.hostedDialog(),
         icon = {
-            val cookie = androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()
+            val cookie = RoundedCornerShape(12.dp)
             Box(Modifier.size(48.dp).clip(cookie).background(MaterialTheme.colorScheme.tertiaryContainer), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.ErrorOutline, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer)
             }

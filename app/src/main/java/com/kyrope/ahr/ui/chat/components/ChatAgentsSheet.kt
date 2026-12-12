@@ -89,7 +89,7 @@ internal fun agentIconLabel(key: String): String = stringResource(when (key) {
 
 @Composable
 internal fun AgentAvatar(key: String, modifier: Modifier = Modifier) {
-    Surface(modifier.size(48.dp), shape = RoundedCornerShape(18.dp),
+    Surface(modifier.size(48.dp), shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
         Box(contentAlignment = Alignment.Center) {
             Crossfade(targetState = key, animationSpec = expressiveEffectsSpec(), label = "agent avatar") { iconKey ->
@@ -117,7 +117,7 @@ internal fun ChatAgentsSheet(
     var pendingDelete by remember { mutableStateOf<ChatAgentProfile?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().heightIn(max = 760.dp).fillMaxHeight(.92f)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -132,7 +132,7 @@ internal fun ChatAgentsSheet(
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 24.dp)) }
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (onRegularChat != null) item(key = "regular") {
-                    Surface(onClick = onRegularChat, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Surface(onClick = onRegularChat, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Icon(Icons.AutoMirrored.Outlined.Chat, null, Modifier.size(28.dp))
                             Column(Modifier.weight(1f)) {
@@ -158,7 +158,7 @@ internal fun ChatAgentsSheet(
                 }
                 items(settings.chatAgents.sortedByDescending { it.updatedAt }, key = { it.id }) { agent ->
                     var menu by remember { mutableStateOf(false) }
-                    Surface(shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainer,
+                    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer,
                         modifier = Modifier.fillMaxWidth().animateItem()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -331,7 +331,7 @@ internal fun ChatAgentEditor(container: AppContainer, initial: ChatAgentProfile,
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
                     Column(Modifier.widthIn(max = 840.dp).fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Surface(shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.primaryContainer,
+                        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.fillMaxWidth().animateContentSize(expressiveSpatialSpec())) {
                             Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                 AgentAvatar(profile.avatar)
@@ -525,7 +525,7 @@ internal fun ChatAgentEditor(container: AppContainer, initial: ChatAgentProfile,
 @Composable
 private fun AgentEditorGroup(title: String, icon: ImageVector, initiallyOpen: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(initiallyOpen) }
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth().animateContentSize(expressiveSpatialSpec())) {
         Column {
             Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }.heightIn(min = 64.dp).padding(16.dp), verticalAlignment = Alignment.CenterVertically,

@@ -48,4 +48,20 @@ class ToolPresentationTest {
     fun `unknown tools get a readable fallback title`() {
         assertEquals("Custom action", toolPresentation(call("custom_action")).title)
     }
+
+    @Test
+    fun `compact shell rows keep only the literal command`() {
+        assertEquals(
+            "./gradlew :app:assembleDebug",
+            minimalToolCommand(call("shell", "{\"command\":\"./gradlew :app:assembleDebug\"}")),
+        )
+    }
+
+    @Test
+    fun `compact path rows keep the literal path`() {
+        assertEquals(
+            "app/src/main/AndroidManifest.xml",
+            minimalToolCommand(call("read_file", "{\"path\":\"app/src/main/AndroidManifest.xml\"}")),
+        )
+    }
 }

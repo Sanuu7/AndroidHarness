@@ -28,12 +28,6 @@ private fun control(
 ) = SettingsSearchEntry(title, description, page, keywords, anchor = title, minSdk = minSdk, needsVibrator = needsVibrator, within = within)
 
 internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
-    if (com.kyrope.ahr.data.FeatureAvailability.HARNESS_GLASS) SettingsSearchEntry(R.string.glass_title, R.string.glass_description, SettingsPage.APPEARANCE,
-        "aharness harness glass frosted liquid blur refraction experimental appearance transparent translucent", anchor = R.string.glass_title,
-        minSdk = android.os.Build.VERSION_CODES.S) else null,
-    if (com.kyrope.ahr.data.FeatureAvailability.HARNESS_GLASS) SettingsSearchEntry(R.string.glass_liquid, R.string.glass_liquid_hint, SettingsPage.APPEARANCE,
-        "liquid glass refraction lens blur aharness harness experimental android 13", anchor = R.string.glass_title,
-        minSdk = android.os.Build.VERSION_CODES.TIRAMISU) else null,
     SettingsSearchEntry(R.string.motion_blur_title, R.string.motion_blur_description, SettingsPage.APPEARANCE,
         "motion blur scroll scrolling smear camera pan movement speed appearance", anchor = R.string.motion_blur_title,
         minSdk = android.os.Build.VERSION_CODES.S),
@@ -348,31 +342,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         anchor = R.string.settings_anchor_layout,
     ),
     SettingsSearchEntry(
-        R.string.theme_color_palette,
-        R.string.theme_color_hint,
-        SettingsPage.APPEARANCE,
-        "theme material you colors palette blue ocean indigo lavender orchid rose coral amber lime forest teal slate",
-        anchor = R.string.theme_color_palette,
-    ),
-    SettingsSearchEntry(
-        R.string.theme_custom_title, R.string.theme_custom_hint, SettingsPage.APPEARANCE,
-        "custom color picker palette hex hue saturation brightness create edit accent highlight",
-        anchor = R.string.theme_custom_title,
-    ),
-    SettingsSearchEntry(
-        R.string.theme_canvas_title, R.string.theme_canvas_description, SettingsPage.APPEARANCE,
-        "harness canvas background wallpaper photo image dimming dim chat code adapt colors",
-        anchor = R.string.theme_canvas_title,
-    ),
-    SettingsSearchEntry(
-        R.string.settings_search_dynamic_color_title,
-        R.string.settings_search_dynamic_color_desc,
-        SettingsPage.APPEARANCE,
-        "material you wallpaper colors",
-        anchor = R.string.settings_anchor_dynamic_color,
-        minSdk = android.os.Build.VERSION_CODES.S,
-    ),
-    SettingsSearchEntry(
         R.string.settings_search_app_lock_title,
         R.string.settings_search_app_lock_desc,
         SettingsPage.PRIVACY,
@@ -537,12 +506,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
     control(SettingsPage.MEMORY, R.string.memory_chat_enabled, R.string.memory_chat_enabled_desc, "chat memory remember"),
     control(SettingsPage.MEMORY, R.string.memory_entry_unlimited, R.string.memory_entry_unlimited_desc, "memory entries unlimited character length size cap limit 600"),
     control(SettingsPage.MEMORY, R.string.memory_entry_max_chars, R.string.memory_entry_max_chars_desc, "memory entries custom characters length size limit maximum 600"),
-    control(SettingsPage.APPEARANCE, R.string.theme_wallpaper_colors, R.string.theme_wallpaper_hint,
-        "wallpaper material you dynamic colors", minSdk = android.os.Build.VERSION_CODES.S),
-    control(SettingsPage.APPEARANCE, R.string.theme_canvas_enabled, R.string.theme_canvas_description,
-        "harness canvas background wallpaper photo image show"),
-    control(SettingsPage.APPEARANCE, R.string.theme_canvas_colors, R.string.theme_canvas_description,
-        "harness canvas match colors adapt palette"),
     control(SettingsPage.RUMBLE, R.string.rumble_advanced_title, R.string.rumble_advanced_desc,
         "rumble advanced haptic strength engine events fine tuning", needsVibrator = true),
     control(SettingsPage.RUMBLE, R.string.rumble_strength, null,

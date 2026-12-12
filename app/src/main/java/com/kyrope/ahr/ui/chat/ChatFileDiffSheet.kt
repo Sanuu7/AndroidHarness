@@ -32,7 +32,7 @@ internal fun ChatFileDiffSheet(
             Result.failure(error)
         }
     }
-    ModalBottomSheet(
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null,
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {

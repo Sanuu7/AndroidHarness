@@ -45,7 +45,7 @@ internal fun ChatMemoryReceipt(messages: List<ChatMessage>, container: AppContai
     val ids = remember(messages, supplied) { ChatActivityPresentation.savedMemoryIds(messages) + supplied.map { it.id } }
     val currentIds = ids.map { id -> memories.firstOrNull { it.id == id }?.consolidatedInto ?: id }.toSet()
     val saved = memories.filter { it.id in currentIds }
-    if (editing == null && deleting == null) ModalBottomSheet(
+    if (editing == null && deleting == null) ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null,
         onDismissRequest = { if (!saving) open = false },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {

@@ -162,7 +162,7 @@ fun ProvidersScreen(
                     item {
                         Surface(
                             color = scheme.surfaceContainerLow,
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(16.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 4.dp),

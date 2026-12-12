@@ -142,7 +142,7 @@ fun PackageManagerSheet(
         }
     }
 
-    ModalBottomSheet(
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null,
         onDismissRequest = onDismiss,
         sheetState = sheetState,
     ) {

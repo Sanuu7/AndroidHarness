@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.lerp
@@ -294,7 +293,7 @@ private fun MemoryMap(
     val labelStyle = MaterialTheme.typography.labelMedium
     val hubStyle = MaterialTheme.typography.labelLarge
     val nodeLabels = remember(graph, labelStyle) { HashMap<Int, TextLayoutResult>() }
-    val hubShape = MaterialShapes.Cookie9Sided.toShape()
+    val hubShape = RoundedCornerShape(12.dp)
     val signal = if (dark) Color.White else scheme.primary
     val ink = scheme.onSurface
     val labelBack = scheme.surfaceContainerHigh
@@ -406,7 +405,7 @@ private fun MemoryMap(
                 if (i == chosen) drawCircle(ink, radius = r + 6f * density + 2f * density * sin(t * 4f), center = p, style = Stroke(width = 2f * density))
             }
 
-            // Folder hubs: slowly turning cookie shapes with a halo.
+            // Folder hubs: quiet rounded nodes with a soft halo.
             for (h in 0 until layout.hubs) {
                 val p = toScreen(world(h))
                 val dim = if (focus != null && focus != h || lit != null) .45f else 1f
@@ -415,9 +414,7 @@ private fun MemoryMap(
                     radius = r * 2.8f, center = p)
                 val outline = hubShape.createOutline(Size(r * 2, r * 2), layoutDirection, this)
                 translate(p.x - r, p.y - r) {
-                    rotate(t * 9f + h * 40f, pivot = Offset(r, r)) {
-                        drawOutline(outline, hubColors[h].copy(alpha = dim))
-                    }
+                    drawOutline(outline, hubColors[h].copy(alpha = dim))
                 }
                 if (focus == h) drawCircle(ink, radius = r * 1.25f, center = p, style = Stroke(width = 2f * density))
             }
@@ -522,11 +519,11 @@ private fun MemoryMapCard(
     onEdit: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    Surface(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp), shape = RoundedCornerShape(28.dp),
+    Surface(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp), shape = RoundedCornerShape(16.dp),
         color = scheme.surfaceContainerHigh, tonalElevation = 3.dp, shadowElevation = 6.dp) {
         Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(30.dp).background(color.copy(alpha = .25f), MaterialShapes.Cookie9Sided.toShape()), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(30.dp).background(color.copy(alpha = .25f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Folder, contentDescription = null, tint = color, modifier = Modifier.size(17.dp))
                 }
                 Text(folder, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

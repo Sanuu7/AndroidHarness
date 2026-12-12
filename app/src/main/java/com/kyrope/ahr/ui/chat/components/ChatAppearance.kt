@@ -9,11 +9,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 
-/** Compact conversation typography that preserves the app's Material You palette. */
+/** Chat window chrome and typography that follow the app's monochrome theme. */
 @Composable
 internal fun ChatAppearance(content: @Composable () -> Unit) {
     val base = MaterialTheme.colorScheme
@@ -45,16 +42,12 @@ internal fun ChatAppearance(content: @Composable () -> Unit) {
             if (android.os.Build.VERSION.SDK_INT >= 29 && oldContrast != null) window?.isNavigationBarContrastEnforced = oldContrast
         }
     }
-    val type = MaterialTheme.typography
+    // The chat inherits Conduit's platform-sans type scale. The old compact
+    // 14sp override made replies and controls sit on a different grid from the
+    // rest of the remastered interface.
     MaterialTheme(
         colorScheme = base,
-        typography = type.copy(
-            bodyLarge = type.bodyLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 22.sp, letterSpacing = 0.sp),
-            bodyMedium = type.bodyMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 22.sp, letterSpacing = 0.sp),
-            titleSmall = type.titleSmall.copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Medium, letterSpacing = 0.sp),
-            labelMedium = type.labelMedium.copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, letterSpacing = 0.sp),
-            labelSmall = type.labelSmall.copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.Normal, letterSpacing = 0.sp),
-        ),
+        typography = MaterialTheme.typography,
         content = content,
     )
 }

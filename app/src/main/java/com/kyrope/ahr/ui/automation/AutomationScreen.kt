@@ -304,7 +304,7 @@ private fun AutomationSummaryCard(
     var showCreateMenu by remember { mutableStateOf(false) }
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -431,7 +431,7 @@ private fun EmptyStateCard(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -488,7 +488,7 @@ private fun AutomationTaskCard(
         confirmButton = { TextButton(onClick = { confirmCancel = false; onStop() }) { Text(uiContext.getString(R.string.ui_cancel_schedule)) } },
         dismissButton = { TextButton(onClick = { confirmCancel = false }) { Text(uiContext.getString(R.string.ui_keep_schedule)) } })
     ElevatedCard(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.elevatedCardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
@@ -665,7 +665,7 @@ private fun HistoryCard(
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -986,6 +986,7 @@ private fun AutomationEditorDialog(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
+        shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape,
         dragHandle = null,
     ) {
         Column(
@@ -1364,7 +1365,7 @@ private fun AskAiAutomationEditor(
                     },
                     minLines = 2,
                     maxLines = 2,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(16.dp),
                     trailingIcon = {
                         FilledIconButton(
                             onClick = { onAsk(input) },
@@ -1433,7 +1434,7 @@ private fun AutomationAiBubble(turn: AutomationAiTurn) {
 @Composable
 private fun AutomationAiDraftCard(draft: AutomationAiDraft, onEditManually: () -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    OutlinedCard(shape = RoundedCornerShape(18.dp),
+    OutlinedCard(shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1619,7 +1620,7 @@ private fun AutomationEditorSection(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
         modifier = Modifier.fillMaxWidth(),
     ) {

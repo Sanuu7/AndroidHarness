@@ -14,14 +14,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -33,10 +28,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -45,7 +38,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -70,14 +62,11 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toPath
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -89,11 +78,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -108,8 +92,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.graphics.shapes.Morph
-import androidx.graphics.shapes.RoundedPolygon
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -216,10 +198,9 @@ fun SetupScreen(
     val shizukuDone = shizukuState == ShizukuState.GRANTED && serviceState.isReady
     val envDone = envState is EnvState.Ready
 
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         Scaffold(containerColor = MaterialTheme.colorScheme.surface) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
-                ShapeField(progress = index.toFloat() / (steps.size - 1).coerceAtLeast(1))
                 Column(
                     Modifier.fillMaxSize().widthIn(max = 600.dp).align(Alignment.TopCenter),
                 ) {
@@ -230,7 +211,7 @@ fun SetupScreen(
                     AnimatedContent(
                         targetState = step,
                         transitionSpec = {
-                            val enter = slideInHorizontally(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)) {
+                            val enter = slideInHorizontally(spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)) {
                                 if (forward) it / 3 else -it / 3
                             } + fadeIn(tween(240, delayMillis = 40)) + scaleIn(spring(stiffness = Spring.StiffnessMediumLow), initialScale = 0.96f)
                             val exit = slideOutHorizontally(tween(200)) { if (forward) -it / 4 else it / 4 } + fadeOut(tween(140)) +
@@ -386,7 +367,7 @@ private fun StoragePage(
     val sdk = android.os.Build.VERSION.SDK_INT
     Spacer(Modifier.height(16.dp))
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        MorphBadge(done = allFiles || media, icon = Icons.Rounded.SdStorage, size = 132.dp, seed = MaterialShapes.Cookie9Sided)
+        StatusBadge(done = allFiles || media, icon = Icons.Rounded.SdStorage, size = 132.dp)
     }
     AnimatedContent(allFiles, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }, label = "storage title") { on ->
         Text(stringResource(if (on) R.string.setup_storage_granted else R.string.setup_storage_title),
@@ -402,18 +383,18 @@ private fun StoragePage(
             PowerCard(
                 icon = Icons.Rounded.Folder, title = stringResource(R.string.setup_storage_legacy),
                 status = stringResource(R.string.setup_storage_legacy_body),
-                done = allFiles, seed = MaterialShapes.Clover4Leaf,
+                done = allFiles,
             ) { Button(onClick = onAllFiles) { Text(stringResource(R.string.ui_allow)) } }
         }
         allFilesAvailable -> Rise(1) {
             PowerCard(
                 icon = Icons.Rounded.Folder, title = stringResource(R.string.setup_storage_all_files),
                 status = stringResource(R.string.setup_storage_all_files_body),
-                done = allFiles, seed = MaterialShapes.Clover4Leaf,
+                done = allFiles,
             ) { Button(onClick = onAllFiles) { Text(stringResource(R.string.ui_allow)) } }
         }
         else -> Rise(1) {
-            Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(12.dp))
@@ -432,7 +413,7 @@ private fun StoragePage(
                 icon = if (modern) Icons.Rounded.LibraryMusic else Icons.Rounded.PhotoLibrary,
                 title = stringResource(if (modern) R.string.setup_storage_audio else R.string.setup_storage_read),
                 status = stringResource(if (modern) R.string.setup_storage_audio_body else R.string.setup_storage_read_body),
-                done = media, seed = MaterialShapes.Flower,
+                done = media,
             ) {
                 if (allFilesAvailable) OutlinedButton(onClick = onMedia) { Text(stringResource(R.string.ui_allow)) }
                 else Button(onClick = onMedia) { Text(stringResource(R.string.ui_allow)) }
@@ -460,7 +441,6 @@ private fun RestorePage(
             done = chatsDone,
             action = stringResource(if (chatsDone) R.string.setup_restore_another else R.string.setup_restore_choose),
             onClick = onChats,
-            seed = MaterialShapes.Clover4Leaf,
         )
     }
     Rise(2) {
@@ -471,7 +451,6 @@ private fun RestorePage(
             done = settingsDone,
             action = stringResource(if (settingsDone) R.string.setup_restore_another else R.string.setup_restore_choose),
             onClick = onSettings,
-            seed = MaterialShapes.SoftBurst,
             error = settingsError != null,
         )
     }
@@ -497,7 +476,7 @@ private fun PowerUpsPage(
         PowerCard(
             icon = Icons.Rounded.Notifications, title = stringResource(R.string.ui_notifications),
             status = stringResource(if (notifGranted) R.string.ui_runs_report_progress_and_approvals else R.string.ui_progress_and_approvals_outside_the_app),
-            done = notifGranted, seed = MaterialShapes.Cookie6Sided,
+            done = notifGranted,
         ) { Button(onClick = onNotifications) { Text(stringResource(R.string.ui_allow)) } }
     }
     Rise(2) {
@@ -509,7 +488,7 @@ private fun PowerUpsPage(
                 ShizukuState.RUNNING_NO_PERMISSION -> stringResource(R.string.ui_grant_access_to_unlock_adb_level_commands)
                 ShizukuState.GRANTED -> stringResource(if (shizukuReady) R.string.ui_connected_privileged_shell_ready else R.string.ui_granted_waiting_for_user_service)
             },
-            done = shizukuDone, seed = MaterialShapes.Pentagon,
+            done = shizukuDone,
         ) {
             when (shizukuState) {
                 ShizukuState.RUNNING_NO_PERMISSION -> Button(onClick = onShizukuGrant) { Text(stringResource(R.string.settings_action_grant)) }
@@ -528,7 +507,7 @@ private fun PowerUpsPage(
                 is EnvState.Failed -> envState.message.take(80)
                 EnvState.NotInstalled -> stringResource(R.string.ui_optional_bash_git_python_pip_node_npm)
             },
-            done = envState is EnvState.Ready, seed = MaterialShapes.Cookie12Sided,
+            done = envState is EnvState.Ready,
             progress = if (busy) ({ com.kyrope.ahr.ui.common.PackageInstallProgress(envState) }) else null,
         ) {
             if (envState is EnvState.NotInstalled || envState is EnvState.Failed) {
@@ -542,7 +521,7 @@ private fun PowerUpsPage(
         PowerCard(
             icon = Icons.Rounded.BatteryChargingFull, title = stringResource(R.string.settings_search_battery_title),
             status = stringResource(if (batteryExempt) R.string.ui_exempted_long_runs_survive_screen_off else R.string.ui_optional_keeps_long_runs_alive_on_aggressive),
-            done = batteryExempt, seed = MaterialShapes.Flower,
+            done = batteryExempt,
         ) { OutlinedButton(onClick = onBattery) { Text(stringResource(R.string.settings_action_fix)) } }
     }
 }
@@ -553,7 +532,7 @@ private fun ReadyPage(chips: List<String>) {
     LaunchedEffect(Unit) { delay(180); landed = true }
     Spacer(Modifier.height(32.dp))
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        MorphBadge(done = landed, icon = Icons.Rounded.RocketLaunch, size = 156.dp, seed = MaterialShapes.Sunny)
+        StatusBadge(done = landed, icon = Icons.Rounded.RocketLaunch, size = 156.dp)
     }
     Spacer(Modifier.height(8.dp))
     Rise(1) {
@@ -590,7 +569,7 @@ private fun Rise(order: Int, content: @Composable () -> Unit) {
     val still = animationsOff()
     val shown = remember { Animatable(if (still) 1f else 0f) }
     LaunchedEffect(Unit) {
-        if (shown.value < 1f) { delay(70L * order); shown.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)) }
+        if (shown.value < 1f) { delay(70L * order); shown.animateTo(1f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)) }
     }
     Box(Modifier.graphicsLayer {
         alpha = shown.value.coerceIn(0f, 1f)
@@ -606,20 +585,21 @@ private fun PageHeader(title: String, subtitle: String) {
     }
 }
 
-/** The logo sits on a slowly turning cookie that springs in on first launch. */
+/** The logo sits on Conduit's quiet rounded hero surface. */
 @Composable
 private fun HeroMark() {
     val still = animationsOff()
     val pop = remember { Animatable(if (still) 1f else 0.4f) }
-    LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessLow)) }
-    val spin = if (still) 0f else rememberInfiniteTransition(label = "hero spin").animateFloat(
-        0f, 360f, infiniteRepeatable(tween(24_000, easing = LinearEasing)), label = "hero angle").value
+    LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessLow)) }
     Box(
-        Modifier.size(168.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = pop.value.coerceIn(0f, 1f) },
+        Modifier.size(168.dp).graphicsLayer {
+            scaleX = pop.value
+            scaleY = pop.value
+            alpha = pop.value.coerceIn(0f, 1f)
+        },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = spin }
-            .background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()))
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(16.dp)))
         HarnessMark(size = 76.dp)
     }
 }
@@ -628,16 +608,13 @@ private fun HeroMark() {
 private fun ChoiceCard(icon: ImageVector, title: String, body: String, emphasized: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium), label = "choice press")
-    val corner by animateDpAsState(if (pressed) 20.dp else 32.dp, spring(stiffness = Spring.StiffnessMedium), label = "choice corner")
     val (fill, ink) = if (emphasized) scheme.primary to scheme.onPrimary else scheme.secondaryContainer to scheme.onSecondaryContainer
     Surface(
-        onClick = onClick, interactionSource = interaction, shape = RoundedCornerShape(corner), color = fill, contentColor = ink,
-        modifier = Modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale },
+        onClick = onClick, interactionSource = interaction, shape = RoundedCornerShape(16.dp), color = fill, contentColor = ink,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(52.dp).background(ink.copy(alpha = 0.14f), MaterialShapes.Cookie6Sided.toShape()), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(52.dp).background(ink.copy(alpha = 0.14f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.width(16.dp))
@@ -650,49 +627,25 @@ private fun ChoiceCard(icon: ImageVector, title: String, body: String, emphasize
     }
 }
 
-/**
- * A shape that morphs from [seed] into a circle as the step completes, while its icon turns into
- * a check. Completion springs with a little overshoot and a confirm tap.
- */
+/** A quiet status tile that swaps its icon for a check when the step completes. */
 @Composable
-private fun MorphBadge(done: Boolean, icon: ImageVector, size: Dp, seed: RoundedPolygon, compact: Boolean = false) {
+private fun StatusBadge(done: Boolean, icon: ImageVector, size: Dp) {
     val scheme = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
-    val still = animationsOff()
-    val morph = remember(seed) { Morph(seed, MaterialShapes.Circle) }
-    val progress = remember { Animatable(if (done) 1f else 0f) }
     var first by remember { mutableStateOf(true) }
     LaunchedEffect(done) {
         if (!first && done) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
         first = false
-        val target = if (done) 1f else 0f
-        if (still) progress.snapTo(target) else progress.animateTo(target, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessLow))
     }
-    val spin = if (still || done) 0f else rememberInfiniteTransition(label = "badge spin").animateFloat(
-        0f, 360f, infiniteRepeatable(tween(if (compact) 18_000 else 30_000, easing = LinearEasing)), label = "badge angle").value
     val fill by animateColorAsState(if (done) scheme.primary else scheme.primaryContainer, label = "badge fill")
     val ink by animateColorAsState(if (done) scheme.onPrimary else scheme.onPrimaryContainer, label = "badge ink")
     Box(
-        Modifier.size(size).drawWithCache {
-            val path = Path()
-            val matrix = Matrix()
-            onDrawBehind {
-                val p = progress.value
-                morph.toPath(p.coerceIn(0f, 1f), path)
-                matrix.reset()
-                matrix.scale(this.size.width, this.size.height)
-                path.transform(matrix)
-                rotate(spin + 90f * p) { drawPath(path, fill) }
-            }
-        },
+        Modifier.size(size).background(fill, RoundedCornerShape(16.dp)),
         contentAlignment = Alignment.Center,
     ) {
         AnimatedContent(
             done,
-            transitionSpec = {
-                (scaleIn(spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.3f) + fadeIn()) togetherWith
-                    (scaleOut(tween(120), targetScale = 0.6f) + fadeOut(tween(120)))
-            },
+            transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(100)) },
             label = "badge icon",
         ) { on ->
             Icon(if (on) Icons.Rounded.Check else icon, contentDescription = null, tint = ink, modifier = Modifier.size(size * 0.42f))
@@ -708,15 +661,14 @@ private fun RestoreCard(
     done: Boolean,
     action: String,
     onClick: () -> Unit,
-    seed: RoundedPolygon,
     error: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     val fill by animateColorAsState(if (done) scheme.primaryContainer.copy(alpha = 0.55f) else scheme.surfaceContainerHigh, label = "restore fill")
-    Surface(shape = RoundedCornerShape(28.dp), color = fill, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(16.dp), color = fill, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                MorphBadge(done = done, icon = icon, size = 52.dp, seed = seed, compact = true)
+                StatusBadge(done = done, icon = icon, size = 52.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -738,16 +690,15 @@ private fun PowerCard(
     title: String,
     status: String,
     done: Boolean,
-    seed: RoundedPolygon,
     progress: (@Composable () -> Unit)? = null,
     action: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val fill by animateColorAsState(if (done) scheme.primaryContainer.copy(alpha = 0.5f) else scheme.surfaceContainerHigh, label = "power fill")
-    Surface(shape = RoundedCornerShape(24.dp), color = fill, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(16.dp), color = fill, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                MorphBadge(done = done, icon = icon, size = 48.dp, seed = seed, compact = true)
+                StatusBadge(done = done, icon = icon, size = 48.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -771,7 +722,7 @@ private fun ReadyChip(text: String, index: Int) {
     val still = animationsOff()
     val pop = remember { Animatable(if (still) 1f else 0f) }
     LaunchedEffect(Unit) {
-        if (pop.value < 1f) { delay(420L + index * 90L); pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium)) }
+        if (pop.value < 1f) { delay(420L + index * 90L); pop.animateTo(1f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMedium)) }
     }
     Surface(
         shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.secondaryContainer,
@@ -792,40 +743,10 @@ private fun StepDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.setup_step_count, current + 1, count)
     Row(modifier.semantics { contentDescription = description }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         repeat(count) { i ->
-            val width by animateDpAsState(if (i == current) 28.dp else 8.dp, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium), label = "dot width")
+            val width by animateDpAsState(if (i == current) 28.dp else 8.dp, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMedium), label = "dot width")
             val color by animateColorAsState(
                 if (i <= current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, label = "dot color")
             Box(Modifier.height(8.dp).width(width).background(color, HarnessRoundedShape))
-        }
-    }
-}
-
-/** Soft expressive shapes drift behind every page and slide a little as setup moves forward. */
-@Composable
-private fun ShapeField(progress: Float) {
-    val still = animationsOff()
-    val scheme = MaterialTheme.colorScheme
-    val shift by animateFloatAsState(progress, spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessVeryLow), label = "field shift")
-    val turn = if (still) 0f else rememberInfiniteTransition(label = "field").animateFloat(
-        0f, 360f, infiniteRepeatable(tween(60_000, easing = LinearEasing), RepeatMode.Restart), label = "field turn").value
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val w = maxWidth
-        val h = maxHeight
-        data class Blob(val shape: RoundedPolygon, val x: Float, val y: Float, val size: Dp, val color: Color, val speed: Float)
-        val blobs = listOf(
-            Blob(MaterialShapes.Cookie9Sided, 0.78f, -0.06f, 220.dp, scheme.primaryContainer.copy(alpha = 0.45f), 1f),
-            Blob(MaterialShapes.Flower, -0.18f, 0.38f, 180.dp, scheme.tertiaryContainer.copy(alpha = 0.35f), -0.7f),
-            Blob(MaterialShapes.SoftBurst, 0.62f, 0.82f, 200.dp, scheme.secondaryContainer.copy(alpha = 0.4f), 0.5f),
-        )
-        blobs.forEachIndexed { i, blob ->
-            val drift = (if (i % 2 == 0) -1f else 1f) * shift * 48f
-            Box(
-                Modifier
-                    .offset(x = w * blob.x - blob.size / 2 + drift.dp, y = h * blob.y - blob.size / 2)
-                    .size(blob.size)
-                    .graphicsLayer { rotationZ = turn * blob.speed }
-                    .background(blob.color, blob.shape.toShape()),
-            )
         }
     }
 }

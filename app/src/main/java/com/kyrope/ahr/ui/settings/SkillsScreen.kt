@@ -321,7 +321,7 @@ private fun sourceIcon(source: SkillSource) = when (source) {
     SkillSource.BUNDLED -> Icons.Rounded.Inventory2
 }
 
-/** Expressive grouped lists round the outer corners of a group and keep the joins tight. */
+/** Grouped lists round the outer corners of a group and keep the joins tight. */
 private fun segmentShape(index: Int, count: Int): Shape {
     val outer = 24.dp; val inner = 6.dp
     return RoundedCornerShape(
@@ -377,7 +377,7 @@ private fun SkillAvatar(skill: SkillMeta, size: Int = 42) {
         SkillSource.PROJECT -> scheme.onSecondaryContainer
         SkillSource.BUNDLED -> scheme.onTertiaryContainer
     }
-    Surface(Modifier.size(size.dp), shape = MaterialShapes.Cookie6Sided.toShape(), color = container, contentColor = content) {
+    Surface(Modifier.size(size.dp), shape = RoundedCornerShape(10.dp), color = container, contentColor = content) {
         Box(contentAlignment = Alignment.Center) {
             Text(skill.name.take(1).uppercase(), style = if (size > 48) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium)
         }
@@ -430,12 +430,12 @@ private fun SkillRow(
 }
 
 @Composable
-private fun SkillsEmpty(onClear: () -> Unit) = Surface(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(32.dp),
+private fun SkillsEmpty(onClear: () -> Unit) = Surface(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.surfaceContainerLow) {
     Column(Modifier.padding(horizontal = 24.dp, vertical = 36.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-        Surface(Modifier.size(72.dp), shape = MaterialShapes.Puffy.toShape(), color = MaterialTheme.colorScheme.tertiaryContainer) {
+        Surface(Modifier.size(72.dp), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.tertiaryContainer) {
             Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.SearchOff, null, Modifier.size(32.dp)) }
         }
         Text(stringResource(R.string.sk_empty), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -460,7 +460,7 @@ private fun SkillDetailSheet(
     val clipboard = LocalClipboardManager.current
     val parsed = remember(document.raw) { runCatching { SkillParser.parse(document.raw) }.getOrNull() }
     var markdown by rememberSaveable { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = scheme.surfaceContainerLow) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp),
@@ -477,7 +477,7 @@ private fun SkillDetailSheet(
                 }
             }
             parsed?.description?.takeIf(String::isNotBlank)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-            Surface(shape = RoundedCornerShape(24.dp), color = if (meta.enabled) scheme.primaryContainer else scheme.surfaceContainerHighest,
+            Surface(shape = RoundedCornerShape(16.dp), color = if (meta.enabled) scheme.primaryContainer else scheme.surfaceContainerHighest,
                 onClick = { onToggle(!meta.enabled) }) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -510,7 +510,7 @@ private fun SkillDetailSheet(
             }
             ConnectedChoice(listOf(Triple(false, stringResource(R.string.sk_preview), null), Triple(true, stringResource(R.string.sk_markdown), null)),
                 markdown, { markdown = it })
-            Surface(shape = RoundedCornerShape(24.dp), color = scheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
                 Box(Modifier.padding(16.dp)) {
                     if (markdown) SelectionContainer {
                         Text(document.raw, style = MaterialTheme.typography.bodySmall, fontFamily = HarnessMono)
@@ -519,7 +519,7 @@ private fun SkillDetailSheet(
             }
             if (document.files.isNotEmpty()) {
                 Text(stringResource(R.string.sk_files, document.files.size), style = MaterialTheme.typography.titleSmall)
-                Surface(shape = RoundedCornerShape(20.dp), color = scheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         document.files.take(40).forEach { file ->
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -571,7 +571,7 @@ private fun SkillEditor(
                     }
                 }
                 request.note?.let { note ->
-                    Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), shape = RoundedCornerShape(20.dp), color = scheme.tertiaryContainer) {
+                    Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), shape = RoundedCornerShape(16.dp), color = scheme.tertiaryContainer) {
                         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Icon(Icons.Rounded.Info, null, Modifier.size(20.dp))
                             Text(note, style = MaterialTheme.typography.bodySmall)
@@ -587,7 +587,7 @@ private fun SkillEditor(
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(16.dp),
                     textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = HarnessMono),
                     label = { Text(stringResource(R.string.settings_skills_file)) },
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(16.dp),
                     isError = error != null,
                     supportingText = {
                         Text(error ?: stringResource(R.string.sk_chars, text.length, com.kyrope.ahr.skills.ParsedSkill.MAX_USER_CHARS))

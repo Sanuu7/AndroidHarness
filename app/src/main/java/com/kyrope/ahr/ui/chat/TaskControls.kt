@@ -68,13 +68,13 @@ fun TaskProgressCard(
     val summary = PausedReason.summary(record.reason)
     val scheme = MaterialTheme.colorScheme
     val interrupted = record.status == "interrupted"
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             shape = MaterialTheme.shapes.extraLarge, color = scheme.surfaceContainer,
             border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.5f))) {
             Column(Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Surface(shape = MaterialShapes.Cookie6Sided.toShape(), modifier = Modifier.size(36.dp),
+                    Surface(shape = RoundedCornerShape(10.dp), modifier = Modifier.size(36.dp),
                         color = if (interrupted) scheme.errorContainer else scheme.secondaryContainer) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(if (interrupted) Icons.Default.ErrorOutline else Icons.Default.Pause, null, Modifier.size(20.dp),
@@ -228,7 +228,7 @@ fun TaskSettingsSheet(
     }
     val pages = listOf(0, 1, 2, 3)
     var page by rememberSaveable { mutableIntStateOf(0) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 20.dp)) {
             Text(uiContext.getString(R.string.ui_context_limits),
@@ -236,10 +236,10 @@ fun TaskSettingsSheet(
             if (pages.size > 1) ContextSheetTabs(page) { page = it }
             AnimatedContent(page, transitionSpec = {
                 val forward = targetState > initialState
-                (slideInHorizontally(spring(dampingRatio = 0.8f, stiffness = 420f)) { if (forward) it / 3 else -it / 3 } +
+                (slideInHorizontally(spring(dampingRatio = 1f, stiffness = 420f)) { if (forward) it / 3 else -it / 3 } +
                     fadeIn(tween(200, delayMillis = 40))) togetherWith
                     (slideOutHorizontally(tween(160)) { if (forward) -it / 4 else it / 4 } + fadeOut(tween(110))) using
-                    SizeTransform(clip = false) { _, _ -> spring(dampingRatio = 0.85f, stiffness = 420f) }
+                    SizeTransform(clip = false) { _, _ -> spring(dampingRatio = 1f, stiffness = 420f) }
             }, label = "Context sheet page", modifier = Modifier.weight(1f, fill = false)) { current ->
                 Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(top = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -329,7 +329,7 @@ fun TaskSettingsSheet(
             }
             val action = when (page) { 0, 3 -> 0; else -> 1 }
             AnimatedContent(action, transitionSpec = {
-                (fadeIn(tween(180)) + scaleIn(spring(dampingRatio = 0.6f, stiffness = 500f), initialScale = 0.92f)) togetherWith fadeOut(tween(90))
+                (fadeIn(tween(180)) + scaleIn(spring(dampingRatio = 1f, stiffness = 500f), initialScale = 0.92f)) togetherWith fadeOut(tween(90))
             }, label = "Context sheet action") { kind ->
                 if (kind == 0) FilledTonalButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
                     Text(uiContext.getString(if (page == 0) R.string.settings_action_close else R.string.settings_action_done))
@@ -346,7 +346,7 @@ fun TaskSettingsSheet(
 }
 
 
-/** Material 3 Expressive connected button group: the picked page's button widens its corners into a pill. */
+/** Connected button group for the context sheet's pages. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ContextSheetTabs(page: Int, onPage: (Int) -> Unit) {
@@ -371,8 +371,7 @@ private fun ContextSheetTabs(page: Int, onPage: (Int) -> Unit) {
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics { role = androidx.compose.ui.semantics.Role.Tab },
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    val pop by animateFloatAsState(if (page == index) 1.15f else 1f, spring(dampingRatio = 0.4f, stiffness = 600f), label = "Tab icon pop")
-                    Icon(icon, null, Modifier.size(18.dp).graphicsLayer { scaleX = pop; scaleY = pop })
+                    Icon(icon, null, Modifier.size(18.dp))
                     Text(uiContext.getString(label), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -391,7 +390,7 @@ private fun PauseNote(text: String) {
     }
 }
 
-/** How much of each set limit this task has used, as wavy meters that fill when shown. */
+/** How much of each set limit this task has used, as quiet usage meters that fill when shown. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LimitMeters(record: com.kyrope.ahr.agent.TaskRecord, tokens: String, cost: String, minutes: String) {
@@ -408,10 +407,10 @@ private fun LimitMeters(record: com.kyrope.ahr.agent.TaskRecord, tokens: String,
         val fill = remember { androidx.compose.animation.core.Animatable(0f) }
         LaunchedEffect(fraction) {
             kotlinx.coroutines.delay(80L * index)
-            fill.animateTo(fraction.coerceIn(0f, 1f), spring(dampingRatio = 0.8f, stiffness = 90f))
+            fill.animateTo(fraction.coerceIn(0f, 1f), spring(dampingRatio = 1f, stiffness = 90f))
         }
         val tight = fraction >= 0.85f
-        Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))

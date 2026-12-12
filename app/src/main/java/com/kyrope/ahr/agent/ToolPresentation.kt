@@ -254,6 +254,21 @@ fun toolPresentation(call: ToolCallData, result: ChatMessage? = null): ToolPrese
         action = "$name · ${presentation.action}", detail = listOfNotNull(name, presentation.detail).joinToString(" · ")) } ?: presentation
 }
 
+/** The literal command or path a compact tool row should show, if there is one. */
+fun minimalToolCommand(call: ToolCallData): String? {
+    val args = runCatching { Json.parseToJsonElement(call.argumentsJson).jsonObject }.getOrNull()
+    fun arg(name: String): String? = when (val value = args?.get(name)) {
+        is JsonPrimitive -> value.content.trim().takeIf { it.isNotEmpty() }
+        else -> null
+    }
+    return when (call.name) {
+        "shell", "shell_background", "device_owner_shell" -> arg("command")
+        "read_file", "file_info", "write_file", "edit_file", "multi_edit",
+        "list_dir", "create_dir", "delete_file", "move_file" -> arg("path")
+        else -> null
+    }
+}
+
 fun describeToolCall(call: ToolCallData): String = toolPresentation(call).action
 
 internal fun isVerificationCommand(command: String): Boolean {

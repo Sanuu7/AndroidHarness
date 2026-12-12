@@ -85,7 +85,7 @@ internal fun SmartEditorSheet(action: SmartEditorAction, path: String, editor: C
     }
     ModalBottomSheet(onDismissRequest = { if (!loading || action != SmartEditorAction.RENAME) onDismiss() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+        shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.88f).imePadding().padding(horizontal = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -97,10 +97,10 @@ internal fun SmartEditorSheet(action: SmartEditorAction, path: String, editor: C
             }
             Spacer(Modifier.height(12.dp))
             if (action == SmartEditorAction.OUTLINE) OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
-                label = { Text(uiContext.getString(R.string.ui_find_symbol)) }, singleLine = true, leadingIcon = { Icon(Icons.Outlined.Search, null) }, shape = RoundedCornerShape(18.dp))
+                label = { Text(uiContext.getString(R.string.ui_find_symbol)) }, singleLine = true, leadingIcon = { Icon(Icons.Outlined.Search, null) }, shape = RoundedCornerShape(12.dp))
             if (action == SmartEditorAction.RENAME && !applied) {
                 OutlinedTextField(name, { name = it; rename = null; error = null }, Modifier.fillMaxWidth(),
-                    label = { Text(uiContext.getString(R.string.ui_new_symbol_name)) }, singleLine = true, enabled = !loading, shape = RoundedCornerShape(18.dp))
+                    label = { Text(uiContext.getString(R.string.ui_new_symbol_name)) }, singleLine = true, enabled = !loading, shape = RoundedCornerShape(12.dp))
                 Text(uiContext.getString(R.string.ui_review_every_affected_file_changes_open_as),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 10.dp))
@@ -155,7 +155,7 @@ internal fun SmartEditorSheet(action: SmartEditorAction, path: String, editor: C
                     Text(uiContext.getString(R.string.ui_in, (plan.edits.size).toString(), (if(plan.edits.size == 1) "reference" else "references").toString(), (plan.changes.size).toString(), (if(plan.changes.size == 1) "file" else "files").toString()), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(vertical = 12.dp))
                     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         itemsIndexed(plan.changes.entries.toList(), key = { _, entry -> entry.key }) { _, entry ->
-                            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+                            Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
                                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                                     Text(entry.key, style = MaterialTheme.typography.titleSmall)
                                     Spacer(Modifier.height(8.dp))
@@ -180,7 +180,7 @@ internal fun SmartEditorSheet(action: SmartEditorAction, path: String, editor: C
 
 @Composable
 private fun SmartResultRow(title: String, detail: String, depth: Int = 0, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = (12 + depth.coerceAtMost(3) * 12).dp, end = 12.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(Icons.Outlined.Code, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f)) {

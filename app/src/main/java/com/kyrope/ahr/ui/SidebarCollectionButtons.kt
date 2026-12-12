@@ -53,10 +53,8 @@ import com.kyrope.ahr.ui.theme.expressiveSpatialSpec
 import com.kyrope.ahr.ui.theme.HarnessControlShape
 
 /**
- * The Chat sidebar's two collections as Material 3 Expressive toggle buttons: the shape morphs
- * on press and on selection, and the colors, icon and count animate with the expressive springs.
- * Saved only exists while something is saved, so it grows in and shrinks away with the list;
- * Archived is always reachable.
+ * The Chat sidebar's two collections as quiet tonal toggle buttons. Saved only exists while
+ * something is saved, so it grows in and shrinks away with the list; Archived is always reachable.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -70,8 +68,8 @@ internal fun SidebarCollectionButtons(
 ) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
-    // Scoped like ExpressiveIconButton so the sidebar keeps its own motion elsewhere.
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    // Uses the shared icon-button behavior while keeping the sidebar's own motion scoped.
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         FlowRow(
             modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -81,10 +79,10 @@ internal fun SidebarCollectionButtons(
                 visible = savedCount > 0,
                 enter = fadeIn(expressiveEffectsSpec()) +
                     expandHorizontally(expressiveSpatialSpec<IntSize>(), expandFrom = Alignment.Start) +
-                    scaleIn(expressiveSpatialSpec<Float>(), initialScale = .6f),
+                    scaleIn(expressiveSpatialSpec<Float>(), initialScale = .96f),
                 exit = fadeOut(expressiveEffectsSpec()) +
                     shrinkHorizontally(expressiveSpatialSpec<IntSize>(), shrinkTowards = Alignment.Start) +
-                    scaleOut(expressiveSpatialSpec<Float>(), targetScale = .6f),
+                    scaleOut(expressiveSpatialSpec<Float>(), targetScale = .96f),
             ) {
                 CollectionToggle(
                     checked = showSaved,
@@ -128,7 +126,7 @@ private fun CollectionToggle(
     checkedContainer: androidx.compose.ui.graphics.Color,
     checkedContent: androidx.compose.ui.graphics.Color,
 ) {
-    // Glass sidebars keep the resting button translucent so the backdrop still reads through.
+    // Resting collection buttons keep their tonal fill; the former glass branch stays dormant.
     val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
     ToggleButton(
         checked = checked,
@@ -145,8 +143,8 @@ private fun CollectionToggle(
         AnimatedContent(
             targetState = checked,
             transitionSpec = {
-                (fadeIn(expressiveEffectsSpec()) + scaleIn(expressiveSpatialSpec<Float>(), initialScale = .4f)) togetherWith
-                    (fadeOut(expressiveEffectsSpec()) + scaleOut(expressiveSpatialSpec<Float>(), targetScale = .4f))
+                (fadeIn(expressiveEffectsSpec()) + scaleIn(expressiveSpatialSpec<Float>(), initialScale = .96f)) togetherWith
+                    (fadeOut(expressiveEffectsSpec()) + scaleOut(expressiveSpatialSpec<Float>(), targetScale = .96f))
             },
             label = "collection icon",
         ) { on ->

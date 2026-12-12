@@ -241,7 +241,7 @@ internal fun StorageSection(container: AppContainer) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ScanProgressCard(progress: StorageProgress) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.secondaryContainer,
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -282,7 +282,7 @@ private fun categoryColor(category: StorageCategory): Color {
 @Composable
 private fun StorageSummary(report: StorageReport, cleanable: Long) {
     val groups = report.groups()
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(storageSize(report.total), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
@@ -327,16 +327,7 @@ private fun StorageSummary(report: StorageReport, cleanable: Long) {
 @Composable
 private fun CategoryBadge(category: StorageCategory) {
     val scheme = MaterialTheme.colorScheme
-    val shape = when (category) {
-        StorageCategory.APP_DATA -> MaterialShapes.Square
-        StorageCategory.PLUGINS -> MaterialShapes.Pill
-        StorageCategory.SKILLS -> MaterialShapes.Cookie9Sided
-        StorageCategory.WORKSPACES -> MaterialShapes.Arch
-        StorageCategory.LINUX_PACKAGES -> MaterialShapes.Cookie6Sided
-        StorageCategory.LOCAL_MODELS -> MaterialShapes.Clover4Leaf
-        StorageCategory.CACHES -> MaterialShapes.Sunny
-    }
-    Surface(Modifier.size(44.dp), shape = shape.toShape(), color = scheme.secondaryContainer, contentColor = scheme.onSecondaryContainer) {
+    Surface(Modifier.size(44.dp), shape = RoundedCornerShape(12.dp), color = scheme.secondaryContainer, contentColor = scheme.onSecondaryContainer) {
         Box(contentAlignment = Alignment.Center) { Icon(storageCategoryIcon(category), null, Modifier.size(22.dp)) }
     }
 }
@@ -346,7 +337,7 @@ private fun CategoryCard(group: StorageGroup, report: StorageReport, searching: 
     var expanded by rememberSaveable(group.category) { mutableStateOf(false) }
     var all by rememberSaveable(group.category) { mutableStateOf(false) }
     val open = expanded || searching
-    Surface(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column {
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { expanded = !expanded }.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -380,7 +371,7 @@ private fun CategoryCard(group: StorageGroup, report: StorageReport, searching: 
 
 @Composable
 private fun ItemPanel(items: List<StorageItem>, report: StorageReport, showCategory: Boolean, onOpen: (StorageItem) -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column {
             items.forEachIndexed { index, item ->
                 InventoryRow(item, report, showCategory) { onOpen(item) }
@@ -440,7 +431,7 @@ private fun InventoryRow(item: StorageItem, report: StorageReport, showCategory:
 }
 
 @Composable
-private fun EmptyNote(text: String) = Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+private fun EmptyNote(text: String) = Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.surfaceContainerLow) {
     Text(text, Modifier.padding(20.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

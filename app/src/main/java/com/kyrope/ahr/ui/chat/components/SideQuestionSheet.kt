@@ -51,7 +51,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.OutlinedTextField
@@ -59,7 +58,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -136,7 +134,7 @@ internal fun SideQuestionSheet(
         sheetState = sheetState,
         dragHandle = { SideThreadHandle(expanded, onExpandedChange = { expanded = it }, onHide = ::hide) },
     ) {
-        MaterialTheme(motionScheme = MotionScheme.expressive()) {
+        MaterialTheme(motionScheme = MotionScheme.standard()) {
             Column(
                 Modifier.fillMaxWidth().navigationBarsPadding().imePadding()
                     .padding(horizontal = 20.dp).padding(bottom = 12.dp)
@@ -256,19 +254,21 @@ private fun SideQuestionHeader(
     }
 }
 
-/** A cookie that turns while the side answer streams and settles when it lands. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** A quiet status badge that breathes while the side answer streams. */
 @Composable
 private fun SideQuestionBadge(running: Boolean) {
     val scheme = MaterialTheme.colorScheme
-    val spin = rememberInfiniteTransition(label = "btw badge")
-    val angle by spin.animateFloat(0f, 360f,
-        infiniteRepeatable(tween(6_000, easing = LinearEasing), RepeatMode.Restart), label = "btw badge angle")
-    val settle by animateFloatAsState(if (running) 1f else 0f, expressiveEffectsSpec(), label = "btw badge settle")
-    val shape = MaterialShapes.Cookie9Sided.toShape()
+    val pulse = rememberInfiniteTransition(label = "btw badge")
+    val alpha by pulse.animateFloat(
+        0.62f, 1f,
+        infiniteRepeatable(tween(1_200, easing = LinearEasing), RepeatMode.Reverse),
+        label = "btw badge alpha",
+    )
+    val settle by animateFloatAsState(if (running) 1f else 0.62f, expressiveEffectsSpec(), label = "btw badge settle")
+    val shape = RoundedCornerShape(12.dp)
     Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(44.dp).graphicsLayer { rotationZ = angle * settle }
+            Modifier.size(44.dp).graphicsLayer { this.alpha = alpha * settle }
                 .clip(shape).background(scheme.tertiaryContainer),
         )
         Icon(painterResource(R.drawable.ic_chat_btw), null, Modifier.size(20.dp), tint = scheme.onTertiaryContainer)
@@ -367,7 +367,7 @@ private fun SideQuestionInput(asked: Boolean, running: Boolean, onAsk: (String) 
             placeholder = {
                 Text(stringResource(if (asked) R.string.btw_input_again else R.string.btw_input_hint), maxLines = 1, overflow = TextOverflow.Ellipsis)
             },
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(12.dp),
             maxLines = 4,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = { ask() }),
@@ -384,7 +384,7 @@ private fun SideQuestionInput(asked: Boolean, running: Boolean, onAsk: (String) 
             enabled = canAsk,
             preserveFill = true,
             modifier = Modifier.size(48.dp).semantics { contentDescription = ask },
-            shape = RoundedCornerShape(if (canAsk) 24.dp else 16.dp),
+            shape = RoundedCornerShape(12.dp),
             colors = IconButtonDefaults.iconButtonColors(
                 containerColor = scheme.tertiary, contentColor = scheme.onTertiary,
                 disabledContainerColor = scheme.surfaceContainerHighest, disabledContentColor = scheme.onSurfaceVariant,

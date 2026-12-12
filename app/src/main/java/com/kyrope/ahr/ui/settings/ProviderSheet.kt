@@ -132,7 +132,7 @@ fun ProviderSheet(
     onSave: (name: String, type: ProviderType, baseUrl: String, model: String, apiKeys: ProviderKeyPool, headers: List<com.kyrope.ahr.llm.ProviderHeader>) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState,
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = sheetState,
         properties = ModalBottomSheetProperties(securePolicy = SecureFlagPolicy.SecureOn)) {
         // The API key field lives in this sheet's own window, which the
         // activity-level FLAG_SECURE never covered.

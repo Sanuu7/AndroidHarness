@@ -120,7 +120,7 @@ internal fun UserImageGallery(
     onLongPress: (() -> Unit)? = null,
 ) {
     if (images.isEmpty()) return
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     val modifier = Modifier.width(maxWidth).clip(shape)
     when (images.size) {
         1 -> {
@@ -273,7 +273,7 @@ internal fun ImagePreviewDialog(refs: List<ImageRef>, startIndex: Int, dir: File
     val appear = remember { Animatable(0f) }
     var dragY by remember { mutableFloatStateOf(0f) }
     var closing by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { appear.animateTo(1f, spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)) }
+    LaunchedEffect(Unit) { appear.animateTo(1f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)) }
     val close: () -> Unit = {
         if (!closing) {
             closing = true
@@ -352,7 +352,7 @@ private fun ZoomableImage(ref: ImageRef, dir: File, active: Boolean) {
         val fromScale = scale
         val fromOffset = offset
         zoomScope.launch {
-            animate(0f, 1f, animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) { t, _ ->
+            animate(0f, 1f, animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow)) { t, _ ->
                 scale = fromScale + (targetScale - fromScale) * t
                 offset = fromOffset + (targetOffset - fromOffset) * t
             }

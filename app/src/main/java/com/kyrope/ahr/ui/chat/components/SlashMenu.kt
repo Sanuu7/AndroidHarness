@@ -199,7 +199,7 @@ internal fun SlashSuggestions(
     ) {
         Surface(
             color = scheme.surfaceContainerHigh,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 10.dp, bottomEnd = 10.dp),
+            shape = RoundedCornerShape(16.dp),
             shadowElevation = 3.dp,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
         ) {
@@ -332,7 +332,7 @@ private fun SlashRow(
 
 @Composable
 private fun MenuNote(text: String) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceBright)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceBright)
         .padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(Icons.Outlined.HelpOutline, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)

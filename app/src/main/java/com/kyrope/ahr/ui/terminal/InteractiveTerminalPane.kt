@@ -39,14 +39,12 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ripple
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -289,7 +287,7 @@ private fun androidx.compose.foundation.layout.BoxScope.TerminalNotice(message: 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = scheme.tertiaryContainer, modifier = Modifier.size(40.dp)) {
+            Surface(shape = RoundedCornerShape(12.dp), color = scheme.tertiaryContainer, modifier = Modifier.size(40.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Refresh, null, Modifier.size(20.dp), tint = scheme.onTertiaryContainer)
                 }
@@ -360,7 +358,7 @@ fun ExtraKeysBar(state: TerminalKeyState, onKey: (TermKey) -> Unit, onChar: (Int
     }
 }
 
-/** A key on the extra-keys row with the expressive press morph. Repeats while held when [repeat] is set. */
+/** A key on the extra-keys row with the shared press feedback. Repeats while held when [repeat] is set. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RowScope.KeyCap(
@@ -428,7 +426,7 @@ private fun RowScope.KeyCap(
     }
 }
 
-/** Ctrl, Alt or Fn as an expressive toggle: one tap for the next key, a second to lock, a third to release. */
+/** Ctrl, Alt or Fn as a toggle: one tap for the next key, a second to lock, a third to release. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RowScope.ModifierKey(label: String, latch: Latch, onToggle: () -> Unit) {

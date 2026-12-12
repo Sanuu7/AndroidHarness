@@ -27,8 +27,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
@@ -305,7 +303,7 @@ fun GoalSheet(
     onDismiss: () -> Unit,
 ) {
     var setup by rememberSaveable { mutableStateOf(goal == null || draft.isNotBlank()) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp).padding(bottom = 16.dp),
@@ -500,15 +498,11 @@ private fun GoalHero(goal: GoalState, running: Boolean, stalled: Boolean) {
     val ui = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val (tone, icon) = if (stalled) scheme.tertiary to Icons.Outlined.Pause else goalTone(goal.status)
-    val working = running && goal.status == GoalState.Status.ACTIVE
-    val spin = if (working) rememberInfiniteTransition(label = "goal-hero")
-        .animateFloat(0f, 360f, infiniteRepeatable(tween(6_000, easing = LinearEasing)), label = "goal-hero-spin").value else 0f
-    Surface(shape = RoundedCornerShape(28.dp), color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.matchParentSize().graphicsLayer { rotationZ = spin }
-                        .background(tone.copy(alpha = 0.18f), MaterialShapes.Cookie9Sided.toShape()))
+                    Box(Modifier.matchParentSize().background(tone.copy(alpha = 0.18f), RoundedCornerShape(12.dp)))
                     Icon(icon, null, Modifier.size(22.dp), tint = tone)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -696,29 +690,24 @@ private fun OutcomePill(outcome: GoalCheck.Outcome) {
 @Composable
 private fun CheckNode(check: GoalCheck) {
     val scheme = MaterialTheme.colorScheme
-    val (fill, content, shape) = when (check.outcome) {
-        GoalCheck.Outcome.MET -> Triple(scheme.primary, scheme.onPrimary, MaterialShapes.Cookie6Sided)
-        GoalCheck.Outcome.IMPROVE -> Triple(scheme.tertiary, scheme.onTertiary, MaterialShapes.Cookie6Sided)
-        GoalCheck.Outcome.CONTINUE -> Triple(scheme.secondaryContainer, scheme.onSecondaryContainer, MaterialShapes.Circle)
-        GoalCheck.Outcome.BLOCKED -> Triple(scheme.tertiaryContainer, scheme.onTertiaryContainer, MaterialShapes.Square)
-        GoalCheck.Outcome.FAILED -> Triple(scheme.errorContainer, scheme.onErrorContainer, MaterialShapes.Square)
+    val (fill, content) = when (check.outcome) {
+        GoalCheck.Outcome.MET -> Pair(scheme.primary, scheme.onPrimary)
+        GoalCheck.Outcome.IMPROVE -> Pair(scheme.tertiary, scheme.onTertiary)
+        GoalCheck.Outcome.CONTINUE -> Pair(scheme.secondaryContainer, scheme.onSecondaryContainer)
+        GoalCheck.Outcome.BLOCKED -> Pair(scheme.tertiaryContainer, scheme.onTertiaryContainer)
+        GoalCheck.Outcome.FAILED -> Pair(scheme.errorContainer, scheme.onErrorContainer)
     }
-    Box(Modifier.size(NODE).background(fill, shape.toShape()), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(NODE).background(fill, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
         Text("${check.turn}", style = MaterialTheme.typography.labelSmall, color = content, maxLines = 1)
     }
 }
 
-/** The turn in progress: a turning cookie that breathes. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** The turn in progress uses the same quiet status tile as every other node. */
 @Composable
 private fun NowNode() {
     val scheme = MaterialTheme.colorScheme
-    val motion = rememberInfiniteTransition(label = "goal-now")
-    val spin by motion.animateFloat(0f, 360f, infiniteRepeatable(tween(4_000, easing = LinearEasing)), label = "goal-now-spin")
-    val breathe by motion.animateFloat(0.86f, 1.06f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "goal-now-scale")
     Box(Modifier.size(NODE), contentAlignment = Alignment.Center) {
-        Box(Modifier.matchParentSize().graphicsLayer { rotationZ = spin; scaleX = breathe; scaleY = breathe }
-            .background(scheme.primary, MaterialShapes.Cookie9Sided.toShape()))
+        Box(Modifier.matchParentSize().background(scheme.primary, RoundedCornerShape(10.dp)))
         Icon(Icons.Outlined.PlayArrow, null, Modifier.size(12.dp), tint = scheme.onPrimary)
     }
 }
@@ -804,7 +793,7 @@ private fun ImprovementEditor(
         if (area.isNotEmpty() && focus.none { it.equals(area, ignoreCase = true) }) onFocus(focus + area)
         custom = ""
     }
-    Surface(shape = RoundedCornerShape(24.dp), color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(ui.getString(R.string.goal_improve_focus), style = MaterialTheme.typography.titleSmall)
             Text(ui.getString(R.string.goal_improve_focus_hint), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
@@ -857,7 +846,7 @@ private fun GoalImprovements(goal: GoalState, onSave: (List<String>, List<String
     Column(Modifier.fillMaxWidth().animateContentSize(expressiveDefaultSpatialSpec()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { open = !open }.padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(32.dp).background(scheme.tertiaryContainer, MaterialShapes.Cookie6Sided.toShape()),
+            Box(Modifier.size(32.dp).background(scheme.tertiaryContainer, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp), tint = scheme.onTertiaryContainer)
             }

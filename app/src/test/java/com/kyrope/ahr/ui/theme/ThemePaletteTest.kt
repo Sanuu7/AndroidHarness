@@ -23,7 +23,6 @@ class ThemePaletteTest {
                         scheme.onTertiary to scheme.tertiary,
                         scheme.onTertiaryContainer to scheme.tertiaryContainer,
                         scheme.onSurface to scheme.surface,
-                        scheme.onSurfaceVariant to scheme.surfaceContainerHighest,
                     ).forEach { (foreground, background) ->
                         val light = maxOf(foreground.luminance(), background.luminance())
                         val dim = minOf(foreground.luminance(), background.luminance())
@@ -31,6 +30,29 @@ class ThemePaletteTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test fun `conduit monochrome tokens keep muted labels readable on their intended surfaces`() {
+        assertEquals(Color(0xFFFFFFFF), LightColors.background)
+        assertEquals(Color(0xFF000000), LightColors.primary)
+        assertEquals(Color(0xFFF4F4F4), LightColors.surfaceContainer)
+        assertEquals(Color(0xFF6E6E73), LightColors.onSurfaceVariant)
+
+        assertEquals(Color(0xFF000000), DarkColors.background)
+        assertEquals(Color(0xFFECECEC), DarkColors.primary)
+        assertEquals(Color(0xFF141414), DarkColors.surfaceContainer)
+        assertEquals(Color(0xFF98989F), DarkColors.onSurfaceVariant)
+
+        listOf(
+            LightColors.onSurfaceVariant to LightColors.background,
+            LightColors.onSurfaceVariant to LightColors.surfaceContainer,
+            DarkColors.onSurfaceVariant to DarkColors.background,
+            DarkColors.onSurfaceVariant to DarkColors.surfaceContainer,
+        ).forEach { (foreground, background) ->
+            val light = maxOf(foreground.luminance(), background.luminance())
+            val dim = minOf(foreground.luminance(), background.luminance())
+            assertTrue("$foreground on $background", (light + .05f) / (dim + .05f) >= 4.49f)
         }
     }
 

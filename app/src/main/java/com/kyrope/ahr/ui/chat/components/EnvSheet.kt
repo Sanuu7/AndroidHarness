@@ -63,7 +63,7 @@ fun EnvSheet(
     val linuxEnv = container.linuxEnv
     val envState = linuxEnv.state.collectAsStateWithLifecycle().value
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             Modifier
                 .fillMaxWidth()

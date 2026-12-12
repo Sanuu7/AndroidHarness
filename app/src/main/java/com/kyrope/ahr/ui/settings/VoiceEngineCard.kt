@@ -1,11 +1,11 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 
 package com.kyrope.ahr.ui.settings
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -44,12 +44,10 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -58,7 +56,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -144,8 +141,7 @@ internal fun VoiceListeningCard(
             item {
                 VoiceEngineHeader(
                     icon = Icons.Rounded.Mic,
-                    shape = MaterialShapes.Cookie6Sided.toShape(),
-                    turned = !engine.onPhone,
+                    shape = RoundedCornerShape(10.dp),
                     title = stringResource(R.string.settings_voice_hear_title),
                     subtitle = stringResource(R.string.settings_voice_hear_desc),
                     pillText = pillText,
@@ -221,8 +217,7 @@ internal fun VoiceSpeakingCard(
             item {
                 VoiceEngineHeader(
                     icon = Icons.Rounded.VolumeUp,
-                    shape = MaterialShapes.Sunny.toShape(),
-                    turned = !engine.onPhone,
+                    shape = RoundedCornerShape(12.dp),
                     title = stringResource(R.string.settings_voice_speak_title),
                     subtitle = stringResource(R.string.settings_voice_speak_desc),
                     pillText = pillText,
@@ -379,14 +374,13 @@ private fun engineStatus(engine: VoiceEngineState): Pair<String, Boolean> = when
 private fun speedLabel(value: Float): String = value.toString().removeSuffix(".0") + "×"
 
 /**
- * Top of an engine card: a Material shape badge that turns when the engine moves
- * off the phone, the title, a status pill that swaps with a spring, and the chips.
+ * Top of an engine card: a quiet tonal badge, the title, a status pill that
+ * swaps with a soft animation, and the chips.
  */
 @Composable
 private fun VoiceEngineHeader(
     icon: ImageVector,
     shape: Shape,
-    turned: Boolean,
     title: String,
     subtitle: String,
     pillText: String,
@@ -395,16 +389,15 @@ private fun VoiceEngineHeader(
 ) {
     val scheme = MaterialTheme.colorScheme
     val motion = MaterialTheme.motionScheme
-    val turn by animateFloatAsState(if (turned) 45f else 0f, motion.slowSpatialSpec(), label = "voiceBadgeTurn")
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(
-                Modifier.size(52.dp).graphicsLayer { rotationZ = turn }.background(scheme.primaryContainer, shape),
+                Modifier.size(52.dp).background(scheme.primaryContainer, shape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     icon, null,
-                    Modifier.size(26.dp).graphicsLayer { rotationZ = -turn },
+                    Modifier.size(26.dp),
                     tint = scheme.onPrimaryContainer,
                 )
             }
@@ -425,7 +418,7 @@ private fun VoiceEngineHeader(
     }
 }
 
-/** Every engine as a toggle chip, then a tonal Add chip. The chosen chip morphs and shows a check. */
+/** Every engine as a toggle chip, then a tonal Add chip. The chosen chip shows a check. */
 @Composable
 private fun VoiceEngineChips(
     phoneSelected: Boolean,

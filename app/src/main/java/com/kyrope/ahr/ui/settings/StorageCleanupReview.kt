@@ -125,7 +125,7 @@ internal fun CleanupReview(
 @Composable
 private fun CleanupSummary(plan: CleanupPlan, chosen: List<CleanupEntry>, busy: Boolean, onSelect: (Set<String>) -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Surface(Modifier.fillMaxWidth().animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()), shape = RoundedCornerShape(28.dp),
+    Surface(Modifier.fillMaxWidth().animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()), shape = RoundedCornerShape(16.dp),
         color = scheme.primaryContainer, contentColor = scheme.onPrimaryContainer) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.storage_cleanup_selected, storageSize(chosen.sumOf { it.bytes })),
@@ -211,7 +211,7 @@ private fun CleanupResult(outcome: CleanupOutcome) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val failed = outcome.failed.isNotEmpty()
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
         color = if (failed) scheme.errorContainer else scheme.secondaryContainer,
         contentColor = if (failed) scheme.onErrorContainer else scheme.onSecondaryContainer) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

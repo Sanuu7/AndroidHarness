@@ -24,7 +24,7 @@ import com.kyrope.ahr.ui.common.TextButton
 @Composable
 internal fun ChatSelectionToolbar(count: Int, allSelected: Boolean, allArchived: Boolean, busy: Boolean,
     onClose: () -> Unit, onSelectAll: () -> Unit, onAction: (SidebarChatAction) -> Unit) {
-    Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.secondaryContainer,
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)) {
         Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

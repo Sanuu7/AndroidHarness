@@ -73,6 +73,8 @@ internal fun InlineActivityRow(
     expanded: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Optional literal Bash-style marker used instead of the state icon. */
+    leadingText: String? = null,
     detail: String? = null,
     detailMono: Boolean = false,
     count: Int? = null,
@@ -113,7 +115,15 @@ internal fun InlineActivityRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(icon, null, Modifier.size(18.dp).graphicsLayer { alpha = breathe }, tint = tint)
+            if (leadingText != null) {
+                Text(
+                    leadingText,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+                    color = tint,
+                )
+            } else {
+                Icon(icon, null, Modifier.size(18.dp).graphicsLayer { alpha = breathe }, tint = tint)
+            }
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val titleStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
                 Box(Modifier.weight(1f, fill = false)) {

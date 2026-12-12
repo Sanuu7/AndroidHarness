@@ -1,4 +1,5 @@
 package com.kyrope.ahr.ui.settings
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import com.kyrope.ahr.agent.ThinkingLevel
 import android.app.role.RoleManager
@@ -26,10 +27,8 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -115,7 +114,7 @@ internal fun AssistantSetupSection(
         SettingsPanel(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(Modifier.size(44.dp).background(badge, MaterialShapes.Cookie9Sided.toShape()), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(44.dp).background(badge, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
                         Icon(if (active) Icons.Rounded.CheckCircle else Icons.Rounded.TouchApp, null, Modifier.size(22.dp), tint = glyph)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

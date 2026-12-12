@@ -1,46 +1,40 @@
 package com.kyrope.ahr.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
-import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-/**
- * Corner radii for the flat, professional look.
- *
- * Softened to match the composer: cards and sheets sit at 18–22dp and small
- * controls at 10–14dp, so nothing in the app reads squarer than the message box.
- * Fully round pills are gone: [HarnessCorner] keeps every control at the composer's radius.
- */
+/** Conduit's restrained radius scale. */
 val HarnessShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
 
-/**
- * The app's one rounded-corner radius for capsules and controls: the same 20dp the
- * message composer uses. Pills (fully round sides) read as a different design
- * language next to it, so anything that wants a "rounded" or "pill" shape comes
- * here instead — a 40dp-tall control ends up properly rounded, not an oval.
- */
-val HarnessCorner: Dp = 20.dp
+/** Conduit's component radii, kept in one place so every surface agrees. */
+val HarnessCardCorner: Dp = 16.dp
+val HarnessInputCorner: Dp = 12.dp
+val HarnessModalCorner: Dp = 20.dp
+val HarnessBottomSheetCorner: Dp = 24.dp
+val HarnessChatBubbleCorner: Dp = 20.dp
 
-/** A rounded rectangle at [HarnessCorner], for anything that used to be a pill. */
+/** Bottom sheets use Conduit's rounded top edge while the bottom stays flush. */
+val HarnessBottomSheetShape: Shape = RoundedCornerShape(
+    topStart = HarnessBottomSheetCorner,
+    topEnd = HarnessBottomSheetCorner,
+)
+
+/** The standard radius for compact controls and chips. */
+val HarnessCorner: Dp = HarnessInputCorner
 val HarnessRoundedShape: Shape = RoundedCornerShape(HarnessCorner)
 
-/**
- * Milder corner for compact control rows (sidebar buttons, toggles, segmented
- * controls, tool tiles): rectangular with gently rounded corners, like the composer.
- * Smaller than [HarnessCorner] so short controls don't read as stadiums.
- */
-val HarnessControlCorner: Dp = 16.dp
-
-/** A rounded rectangle at [HarnessControlCorner], for compact controls. */
+/** Compact rows use a slightly tighter radius than standalone surfaces. */
+val HarnessControlCorner: Dp = 8.dp
 val HarnessControlShape: Shape = RoundedCornerShape(HarnessControlCorner)
 
-/** A circular badge at [size]; the only place a true circle still belongs. */
+/** A true circle remains available for badges and status pips. */
 fun harnessCircle(size: Dp): Shape = RoundedCornerShape(size / 2)

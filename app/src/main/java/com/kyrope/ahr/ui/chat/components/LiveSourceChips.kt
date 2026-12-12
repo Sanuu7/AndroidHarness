@@ -25,15 +25,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -184,7 +182,6 @@ private fun SiteCounter(count: Int) {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SourceChip(source: ChatActivityPresentation.Source, onOpenUrl: (String) -> Unit) {
     val scheme = MaterialTheme.colorScheme
@@ -211,14 +208,7 @@ private fun SourceChip(source: ChatActivityPresentation.Source, onOpenUrl: (Stri
     }
 }
 
-/** A stable expressive shape and theme colour per site, so the same site always looks the same. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** Conduit uses one quiet rounded site badge instead of per-domain decorative shapes. */
 @Composable
-private fun siteBadge(host: String): Pair<androidx.compose.ui.graphics.Shape, Color> {
-    val scheme = MaterialTheme.colorScheme
-    val shapes = listOf(MaterialShapes.Cookie6Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny,
-        MaterialShapes.Cookie9Sided, MaterialShapes.Puffy)
-    val colors = listOf(scheme.primary, scheme.tertiary, scheme.secondary)
-    val hash = host.hashCode() and Int.MAX_VALUE
-    return shapes[hash % shapes.size].toShape() to colors[(hash / shapes.size) % colors.size]
-}
+private fun siteBadge(@Suppress("UNUSED_PARAMETER") host: String): Pair<androidx.compose.ui.graphics.Shape, Color> =
+    RoundedCornerShape(5.dp) to MaterialTheme.colorScheme.primary

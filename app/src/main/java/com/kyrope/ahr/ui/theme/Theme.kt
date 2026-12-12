@@ -1,17 +1,12 @@
 package com.kyrope.ahr.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import com.kyrope.ahr.data.ThemeMode
 import com.kyrope.ahr.data.ProgressBarStyle
 import com.kyrope.ahr.data.ThinkingOrbStyle
@@ -25,13 +20,12 @@ val LocalThinkingOrb = staticCompositionLocalOf { ThinkingOrbStyle.ORBITS }
 val LocalChatLayout = androidx.compose.runtime.compositionLocalOf { com.kyrope.ahr.data.ChatLayoutStyle() }
 
 /**
- * App theme: Material You dynamic color on Android 12+, with a Google-blue–seeded
- * palette as the fallback, selectable tonal palettes and Google Sans Flex typography.
+ * App theme: Conduit's monochrome light/dark palette, platform-sans typography and
+ * calm standard motion.
  *
- * Motion uses the standard (non-expressive) scheme: the app ships its own subtle
- * spring/tween specs via [defaultSpatialSpec] & friends, and the standard scheme
- * keeps M3 components' internal transitions (button shape morphs, indicator
- * behavior) calm instead of playful.
+ * Dynamic color, wallpaper palettes and the old glass experiment are deliberately
+ * not part of the remastered shell; all controls continue to use the same semantic
+ * Material roles, now backed by Conduit's neutral tokens.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -56,26 +50,14 @@ fun HarnessTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK, ThemeMode.AMOLED -> true
     }
-    val context = LocalContext.current
-    val personal = remember(customPalette, canvasSeed, dark) {
-        when {
-            canvasSeed != null -> canvasColorScheme(canvasSeed, dark)
-            customPalette != null -> customPalette.colorScheme(dark)
-            else -> null
-        }
-    }
-    val base = when {
-        personal != null -> personal
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        else -> colorPalette.colorScheme(dark)
-    }
-    // AMOLED blacks out the surface roles but keeps the accent roles, so a
-    // wallpaper-derived primary survives the switch to true black.
+    // The visual remaster deliberately replaces wallpaper-derived and user-palette
+    // colors with Conduit's neutral theme. The settings remain persisted so the
+    // app can restore the previous choice if this theme is ever reverted.
+    val base = if (dark) DarkColors else LightColors
     val colorScheme = if (themeMode == ThemeMode.AMOLED) base.amoledSurfaces() else base
-    val glass = HarnessGlassStyle(HarnessGlassMode.resolve(
-        glassEnabled && com.kyrope.ahr.data.FeatureAvailability.HARNESS_GLASS,
-        liquidGlass, Build.VERSION.SDK_INT), colorScheme.surface, glassTransparency)
+    // Glass belongs to the former Material You shell. Conduit uses opaque grouped
+    // surfaces, so the experiment is intentionally inactive in this visual language.
+    val glass = HarnessGlassStyle(HarnessGlassMode.OFF, colorScheme.surface, glassTransparency)
 
     CompositionLocalProvider(
         LocalStatusColors provides (if (dark) StatusDark else StatusLight),

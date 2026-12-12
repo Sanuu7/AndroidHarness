@@ -111,7 +111,7 @@ fun ProjectEditorSheet(
         }
     }
     SettingsExpressiveTheme {
-        ModalBottomSheet(onDismissRequest = { if (!saving) onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = { if (!saving) onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).navigationBarsPadding().imePadding()) {
                 ExpressiveSheetHeader(context.getString(if (project == null) R.string.wp_editor_new_title else R.string.wp_editor_edit_title),
                     context.getString(R.string.wp_editor_sub), context.getString(R.string.ui_close_without_saving), onDismiss, enabled = !saving)
@@ -119,7 +119,7 @@ fun ProjectEditorSheet(
                     contentPadding = PaddingValues(bottom = 12.dp)) {
                     item(key = "name") {
                         TextField(name, { if (it.length <= 100) name = it }, enabled = !saving, singleLine = true,
-                            label = { Text(context.getString(R.string.wp_editor_name)) }, shape = RoundedCornerShape(20.dp),
+                            label = { Text(context.getString(R.string.wp_editor_name)) }, shape = RoundedCornerShape(12.dp),
                             colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                                 disabledIndicatorColor = Color.Transparent, focusedContainerColor = scheme.surfaceContainerHigh,
                                 unfocusedContainerColor = scheme.surfaceContainerHigh),
@@ -136,7 +136,7 @@ fun ProjectEditorSheet(
                                     else context.getString(R.string.wp_editor_chat_names_preview,
                                         com.kyrope.ahr.core.ChatSeries.title(pattern, 1), com.kyrope.ahr.core.ChatSeries.title(pattern, 2)))
                             },
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(12.dp),
                             colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                                 disabledIndicatorColor = Color.Transparent, focusedContainerColor = scheme.surfaceContainerHigh,
                                 unfocusedContainerColor = scheme.surfaceContainerHigh),

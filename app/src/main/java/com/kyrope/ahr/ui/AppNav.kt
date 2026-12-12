@@ -561,7 +561,7 @@ fun AppNav(container: AppContainer) {
                 drawerState = drawerState,
                 modifier = if (glass) Modifier.onSizeChanged { glassDrawerWidth = it.width }
                     .padding(horizontal = 10.dp).statusBarsPadding().navigationBarsPadding().padding(vertical = 8.dp) else Modifier,
-                drawerShape = if (glass) androidx.compose.foundation.shape.RoundedCornerShape(32.dp) else androidx.compose.material3.DrawerDefaults.shape,
+                drawerShape = if (glass) androidx.compose.foundation.shape.RoundedCornerShape(16.dp) else androidx.compose.material3.DrawerDefaults.shape,
                 drawerContainerColor = if (glass) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surface,
                 windowInsets = if (glass) androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0) else androidx.compose.material3.DrawerDefaults.windowInsets,
             ) {
@@ -598,7 +598,7 @@ fun AppNav(container: AppContainer) {
             modifier = Modifier.weight(1f).recordHarnessGlassScene(LocalHarnessGlassScene.current),
             navController = nav,
             startDestination = startDestination,
-            // Section changes share an expressive fade-through and a short directional move.
+            // Section changes share a calm fade-through and a short directional move.
             enterTransition = {
                 val direction = sectionMotion(initialState, targetState)
                 if (direction == 0) fadeIn(tween(220, easing = FastOutSlowInEasing)) +

@@ -107,7 +107,7 @@ internal fun LocalBenchmarkScreen(
     }
     Dialog(onDismissRequest = { if (running) confirmStop = true else if (!saving) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        MaterialTheme(motionScheme = MotionScheme.expressive()) {
+        MaterialTheme(motionScheme = MotionScheme.standard()) {
         val dialogView = LocalView.current
         val dialogWindow = (dialogView.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
         val darkIcons = MaterialTheme.colorScheme.surface.luminance() > 0.5f

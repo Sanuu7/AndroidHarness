@@ -56,7 +56,7 @@ internal fun CustomPaletteSection(
         palettes.forEach { palette ->
             val selected = palette.id == activeId
             val scheme = remember(palette, dark) { palette.colorScheme(dark) }
-            Surface(shape = RoundedCornerShape(20.dp),
+            Surface(shape = RoundedCornerShape(16.dp),
                 color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth().selectable(selected, role = Role.RadioButton, onClick = { onSelect(palette.id) })) {
@@ -115,7 +115,7 @@ internal fun CustomPaletteDialog(existing: CustomThemePalette?, onDismiss: () ->
                 isError = parseThemeHex(hex) == null, singleLine = true, modifier = Modifier.fillMaxWidth())
             if (parseThemeHex(hex) == null) Text(stringResource(R.string.theme_custom_invalid_hex), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = { accent = null; highlight = null }) { Text(stringResource(R.string.theme_custom_automatic)) }
-            Surface(shape = RoundedCornerShape(20.dp), color = scheme.surfaceContainer, contentColor = scheme.onSurface) {
+            Surface(shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainer, contentColor = scheme.onSurface) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     PaletteSwatch(scheme, Modifier.size(40.dp)); Text(stringResource(R.string.theme_custom_preview), style = MaterialTheme.typography.labelLarge)
                 }
@@ -156,7 +156,7 @@ private fun HsvColorPicker(color: Long, onColor: (Long) -> Unit) {
     val hueLabel = stringResource(R.string.theme_custom_hue)
     Text(hueLabel, style = MaterialTheme.typography.labelMedium)
     Slider(value = hsv[0], valueRange = 0f..359.99f, onValueChange = { change(it, hsv[1], hsv[2]) },
-        modifier = Modifier.fillMaxWidth().background(Brush.horizontalGradient(rainbow), RoundedCornerShape(24.dp)).semantics(mergeDescendants = true) { contentDescription = hueLabel },
+        modifier = Modifier.fillMaxWidth().background(Brush.horizontalGradient(rainbow), RoundedCornerShape(16.dp)).semantics(mergeDescendants = true) { contentDescription = hueLabel },
         colors = SliderDefaults.colors(activeTrackColor = Color.Transparent, inactiveTrackColor = Color.Transparent, thumbColor = Color(color)))
     listOf(R.string.theme_custom_saturation, R.string.theme_custom_brightness).forEachIndexed { index, res ->
         val label = stringResource(res)

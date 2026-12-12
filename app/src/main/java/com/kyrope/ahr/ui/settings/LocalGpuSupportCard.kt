@@ -36,7 +36,7 @@ internal fun LocalGpuSupportCard(manager: LocalModelManager) {
     LifecycleResumeEffect(Unit) { manager.gpuSupport.refresh(); onPauseOrDispose { } }
     LaunchedEffect(state.busy) { while (state.busy) { delay(2_000); manager.gpuSupport.refresh() } }
     val progress by animateFloatAsState(state.progress, label = "GPU download")
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.fillMaxWidth().animateContentSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.local_gpu_download_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(if (BuildConfig.PLAY_DISTRIBUTION) R.string.local_gpu_delivery_play else R.string.local_gpu_delivery_github),

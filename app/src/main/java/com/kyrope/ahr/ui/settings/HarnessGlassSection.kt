@@ -85,7 +85,7 @@ private fun GlassPreview(liquid: Boolean, transparency: Float) {
     val colors = MaterialTheme.colorScheme
     val style = HarnessGlassStyle(HarnessGlassMode.resolve(true, liquid, Build.VERSION.SDK_INT), surface, transparency)
     val previewLabel = stringResource(R.string.glass_preview_label)
-    Box(Modifier.fillMaxWidth().height(168.dp).clip(RoundedCornerShape(20.dp)).semantics { contentDescription = previewLabel }, contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().height(168.dp).clip(RoundedCornerShape(16.dp)).semantics { contentDescription = previewLabel }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize().layerBackdrop(backdrop)) {
             drawRect(Brush.linearGradient(listOf(Color(0xFF3767B9), Color(0xFF855EC9), Color(0xFF278C91))))
             drawCircle(Color(0xFFEDBC8C), size.height * .45f, Offset(size.width * .25f, size.height * .8f))
@@ -93,7 +93,7 @@ private fun GlassPreview(liquid: Boolean, transparency: Float) {
                 Offset(size.width * index / 12f + size.height * .4f, size.height), 2.dp.toPx())
         }
         CompositionLocalProvider(LocalHarnessGlass provides style, LocalHarnessGlassBackdrop provides backdrop) {
-            HarnessGlassSurface(Modifier.padding(20.dp).fillMaxWidth(), shape = RoundedCornerShape(28.dp),
+            HarnessGlassSurface(Modifier.padding(20.dp).fillMaxWidth(), shape = RoundedCornerShape(16.dp),
                 color = surface, contentColor = colors.onSurface) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(R.string.glass_preview_title), style = MaterialTheme.typography.titleMedium)

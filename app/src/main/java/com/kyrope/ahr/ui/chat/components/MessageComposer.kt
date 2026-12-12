@@ -114,13 +114,14 @@ import com.kyrope.ahr.ui.theme.HarnessGlassSurface as Surface
 import com.kyrope.ahr.ui.theme.LocalHarnessGlass
 import com.kyrope.ahr.ui.theme.expressiveSpatialSpec
 import com.kyrope.ahr.ui.theme.harnessGlassChrome
+import com.kyrope.ahr.ui.theme.HarnessCardCorner
 import com.kyrope.ahr.ui.theme.HarnessRoundedShape
 
 /*
- * Geometry of the composer, measured from the reference: a 20 dp box with the prompt on top and a
- * row of 32 dp faces under it. Each face sits in a 40 dp target so the row stays easy to hit.
+ * Geometry of the composer, measured from Conduit: a 16 dp card shell with the prompt on top and
+ * a row of 32 dp faces under it. Each face sits in a 40 dp target so the row stays easy to hit.
  */
-private val ComposerCorner = 20.dp
+private val ComposerCorner = HarnessCardCorner
 private val ComposerRow = 40.dp
 private val ComposerFace = 32.dp
 
@@ -262,11 +263,11 @@ internal fun MessageComposer(
         }
     }
 
-    // The box is a step lighter than the page. Its muted ink sits near 4.5:1 on that box in dark
-    // and a little stronger in light, so the placeholder reads as a hint, not as typed text.
-    val panel = scheme.surfaceContainerHigh
+    // Conduit keeps the composer on the page surface and defines it with a quiet
+    // one-pixel border. The placeholder remains secondary text, never a filled accent.
+    val panel = scheme.surface
     val dark = panel.luminance() < 0.5f
-    val muted = scheme.onSurfaceVariant.copy(alpha = if (dark) 0.66f else 0.88f)
+    val muted = scheme.onSurfaceVariant.copy(alpha = if (dark) 0.78f else 0.9f)
     val idleFill = scheme.onSurfaceVariant.copy(alpha = 0.5f).compositeOver(panel)
     val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
     val boxShape = RoundedCornerShape(ComposerCorner)
@@ -285,6 +286,7 @@ internal fun MessageComposer(
             Modifier.fillMaxWidth()
                 .clip(boxShape)
                 .harnessGlassChrome(panel, boxShape, centerOpacityFloor = if (glass) .32f else 0f)
+                .border(1.dp, scheme.outlineVariant, boxShape)
                 .animateContentSize(animationSpec = expressiveSpatialSpec(), alignment = Alignment.BottomCenter),
         ) {
             if (isGroqActive) {
@@ -324,7 +326,7 @@ internal fun MessageComposer(
                 ) {
                     if (!attachedSkill.isNullOrBlank()) {
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(12.dp),
                             color = scheme.secondaryContainer,
                             contentColor = scheme.onSecondaryContainer,
                             onClick = onClearSkill,
@@ -525,7 +527,7 @@ private fun ComposerActionButton(
     val scale by animateFloatAsState(if (pressed) .92f else 1f, expressiveSpatialSpec(), label = "composerActionScale")
     Box(
         Modifier.size(ComposerRow)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .combinedClickable(
                 interactionSource = interactions,
                 indication = null,
@@ -600,7 +602,7 @@ private fun ComposerLeadingButton(
     Box {
         Box(
             Modifier.size(ComposerRow)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .combinedClickable(
                     interactionSource = interactions,
                     indication = null,

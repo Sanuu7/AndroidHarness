@@ -172,7 +172,7 @@ internal enum class SettingsPage(
         R.string.settings_page_appearance_title,
         R.string.settings_page_appearance_desc,
         R.string.settings_group_look_feel,
-        "dark light amoled system wallpaper dynamic color landscape desktop tablet layout split panes progress flat squiggly wavy animation",
+        "dark light amoled system landscape desktop tablet layout split panes progress flat squiggly wavy animation",
     ),
     PRIVACY(
         R.string.settings_page_privacy_title,

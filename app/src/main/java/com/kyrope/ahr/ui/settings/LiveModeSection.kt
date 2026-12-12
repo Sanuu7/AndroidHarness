@@ -14,8 +14,6 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.toShape
 import androidx.compose.ui.graphics.graphicsLayer
 import com.kyrope.ahr.ui.common.FilledTonalButton
 import androidx.compose.foundation.layout.Arrangement
@@ -108,7 +106,7 @@ private fun LiveHeroToggle(enabled: Boolean, onToggle: (Boolean) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Box(
-                Modifier.size(56.dp).graphicsLayer { rotationZ = turn }.background(badge, MaterialShapes.Cookie9Sided.toShape()),
+                Modifier.size(56.dp).graphicsLayer { rotationZ = turn }.background(badge, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) { LiveGlyph(color = glyph, modifier = Modifier.graphicsLayer { rotationZ = -turn }, size = 26.dp) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

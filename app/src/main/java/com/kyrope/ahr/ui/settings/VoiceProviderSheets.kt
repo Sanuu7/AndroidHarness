@@ -62,10 +62,8 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.toShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -225,7 +223,7 @@ internal fun VoiceKeyPanel(
                 motion.defaultEffectsSpec(), label = "keyGlyph",
             )
             Box(
-                Modifier.size(48.dp).background(badge, MaterialShapes.Cookie6Sided.toShape()),
+                Modifier.size(48.dp).background(badge, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 AnimatedContent(
@@ -490,7 +488,7 @@ internal fun VoiceProviderSheet(
     val listening = settings.voiceEngine == provider.id
     val speaking = settings.ttsEngine == provider.id
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                 .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -610,7 +608,7 @@ internal fun VoiceProviderEditorSheet(
     val canSave = name.isNotBlank() && urlOk && (draft.supportsStt || draft.supportsTts)
     val turn by animateFloatAsState(if (defaults) 180f else 0f, motion.defaultSpatialSpec(), label = "defaultsTurn")
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding()
                 .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -861,7 +859,7 @@ internal fun VoiceChoiceSheet(
     }
     val motion = MaterialTheme.motionScheme
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             Modifier.fillMaxWidth().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.85f).dp)
                 .navigationBarsPadding().imePadding(),

@@ -171,7 +171,7 @@ private fun WorkspaceSwitcherSheet(
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     SettingsExpressiveTheme {
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).navigationBarsPadding()) {
                 val selection = remember(project) { project?.let { runCatching { ChatWorkspaceSelection.decode(it.selectionJson) }.getOrNull() } }
                 ExpressiveSheetHeader(
@@ -254,7 +254,7 @@ private fun WorkspaceSwitcherSheet(
 private fun ProjectChoiceSheet(projects: List<WorkProjectEntity>, onDismiss: () -> Unit, onChoose: (WorkProjectEntity) -> Unit) {
     val context = LocalContext.current
     SettingsExpressiveTheme {
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).navigationBarsPadding()) {
                 ExpressiveSheetHeader(context.getString(R.string.wp_choose_project), context.getString(R.string.wp_choose_project_sub),
                     context.getString(R.string.settings_action_close), onDismiss)

@@ -65,7 +65,7 @@ import com.kyrope.ahr.ui.common.TextButton
 import com.kyrope.ahr.ui.theme.HarnessRoundedShape
 
 /**
- * Usage page of the Context and limits sheet. A wavy dial shows how full the context
+ * Usage page of the Context and limits sheet. A circular dial shows how full the context
  * window is, the estimated request splits into a bar whose segments grow in one after
  * another, and session totals sit on tonal tiles whose numbers count up when shown.
  */
@@ -121,7 +121,7 @@ fun ContextUsageContent(state: ChatUiState) {
         }
     }
     val dial = remember { Animatable(0f) }
-    LaunchedEffect(fraction) { dial.animateTo(fraction, spring(dampingRatio = 0.75f, stiffness = 70f)) }
+    LaunchedEffect(fraction) { dial.animateTo(fraction, spring(dampingRatio = 1f, stiffness = 70f)) }
     val tight = fraction >= 0.85f
     val dialColor = when {
         tight -> scheme.error
@@ -131,7 +131,7 @@ fun ContextUsageContent(state: ChatUiState) {
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Context window dial.
-        Surface(color = scheme.surfaceContainer, shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = scheme.surfaceContainer, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
                     com.kyrope.ahr.ui.common.AppCircularProgressIndicator(
@@ -157,7 +157,7 @@ fun ContextUsageContent(state: ChatUiState) {
             }
         }
 
-        Surface(color = scheme.surfaceContainerLow, shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = scheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
             Box(Modifier.padding(16.dp)) {
                 ContextBreakdownSection(estimate = estimate, used = used.toInt(), limit = max.toInt())
             }
@@ -188,7 +188,7 @@ fun ContextUsageContent(state: ChatUiState) {
             modifier = Modifier.padding(horizontal = 4.dp))
 
         // Cost, the one number people come here for, gets the accent container.
-        Surface(color = scheme.primaryContainer, shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = scheme.primaryContainer, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(uiContext.getString(R.string.ui_estimated_cost), style = MaterialTheme.typography.labelLarge, color = scheme.onPrimaryContainer)
                 val shown = remember { Animatable(0f) }
@@ -223,11 +223,11 @@ private fun StatTile(label: String, count: Long?, text: String?, order: Int, mod
     val arrive = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(45L * order)
-        arrive.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 380f))
+        arrive.animateTo(1f, spring(dampingRatio = 1f, stiffness = 380f))
     }
     val value = remember { Animatable(0f) }
     LaunchedEffect(count) { if (count != null) value.animateTo(count.toFloat(), spring(dampingRatio = 1f, stiffness = 50f)) }
-    Surface(color = scheme.surfaceContainerHigh, shape = RoundedCornerShape(20.dp), modifier = modifier.graphicsLayer {
+    Surface(color = scheme.surfaceContainerHigh, shape = RoundedCornerShape(16.dp), modifier = modifier.graphicsLayer {
         alpha = arrive.value.coerceIn(0f, 1f)
         val s = 0.9f + 0.1f * arrive.value
         scaleX = s; scaleY = s
@@ -309,7 +309,7 @@ private fun ContextBreakdownSection(estimate: ContextEstimate?, used: Int, limit
                 val weight = remember { Animatable(0.001f) }
                 LaunchedEffect(target) {
                     kotlinx.coroutines.delay(90L * index)
-                    weight.animateTo(target, spring(dampingRatio = 0.7f, stiffness = 140f))
+                    weight.animateTo(target, spring(dampingRatio = 1f, stiffness = 140f))
                 }
                 grown += weight.value
                 Box(Modifier.weight(weight.value.coerceAtLeast(0.001f)).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(group.color))
@@ -375,7 +375,7 @@ private fun BreakdownGroupRow(group: BreakdownGroup, span: Float) {
             modifier = if (canExpand) Modifier.clip(RoundedCornerShape(12.dp)).clickable { expanded = !expanded } else Modifier,
             trailing = if (canExpand) {
                 {
-                    val turn by animateFloatAsState(if (expanded) 180f else 0f, spring(dampingRatio = 0.55f, stiffness = 500f), label = "Breakdown chevron")
+                    val turn by animateFloatAsState(if (expanded) 180f else 0f, spring(dampingRatio = 1f, stiffness = 500f), label = "Breakdown chevron")
                     Icon(
                         Icons.Outlined.KeyboardArrowDown,
                         contentDescription = context.getString(

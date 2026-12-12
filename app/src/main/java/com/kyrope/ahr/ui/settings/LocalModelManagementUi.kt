@@ -168,7 +168,7 @@ private const val PAGE = 25
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HubResultCard(model: HubModel, device: LocalDeviceProfile, onOpen: () -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(model.name, style = MaterialTheme.typography.titleSmall)

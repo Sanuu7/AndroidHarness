@@ -370,7 +370,7 @@ internal fun AgentBehaviorSection(
                     }
             }
         }
-        ModalBottomSheet(
+        ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null,
             onDismissRequest = { pickerName = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {

@@ -83,7 +83,7 @@ internal fun LocalModelSettingsSheet(model: LocalModelSpec, manager: LocalModelM
     val ramContext = contextValue?.coerceAtLeast(1) ?: limits.context
     val fits = device.fits(model, ramContext)
 
-    ModalBottomSheet(onDismissRequest = { if (!saving) onDismiss() },
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = { if (!saving) onDismiss() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),

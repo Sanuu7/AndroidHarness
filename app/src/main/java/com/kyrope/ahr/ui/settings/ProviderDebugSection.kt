@@ -35,11 +35,9 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -243,7 +241,7 @@ internal fun ProviderDebugSection(container: AppContainer) {
                     trailingIcon = if (query.isEmpty()) null else {
                         { IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, stringResource(R.string.debug_console_clear_search)) } }
                     },
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.weight(1f),
                 )
                 Box {
@@ -371,7 +369,7 @@ private fun applyDebugSettings(
 @Composable
 private fun ConsoleBadge(size: Dp) {
     val scheme = MaterialTheme.colorScheme
-    Box(Modifier.size(size).background(scheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
+    Box(Modifier.size(size).background(scheme.primaryContainer, RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center) {
         Icon(Icons.Rounded.BugReport, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(size / 2))
     }
@@ -489,7 +487,7 @@ private fun EmptyState(title: String, body: String) {
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(88.dp).background(scheme.surfaceContainerHigh, MaterialShapes.Cookie9Sided.toShape()),
+        Box(Modifier.size(88.dp).background(scheme.surfaceContainerHigh, RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.BugReport, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(36.dp))
         }
@@ -567,9 +565,8 @@ internal fun Pill(text: String, color: Color, content: Color) {
 }
 
 /**
- * The status at a glance. The shape carries the meaning as well as the colour:
- * a calm circle for an answer, a cookie for a request the provider refused, and
- * a spiked sun when the provider or the network broke.
+ * The status at a glance. A quiet rounded badge and its color distinguish an
+ * answer from a refused request or a provider/network failure.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -579,8 +576,8 @@ internal fun StatusBadge(trace: DebugTrace, size: Dp) {
     val broken = trace.error != null || (status != null && status >= 500)
     val refused = !broken && trace.failed
     val shape = when {
-        broken -> MaterialShapes.Sunny.toShape()
-        refused -> MaterialShapes.Cookie9Sided.toShape()
+        broken -> RoundedCornerShape(12.dp)
+        refused -> RoundedCornerShape(12.dp)
         else -> HarnessRoundedShape
     }
     val (color, content) = when {

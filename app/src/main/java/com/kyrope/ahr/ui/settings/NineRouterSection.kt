@@ -53,12 +53,12 @@ internal fun NineRouterPanel(
     var confirmUninstall by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf(false) }
     val tint by animateColorAsState(if (running) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer, label = "Router status")
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
-        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
+        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth().animateContentSize(spring())) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Surface(shape = RoundedCornerShape(if (running) 24.dp else 16.dp), color = tint) {
+                    Surface(shape = RoundedCornerShape(12.dp), color = tint) {
                         Icon(Icons.Rounded.AccountTree, null, Modifier.padding(16.dp).size(28.dp))
                     }
                     Column(Modifier.weight(1f)) {

@@ -141,7 +141,7 @@ internal fun ScheduleMessageSheet(
             onEnableProvider = { id -> scope.launch { container.providers.setEnabled(id, true) } },
             onManageProviders = { page = SchedulePage.PROVIDER })
     } else {
-        ModalBottomSheet(onDismissRequest = { if (!saving) onDismiss() },
+        ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = { if (!saving) onDismiss() },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.88f).dp).imePadding()) {
                 Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -1,7 +1,6 @@
 package com.kyrope.ahr.ui.settings
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -26,7 +25,6 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
@@ -35,27 +33,16 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.toShape
-import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.composed
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.graphics.shapes.Morph
 import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -67,59 +54,43 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.kyrope.ahr.ui.theme.HarnessGlassMode
 import com.kyrope.ahr.ui.theme.HarnessGlassSurface
 import com.kyrope.ahr.ui.theme.HarnessGlassSwitch
-import com.kyrope.ahr.ui.theme.LocalHarnessGlass
 import com.kyrope.ahr.ui.theme.LocalStatusColors
 import com.kyrope.ahr.ui.theme.HarnessRoundedShape
 
 /*
- * The Material 3 Expressive vocabulary of the settings screens, in one place.
+ * Shared settings vocabulary.
  *
- * Settings opts into the expressive motion scheme and a rounder shape scale as a
- * whole (the rest of the app keeps its calmer theme), and every page is built from
- * the pieces below: tonal panels without outlines, segmented groups whose rows
- * round off under the finger, connected toggle groups for short choices, tonal
- * icon badges and switches that carry a check mark.
+ * Pages use calm motion, compact grouped surfaces, hairline separators and
+ * restrained tonal badges so they follow the same monochrome visual language
+ * as the rest of the app.
  */
 
-/** Outer corner of a panel or group, and the small corner between two segments of one group. */
-internal val SettingsOuterCorner = 24.dp
-internal val SettingsInnerCorner = 6.dp
-internal val SettingsSegmentGap = 2.dp
+/** Conduit group surfaces use one restrained radius and hairline separators. */
+internal val SettingsOuterCorner = 16.dp
+internal val SettingsInnerCorner = 0.dp
+internal val SettingsSegmentGap = 0.dp
 
-/** Rounder than the app scale, so stock cards, dialogs, sheets, menus and fields match the panels. */
+/** Stock cards, dialogs, sheets, menus and fields follow the same compact radius. */
 private val SettingsShapes = Shapes(
     extraSmall = RoundedCornerShape(12.dp),
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
-
-/** The colour behind the panels, used to cut a gap between two rows of one panel. Unspecified when there is none. */
-internal val LocalSettingsBackdrop = staticCompositionLocalOf { Color.Unspecified }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SettingsExpressiveTheme(content: @Composable () -> Unit) {
-    MaterialTheme(motionScheme = MotionScheme.expressive(), shapes = SettingsShapes) {
-        val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
-        CompositionLocalProvider(
-            LocalSettingsBackdrop provides if (glass) Color.Unspecified else MaterialTheme.colorScheme.surface,
-            content = content,
-        )
-    }
+    MaterialTheme(motionScheme = MotionScheme.standard(), shapes = SettingsShapes, content = content)
 }
 
-/** Panels are tonal and borderless; true black needs a hairline because its containers are nearly black too. */
+/** Conduit's grouped surfaces use a quiet hairline against the page. */
 @Composable
-internal fun settingsPanelBorder(): androidx.compose.foundation.BorderStroke? {
-    val scheme = MaterialTheme.colorScheme
-    return if (scheme.surfaceContainer.luminance() < 0.01f)
-        androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)) else null
-}
+internal fun settingsPanelBorder(): androidx.compose.foundation.BorderStroke =
+    androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
 
 /** Shape of row [index] of [count] in a segmented group: big corners outside, small ones between rows. */
 internal fun settingsSegmentShape(index: Int, count: Int): Shape {
@@ -128,10 +99,7 @@ internal fun settingsSegmentShape(index: Int, count: Int): Shape {
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
-/**
- * One row of a segmented group. Pressing or selecting it morphs the small inner
- * corners out to the full radius, which is the expressive list behaviour.
- */
+/** One row of a segmented group with a stable, quiet silhouette. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SettingsSegment(
@@ -146,15 +114,7 @@ internal fun SettingsSegment(
     content: @Composable () -> Unit,
 ) {
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val round = pressed || selected
-    val spec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
-    val top by animateDpAsState(if (round || index == 0) SettingsOuterCorner else SettingsInnerCorner, spec, label = "segmentTop")
-    val bottom by animateDpAsState(if (round || index == count - 1) SettingsOuterCorner else SettingsInnerCorner, spec, label = "segmentBottom")
-    // A spring can undershoot, and a corner size below zero is rejected.
-    val t = top.coerceAtLeast(0.dp)
-    val b = bottom.coerceAtLeast(0.dp)
-    val shape = RoundedCornerShape(topStart = t, topEnd = t, bottomStart = b, bottomEnd = b)
+    val shape = settingsSegmentShape(index, count)
     val fill by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.secondaryContainer else color,
         MaterialTheme.motionScheme.defaultEffectsSpec(), label = "segmentFill",
@@ -203,37 +163,64 @@ internal class SettingsGroupScope {
     }
 }
 
-/** A segmented group: related rows as separate tonal surfaces, a hair apart, sharing one rounded silhouette. */
+/** One Conduit-style grouped surface with quiet inset separators between its rows. */
 @Composable
 internal fun SettingsGroup(modifier: Modifier = Modifier, content: SettingsGroupScope.() -> Unit) {
     val items = SettingsGroupScope().apply(content).items
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SettingsSegmentGap)) {
-        items.forEachIndexed { index, item ->
-            val interaction = remember { MutableInteractionSource() }
-            val pressedContent = item.pressedContent
-            SettingsSegment(
-                index, items.size, item.modifier, item.onClick, item.selected,
-                color = if (item.color != Color.Unspecified) item.color else MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = item.contentColor, interactionSource = interaction,
-                content = if (pressedContent == null) item.content else ({
+    val scheme = MaterialTheme.colorScheme
+    HarnessGlassSurface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(SettingsOuterCorner),
+        color = scheme.surfaceContainer,
+        contentColor = scheme.onSurface,
+        border = settingsPanelBorder(),
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            items.forEachIndexed { index, item ->
+                if (index > 0) HorizontalDivider(
+                    color = scheme.outlineVariant.copy(alpha = .75f),
+                    modifier = Modifier.padding(start = 16.dp),
+                )
+                val interaction = remember { MutableInteractionSource() }
+                val pressedContent = item.pressedContent
+                val fill = when {
+                    item.color != Color.Unspecified -> item.color
+                    item.selected -> scheme.surfaceContainerHigh
+                    else -> Color.Transparent
+                }
+                val onFill = when {
+                    item.selected && item.contentColor == Color.Unspecified -> scheme.onSurface
+                    item.contentColor != Color.Unspecified -> item.contentColor
+                    else -> scheme.onSurface
+                }
+                val rowContent: @Composable () -> Unit = if (pressedContent == null) item.content else ({
                     val pressed by interaction.collectIsPressedAsState()
                     pressedContent(pressed)
-                }),
-            )
+                })
+                if (item.onClick != null) {
+                    HarnessGlassSurface(
+                        onClick = item.onClick,
+                        modifier = item.modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(0.dp),
+                        color = fill,
+                        contentColor = onFill,
+                        interactionSource = interaction,
+                        content = rowContent,
+                    )
+                } else {
+                    Box(item.modifier.fillMaxWidth().background(fill), contentAlignment = Alignment.CenterStart) {
+                        rowContent()
+                    }
+                }
+            }
         }
     }
 }
 
-/**
- * Separates two rows that share one panel. On a settings page it cuts a gap in
- * the page colour, so the panel reads as segments; anywhere else it is a hairline.
- */
+/** Separates two rows inside a grouped settings surface. */
 @Composable
 internal fun SettingsGap(modifier: Modifier = Modifier) {
-    val backdrop = LocalSettingsBackdrop.current
-    if (backdrop == Color.Unspecified || backdrop.alpha == 0f || settingsPanelBorder() != null)
-        HorizontalDivider(modifier, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-    else Box(Modifier.fillMaxWidth().height(SettingsSegmentGap).background(backdrop))
+    HorizontalDivider(modifier, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 }
 
 internal enum class SettingsTone { PRIMARY, SECONDARY, TERTIARY, NEUTRAL }
@@ -303,9 +290,8 @@ internal fun SettingsStatusPill(text: String, ok: Boolean, modifier: Modifier = 
 }
 
 /**
- * A short single choice as a connected toggle group, the expressive successor of
- * the segmented button: the chosen option turns into a filled pill and the
- * neighbours keep the tight inner corners.
+ * A short single choice as a connected toggle group: the chosen option turns
+ * into a filled pill and the neighbours keep the tight inner corners.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -339,7 +325,7 @@ internal fun <T> SettingsChoiceGroup(
     }
 }
 
-/** The settings switch: the app's glass-aware switch with a check mark in the thumb while it is on. */
+/** The settings switch: a theme-aware switch with a check mark in the thumb while it is on. */
 @Composable
 internal fun Switch(
     checked: Boolean,
@@ -355,44 +341,15 @@ internal fun Switch(
     enabled, colors, interactionSource,
 )
 
-/**
- * The wide palette for hero badges outside settings, where a project card or an
- * empty state can afford its own silhouette. Only rounded shapes belong here: the
- * spiky cookies, bursts and suns read as sharp stars at badge size.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-private val heroPolygons = listOf(
-    MaterialShapes.Clover4Leaf, MaterialShapes.Cookie4Sided, MaterialShapes.Cookie6Sided, MaterialShapes.Flower,
-    MaterialShapes.Puffy, MaterialShapes.PuffyDiamond, MaterialShapes.ClamShell, MaterialShapes.Clover8Leaf,
-    MaterialShapes.Cookie7Sided, MaterialShapes.Bun, MaterialShapes.Ghostish, MaterialShapes.Oval,
-)
-
-/**
- * The settings screen keeps to six silhouettes, the rounded ones that read best at
- * badge size. The list still has twelve slots so every page keeps the shape it always
- * had: setup and language stay on the cookie, about on the six-sided cookie, sync and
- * FTP on the seven-sided cookie and the bun, updates on the clover, backup on the ghost.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-private val settingsPolygons = listOf(
-    MaterialShapes.Clover4Leaf, MaterialShapes.Cookie4Sided, MaterialShapes.Cookie6Sided,
-    MaterialShapes.Cookie4Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Cookie6Sided,
-    MaterialShapes.Cookie7Sided, MaterialShapes.Bun, MaterialShapes.Cookie7Sided,
-    MaterialShapes.Bun, MaterialShapes.Ghostish, MaterialShapes.Ghostish,
-)
-
-/** The shared hero silhouette, for badges outside the settings screen. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** Hero badges use the same quiet rounded silhouette throughout the remaster. */
 @Composable
-internal fun settingsHeroShape(seed: Int): Shape = heroPolygons[Math.floorMod(seed, heroPolygons.size)].toShape()
+internal fun settingsHeroShape(@Suppress("UNUSED_PARAMETER") seed: Int): Shape = RoundedCornerShape(SettingsOuterCorner)
 
-/** The settings screen's shorter silhouette palette. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** Settings pages share the hero silhouette; the seed remains for stable call sites. */
 @Composable
-internal fun settingsPageShape(seed: Int): Shape =
-    settingsPolygons[Math.floorMod(seed, settingsPolygons.size)].toShape()
+internal fun settingsPageShape(@Suppress("UNUSED_PARAMETER") seed: Int): Shape = RoundedCornerShape(SettingsOuterCorner)
 
-/** Hero badge of a page: a Material shape that springs in with a small turn when the page opens. */
+/** Hero badge of a page, using the shared quiet settings silhouette. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SettingsHeroBadge(
@@ -402,36 +359,21 @@ internal fun SettingsHeroBadge(
     settingsScreen: Boolean = false,
     content: @Composable (tint: Color) -> Unit,
 ) {
-    val entrance = remember { Animatable(0f) }
-    val spec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
-    LaunchedEffect(Unit) { entrance.animateTo(1f, spec) }
     val shape = if (settingsScreen) settingsPageShape(seed) else settingsHeroShape(seed)
     Box(
-        modifier.size(size).graphicsLayer {
-            val p = entrance.value
-            scaleX = 0.6f + 0.4f * p
-            scaleY = 0.6f + 0.4f * p
-            rotationZ = -40f * (1f - p)
-        }.background(MaterialTheme.colorScheme.primaryContainer, shape),
+        modifier.size(size).background(MaterialTheme.colorScheme.primaryContainer, shape),
         contentAlignment = Alignment.Center,
     ) {
-        // The icon stays upright while the shape turns behind it.
-        Box(Modifier.graphicsLayer { rotationZ = 40f * (1f - entrance.value) }) {
-            content(MaterialTheme.colorScheme.onPrimaryContainer)
-        }
+        content(MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }
 
-/**
- * A tonal badge resting in one of the page polygons. Under the finger it morphs into a
- * circle and turns a little, then springs back. The morph is drawn in the draw phase,
- * so a press never recomposes the row.
- */
+/** A tonal badge with a stable rounded silhouette. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SettingsMorphBadge(
-    seed: Int,
-    pressed: Boolean,
+    @Suppress("UNUSED_PARAMETER") seed: Int,
+    @Suppress("UNUSED_PARAMETER") pressed: Boolean,
     modifier: Modifier = Modifier,
     tone: SettingsTone = SettingsTone.PRIMARY,
     size: Dp = 44.dp,
@@ -444,25 +386,8 @@ internal fun SettingsMorphBadge(
         SettingsTone.TERTIARY -> scheme.tertiaryContainer to scheme.onTertiaryContainer
         SettingsTone.NEUTRAL -> scheme.surfaceContainerHighest to scheme.onSurfaceVariant
     }
-    val polygon = settingsPolygons[Math.floorMod(seed, settingsPolygons.size)]
-    val morph = remember(polygon) { Morph(polygon, MaterialShapes.Circle) }
-    val progress = remember { Animatable(0f) }
-    val spec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    LaunchedEffect(pressed) { progress.animateTo(if (pressed) 1f else 0f, spec) }
     Box(
-        modifier.size(size).drawWithCache {
-            val path = Path()
-            val matrix = Matrix()
-            onDrawBehind {
-                // A spring may overshoot past either end; the morph only accepts 0..1.
-                val p = progress.value
-                morph.toPath(p.coerceIn(0f, 1f), path)
-                matrix.reset()
-                matrix.scale(this.size.width, this.size.height)
-                path.transform(matrix)
-                rotate(30f * p) { drawPath(path, fill) }
-            }
-        },
+        modifier.size(size).background(fill, RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center,
     ) { content(tint) }
 }
@@ -497,11 +422,7 @@ internal fun SettingsSectionLabel(text: String, modifier: Modifier = Modifier, t
     )
 }
 
-/**
- * One entry of the desktop settings rail. The selected entry fills in and rounds out to a
- * full pill; a press squeezes the corners the other way, so the rail answers the finger
- * the same way the segmented rows do.
- */
+/** One entry of the desktop settings rail with a quiet selected state. */
 @Composable
 internal fun SettingsRailItem(
     selected: Boolean,
@@ -512,11 +433,6 @@ internal fun SettingsRailItem(
 ) {
     val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val corner by animateDpAsState(
-        when { pressed -> 12.dp; selected -> 28.dp; else -> 20.dp },
-        MaterialTheme.motionScheme.fastSpatialSpec(), label = "railCorner",
-    )
     val fill by animateColorAsState(
         if (selected) scheme.secondaryContainer else scheme.surfaceContainerLow,
         MaterialTheme.motionScheme.defaultEffectsSpec(), label = "railFill",
@@ -527,7 +443,7 @@ internal fun SettingsRailItem(
     )
     HarnessGlassSurface(
         onClick = onClick, color = fill, contentColor = onFill, interactionSource = interaction,
-        shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
+        shape = RoundedCornerShape(12.dp),
         modifier = modifier.fillMaxWidth().padding(vertical = 1.dp).semantics { this.selected = selected },
     ) {
         Row(
@@ -540,10 +456,7 @@ internal fun SettingsRailItem(
     }
 }
 
-/**
- * One row that opens a page: a morphing badge, the title, optional supporting lines and a
- * chevron. Used by the settings home and the Coding hub so both feel the same.
- */
+/** One row that opens a page, with a quiet badge, title, supporting lines and chevron. */
 internal fun SettingsGroupScope.navItem(
     seed: Int,
     tone: SettingsTone,
@@ -567,13 +480,9 @@ internal fun SettingsGroupScope.navItem(
                 if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 extra()
             }
-            val nudge = remember { Animatable(0f) }
-            val toward = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
-            val spec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-            LaunchedEffect(pressed) { nudge.animateTo(if (pressed) 1f else 0f, spec) }
             Icon(
                 Icons.AutoMirrored.Rounded.KeyboardArrowRight, null,
-                Modifier.size(22.dp).graphicsLayer { translationX = toward * nudge.value * 4.dp.toPx() },
+                Modifier.size(22.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

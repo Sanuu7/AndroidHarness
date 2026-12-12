@@ -361,8 +361,7 @@ private fun AssistantPanel(
     }
     voiceController.errorMessage?.let { message -> LaunchedEffect(message) { controller.showError(message) } }
 
-    // Entrance, on Material's expressive spatial spring: a small circle rises with the light,
-    // then stretches sideways into the pill.
+    // Entrance: a small circle rises with the light, then stretches sideways into the pill.
     val rise = remember { Animatable(0f) }
     val grow = remember { Animatable(0f) }
     // The light shows at once and leaves with the pill.
@@ -372,9 +371,9 @@ private fun AssistantPanel(
         if (reduceMotion) { glow.snapTo(1f); rise.snapTo(1f); grow.animateTo(1f, tween(160)) }
         else {
             launch { glow.animateTo(1f, tween(200)) }
-            launch { rise.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 380f)) }
+            launch { rise.animateTo(1f, spring(dampingRatio = 1f, stiffness = 380f)) }
             delay(110)
-            grow.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 380f))
+            grow.animateTo(1f, spring(dampingRatio = 1f, stiffness = 380f))
         }
     }
     // Voice first: start listening once the pill has opened.
@@ -441,7 +440,7 @@ private fun AssistantPanel(
             val fitPx = contentPx.toFloat().coerceIn(with(density) { 56.dp.toPx() }, fullPx)
             val sizing = rememberUpdatedState(Sizing(fullPx, halfPx, fitPx, state.hasConversation))
 
-            fun animateBody(target: Float, velocity: Float = bodySpeed[0], spec: AnimationSpec<Float> = spring(dampingRatio = 0.8f, stiffness = 420f)) {
+            fun animateBody(target: Float, velocity: Float = bodySpeed[0], spec: AnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 420f)) {
                 settle?.cancel()
                 settle = scope.launch {
                     animate(body, target, velocity, spec) { v, speed -> body = v; bodySpeed[0] = speed }
@@ -745,7 +744,7 @@ private fun InputRow(
     val dark = panel.luminance() < 0.5f
     val muted = scheme.onSurfaceVariant.copy(alpha = if (dark) 0.66f else 0.88f)
     Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp).padding(bottom = 8.dp)) {
-        // The message box: one rounded glass slab with the prompt on top and the control row under it.
+        // The message box: one rounded slab with the prompt on top and the control row under it.
         Box(
             Modifier.fillMaxWidth().clip(shape).harnessGlassChrome(panel, shape, centerOpacityFloor = .32f),
         ) {
@@ -844,7 +843,7 @@ private fun InputRow(
                             pulse = pulse,
                         ) {
                             AnimatedContent(listening, transitionSpec = {
-                                (scaleIn(spring(dampingRatio = 0.55f, stiffness = 500f)) + fadeIn()) togetherWith (scaleOut() + fadeOut())
+                                (scaleIn(spring(dampingRatio = 1f, stiffness = 500f)) + fadeIn()) togetherWith (scaleOut() + fadeOut())
                             }, label = "micFace") { live ->
                                 if (live) Icon(painterResource(R.drawable.ic_chat_arrow_up), contentDescription = null,
                                     modifier = Modifier.size(20.dp), tint = scheme.onPrimary)
@@ -954,7 +953,7 @@ private fun ModelLine(state: AssistantUiState, onThinking: (ThinkingLevel) -> Un
             Text(state.modelLabel.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
                 color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (chip != null) {
-                val turn by animateFloatAsState(if (picking) 180f else 0f, spring(dampingRatio = 0.6f, stiffness = 420f), label = "thinkingChevron")
+                val turn by animateFloatAsState(if (picking) 180f else 0f, spring(dampingRatio = 1f, stiffness = 420f), label = "thinkingChevron")
                 val pickLabel = stringResource(R.string.assistant_thinking_pick)
                 Surface(
                     onClick = { picking = !picking },
@@ -975,7 +974,7 @@ private fun ModelLine(state: AssistantUiState, onThinking: (ThinkingLevel) -> Un
         }
         AnimatedVisibility(
             picking && pickable,
-            enter = fadeIn(tween(160)) + expandVertically(spring(dampingRatio = 0.85f, stiffness = 520f)),
+            enter = fadeIn(tween(160)) + expandVertically(spring(dampingRatio = 1f, stiffness = 520f)),
             exit = fadeOut(tween(110)) + shrinkVertically(spring(dampingRatio = 1f, stiffness = 620f)),
         ) {
             val options = remember(thinking, levels) { levels.map { it to thinking!!.optionLabel(it) }.distinctBy { it.second } }
@@ -1012,9 +1011,8 @@ private fun rememberRise(startedAt: Long?): State<Float> {
 private fun riseAt(startedAt: Long?): Float {
     if (startedAt == null) return 1f
     val t = ((SystemClock.uptimeMillis() - startedAt) / RISE_MS).coerceIn(0f, 1f)
-    // Ease out with a small overshoot, like a soft spring settling.
-    val x = t - 1f
-    return 1f + 2.2f * x * x * x + 1.2f * x * x
+    // Smooth ease-out with no overshoot.
+    return 1f - (1f - t) * (1f - t) * (1f - t)
 }
 
 private const val RISE_MS = 520f
@@ -1035,9 +1033,9 @@ private fun QuestionBubble(text: String, startedAt: Long?, modifier: Modifier = 
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(text, Modifier.widthIn(max = 320.dp)
-            .background(scheme.primaryContainer, RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp))
+            .background(scheme.surfaceContainer, RoundedCornerShape(20.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp),
-            color = scheme.onPrimaryContainer, style = MaterialTheme.typography.bodyLarge)
+            color = scheme.onSurface, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -1198,7 +1196,7 @@ private fun PanelBody(
 
             AnimatedVisibility(
                 state.sessionId != null && !state.busy,
-                enter = fadeIn(tween(200, delayMillis = 120)) + expandVertically(spring(dampingRatio = 0.9f, stiffness = 420f)),
+                enter = fadeIn(tween(200, delayMillis = 120)) + expandVertically(spring(dampingRatio = 1f, stiffness = 420f)),
                 exit = fadeOut(tween(90)) + shrinkVertically(spring(dampingRatio = 1f, stiffness = 700f)),
             ) {
                 Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1239,6 +1237,7 @@ private fun TurnActivity(
         autoExpand = !settings.chatKeepThinkingCollapsed,
         runningCalls = if (running) state.runningCalls else emptyList(),
         streamingThinking = if (fresh) state.streamingThinking.orEmpty() else "",
+        streamingSegments = if (fresh) state.streamingSegments else emptyList(),
         writing = running && !state.streamingText.isNullOrBlank(),
         streamId = state.streamingMessageId ?: "live",
         onOpenUrl = onOpenUrl,
@@ -1282,7 +1281,7 @@ private fun Answer(
         }
         AnimatedVisibility(
             done,
-            enter = fadeIn(tween(240, delayMillis = 80)) + expandVertically(spring(dampingRatio = 0.9f, stiffness = 380f)),
+            enter = fadeIn(tween(240, delayMillis = 80)) + expandVertically(spring(dampingRatio = 1f, stiffness = 380f)),
             exit = fadeOut(tween(90)) + shrinkVertically(spring(dampingRatio = 1f, stiffness = 700f)),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1322,7 +1321,7 @@ private fun PanelSources(items: List<ChatMessage>, onOpenUrl: (String) -> Unit) 
         }
         AnimatedVisibility(
             open,
-            enter = fadeIn(tween(180)) + expandVertically(spring(dampingRatio = 0.9f, stiffness = 460f)),
+            enter = fadeIn(tween(180)) + expandVertically(spring(dampingRatio = 1f, stiffness = 460f)),
             exit = fadeOut(tween(110)) + shrinkVertically(spring(dampingRatio = 1f, stiffness = 620f)),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

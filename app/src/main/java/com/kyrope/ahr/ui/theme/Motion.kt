@@ -4,8 +4,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MotionScheme
 
 /**
  * Single source of truth for motion.
@@ -18,13 +16,13 @@ import androidx.compose.material3.MotionScheme
  * through these, so retuning here changes the whole app's feel at once.
  */
 fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> =
-    spring(dampingRatio = 0.86f, stiffness = 700f)
+    spring(dampingRatio = 1f, stiffness = 700f)
 
 fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> =
-    spring(dampingRatio = 0.9f, stiffness = 1100f)
+    spring(dampingRatio = 1f, stiffness = 1100f)
 
 fun <T> slowSpatialSpec(): FiniteAnimationSpec<T> =
-    spring(dampingRatio = 0.9f, stiffness = 380f)
+    spring(dampingRatio = 1f, stiffness = 380f)
 
 fun <T> defaultEffectsSpec(): FiniteAnimationSpec<T> =
     tween(durationMillis = 220, easing = FastOutSlowInEasing)
@@ -35,16 +33,10 @@ fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> =
 fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> =
     tween(durationMillis = 350, easing = FastOutSlowInEasing)
 
-// Opt in per control; changing the app-wide scheme would also retime unrelated screens.
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-fun <T> expressiveSpatialSpec(): FiniteAnimationSpec<T> =
-    MotionScheme.expressive().fastSpatialSpec()
+// Legacy names remain as stable call sites, but Conduit's remaster uses the
+// same calm, non-overshooting motion as the rest of the app.
+fun <T> expressiveSpatialSpec(): FiniteAnimationSpec<T> = fastSpatialSpec()
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-fun <T> expressiveEffectsSpec(): FiniteAnimationSpec<T> =
-    MotionScheme.expressive().fastEffectsSpec()
+fun <T> expressiveEffectsSpec(): FiniteAnimationSpec<T> = fastEffectsSpec()
 
-// Softer than the fast variant: a gentle overshoot for larger surfaces such as panels.
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-fun <T> expressiveDefaultSpatialSpec(): FiniteAnimationSpec<T> =
-    MotionScheme.expressive().defaultSpatialSpec()
+fun <T> expressiveDefaultSpatialSpec(): FiniteAnimationSpec<T> = defaultSpatialSpec()

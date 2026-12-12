@@ -1,4 +1,5 @@
 package com.kyrope.ahr.ui.chat.components
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
@@ -23,13 +24,11 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -122,7 +121,7 @@ private fun RunTipCard(
     onTurnOff: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         Surface(
             shape = MaterialTheme.shapes.large,
             color = scheme.surfaceContainerLow,
@@ -136,7 +135,7 @@ private fun RunTipCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Surface(shape = MaterialShapes.Cookie6Sided.toShape(), color = scheme.tertiaryContainer, modifier = Modifier.size(28.dp)) {
+                    Surface(shape = RoundedCornerShape(10.dp), color = scheme.tertiaryContainer, modifier = Modifier.size(28.dp)) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(Icons.Outlined.Lightbulb, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(16.dp))
                         }

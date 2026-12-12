@@ -65,7 +65,7 @@ fun ModelVisibilitySheet(
         if (index < 0) { draftIds = draftIds + id; draftValues = draftValues + listOf(ids.toList()) }
         else draftValues = draftValues.mapIndexed { i, old -> if (i == index) ids.toList() else old }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().height((LocalConfiguration.current.screenHeightDp * .9f).dp)
             .navigationBarsPadding().imePadding()) {
             LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

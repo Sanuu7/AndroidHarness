@@ -88,7 +88,7 @@ fun ProviderManagerSheet(
         ModelVisibilitySheet(providers, catalogs, manageModelsFor, onDismiss = { manageModelsFor = null }, onRefreshCatalog = onRefreshCatalog)
         return
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState,
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = sheetState,
         properties = ModalBottomSheetProperties(securePolicy = SecureFlagPolicy.SecureOn)) {
         Crossfade(
             targetState = showForm,

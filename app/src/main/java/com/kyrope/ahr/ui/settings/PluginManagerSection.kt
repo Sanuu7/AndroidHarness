@@ -217,7 +217,7 @@ internal fun PluginManagerSection(container: AppContainer, managerOverride: Plug
         }
         LazyColumn(Modifier.fillMaxWidth().weight(1f), state = listState, verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             if (tab != 1) item {
-                Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.Extension, null, Modifier.size(28.dp))
                         Text(stringResource(R.string.pm_intro), style = MaterialTheme.typography.headlineSmall)
@@ -255,7 +255,7 @@ internal fun PluginManagerSection(container: AppContainer, managerOverride: Plug
                 0 -> {
                     if (installed.size > 3) item { ExpressiveSearchField(installedQuery, { installedQuery = it.take(160) }, stringResource(R.string.pm_search_installed)) }
                     if (updates.isNotEmpty()) item {
-                        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                             Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Icon(Icons.Rounded.NewReleases, null)
@@ -567,14 +567,14 @@ internal fun PluginManagerSection(container: AppContainer, managerOverride: Plug
 
 @Composable
 private fun PluginPanel(content: @Composable ColumnScope.() -> Unit) = Surface(Modifier.fillMaxWidth(),
-    shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
     tonalElevation = 1.dp, shadowElevation = 3.dp) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
 }
 
 @Composable
 private fun PluginMessage(message: String, error: Boolean) {
-    Surface(shape = RoundedCornerShape(20.dp), color = if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer) {
+    Surface(shape = RoundedCornerShape(16.dp), color = if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer) {
         Text(message, Modifier.fillMaxWidth().padding(16.dp), style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -601,7 +601,7 @@ internal fun PluginInstallButton(enabled: Boolean, preparing: Boolean, progress:
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun PluginDiscoverLoading() = Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(32.dp),
+private fun PluginDiscoverLoading() = Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.secondaryContainer, tonalElevation = 3.dp) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -695,7 +695,7 @@ private fun PluginInstallDialog(candidate: PreparedPlugin, workspace: WorkspaceF
     var reviewManifest by remember { mutableStateOf(false) }
     val scopeLocked = candidate.replacing != null || busy
     AlertDialog(onDismissRequest = { if (!busy) { if (reviewManifest) reviewManifest = false else onDismiss() } },
-        shape = RoundedCornerShape(32.dp),
+        shape = RoundedCornerShape(16.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text(stringResource(if (busy) R.string.pm_installing else if (reviewManifest) R.string.pm_manifest else R.string.pm_install_title)) }, text = {
         if (busy) PluginInstallingContent(candidate.contents.name, progress)
@@ -731,7 +731,7 @@ private fun PluginInstallDialog(candidate: PreparedPlugin, workspace: WorkspaceF
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+            Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(R.string.pm_included), style = MaterialTheme.typography.titleSmall)
                     PluginContentsView(candidate.contents)
@@ -761,7 +761,7 @@ private fun PluginScopeOption(icon: androidx.compose.ui.graphics.vector.ImageVec
     selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         color = if (selected) colors.secondaryContainer else colors.surfaceContainer,
         border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, colors.primary) else null,
         modifier = Modifier.fillMaxWidth().selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),

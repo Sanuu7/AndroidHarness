@@ -1,4 +1,5 @@
 package com.kyrope.ahr.ui.chat
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +25,6 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MotionScheme
@@ -34,7 +34,6 @@ import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,8 +83,8 @@ internal fun ResumePromptSheet(
     val value = RunRecovery.customPrompt(text, fallback)
     // A pending reset is worth offering while the stored value is custom or the field has drifted.
     val canReset = isCustom || text.trim() != fallback.trim()
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
-        ModalBottomSheet(
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
+        ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null,
             onDismissRequest = onDismiss,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         ) {
@@ -95,7 +94,7 @@ internal fun ResumePromptSheet(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = scheme.tertiaryContainer, modifier = Modifier.size(52.dp)) {
+                    Surface(shape = RoundedCornerShape(12.dp), color = scheme.tertiaryContainer, modifier = Modifier.size(52.dp)) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(Icons.Outlined.EditNote, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(26.dp))
                         }
@@ -145,7 +144,7 @@ internal fun ResumePromptSheet(
 }
 
 /**
- * The card's resume action. With [onEditPrompt] it becomes an expressive split button whose menu
+ * The card's resume action. With [onEditPrompt] it becomes a split button whose menu
  * edits the prompt that will be sent; without it, it stays the plain tonal button.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -164,7 +163,7 @@ internal fun ResumeSplitButton(
     var menu by rememberSaveable { mutableStateOf(false) }
     val rotation by animateFloatAsState(if (menu) 180f else 0f, label = "resume-menu-chevron")
     val moreDescription = stringResource(R.string.resume_prompt_more)
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         Box(modifier) {
             SplitButtonLayout(
                 leadingButton = {

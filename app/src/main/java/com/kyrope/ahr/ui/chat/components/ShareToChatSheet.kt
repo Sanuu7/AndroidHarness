@@ -44,7 +44,7 @@ internal fun ShareToChatSheet(
     var chatQuery by remember { mutableStateOf("") }
     val newChat = stringResource(R.string.chat_share_new)
     val selectedChat = chats.firstOrNull { it.id == selected }
-    ModalBottomSheet(onDismissRequest = { if (!opening) onDismiss() },
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = { if (!opening) onDismiss() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding()
             .padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

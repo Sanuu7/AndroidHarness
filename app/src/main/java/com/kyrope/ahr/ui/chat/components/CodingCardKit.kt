@@ -6,7 +6,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -15,7 +14,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,25 +32,17 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -61,8 +51,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.graphics.shapes.Morph
-import androidx.graphics.shapes.RoundedPolygon
 import com.kyrope.ahr.ui.theme.HarnessMono
 import com.kyrope.ahr.ui.theme.LocalStatusColors
 import com.kyrope.ahr.ui.theme.HarnessRoundedShape
@@ -72,32 +60,17 @@ import com.kyrope.ahr.ui.theme.HarnessRoundedShape
  * and approval is built from these pieces so the whole transcript reads as one
  * designed system instead of a stack of unrelated boxes.
  *
- * - Cards are tonal (no hairlines), their corners and scale spring on press and
- *   on expand, so touching anything feels physical.
- * - State lives in a morphing Material shape badge: a spinning cookie while
- *   working, a calm circle when done, a squared tile when it failed, a clover
- *   while it waits on you. The shape changes through a real [Morph].
+ * - Cards are tonal, compact and stable; expansion changes tone without a
+ *   playful shape deformation.
+ * - State lives in one quiet rounded badge, with a small outcome pip for
+ *   success or failure.
  */
 internal enum class WorkState { Idle, Running, Waiting, Done, Failed }
 
-private fun polygonFor(state: WorkState): RoundedPolygon = when (state) {
-    WorkState.Running -> MaterialShapes.Cookie9Sided
-    WorkState.Waiting -> MaterialShapes.Clover4Leaf
-    WorkState.Done -> MaterialShapes.Circle
-    WorkState.Failed -> MaterialShapes.Square
-    WorkState.Idle -> MaterialShapes.Square
-}
+/** Calm spatial motion shared by coding cards; no overshoot or playful morphing. */
+internal fun <T> bouncySpec() = spring<T>(dampingRatio = 1f, stiffness = 700f)
 
-/** Springy spatial motion with a little overshoot, used for shape and size changes. */
-internal fun <T> bouncySpec() = spring<T>(dampingRatio = 0.62f, stiffness = 520f)
-
-private fun <T> settleSpec() = spring<T>(dampingRatio = 0.82f, stiffness = 650f)
-
-private val morphCache = HashMap<Pair<RoundedPolygon, RoundedPolygon>, Morph>()
-
-/** Morph matching is costly; a code chat can show dozens of badges, so each shape pair is built once. */
-private fun morphBetween(from: RoundedPolygon, to: RoundedPolygon): Morph =
-    morphCache.getOrPut(from to to) { Morph(from, to) }
+private fun <T> settleSpec() = spring<T>(dampingRatio = 1f, stiffness = 700f)
 
 /** An endless animation while [active]; a still value otherwise, so idle screens stop drawing. */
 @Composable
@@ -146,8 +119,7 @@ internal fun MorphingStatusBadge(
 ) = MorphingStatusBadge(state, rememberVectorPainter(icon), modifier, size, showOutcome)
 
 /**
- * Icon on a Material shape that morphs with [state]. Running spins and breathes;
- * finishing springs into the resting shape. A small pip at the corner confirms
+ * Icon on one quiet rounded status badge. A small pip at the corner confirms
  * success or failure without stealing the icon's spot.
  */
 @Composable
@@ -158,50 +130,13 @@ internal fun MorphingStatusBadge(
     size: Dp = 38.dp,
     showOutcome: Boolean = true,
 ) {
-    var from by remember { mutableStateOf(polygonFor(state)) }
-    var to by remember { mutableStateOf(polygonFor(state)) }
-    val progress = remember { Animatable(1f) }
-    LaunchedEffect(state) {
-        val target = polygonFor(state)
-        if (target !== to) {
-            from = to
-            to = target
-            progress.snapTo(0f)
-            progress.animateTo(1f, bouncySpec())
-        }
-    }
-    val morph = remember(from, to) { morphBetween(from, to) }
     val container by animateColorAsState(workContainer(state), settleSpec(), label = "badge container")
     val content by animateColorAsState(onWorkContainer(state), settleSpec(), label = "badge content")
-    val moving = state == WorkState.Running || state == WorkState.Waiting
-    // Endless motion only exists while the badge is actually working. A resting badge draws
-    // once and stays still; otherwise every finished card on screen redraws every frame.
-    val spinState = rememberLoop(moving, 0f, 360f, if (state == WorkState.Waiting) 9000 else 4200, reverse = false)
-    val breatheState = rememberLoop(moving, 0.9f, 1f, 900, reverse = true)
-    val spin by spinState
-    val breathe by breatheState
-    val entrance = if (moving) 1f else 0f
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Box(
             Modifier
                 .matchParentSize()
-                .graphicsLayer {
-                    val pulse = 1f - (1f - breathe) * entrance
-                    scaleX = pulse
-                    scaleY = pulse
-                }
-                .drawWithCache {
-                    val path = Path()
-                    val matrix = Matrix()
-                    onDrawBehind {
-                        path.rewind()
-                        morph.toPath(progress.value.coerceIn(-0.15f, 1.15f), path)
-                        matrix.reset()
-                        matrix.scale(this.size.width, this.size.height)
-                        path.transform(matrix)
-                        rotate(spin * entrance) { drawPath(path, container) }
-                    }
-                },
+                .background(container, RoundedCornerShape(10.dp)),
         )
         Icon(painter, contentDescription = null, tint = content, modifier = Modifier.size(size * 0.45f))
         if (showOutcome && (state == WorkState.Done || state == WorkState.Failed)) {
@@ -229,32 +164,19 @@ internal fun MorphingStatusBadge(
     }
 }
 
-/**
- * Tonal card for the coding feed. Corners open up when the card expands and the
- * whole surface squishes slightly while pressed, both on springs.
- */
+/** Tonal card for the coding feed with one stable rounded silhouette. */
 @Composable
 internal fun CodeCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     expanded: Boolean = false,
     accent: WorkState? = null,
-    collapsedRadius: Dp = 22.dp,
-    expandedRadius: Dp = 28.dp,
+    collapsedRadius: Dp = 16.dp,
+    expandedRadius: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val radius by animateDpAsState(
-        when {
-            pressed -> collapsedRadius + 8.dp
-            expanded -> expandedRadius
-            else -> collapsedRadius
-        },
-        bouncySpec(), label = "code card radius",
-    )
-    val scale by animateFloatAsState(if (pressed) 0.985f else 1f, bouncySpec(), label = "code card press")
     val color by animateColorAsState(
         when {
             accent == WorkState.Failed -> scheme.errorContainer.copy(alpha = 0.32f)
@@ -264,10 +186,8 @@ internal fun CodeCard(
         },
         settleSpec(), label = "code card color",
     )
-    val shape = RoundedCornerShape(radius)
-    val layered = modifier
-        .fillMaxWidth()
-        .graphicsLayer { scaleX = scale; scaleY = scale }
+    val shape = RoundedCornerShape(if (expanded) expandedRadius else collapsedRadius)
+    val layered = modifier.fillMaxWidth()
     if (onClick != null) {
         Surface(onClick = onClick, shape = shape, color = color, interactionSource = interaction, modifier = layered) {
             Column(content = content)
@@ -277,7 +197,7 @@ internal fun CodeCard(
     }
 }
 
-/** Round chevron button face that springs half a turn. */
+/** Chevron button face that turns half a turn when expanded. */
 @Composable
 internal fun ExpandChevron(expanded: Boolean, contentDescription: String?, modifier: Modifier = Modifier) {
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, bouncySpec(), label = "chevron")

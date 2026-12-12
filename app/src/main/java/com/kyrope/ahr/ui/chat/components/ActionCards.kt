@@ -69,9 +69,8 @@ import com.kyrope.ahr.ui.common.TextButton
 
 /**
  * One shared skeleton for every "agent needs you" card (approvals, plans,
- * environment installs). A clover badge slowly turns while the agent waits on
- * you, the card itself lifts to a brighter tonal surface with roomy corners,
- * and the actions sit as pill buttons on the right.
+ * environment installs). A quiet status badge marks the waiting state, the card
+ * uses a compact tonal surface, and the actions sit as pill buttons on the right.
  */
 @Composable
 private fun ActionCard(
@@ -83,7 +82,7 @@ private fun ActionCard(
     state: WorkState = WorkState.Waiting,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    CodeCard(modifier = modifier, accent = WorkState.Waiting, collapsedRadius = 28.dp) {
+    CodeCard(modifier = modifier, accent = WorkState.Waiting) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MorphingStatusBadge(state, icon ?: Icons.Outlined.Shield, size = 40.dp, showOutcome = false)
@@ -270,7 +269,7 @@ internal fun PlanApprovalCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 8, overflow = TextOverflow.Ellipsis)
         } else {
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)) {
                 androidx.compose.foundation.text.selection.SelectionContainer {
                     Column(Modifier.fillMaxWidth().heightIn(max = 400.dp).verticalScroll(rememberScrollState()).padding(14.dp)) {
                         com.kyrope.ahr.ui.chat.MarkdownText(plan)
@@ -411,7 +410,7 @@ private fun AndroidBuildToolsApprovalCard(approval: ApprovalRequest, onApprove: 
             return@ActionCard
         }
         androidx.compose.material3.Surface(color = scheme.surfaceContainerHighest.copy(alpha = .6f),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 AndroidBuildToolsComponents(plan.gradle, plan.api)
             }

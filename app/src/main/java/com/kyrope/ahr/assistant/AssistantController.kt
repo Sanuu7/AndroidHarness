@@ -13,6 +13,7 @@ import com.kyrope.ahr.agent.RunManager
 import com.kyrope.ahr.agent.ThinkingLevel
 import com.kyrope.ahr.agent.ThinkingSpecs
 import com.kyrope.ahr.agent.ThinkingTiming
+import com.kyrope.ahr.core.ActivitySegment
 import com.kyrope.ahr.core.ChatExperience
 import com.kyrope.ahr.core.ChatMessage
 import com.kyrope.ahr.core.ImageRef
@@ -70,6 +71,8 @@ internal data class AssistantUiState(
     val currentTurnId: String? = null,
     val streamingText: String? = null,
     val streamingThinking: String? = null,
+    /** Ordered reasoning/text pieces in the current live model request. */
+    val streamingSegments: List<ActivitySegment> = emptyList(),
     val streamingMessageId: String? = null,
     /** The live answer has been saved; it stays on screen under the same id until its row arrives. */
     val streamingCommitted: Boolean = false,
@@ -118,7 +121,12 @@ internal class AssistantController(private val context: Context, private val c: 
     /** Counts assistant calls, so a screen still loading is never taken from a later call. */
     private var generation = 0
 
-    private class Held(val messageId: String, val text: String?, val thinking: String?)
+    private class Held(
+        val messageId: String,
+        val text: String?,
+        val thinking: String?,
+        val segments: List<ActivitySegment>,
+    )
 
     init {
         scope.launch {
@@ -144,15 +152,19 @@ internal class AssistantController(private val context: Context, private val c: 
         mutable.update { st ->
             var text = live.streamingText
             var thinking = live.streamingThinking
+            var segments = live.streamingSegments
             var streamId = live.liveMessageId
             var committed = false
-            if (text == null && thinking == null) {
+            if (text == null && thinking == null && segments.isEmpty()) {
                 val hold = held ?: live.lastCommittedId?.takeIf { id ->
-                    st.streamingMessageId == id && (!st.streamingText.isNullOrBlank() || !st.streamingThinking.isNullOrBlank())
-                }?.let { id -> Held(id, st.streamingText, st.streamingThinking).also { h -> held = h; releaseLater(h) } }
+                    st.streamingMessageId == id && (
+                        !st.streamingText.isNullOrBlank() || !st.streamingThinking.isNullOrBlank() || st.streamingSegments.isNotEmpty()
+                    )
+                }?.let { id -> Held(id, st.streamingText, st.streamingThinking, st.streamingSegments).also { h -> held = h; releaseLater(h) } }
                 if (hold != null && rows.none { it.id == hold.messageId }) {
                     text = hold.text
                     thinking = hold.thinking
+                    segments = hold.segments
                     streamId = hold.messageId
                     committed = true
                 } else if (hold != null) held = null
@@ -166,6 +178,7 @@ internal class AssistantController(private val context: Context, private val c: 
                 currentTurnId = live.turnId,
                 streamingText = text,
                 streamingThinking = thinking,
+                streamingSegments = segments,
                 streamingMessageId = streamId,
                 streamingCommitted = committed,
                 runningCalls = live.runningCalls,
@@ -188,7 +201,7 @@ internal class AssistantController(private val context: Context, private val c: 
             delay(HOLD_TIMEOUT_MS)
             if (held === hold && mutable.value.messages.none { it.id == hold.messageId }) {
                 held = null
-                mutable.update { it.copy(streamingText = null, streamingThinking = null, streamingMessageId = null, streamingCommitted = false) }
+                mutable.update { it.copy(streamingText = null, streamingThinking = null, streamingSegments = emptyList(), streamingMessageId = null, streamingCommitted = false) }
             }
         }
     }

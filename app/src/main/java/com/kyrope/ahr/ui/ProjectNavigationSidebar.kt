@@ -171,14 +171,14 @@ internal fun ProjectNavigationSidebar(
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             run {
                 val turn by androidx.compose.animation.core.animateFloatAsState(if (toolsOpen) 180f else 0f,
-                    androidx.compose.animation.core.spring(0.6f, 500f), label = "tools chevron")
-                val panelShape = RoundedCornerShape(if (toolsOpen) 26.dp else 22.dp)
+                    androidx.compose.animation.core.spring(1f, 500f), label = "tools chevron")
+                val panelShape = RoundedCornerShape(16.dp)
                 Column(Modifier.fillMaxWidth().clip(panelShape).harnessGlass(scheme.surfaceContainer, panelShape)) {
                     Row(Modifier.fillMaxWidth().clickable { toolsOpen = !toolsOpen }
                         .semantics { stateDescription = if (toolsOpen) uiContext.getString(R.string.ui_expanded) else uiContext.getString(R.string.ui_collapsed) }
                         .heightIn(min = 52.dp).padding(start = 10.dp, end = 14.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.size(32.dp).background(scheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
+                        Box(Modifier.size(32.dp).background(scheme.primaryContainer, RoundedCornerShape(8.dp)),
                             contentAlignment = Alignment.Center) {
                             Icon(Icons.Outlined.Widgets, null, Modifier.size(17.dp), tint = scheme.onPrimaryContainer)
                         }
@@ -191,9 +191,9 @@ internal fun ProjectNavigationSidebar(
                             tint = scheme.onSurfaceVariant)
                     }
                     androidx.compose.animation.AnimatedVisibility(toolsOpen,
-                        enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.spring(0.75f, 420f)) +
+                        enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.spring(1f, 420f)) +
                             androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)),
-                        exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.spring(0.9f, 700f)) +
+                        exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.spring(1f, 700f)) +
                             androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))) {
                         Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -227,7 +227,7 @@ internal fun ProjectNavigationSidebar(
     Surface(color = scheme.surface,
         contentColor = scheme.onSurface,
         centerOpacityFloor = if (glass) .48f else 0f, exportedBackdrop = panelBackdrop,
-        shape = if (glass) RoundedCornerShape(32.dp) else androidx.compose.ui.graphics.RectangleShape,
+        shape = if (glass) RoundedCornerShape(16.dp) else androidx.compose.ui.graphics.RectangleShape,
         modifier = Modifier.fillMaxSize()
             .focusable().semantics { contentDescription = uiContext.getString(R.string.ui_project_and_chat_sidebar) }) {
         CompositionLocalProvider(LocalHarnessGlassBackdrop provides (panelBackdrop ?: LocalHarnessGlassBackdrop.current)) {
@@ -574,7 +574,7 @@ private fun SidebarChatRow(chat: SessionEntity, selected: Boolean, pinned: Boole
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         val color = when (activity) { SidebarActivity.WORKING -> statusColors.success; SidebarActivity.NEEDS_YOU -> statusColors.warning; null -> scheme.onSurfaceVariant }
-                        if (activity == SidebarActivity.WORKING) SpinningCookie(color, size = 11.dp)
+                        if (activity == SidebarActivity.WORKING) RunningStatusMark(color, size = 11.dp)
                         if (activity == SidebarActivity.NEEDS_YOU) Icon(Icons.AutoMirrored.Outlined.HelpOutline, null, Modifier.size(13.dp), tint = color)
                         Text(listOfNotNull(when (activity) { SidebarActivity.WORKING -> uiContext.getString(R.string.ui_working_1753); SidebarActivity.NEEDS_YOU -> uiContext.getString(R.string.ui_needs_you); null -> projectName },
                             if (archived) uiContext.getString(R.string.ui_archived) else null,

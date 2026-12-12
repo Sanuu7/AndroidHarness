@@ -3,7 +3,6 @@ package com.kyrope.ahr.ui.settings
 import com.kyrope.ahr.ui.theme.HarnessGlassModalBottomSheet as ModalBottomSheet
 import com.kyrope.ahr.ui.theme.HarnessGlassSurface as Surface
 import android.widget.Toast
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -184,7 +183,7 @@ internal fun CustomSectionEditorDialog(
                     onValueChange = { name = it.take(CustomSettingsSections.MAX_NAME) },
                     label = { Text(stringResource(R.string.custom_sections_name)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth().testTag("custom-section-name"),
                 )
@@ -196,10 +195,8 @@ internal fun CustomSectionEditorDialog(
                 ) {
                     customSectionIcons.forEach { (id, vector) ->
                         val selected = id == icon
-                        // The picked icon squares off, the expressive way of showing selection.
-                        val corner by animateDpAsState(if (selected) 14.dp else 24.dp, label = "icon-corner")
                         Box(
-                            Modifier.size(48.dp).clip(RoundedCornerShape(corner))
+                            Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
                                 .background(if (selected) scheme.primary else scheme.surfaceContainerHighest)
                                 .selectable(selected, role = Role.RadioButton, onClick = { icon = id }),
                             contentAlignment = Alignment.Center,
@@ -270,7 +267,7 @@ internal fun CustomSectionPage(
     val rows = remember(section, links) { section.items.filter { links.resolves(it) } }
     val full = section.items.size >= CustomSettingsSections.MAX_ITEMS
 
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         LazyColumn(modifier, contentPadding = PaddingValues(16.dp)) {
             item(key = "header") {
                 Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -314,7 +311,7 @@ internal fun CustomSectionPage(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Box(Modifier.size(88.dp).background(scheme.tertiaryContainer, MaterialShapes.Cookie6Sided.toShape()), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(88.dp).background(scheme.tertiaryContainer, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.Add, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(36.dp))
                     }
                     Text(stringResource(R.string.custom_sections_empty_title), style = MaterialTheme.typography.titleMedium)
@@ -627,7 +624,7 @@ private fun ValueDialog(
                 maxLines = if (singleLine) 1 else 8,
                 isError = !ok,
                 supportingText = if (!ok && error != null) { { Text(error) } } else null,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(12.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Number else KeyboardType.Text,
                     capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
@@ -693,7 +690,7 @@ private fun CustomSectionPickerSheet(
     fun toggle(item: CustomSettingsItem, on: Boolean) =
         onChange { if (on) CustomSettingsSections.add(it, item) else CustomSettingsSections.drop(it, item.key) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.fillMaxWidth().height((LocalConfiguration.current.screenHeightDp * .9f).dp)
                 .navigationBarsPadding().imePadding().padding(horizontal = 16.dp),
@@ -708,7 +705,7 @@ private fun CustomSectionPickerSheet(
                 value = query, onValueChange = { query = it }, singleLine = true,
                 placeholder = { Text(stringResource(R.string.custom_sections_picker_search)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -43,9 +43,8 @@ private object ShownFollowUps {
 private val ChipPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
 
 /**
- * Next-question chips under the latest answer, as Expressive buttons that
- * morph when pressed. They hop in one after another the first time they
- * appear.
+ * Next-question chips under the latest answer. They rise in one after another
+ * the first time they appear.
  */
 @Composable
 internal fun FollowUpChips(suggestions: List<String>, onDigDeeper: (() -> Unit)? = null, onSelect: (String) -> Unit) {
@@ -92,7 +91,7 @@ private fun Modifier.hopIn(order: Int, animate: Boolean): Modifier {
     val progress = remember { Animatable(if (animate) 0f else 1f) }
     if (animate) LaunchedEffect(Unit) {
         delay(order * 90L)
-        progress.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 480f))
+        progress.animateTo(1f, spring(dampingRatio = 1f, stiffness = 480f))
     }
     return graphicsLayer {
         val p = progress.value

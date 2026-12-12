@@ -51,13 +51,13 @@ internal fun ResponseProfile(profile: RichResponse.Node.Profile, onOpenUrl: ((St
         value = if (showImage) RemoteContentLoader.loadImage(context, profile.image) else null
     }
     if (imageExpanded && showImage) ImageViewerDialog(profile.image, profile.imageSource, { imageExpanded = false }, { url -> imageExpanded = false; open(url) })
-    Surface(shape = RoundedCornerShape(24.dp), color = colors.surfaceContainerLow,
+    Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerLow,
         border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = .35f)),
         modifier = Modifier.fillMaxWidth().animateContentSize(expressiveSpatialSpec())) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 photo?.let { bitmap ->
-                    Image(bitmap.asImageBitmap(), profile.name, Modifier.size(width = 80.dp, height = 96.dp).clip(RoundedCornerShape(18.dp))
+                    Image(bitmap.asImageBitmap(), profile.name, Modifier.size(width = 80.dp, height = 96.dp).clip(RoundedCornerShape(16.dp))
                         .clickable(onClickLabel = context.getString(R.string.rich_expand_image)) { imageExpanded = true }, contentScale = ContentScale.Crop)
                 }
                 SelectionContainer(Modifier.weight(1f)) {

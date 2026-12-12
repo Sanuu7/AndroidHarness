@@ -111,7 +111,7 @@ internal fun CustomReasoningSheet(
     if (showLevelHelp) AlertDialog(onDismissRequest = { showLevelHelp = false },
         title = { Text(uiContext.getString(R.string.ui_about_reasoning_levels)) }, text = { Text(CustomReasoning.LEVEL_HELP) },
         confirmButton = { TextButton(onClick = { showLevelHelp = false }) { Text(uiContext.getString(R.string.settings_action_got_it)) } })
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(uiContext.getString(R.string.ui_customize_thinking), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)

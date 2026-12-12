@@ -185,7 +185,7 @@ internal fun WorkspaceEditorScreen(
                 Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
     }
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         Box(Modifier.fillMaxSize().onPreviewKeyEvent { event ->
             if(event.isCtrlPressed && !event.isAltPressed) {
                 val mode = when { event.key == Key.P && event.isShiftPressed -> WorkspaceToolMode.COMMANDS; event.key == Key.P -> WorkspaceToolMode.FILES; event.key == Key.F && event.isShiftPressed -> WorkspaceToolMode.SEARCH; else -> null }
@@ -211,14 +211,14 @@ internal fun WorkspaceEditorScreen(
             }
         }
         if(openFiles && state != null) ModalBottomSheet(onDismissRequest = { openFiles = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+            shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Text(uiContext.getString(R.string.ui_open_files_925), style = MaterialTheme.typography.titleLargeEmphasized)
                 Text(uiContext.getString(R.string.ui_open_unsaved, (state.paths.size).toString(), (state.paths.count { state.buffers[it]?.dirty?.value == true }).toString()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
                 LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     items(state.paths, key = { it }) { tab ->
-                        Surface(color = if(tab == active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp)) {
+                        Surface(color = if(tab == active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Surface(onClick = { openFiles = false; select(tab) }, Modifier.weight(1f), color = androidx.compose.ui.graphics.Color.Transparent) {
                                     Row(Modifier.heightIn(min = 66.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

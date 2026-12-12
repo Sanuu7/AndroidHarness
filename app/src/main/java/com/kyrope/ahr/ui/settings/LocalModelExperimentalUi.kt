@@ -34,7 +34,7 @@ internal fun LocalExperimentalSwitch(container: AppContainer) {
             scope.launch { container.settings.setLocalModelExperimental(false) }
         }
     }
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(Modifier.fillMaxWidth().toggleable(settings.localModelExperimental, role = Role.Switch, onValueChange = onToggle)
             .padding(horizontal = 18.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

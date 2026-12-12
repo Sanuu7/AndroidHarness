@@ -4,12 +4,10 @@ package com.kyrope.ahr.ui.chat.components
 
 import com.kyrope.ahr.R
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.draw.clip
@@ -79,7 +77,7 @@ private fun RecommendedBadge() {
     }
 }
 
-/** Selection mark: an empty ring that springs into a filled cookie (single) or rounded square (multi) with a check. */
+/** Selection mark: a quiet rounded tile that fills and shows a check. */
 @Composable
 private fun ChoiceMark(checked: Boolean, multi: Boolean, enabled: Boolean) {
     val scheme = MaterialTheme.colorScheme
@@ -90,8 +88,8 @@ private fun ChoiceMark(checked: Boolean, multi: Boolean, enabled: Boolean) {
         Box(
             Modifier
                 .size(26.dp)
-                .graphicsLayer { scaleX = fill; scaleY = fill; rotationZ = (1f - fill) * -90f }
-                .background(scheme.primary, if (multi) MaterialShapes.Square.toShape() else MaterialShapes.Cookie6Sided.toShape()),
+                .graphicsLayer { scaleX = fill; scaleY = fill }
+                .background(scheme.primary, RoundedCornerShape(10.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = scheme.onPrimary)
@@ -117,7 +115,7 @@ private fun QuestionCardBody(question: QuestionRequest, onAnswer: (String) -> Un
     val answer = (selected.sorted().mapNotNull(question.options::getOrNull) +
         listOf(if (writing) writtenAnswer.trim() else "").filter(String::isNotBlank)).joinToString("; ")
 
-    CodeCard(accent = WorkState.Waiting, collapsedRadius = 28.dp) {
+    CodeCard(accent = WorkState.Waiting) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MorphingStatusBadge(if (submitted) WorkState.Done else WorkState.Waiting,
@@ -158,19 +156,16 @@ private fun QuestionCardBody(question: QuestionRequest, onAnswer: (String) -> Un
                         }
                         // Connected list: outer corners round, inner corners tight. A chosen
                         // option springs to fully round corners and lifts to the accent tone.
-                        val outer = 22.dp
-                        val inner = 6.dp
-                        val top by animateDpAsState(if (checked || index == 0) outer else inner, bouncySpec(), label = "option top")
-                        val bottom by animateDpAsState(if (checked || index == last) outer else inner, bouncySpec(), label = "option bottom")
+                        val outer = 16.dp
+                        val inner = 0.dp
+                        val top = if (index == 0) outer else inner
+                        val bottom = if (index == last) outer else inner
                         val container by animateColorAsState(
                             if (checked) scheme.secondaryContainer else scheme.surfaceContainerLowest, label = "option color",
                         )
                         val interaction = remember { MutableInteractionSource() }
-                        val pressed by interaction.collectIsPressedAsState()
-                        val scale by animateFloatAsState(if (pressed) 0.97f else 1f, bouncySpec(), label = "option press")
                         Row(
                             modifier = Modifier.fillMaxWidth()
-                                .graphicsLayer { scaleX = scale; scaleY = scale }
                                 .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
                                 .background(container)
                                 .heightIn(min = 56.dp)
@@ -212,7 +207,7 @@ private fun QuestionCardBody(question: QuestionRequest, onAnswer: (String) -> Un
                         modifier = Modifier.fillMaxWidth().semantics { contentDescription = uiContext.getString(R.string.ui_written_answer) },
                         placeholder = { Text(if (selected.isEmpty()) uiContext.getString(R.string.ui_write_your_answer) else uiContext.getString(R.string.ui_add_a_little_more_context)) },
                         textStyle = MaterialTheme.typography.bodyMedium,
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(12.dp),
                         minLines = 1,
                         maxLines = 4,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

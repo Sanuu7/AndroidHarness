@@ -116,7 +116,7 @@ internal fun <T> MenuFilterChip(
     }
 }
 
-/** Connected toggle buttons for one exclusive choice, in the Material 3 Expressive button group style. */
+/** Connected toggle buttons for one exclusive choice. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun <T> ConnectedChoice(options: List<Triple<T, String, Int?>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
@@ -217,12 +217,12 @@ internal fun DiscoverControls(
 @Composable
 internal fun KindBadge(kind: String, modifier: Modifier = Modifier, size: Int = 48) {
     val scheme = MaterialTheme.colorScheme
-    val (shape, container, content) = when (kind) {
-        "skill" -> Triple(MaterialShapes.Cookie9Sided, scheme.tertiaryContainer, scheme.onTertiaryContainer)
-        "mcp" -> Triple(MaterialShapes.Clover4Leaf, scheme.secondaryContainer, scheme.onSecondaryContainer)
-        else -> Triple(MaterialShapes.Pill, scheme.primaryContainer, scheme.onPrimaryContainer)
+    val (container, content) = when (kind) {
+        "skill" -> Pair(scheme.tertiaryContainer, scheme.onTertiaryContainer)
+        "mcp" -> Pair(scheme.secondaryContainer, scheme.onSecondaryContainer)
+        else -> Pair(scheme.primaryContainer, scheme.onPrimaryContainer)
     }
-    Surface(modifier.size(size.dp), shape = shape.toShape(), color = container, contentColor = content) {
+    Surface(modifier.size(size.dp), shape = RoundedCornerShape(12.dp), color = container, contentColor = content) {
         Box(contentAlignment = Alignment.Center) {
             Icon(when (kind) { "skill" -> Icons.Rounded.AutoAwesome; "mcp" -> Icons.Rounded.Hub; else -> Icons.Rounded.Extension },
                 null, Modifier.size((size * .46f).dp))
@@ -261,7 +261,7 @@ internal fun CatalogListingCard(
     val listing = entry.listing
     val scheme = MaterialTheme.colorScheme
     val uri = LocalUriHandler.current
-    Surface(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(28.dp),
+    Surface(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(16.dp),
         color = if (entry.isInstalled) scheme.surfaceContainer else scheme.surfaceContainerLow) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -320,7 +320,7 @@ internal fun CatalogListingCard(
 private fun InstalledBanner(entry: CatalogEntry) {
     val scheme = MaterialTheme.colorScheme
     val update = entry.update != null
-    Surface(shape = RoundedCornerShape(20.dp), color = if (update) scheme.primaryContainer else scheme.secondaryContainer) {
+    Surface(shape = RoundedCornerShape(16.dp), color = if (update) scheme.primaryContainer else scheme.secondaryContainer) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(if (update) Icons.Rounded.NewReleases else Icons.Rounded.CheckCircle, null, Modifier.size(20.dp))
@@ -338,12 +338,12 @@ internal fun relativeTime(time: Long): String = stringResource(R.string.pm_updat
     DateUtils.getRelativeTimeSpanString(time, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString())
 
 @Composable
-internal fun DiscoverEmpty(onClear: () -> Unit) = Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(32.dp),
+internal fun DiscoverEmpty(onClear: () -> Unit) = Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.surfaceContainerLow) {
     Column(Modifier.padding(horizontal = 24.dp, vertical = 36.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-        Surface(Modifier.size(72.dp), shape = MaterialShapes.Puffy.toShape(), color = MaterialTheme.colorScheme.secondaryContainer) {
+        Surface(Modifier.size(72.dp), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
             Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.SearchOff, null, Modifier.size(32.dp)) }
         }
         Text(stringResource(R.string.pm_no_matches), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)

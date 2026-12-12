@@ -14,7 +14,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,11 +28,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +47,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -72,7 +70,7 @@ internal data class SegmentOption(val label: String, val icon: ImageVector? = nu
 /**
  * Segmented switch with one pill that slides to the chosen option. The leading
  * edge moves on a stiffer spring than the trailing edge, so the pill stretches
- * toward its target and settles, the way Material 3 Expressive indicators move.
+ * toward its target and settles without bouncing.
  * The pill is drawn in the draw phase: animating it never recomposes the row.
  */
 @Composable
@@ -91,8 +89,8 @@ internal fun SlidingSegmentedControl(
     var previous by remember { mutableIntStateOf(selectedIndex) }
     val forward = selectedIndex >= previous
     LaunchedEffect(selectedIndex) { previous = selectedIndex }
-    val fast = spring<Float>(dampingRatio = 0.7f, stiffness = 900f)
-    val slow = spring<Float>(dampingRatio = 0.78f, stiffness = 320f)
+    val fast = spring<Float>(dampingRatio = 1f, stiffness = 900f)
+    val slow = spring<Float>(dampingRatio = 1f, stiffness = 320f)
     val start by animateFloatAsState(selectedIndex.toFloat(), if (forward) slow else fast, label = "segment start")
     val end by animateFloatAsState(selectedIndex + 1f, if (forward) fast else slow, label = "segment end")
     val pill = scheme.secondaryContainer
@@ -146,14 +144,11 @@ private fun SegmentLabel(option: SegmentOption, active: Boolean, enabled: Boolea
         if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant, tween(220), label = "segment content",
     )
     val press = remember { MutableInteractionSource() }
-    val pressed by press.collectIsPressedAsState()
-    val squish by animateFloatAsState(if (pressed) 0.94f else 1f, spring(0.6f, 700f), label = "segment press")
     Row(
         modifier
             .clip(HarnessControlShape)
             .clickable(press, ripple(color = scheme.primary), enabled = enabled, onClick = onClick)
             .semantics { role = Role.Tab; selected = active }
-            .graphicsLayer { scaleX = squish; scaleY = squish }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -179,7 +174,7 @@ internal fun Modifier.swapEntrance(key: Any, direction: Int): Modifier {
     LaunchedEffect(key) {
         if (first == 1) { first = 0; return@LaunchedEffect }
         reveal.snapTo(0f)
-        reveal.animateTo(1f, spring(dampingRatio = 0.86f, stiffness = 420f))
+        reveal.animateTo(1f, spring(dampingRatio = 1f, stiffness = 420f))
     }
     val shift = with(LocalDensity.current) { 28.dp.toPx() }
     return graphicsLayer {
@@ -188,16 +183,16 @@ internal fun Modifier.swapEntrance(key: Any, direction: Int): Modifier {
     }
 }
 
-/** Small spinning cookie used to mark running chats. */
+/** A quiet pulsing status mark for running chats. */
 @Composable
-internal fun SpinningCookie(color: Color, modifier: Modifier = Modifier, size: Dp = 12.dp) {
-    val spin by rememberInfiniteTransition(label = "cookie").animateFloat(
-        0f, 360f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "cookie spin",
+internal fun RunningStatusMark(color: Color, modifier: Modifier = Modifier, size: Dp = 12.dp) {
+    val alpha by rememberInfiniteTransition(label = "running mark").animateFloat(
+        0.55f, 1f, infiniteRepeatable(tween(1200, easing = LinearEasing)), label = "running mark alpha",
     )
-    Box(modifier.size(size).graphicsLayer { rotationZ = spin }.background(color, MaterialShapes.Cookie9Sided.toShape()))
+    Box(modifier.size(size).graphicsLayer { this.alpha = alpha }.background(color, RoundedCornerShape(3.dp)))
 }
 
-/** Tonal tile for the sidebar tool grid; squishes on press and lights up when it is the open screen. */
+/** Tonal tile for the sidebar tool grid; it lights up when it is the open screen. */
 @Composable
 internal fun SidebarToolTile(
     label: String,
@@ -209,13 +204,10 @@ internal fun SidebarToolTile(
 ) {
     val scheme = MaterialTheme.colorScheme
     val press = remember { MutableInteractionSource() }
-    val pressed by press.collectIsPressedAsState()
-    val squish by animateFloatAsState(if (pressed) 0.95f else 1f, spring(0.6f, 700f), label = "tile press")
     val fill by animateColorAsState(if (selected) scheme.secondaryContainer else scheme.surfaceContainerHighest, label = "tile fill")
     val shape = HarnessControlShape
     Row(
         modifier
-            .graphicsLayer { scaleX = squish; scaleY = squish }
             .clip(shape)
             .harnessGlass(fill, shape)
             .clickable(press, ripple(color = scheme.primary), onClick = onClick)
@@ -228,7 +220,7 @@ internal fun SidebarToolTile(
         Box(
             Modifier.size(30.dp).background(
                 if (selected) scheme.primary else scheme.surfaceContainerLow,
-                MaterialShapes.Cookie6Sided.toShape(),
+                RoundedCornerShape(8.dp),
             ),
             contentAlignment = Alignment.Center,
         ) {
@@ -257,12 +249,9 @@ internal fun SidebarFooterPill(
 ) {
     val scheme = MaterialTheme.colorScheme
     val press = remember { MutableInteractionSource() }
-    val pressed by press.collectIsPressedAsState()
-    val squish by animateFloatAsState(if (pressed) 0.94f else 1f, spring(0.6f, 700f), label = "pill press")
     val fill by animateColorAsState(if (selected) scheme.secondaryContainer else scheme.surfaceContainerHigh, label = "pill fill")
     Row(
         modifier
-            .graphicsLayer { scaleX = squish; scaleY = squish }
             .clip(HarnessControlShape)
             .harnessGlass(fill, HarnessControlShape)
             .clickable(press, ripple(color = scheme.primary), onClick = onClick)

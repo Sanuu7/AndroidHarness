@@ -1,5 +1,7 @@
 package com.kyrope.ahr.agent
 
+import com.kyrope.ahr.core.ActivitySegment
+import com.kyrope.ahr.core.ActivitySegmentKind
 import com.kyrope.ahr.core.ChatMessage
 import com.kyrope.ahr.core.Diff
 import com.kyrope.ahr.core.Role
@@ -244,9 +246,46 @@ sealed interface AgentEvent {
     data class Finished(val reason: String? = null) : AgentEvent
 }
 
+/** Keeps the exact order and boundaries of reasoning and visible text in one response. */
+private class OrderedActivityBuilder {
+    private val segments = mutableListOf<ActivitySegment>()
+    private var currentKind: ActivitySegmentKind? = null
+    private var currentStartedNs = 0L
+
+    fun append(kind: ActivitySegmentKind, text: String, nowNs: Long) {
+        if (text.isEmpty()) return
+        if (currentKind != kind) {
+            finish(nowNs)
+            currentKind = kind
+            currentStartedNs = nowNs
+            segments += ActivitySegment(kind, text)
+        } else {
+            val previous = segments.last()
+            segments[segments.lastIndex] = previous.copy(text = previous.text + text)
+        }
+        if (kind == ActivitySegmentKind.REASONING) updateDuration(nowNs)
+    }
+
+    /** Ends the current span at a response boundary without starting another one. */
+    fun finish(nowNs: Long) {
+        if (currentKind == ActivitySegmentKind.REASONING) updateDuration(nowNs)
+        currentKind = null
+        currentStartedNs = 0L
+    }
+
+    private fun updateDuration(nowNs: Long) {
+        if (currentStartedNs == 0L || segments.isEmpty()) return
+        val previous = segments.last()
+        val elapsed = (nowNs - currentStartedNs).coerceAtLeast(0L) / 1_000_000L
+        segments[segments.lastIndex] = previous.copy(durationMs = elapsed)
+    }
+
+    fun snapshot(): List<ActivitySegment> = segments.toList()
+}
+
 /**
- * The harness loop: stream the model, execute requested tool calls (gated by
- * the permission mode), feed results back, repeat until the model stops.
+ * The harness loop: stream the model, execute requested tool calls (gated by the
+ * permission mode), feed results back, repeat until the model stops.
  */
 class AgentEngine(
     private val providerFactory: (ProviderConfig) -> LlmProvider,
@@ -577,6 +616,7 @@ class AgentEngine(
 
             var text = StringBuilder()
             var thinking = StringBuilder()
+            var activity = OrderedActivityBuilder()
             var calls = mutableListOf<ToolCallData>()
             var outputTokens = 0
             var responseState: com.kyrope.ahr.core.ProviderMessageState? = null
@@ -617,6 +657,7 @@ class AgentEngine(
 
             suspend fun codeDelta(event: StreamEvent.ToolCallDelta) {
                 if (event.arguments.isNotEmpty()) {
+                    activity.finish(System.nanoTime())
                     val now = System.nanoTime()
                     if (firstTokenNs == 0L) firstTokenNs = now
                     lastTokenNs = now
@@ -646,6 +687,7 @@ class AgentEngine(
                 }
                 val visible = fileBlocks?.feed(delta) ?: delta
                 text.append(visible)
+                activity.append(ActivitySegmentKind.TEXT, visible, System.nanoTime())
                 if (visible.isNotEmpty() || fileBlocks == null) emit(AgentEvent.Text(visible))
                 fileBlocks?.let { blockPreviews(it) }
             }
@@ -670,6 +712,7 @@ class AgentEngine(
                             lastTokenNs = now
                         }
                         thinking.append(event.text)
+                        activity.append(ActivitySegmentKind.REASONING, event.text, System.nanoTime())
                         emit(AgentEvent.Thinking(event.text))
                     }
                     is StreamEvent.ToolCallDelta -> codeDelta(event)
@@ -685,6 +728,7 @@ class AgentEngine(
                                     lastTokenNs = now
                                 }
                                 thinking.append(nested.text)
+                                activity.append(ActivitySegmentKind.REASONING, nested.text, System.nanoTime())
                                 emit(AgentEvent.Thinking(nested.text))
                             }
                             is StreamEvent.ToolCallDelta -> codeDelta(nested)
@@ -707,7 +751,10 @@ class AgentEngine(
                             )
                         )
                     }
-                    is StreamEvent.Done -> lastFinishReason = event.finishReason
+                    is StreamEvent.Done -> {
+                        activity.finish(System.nanoTime())
+                        lastFinishReason = event.finishReason
+                    }
                     else -> {}
                 }
                 if (thinkingTiming != previousTiming) emit(AgentEvent.ThinkingProgress(thinkingTiming))
@@ -746,6 +793,7 @@ class AgentEngine(
                     lastTokenNs = 0L
                     text = StringBuilder()
                     thinking = StringBuilder()
+                    activity = OrderedActivityBuilder()
                     calls = mutableListOf()
                     lastFinishReason = null
                 },
@@ -792,7 +840,10 @@ class AgentEngine(
             // as a plain block, so nothing the model wrote is lost.
             fileBlocks?.drainInto(text)?.let { (removed, shown) ->
                 removed.forEach { emit(AgentEvent.CodeDraftRemoved(it)) }
-                if (shown.isNotEmpty()) emit(AgentEvent.Text(shown))
+                if (shown.isNotEmpty()) {
+                    activity.append(ActivitySegmentKind.TEXT, shown, System.nanoTime())
+                    emit(AgentEvent.Text(shown))
+                }
             }
 
             // Where a research turn spends its time: one line per model round.
@@ -818,8 +869,10 @@ class AgentEngine(
                     working += nudgeRequest(nudge, searchDepth, scopedSearch?.budget())
                 }
                 Nudge.NONE -> if (text.isNotBlank() || calls.isNotEmpty()) {
+                    activity.finish(System.nanoTime())
                     val assistant = assistantMessage(text, calls, working, thinking, thinkingTiming, outputTokens,
-                        requestStartedNs, firstTokenNs, lastTokenNs, reasoningTokens, reasoningSetting, suppliedMemories, config.model, responseState)
+                        requestStartedNs, firstTokenNs, lastTokenNs, reasoningTokens, reasoningSetting, suppliedMemories, config.model, responseState,
+                        activity.snapshot())
                     working += assistant
                     publishSide()
                     emit(AgentEvent.AssistantCommitted(assistant))
@@ -1089,6 +1142,7 @@ class AgentEngine(
         suppliedMemories: List<com.kyrope.ahr.core.SuppliedMemory>,
         model: String,
         responseState: com.kyrope.ahr.core.ProviderMessageState?,
+        activitySegments: List<ActivitySegment>,
     ): ChatMessage {
         val followUps = com.kyrope.ahr.core.FollowUpSuggestions.extract(text.toString())
         return ChatMessage(
@@ -1108,6 +1162,7 @@ class AgentEngine(
                 suppliedMemories = suppliedMemories,
                 model = model,
                 followUps = followUps.items,
+                activitySegments = activitySegments,
             ),
         ).let { it.copy(generation = it.generation.copy(state = responseState?.boundTo(it))) }
     }

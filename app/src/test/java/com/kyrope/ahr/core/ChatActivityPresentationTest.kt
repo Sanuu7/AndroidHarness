@@ -179,6 +179,103 @@ class ChatActivityPresentationTest {
         assertEquals(receipt, GenerationMetadata.decode(GenerationMetadata.encode(metadata)).research)
     }
 
+    @Test fun orderedActivitySegmentsSurviveSavedHistory() {
+        val segments = listOf(
+            ActivitySegment(ActivitySegmentKind.REASONING, "First thought", 120),
+            ActivitySegment(ActivitySegmentKind.TEXT, "Visible commentary"),
+            ActivitySegment(ActivitySegmentKind.REASONING, "Renewed thought", 80),
+        )
+        val metadata = GenerationMetadata(activitySegments = segments)
+        assertEquals(segments, GenerationMetadata.decode(GenerationMetadata.encode(metadata)).activitySegments)
+    }
+
+    @Test fun adjacentLiveChunksMergeWithoutCrossingACommentaryBoundary() {
+        val merged = mergeActivitySegments(listOf(
+            ActivitySegment(ActivitySegmentKind.REASONING, "First "),
+            ActivitySegment(ActivitySegmentKind.REASONING, "thought", 20),
+            ActivitySegment(ActivitySegmentKind.TEXT, "Commentary"),
+            ActivitySegment(ActivitySegmentKind.REASONING, "Renewed thought", 30),
+        ))
+
+        assertEquals(
+            listOf(
+                ActivitySegment(ActivitySegmentKind.REASONING, "First thought", 20),
+                ActivitySegment(ActivitySegmentKind.TEXT, "Commentary"),
+                ActivitySegment(ActivitySegmentKind.REASONING, "Renewed thought", 30),
+            ),
+            merged,
+        )
+    }
+
+    @Test fun renewedReasoningGetsItsOwnBlockWithoutRepullingCommentary() {
+        val search = call("search", "web_search")
+        val parent = ChatMessage(
+            role = Role.ASSISTANT,
+            text = "Visible commentary",
+            thinking = "legacy flat thought",
+            toolCalls = listOf(search),
+            id = "parent",
+            generation = GenerationMetadata(activitySegments = listOf(
+                ActivitySegment(ActivitySegmentKind.REASONING, "First thought", 120),
+                ActivitySegment(ActivitySegmentKind.TEXT, "Visible commentary"),
+                ActivitySegment(ActivitySegmentKind.REASONING, "Renewed thought", 80),
+            )),
+        )
+        val entries = ChatActivityPresentation.timeline(listOf(parent))
+        assertEquals(
+            listOf("First thought", "Visible commentary", "Renewed thought", "web_search"),
+            entries.map { entry ->
+                when (entry) {
+                    is ChatActivityPresentation.Entry.Thought -> entry.text
+                    is ChatActivityPresentation.Entry.Commentary -> entry.text
+                    is ChatActivityPresentation.Entry.ToolLike -> entry.call.name
+                }
+            },
+        )
+        assertEquals(
+            listOf(120L, 80L),
+            entries.filterIsInstance<ChatActivityPresentation.Entry.Thought>().map { it.milliseconds },
+        )
+    }
+
+    @Test fun finalAnswerTextStaysOutsideTheActivityEvenWhenReasoningIsSegmented() {
+        val parent = ChatMessage(
+            role = Role.ASSISTANT,
+            text = "The final answer",
+            id = "answer",
+            generation = GenerationMetadata(activitySegments = listOf(
+                ActivitySegment(ActivitySegmentKind.REASONING, "Last thought", 75),
+                ActivitySegment(ActivitySegmentKind.TEXT, "The final answer"),
+            )),
+        )
+        val entries = ChatActivityPresentation.timeline(listOf(parent))
+        assertEquals(1, entries.size)
+        assertEquals("Last thought", (entries.single() as ChatActivityPresentation.Entry.Thought).text)
+    }
+
+    @Test fun liveRenewedReasoningStaysSeparateFromEarlierLiveCommentary() {
+        val pending = call("pending", "shell", """{"command":"pwd"}""")
+        val entries = ChatActivityPresentation.timeline(
+            messages = emptyList(),
+            running = listOf(pending),
+            streamingSegments = listOf(
+                ActivitySegment(ActivitySegmentKind.REASONING, "First thought"),
+                ActivitySegment(ActivitySegmentKind.TEXT, "Visible commentary"),
+                ActivitySegment(ActivitySegmentKind.REASONING, "Renewed thought"),
+            ),
+        )
+        assertEquals(
+            listOf("First thought", "Visible commentary", "Renewed thought", "shell"),
+            entries.map { entry ->
+                when (entry) {
+                    is ChatActivityPresentation.Entry.Thought -> entry.text
+                    is ChatActivityPresentation.Entry.Commentary -> entry.text
+                    is ChatActivityPresentation.Entry.ToolLike -> entry.call.name
+                }
+            },
+        )
+    }
+
     @Test fun sourceLedgerLimitCapsTheAggregate() {
         val search = call("s", "web_search")
         val text = (1..5).joinToString("\n") { "$it. T$it\n   https://e$it.test/a\n   x" }

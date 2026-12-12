@@ -40,7 +40,7 @@ internal fun LiveTranscriptCard(messageId: String, text: String, onLongPress: ()
     var open by rememberSaveable(messageId) { mutableStateOf(false) }
     Surface(
         Modifier.fillMaxWidth().animateContentSize(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column {

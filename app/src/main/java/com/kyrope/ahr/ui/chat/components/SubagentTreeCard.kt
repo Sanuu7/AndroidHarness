@@ -3,7 +3,6 @@ package com.kyrope.ahr.ui.chat.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -44,7 +43,6 @@ import com.kyrope.ahr.ui.chat.MarkdownText
 import com.kyrope.ahr.ui.common.TextButton
 import com.kyrope.ahr.ui.common.formatDuration
 import com.kyrope.ahr.ui.theme.LocalStatusColors
-import com.kyrope.ahr.ui.theme.expressiveDefaultSpatialSpec
 import com.kyrope.ahr.ui.theme.expressiveEffectsSpec
 import com.kyrope.ahr.ui.theme.expressiveSpatialSpec
 import kotlinx.coroutines.delay
@@ -64,11 +62,10 @@ internal fun SubagentTreeCard(runs: List<SubagentRun>, onOpen: (String) -> Unit,
     val title = pluralStringResource(R.plurals.subagents_finished_title, runs.size, runs.size)
     val summary = if (done == runs.size) stringResource(R.string.subagents_all_finished)
         else stringResource(R.string.subagents_finished_with_failures, done, runs.size - done)
-    val corner by animateDpAsState(if (open) 24.dp else 18.dp, expressiveSpatialSpec(), label = "Subagent tree corner")
     val fill by animateColorAsState(if (open) scheme.surfaceContainer else scheme.surfaceContainerLow, expressiveEffectsSpec(),
         label = "Subagent tree fill")
     val turn by animateFloatAsState(if (open) 180f else 0f, expressiveSpatialSpec(), label = "Subagent tree chevron")
-    val shape = RoundedCornerShape(corner)
+    val shape = RoundedCornerShape(16.dp)
     Surface(onClick = { open = !open }, shape = shape, color = fill,
         border = androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = .6f)),
         modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).semantics {
@@ -77,11 +74,10 @@ internal fun SubagentTreeCard(runs: List<SubagentRun>, onOpen: (String) -> Unit,
         }) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                // The root node: a cookie that turns a quarter while the tree is open.
-                val spin by animateFloatAsState(if (open) 90f else 0f, expressiveDefaultSpatialSpec(), label = "Subagent tree root")
-                Box(Modifier.size(ROOT).graphicsLayer { rotationZ = spin }
-                    .background(scheme.primaryContainer, MaterialShapes.Cookie6Sided.toShape()), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Check, null, Modifier.size(16.dp).graphicsLayer { rotationZ = -spin }, tint = scheme.onPrimaryContainer)
+                // The root node stays still so the tree reads as a quiet status surface.
+                Box(Modifier.size(ROOT).background(scheme.primaryContainer, RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Check, null, Modifier.size(16.dp), tint = scheme.onPrimaryContainer)
                 }
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium,
@@ -110,9 +106,9 @@ internal fun SubagentTreeCard(runs: List<SubagentRun>, onOpen: (String) -> Unit,
 private fun SubagentTreeNode(run: SubagentRun, index: Int, last: Boolean, onOpen: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     var showResult by rememberSaveable(run.id) { mutableStateOf(false) }
-    // Branches grow in one after another, then their nodes pop onto the ends.
+    // Branches grow in one after another, then their nodes settle onto the ends.
     val grow = remember { Animatable(0f) }
-    val pop = remember { Animatable(0f) }
+    val pop = remember { Animatable(0.92f) }
     LaunchedEffect(Unit) {
         delay(index.coerceAtMost(6) * 70L)
         grow.animateTo(1f, expressiveEffectsSpec())
@@ -140,7 +136,7 @@ private fun SubagentTreeNode(run: SubagentRun, index: Int, last: Boolean, onOpen
             alpha = pop.value.coerceIn(0f, 1f)
             translationX = (1f - pop.value) * 24f
         }) {
-            Surface(onClick = { showResult = !showResult }, shape = RoundedCornerShape(if (showResult) 18.dp else 14.dp),
+            Surface(onClick = { showResult = !showResult }, shape = RoundedCornerShape(16.dp),
                 color = if (showResult) scheme.surfaceContainerHighest else scheme.surfaceContainerHigh) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {

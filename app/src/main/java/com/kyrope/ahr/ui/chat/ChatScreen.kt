@@ -210,16 +210,10 @@ fun ChatScreen(
     onNavigateToMessage: (String, String?) -> Unit = { sid, _ -> onNavigateToSession(sid) },
 ) {
     ChatAppearance {
-        // Start from the canvas the previous screen was showing; the bare default would paint
-        // one frame without it while the settings flow catches up.
-        val appearance by viewModel.container.settings.settings.collectAsStateWithLifecycle(initialValue = remember {
-            AppSettings(harnessCanvas = com.kyrope.ahr.ui.theme.HarnessCanvasMemory.settings ?: com.kyrope.ahr.data.HarnessCanvasSettings())
-        })
-        val conversation by viewModel.state.collectAsStateWithLifecycle()
-        com.kyrope.ahr.ui.theme.HarnessCanvasBackdrop(appearance.harnessCanvas, Modifier.fillMaxSize()) {
+        // Conduit uses an opaque monochrome page. The former wallpaper canvas stays
+        // persisted for compatibility, but it no longer alters the remastered UI.
         ChatScreenContent(viewModel, onOpenDrawer, onOpenFile, onNewChat, onOpenTerminal,
             onOpenFiles, onOpenSubagent, onOpenSettings, onNavigateToSession, searchMessageId, onNavigateToMessage)
-        }
     }
 }
 
@@ -406,7 +400,7 @@ private fun ChatScreenContent(
                 if (saved.targetSessionId == null) createdScheduleIds = createdScheduleIds + saved.id
             })
     }
-    if (showScheduledList) androidx.compose.material3.ModalBottomSheet(
+    if (showScheduledList) androidx.compose.material3.ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null,
         onDismissRequest = { showScheduledList = false },
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Text(uiContext.getString(R.string.ui_scheduled_messages), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
@@ -1856,9 +1850,8 @@ private fun ChatScreenContent(
                                 .recordHarnessGlassScene(glassScene,
                                     fadeTop = if (floatingGlass) with(density) { padding.calculateTopPadding().toPx() } else 0f,
                                     fadeBottom = if (floatingGlass) glassComposerHeight.toFloat() else 0f)
-                                // After the viewport growth so the blur layer covers the rows under
-                                // a floating composer, and inside the glass recording so the glass
-                                // shows the same smear as the list.
+                                // After the viewport growth so the effect layer covers the rows under
+                                // a floating composer and records the same smear as the list.
                                 .motionBlur(listState)
                                 .nestedScroll(userScrollObserver),
                             contentPadding = PaddingValues(
@@ -1911,6 +1904,7 @@ private fun ChatScreenContent(
                                         onStep = rumble,
                                         runningCalls = if (running) state.runningCalls else emptyList(),
                                         streamingThinking = if (running && !committed) state.streamingThinking.orEmpty() else "",
+                                        streamingSegments = if (running && !committed) state.streamingSegments else emptyList(),
                                         writing = running && !state.streamingText.isNullOrBlank(),
                                         streamId = state.streamingMessageId ?: "live",
                                         onOpenUrl = { url -> webPreviewUrl = url; showWebPreview = true })
@@ -2035,7 +2029,7 @@ private fun ChatScreenContent(
                                     val justSent = message.turnId == latestUserTurnId &&
                                         (message.createdAt == 0L || System.currentTimeMillis() - message.createdAt < 2_000)
                                     val rise = remember(messageKey) { androidx.compose.animation.core.Animatable(if (justSent) 0f else 1f) }
-                                    LaunchedEffect(messageKey) { rise.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.78f, stiffness = 360f)) }
+                                    LaunchedEffect(messageKey) { rise.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 360f)) }
                                     Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null).graphicsLayer {
                                         val p = rise.value
                                         translationY = (1f - p) * 72.dp.toPx()
@@ -3456,7 +3450,7 @@ private fun ChatLoadingSkeleton(modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center,
         ) {
             Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                 color = scheme.surfaceContainerHigh,
                 border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.4f)),
             ) {

@@ -111,8 +111,8 @@ internal object TaskPeek {
 /**
  * The agent's task list as a draggable floating pill above the composer. It
  * opens by itself for 5s when the agent writes a new list, then folds back
- * into the pill. Later changes stay in the pill: the ring bounces, a finished
- * task flashes a check with its name, and the label ticks over to the next
+ * into the pill. Later changes stay in the pill: the progress ring updates, a
+ * finished task flashes a check with its name, and the label ticks over to the next
  * task. A tap opens or closes the list, and touching the open list keeps it
  * open until the pill is tapped again.
  */
@@ -221,7 +221,7 @@ internal fun FloatingTaskDock(sessionKey: String?, todos: List<TodoItem>) {
                         FloatingTaskPill(
                             todos = shownTodos, label = label, expanded = expanded,
                             changed = changed, changeId = changeId, pillSize = pillSize,
-                            bump = bump, finishedTask = finishedTask != null,
+                            finishedTask = finishedTask != null,
                             onToggle = { toggle() },
                             onTouchList = { pinned = true },
                             maxPanelHeight = panelHeight,
@@ -241,7 +241,7 @@ internal fun FloatingTaskDock(sessionKey: String?, todos: List<TodoItem>) {
                     FloatingTaskPill(
                         todos = shownTodos, label = label, expanded = open,
                         changed = changed, changeId = changeId, pillSize = pillSize,
-                        bump = bump, finishedTask = finishedTask != null,
+                        finishedTask = finishedTask != null,
                         onToggle = { toggle() },
                         onTouchList = { pinned = true },
                         maxPanelHeight = panelHeight,
@@ -284,7 +284,6 @@ internal fun FloatingTaskPill(
     changed: Set<Int>,
     changeId: Int,
     pillSize: IntSize,
-    bump: Int,
     finishedTask: Boolean,
     onToggle: () -> Unit,
     onTouchList: () -> Unit,
@@ -326,7 +325,7 @@ internal fun FloatingTaskPill(
                 Surface(Modifier.width(width).heightIn(max = maxPanelHeight)
                     // Any touch on the open list keeps it open; the pill closes it.
                     .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false); touchList() } },
-                    shape = RoundedCornerShape(20.dp), color = scheme.surfaceContainerHigh, shadowElevation = 9.dp) {
+                    shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainerHigh, shadowElevation = 9.dp) {
                     Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 6.dp)) {
                         // One line of header: the title and the count, then the collapse button.
                         Row(Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -360,15 +359,12 @@ internal fun FloatingTaskPill(
         val interaction = remember { MutableInteractionSource() }
         val pressed by interaction.collectIsPressedAsState()
         var lifted by remember { mutableStateOf(false) }
-        // Squish on press, rise while dragged, square off a little while open.
-        val scale = animateFloatAsState(when { lifted -> 1.08f; pressed -> .93f; else -> 1f }, expressiveSpatialSpec(), label = "Task pill scale")
-        // The curve settles without overshoot; a bouncy corner reads as the pill wobbling.
-        val corner by animateDpAsState(if (expanded) 14.dp else 20.dp,
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow), label = "Task pill corner")
-        val elevation by animateDpAsState(if (lifted) 10.dp else 3.dp, expressiveEffectsSpec(), label = "Task pill elevation")
+        // Press and drag feedback stays restrained, with no springy deformation.
+        val scale = animateFloatAsState(when { lifted -> 1.04f; pressed -> .97f; else -> 1f }, expressiveSpatialSpec(), label = "Task pill scale")
+        val elevation by animateDpAsState(if (lifted) 8.dp else 3.dp, expressiveEffectsSpec(), label = "Task pill elevation")
         val edge by animateColorAsState(if (expanded) scheme.primary.copy(alpha = .8f) else scheme.outline.copy(alpha = .45f),
             expressiveEffectsSpec(), label = "Task pill edge")
-        val shape = RoundedCornerShape(corner)
+        val shape = RoundedCornerShape(16.dp)
         Box(Modifier.size(with(density) { pillSize.width.toDp() }, with(density) { pillSize.height.toDp() })
             .pointerInput(Unit) { detectDragGestures(onDragStart = { lifted = true; dragStart() }, onDragEnd = { lifted = false; dragEnd() },
                 onDragCancel = { lifted = false; dragEnd() }, onDrag = { change, delta -> change.consume(); dragMove(delta) }) }
@@ -385,7 +381,7 @@ internal fun FloatingTaskPill(
                 shape = shape, color = scheme.surfaceContainerHighest, shadowElevation = elevation) {
                 Row(Modifier.padding(start = 5.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TaskRing(progress, done, todos.size, allDone, finishedTask, bump)
+                    TaskRing(progress, done, todos.size, allDone, finishedTask)
                     AnimatedContent(label, Modifier.weight(1f), label = "Task pill label", transitionSpec = {
                         (slideInVertically(expressiveDefaultSpatialSpec()) { it } + fadeIn(expressiveEffectsSpec())) togetherWith
                             (slideOutVertically(expressiveEffectsSpec()) { -it } + fadeOut(tween(90))) using
@@ -419,69 +415,40 @@ internal data class TaskAnnouncement(val text: String, val id: Int)
 
 private enum class RingFace { PROGRESS, JUST_FINISHED, ALL_DONE }
 
-/**
- * Wavy ring that fills as tasks finish, with the count inside. Each update
- * bounces it and sends a ring of color outward; a finished task pops a check
- * in before the count rolls over, and a finished list turns into a check cookie.
- */
+/** A quiet progress ring with the task count inside and a calm check state when complete. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun TaskRing(progress: Float, done: Int, total: Int, allDone: Boolean, justFinished: Boolean, bump: Int) {
+private fun TaskRing(progress: Float, done: Int, total: Int, allDone: Boolean, justFinished: Boolean) {
     val scheme = MaterialTheme.colorScheme
     val success = LocalStatusColors.current.success
-    val bounce = remember { Animatable(1f) }
-    val burst = remember { Animatable(1f) }
-    val twist = remember { Animatable(0f) }
-    LaunchedEffect(bump) {
-        if (bump == 0) return@LaunchedEffect
-        kotlinx.coroutines.coroutineScope {
-            launch {
-                bounce.animateTo(1.22f, spring(dampingRatio = 1f, stiffness = Spring.StiffnessHigh))
-                bounce.animateTo(1f, spring(dampingRatio = .38f, stiffness = Spring.StiffnessMediumLow))
-            }
-            launch { burst.snapTo(0f); burst.animateTo(1f, tween(650, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
-            // The ring winds back a little and springs forward as it fills.
-            launch { twist.snapTo(-50f); twist.animateTo(0f, spring(dampingRatio = .45f, stiffness = Spring.StiffnessLow)) }
-        }
-    }
     val face = when { allDone && !justFinished -> RingFace.ALL_DONE; justFinished -> RingFace.JUST_FINISHED; else -> RingFace.PROGRESS }
-    val accent = if (justFinished || allDone) success else scheme.primary
     Box(Modifier.size(RING), contentAlignment = Alignment.Center) {
-        // A ring of color that rises out of the dial and fades on every update.
-        Box(Modifier.size(RING).graphicsLayer {
-            val p = burst.value
-            val grow = 1f + .55f * p
-            scaleX = grow; scaleY = grow
-            alpha = if (p >= 1f) 0f else (1f - p) * .6f
-        }.border(2.dp, accent, HarnessRoundedShape))
-        Box(Modifier.size(RING).graphicsLayer { scaleX = bounce.value; scaleY = bounce.value }, contentAlignment = Alignment.Center) {
-            AnimatedContent(face, label = "Task ring", transitionSpec = {
-                (scaleIn(expressiveSpatialSpec(), initialScale = .3f) + fadeIn(expressiveEffectsSpec())) togetherWith
-                    (scaleOut(tween(140), targetScale = .6f) + fadeOut(tween(120)))
-            }) { state ->
-                when (state) {
-                    RingFace.ALL_DONE -> Box(Modifier.size(RING).background(success, MaterialShapes.Cookie9Sided.toShape()),
-                        contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.Check, null, Modifier.size(15.dp), tint = scheme.surface)
+        AnimatedContent(face, label = "Task ring", transitionSpec = {
+            (scaleIn(expressiveSpatialSpec(), initialScale = .96f) + fadeIn(expressiveEffectsSpec())) togetherWith
+                (scaleOut(tween(140), targetScale = .98f) + fadeOut(tween(120)))
+        }) { state ->
+            when (state) {
+                RingFace.ALL_DONE -> Box(Modifier.size(RING).background(success, RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Check, null, Modifier.size(15.dp), tint = scheme.surface)
+                }
+                RingFace.JUST_FINISHED -> Box(Modifier.size(RING), contentAlignment = Alignment.Center) {
+                    com.kyrope.ahr.ui.common.AppCircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(),
+                        color = success, trackColor = scheme.surfaceContainerLow)
+                    Box(Modifier.size(20.dp).background(success, HarnessRoundedShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Check, null, Modifier.size(12.dp), tint = scheme.surface)
                     }
-                    RingFace.JUST_FINISHED -> Box(Modifier.size(RING), contentAlignment = Alignment.Center) {
-                        com.kyrope.ahr.ui.common.AppCircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(),
-                            color = success, trackColor = scheme.surfaceContainerLow)
-                        Box(Modifier.size(20.dp).background(success, HarnessRoundedShape), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.Check, null, Modifier.size(12.dp), tint = scheme.surface)
-                        }
-                    }
-                    RingFace.PROGRESS -> Box(Modifier.size(RING), contentAlignment = Alignment.Center) {
-                        com.kyrope.ahr.ui.common.AppCircularProgressIndicator(progress = { progress },
-                            modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = twist.value },
-                            color = scheme.primary, trackColor = scheme.surfaceContainerLow)
-                        AnimatedContent(done, label = "Task ring count", transitionSpec = {
-                            (slideInVertically(expressiveDefaultSpatialSpec()) { it } + fadeIn(expressiveEffectsSpec())) togetherWith
-                                (slideOutVertically(expressiveEffectsSpec()) { -it } + fadeOut(tween(90)))
-                        }) { count ->
-                            Text("$count/$total", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 10.sp), fontWeight = FontWeight.SemiBold,
-                                color = scheme.onSurface, maxLines = 1)
-                        }
+                }
+                RingFace.PROGRESS -> Box(Modifier.size(RING), contentAlignment = Alignment.Center) {
+                    com.kyrope.ahr.ui.common.AppCircularProgressIndicator(progress = { progress },
+                        modifier = Modifier.fillMaxSize(),
+                        color = scheme.primary, trackColor = scheme.surfaceContainerLow)
+                    AnimatedContent(done, label = "Task ring count", transitionSpec = {
+                        (slideInVertically(expressiveDefaultSpatialSpec()) { it } + fadeIn(expressiveEffectsSpec())) togetherWith
+                            (slideOutVertically(expressiveEffectsSpec()) { -it } + fadeOut(tween(90)))
+                    }) { count ->
+                        Text("$count/$total", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 10.sp), fontWeight = FontWeight.SemiBold,
+                            color = scheme.onSurface, maxLines = 1)
                     }
                 }
             }
@@ -500,7 +467,7 @@ private fun TaskRow(todo: TodoItem, index: Int, first: Boolean, last: Boolean, c
         TodoItem.Status.PENDING -> R.string.ui_pending
     })
     val base = if (todo.status == TodoItem.Status.IN_PROGRESS) scheme.secondaryContainer else scheme.surfaceContainerLowest
-    // A changed row glows and pops, then settles into its normal color.
+    // A changed row briefly brightens and settles into its normal color.
     val glow = remember { androidx.compose.animation.Animatable(base) }
     val pop = remember { Animatable(1f) }
     LaunchedEffect(changeId, changed) {

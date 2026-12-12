@@ -41,30 +41,35 @@ import androidx.compose.material3.TextButton as M3TextButton
 
 /*
  * Drop-in replacements for the Material 3 buttons and toggles. Signatures and defaults match the
- * classic overloads so every call site keeps its size, colors and touch target; the only change is
- * the expressive shape-morph on press and the expressive spring motion. The scheme is applied per
- * control (the app-wide scheme stays as is), and the surrounding text style is re-provided because
- * a nested MaterialTheme would otherwise reset it.
+ * classic overloads so every call site keeps its size, colors and touch target. Controls use the
+ * app's calm standard motion and one stable rounded shape; the surrounding text style is
+ * re-provided because a nested MaterialTheme would otherwise reset it.
  */
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ExpressiveMotion(content: @Composable () -> Unit) {
     val textStyle = LocalTextStyle.current
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         ProvideTextStyle(textStyle, content)
     }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun resolveButtonShapes(shape: Shape?, shapes: ButtonShapes?): ButtonShapes =
-    shapes ?: if (shape == null) ButtonDefaults.shapes() else ButtonDefaults.shapes(shape, ButtonDefaults.pressedShape)
+private fun resolveButtonShapes(shape: Shape?, shapes: ButtonShapes?): ButtonShapes {
+    if (shapes != null) return shapes
+    val resolved = shape ?: MaterialTheme.shapes.small
+    return ButtonDefaults.shapes(resolved, resolved)
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun resolveIconButtonShapes(shape: Shape?, shapes: IconButtonShapes?): IconButtonShapes =
-    shapes ?: if (shape == null) IconButtonDefaults.shapes() else IconButtonDefaults.shapes(shape, IconButtonDefaults.smallPressedShape)
+private fun resolveIconButtonShapes(shape: Shape?, shapes: IconButtonShapes?): IconButtonShapes {
+    if (shapes != null) return shapes
+    val resolved = shape ?: MaterialTheme.shapes.small
+    return IconButtonDefaults.shapes(resolved, resolved)
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

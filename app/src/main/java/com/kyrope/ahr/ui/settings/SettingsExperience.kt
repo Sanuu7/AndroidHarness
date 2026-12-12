@@ -30,14 +30,11 @@ import com.kyrope.ahr.ui.theme.expressiveEffectsSpec
 internal fun SettingsFeatureRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit,
     expanded: Boolean? = null, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) .985f else 1f, expressiveSpatialSpec(), label = "Settings press")
     val stateLabel = stringResource(if (expanded == true) com.kyrope.ahr.R.string.settings_disclosure_expanded else com.kyrope.ahr.R.string.settings_disclosure_collapsed)
     val rotation by animateFloatAsState(if (expanded == true) 180f else 0f, expressiveSpatialSpec(), label = "Settings disclosure")
-    val corner by animateDpAsState(if (pressed) 32.dp else SettingsOuterCorner, expressiveSpatialSpec(), label = "Settings corner")
     Surface(onClick = onClick, interactionSource = interaction, color = MaterialTheme.colorScheme.surfaceContainer,
         border = settingsPanelBorder(),
-        shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)), modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale }
+        shape = RoundedCornerShape(SettingsOuterCorner), modifier = modifier.fillMaxWidth()
             .semantics { if (expanded != null) stateDescription = stateLabel }) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)) {

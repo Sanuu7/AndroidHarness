@@ -115,7 +115,7 @@ internal fun SavedAnswerSheet(
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val text by produceState<String?>(null, answer.messageId) { value = loadText(answer.messageId) ?: answer.excerpt }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Bookmark, null, Modifier.size(16.dp), tint = scheme.tertiary)

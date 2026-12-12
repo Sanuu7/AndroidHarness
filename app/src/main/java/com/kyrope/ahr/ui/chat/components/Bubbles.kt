@@ -62,6 +62,7 @@ import com.kyrope.ahr.ui.common.DotLoading
 import com.kyrope.ahr.ui.theme.HarnessMono
 import com.kyrope.ahr.ui.theme.LocalStatusColors
 import com.kyrope.ahr.ui.common.IconButton
+import com.kyrope.ahr.ui.theme.HarnessChatBubbleCorner
 import com.kyrope.ahr.ui.theme.HarnessRoundedShape
 
 /**
@@ -82,10 +83,11 @@ internal fun UserBubble(
     val press = remember { MutableInteractionSource() }
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
-    val bubbleShape = RoundedCornerShape(18.dp, 18.dp, 5.dp, 18.dp)
+    // Conduit uses a neutral, tail-less bubble with one radius on every corner.
+    val bubbleShape = RoundedCornerShape(HarnessChatBubbleCorner)
     val hasBubble = text.isNotBlank() || fileChips.isNotEmpty() || (images.isNotEmpty() && imageDir == null)
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val bubbleMaxWidth = minOf(560.dp, maxWidth * 0.88f)
+        val bubbleMaxWidth = minOf(640.dp, maxWidth * 0.78f)
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // Photos sit above the bubble as their own media block, like a messaging app,
@@ -100,7 +102,7 @@ internal fun UserBubble(
                 )
             }
             if (hasBubble) Surface(
-                color = scheme.surfaceContainerHigh,
+                color = scheme.surfaceContainer,
                 contentColor = scheme.onSurface,
                 shape = bubbleShape,
                 modifier = Modifier.widthIn(max = bubbleMaxWidth).let { m ->

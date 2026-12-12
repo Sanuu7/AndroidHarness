@@ -283,7 +283,7 @@ internal fun Modifier.harnessGlass(color: Color, shape: Shape = RoundedCornerSha
 @Composable
 internal fun Modifier.harnessGlassBar(color: Color): Modifier =
     if (LocalHarnessGlass.current.mode == HarnessGlassMode.OFF) background(color)
-    else harnessGlassChrome(color, RoundedCornerShape(28.dp))
+    else harnessGlassChrome(color, RoundedCornerShape(16.dp))
 
 @Composable
 internal fun Modifier.harnessGlassChrome(color: Color, shape: Shape, centerOpacityFloor: Float = 0f): Modifier = harnessGlass(color, shape,
@@ -300,7 +300,7 @@ internal fun Modifier.harnessGlassOverlay(shape: Shape, exportedBackdrop: LayerB
 internal fun Modifier.harnessGlassControl(selected: Boolean = false): Modifier =
     if (LocalHarnessGlass.current.mode == HarnessGlassMode.OFF) this
     else harnessGlass(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-        RoundedCornerShape(24.dp))
+        RoundedCornerShape(16.dp))
 
 @Composable
 internal fun HarnessGlassSurface(

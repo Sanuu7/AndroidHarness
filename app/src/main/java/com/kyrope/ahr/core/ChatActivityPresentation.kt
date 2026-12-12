@@ -85,7 +85,14 @@ internal object ChatActivityPresentation {
     }
 
     /** Preserve model request boundaries: thought, commentary, calls, then the next request. */
-    fun timeline(messages: List<ChatMessage>, running: List<ToolCallData> = emptyList(), streamingThinking: String = "", streamId: String = "live", streamingCommentary: String = ""): List<Entry> {
+    fun timeline(
+        messages: List<ChatMessage>,
+        running: List<ToolCallData> = emptyList(),
+        streamingThinking: String = "",
+        streamId: String = "live",
+        streamingCommentary: String = "",
+        streamingSegments: List<ActivitySegment> = emptyList(),
+    ): List<Entry> {
         val results = messages.filter { it.role == Role.TOOL }.associateBy { it.toolCallId }
         val parents = messages.withIndex().filter { it.value.role == Role.ASSISTANT && it.value.toolCallId == null }
         val answerIndex = parents.lastOrNull()?.takeIf { it.value.toolCalls.isEmpty() }?.index
@@ -120,14 +127,53 @@ internal object ChatActivityPresentation {
                 // Reads stay in one row across requests, so only something that is not a read
                 // ends the row: a search, another tool, or the answer itself.
                 if (message.toolCalls.none { it.name == "web_fetch" || it.name == "browser_read" }) flushReads()
-                if (message.thinking.isNotBlank() || message.thinkingMs > 0 || (message.generation.reasoningTokens ?: 0) > 0)
-                    add(Entry.Thought("$key-thinking", message.thinking, message.thinkingMs))
-                if (message.text.isNotBlank() && index != answerIndex) add(Entry.Commentary("$key-commentary", message.text))
+                val ordered = message.generation.activitySegments
+                if (ordered.isNotEmpty()) {
+                    ordered.forEachIndexed { segmentIndex, segment ->
+                        when (segment.kind) {
+                            ActivitySegmentKind.REASONING -> {
+                                if (segment.text.isNotBlank() || segment.durationMs > 0) {
+                                    add(Entry.Thought("$key-reasoning-$segmentIndex", segment.text, segment.durationMs))
+                                }
+                            }
+                            ActivitySegmentKind.TEXT -> {
+                                // The final answer is rendered below the activity. Text before a
+                                // tool call is commentary and stays in chronological order.
+                                if (segment.text.isNotBlank() && index != answerIndex) {
+                                    add(Entry.Commentary("$key-text-$segmentIndex", segment.text))
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (message.thinking.isNotBlank() || message.thinkingMs > 0 || (message.generation.reasoningTokens ?: 0) > 0)
+                        add(Entry.Thought("$key-thinking", message.thinking, message.thinkingMs))
+                    if (message.text.isNotBlank() && index != answerIndex) add(Entry.Commentary("$key-commentary", message.text))
+                }
                 for (call in message.toolCalls) {
                     if (call.name != "offer_code_handoff" && seenCalls.add(call.id)) addCall(call)
                 }
             }
-            if (streamingThinking.isNotBlank()) add(Entry.Thought("$streamId-thinking", streamingThinking, 0))
+            if (streamingSegments.isNotEmpty()) {
+                streamingSegments.forEachIndexed { segmentIndex, segment ->
+                    when (segment.kind) {
+                        ActivitySegmentKind.REASONING -> {
+                            if (segment.text.isNotBlank()) {
+                                add(Entry.Thought("$streamId-reasoning-$segmentIndex", segment.text, segment.durationMs))
+                            }
+                        }
+                        ActivitySegmentKind.TEXT -> {
+                            // Until a tool starts, streamed text may be the final answer. Once a
+                            // call is active it is commentary and can sit in the activity log.
+                            if (running.isNotEmpty() && segment.text.isNotBlank()) {
+                                add(Entry.Commentary("$streamId-text-$segmentIndex", segment.text))
+                            }
+                        }
+                    }
+                }
+            } else if (streamingThinking.isNotBlank()) {
+                add(Entry.Thought("$streamId-thinking", streamingThinking, 0))
+            }
             if (streamingCommentary.isNotBlank()) add(Entry.Commentary("$streamId-commentary", streamingCommentary))
             for (call in running) {
                 if (call.name != "offer_code_handoff" && seenCalls.add(call.id)) addCall(call)

@@ -154,7 +154,7 @@ fun AppLinearProgressIndicator(
 @Composable
 private fun StyledLinearProgress(progress: (() -> Float)?, modifier: Modifier, color: Color, trackColor: Color) {
     val squiggly = LocalProgressBarStyle.current == ProgressBarStyle.SQUIGGLY
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         Box(modifier.height(10.dp), contentAlignment = Alignment.Center) {
             when {
                 squiggly && progress != null -> LinearWavyProgressIndicator(progress = progress,

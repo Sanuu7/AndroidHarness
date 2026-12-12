@@ -57,7 +57,7 @@ import com.kyrope.ahr.ui.common.TextButton
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun LocalModelsSection(container: AppContainer, scrollContent: Boolean = false) {
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         Column(Modifier.then(if (scrollContent) Modifier.fillMaxSize() else Modifier), verticalArrangement = Arrangement.spacedBy(16.dp)) { LocalModelsContent(container, scrollContent) }
     }
 }
@@ -173,10 +173,10 @@ private fun ColumnScope.LocalModelsContent(container: AppContainer, scrollConten
     LaunchedEffect(panel) { tabScroll.scrollTo(0) }
     Column(Modifier.then(if (scrollContent) Modifier.weight(1f).verticalScroll(tabScroll) else Modifier), verticalArrangement = Arrangement.spacedBy(16.dp)) {
     if (panel != 2) {
-    Surface(shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer) {
         Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primary) {
+            Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary) {
                 Icon(Icons.Rounded.Memory, null, Modifier.padding(16.dp).size(30.dp), tint = MaterialTheme.colorScheme.onPrimary)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -200,7 +200,7 @@ private fun ColumnScope.LocalModelsContent(container: AppContainer, scrollConten
         }
     }
     manager.catalogError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    if (options) ModalBottomSheet(onDismissRequest = { options = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    if (options) ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = { options = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(stringResource(R.string.local_options), style = MaterialTheme.typography.headlineSmall)
             Row(Modifier.fillMaxWidth().toggleable(value = settings.localModelAgentContext, role = Role.Switch,
@@ -461,7 +461,7 @@ internal fun LocalModelCard(model: LocalModelSpec, context: Int, device: LocalDe
     onImageSupport: (() -> Unit)? = null, onRemove: (() -> Unit)? = null, onStop: (() -> Unit)? = null) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     var menu by remember { mutableStateOf(false) }
-    Surface(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(28.dp),
+    Surface(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(16.dp),
         color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.Top) {

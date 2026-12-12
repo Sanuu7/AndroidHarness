@@ -43,7 +43,7 @@ internal fun GitHubDialog(title: String, busy: Boolean, onDismiss: () -> Unit,
     footer: @Composable ColumnScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
-    val shape = RoundedCornerShape(if (glass) 28.dp else 24.dp)
+    val shape = RoundedCornerShape(20.dp)
     val panelBackdrop = if (glass) rememberLayerBackdrop() else null
     Dialog(onDismissRequest = { if (!busy) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {

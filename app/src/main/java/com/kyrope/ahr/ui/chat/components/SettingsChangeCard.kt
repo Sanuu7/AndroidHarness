@@ -1,4 +1,5 @@
 package com.kyrope.ahr.ui.chat.components
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
@@ -28,13 +29,11 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -122,7 +121,7 @@ internal fun SettingsChangeCard(
         }
     }
 
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme(motionScheme = MotionScheme.standard()) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = scheme.surfaceContainerLow,
@@ -185,7 +184,7 @@ private fun Header(receipt: SettingsReceipt, states: List<ChangeState>) {
         if (receipt.needsUser.isNotEmpty()) add(pluralStringResource(R.plurals.as_needs_you_count, receipt.needsUser.size, receipt.needsUser.size))
     }.joinToString(" · ")
     Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = scheme.primaryContainer, modifier = Modifier.size(40.dp)) {
+        Surface(shape = RoundedCornerShape(12.dp), color = scheme.primaryContainer, modifier = Modifier.size(40.dp)) {
             Box(contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Tune, null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(20.dp)) }
         }
         Column(Modifier.weight(1f)) {

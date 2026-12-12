@@ -71,7 +71,7 @@ internal fun AnswerOutlineButton(anchors: HeadingAnchors, onJump: (Float) -> Uni
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.chat_answer_outline), style = MaterialTheme.typography.labelLarge)
         }
-        DropdownMenu(open, onDismissRequest = { open = false }, shape = RoundedCornerShape(20.dp),
+        DropdownMenu(open, onDismissRequest = { open = false }, shape = RoundedCornerShape(16.dp),
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
             outline.forEach { (title, y) ->
                 DropdownMenuItem(

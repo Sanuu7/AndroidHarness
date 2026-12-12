@@ -18,11 +18,16 @@ class DeviceSupportTest {
     }
 
     @Test
-    fun `Android 8 sees every newer feature as unavailable but still findable`() {
-        for ((query, sdk) in listOf("dynamic color" to 31, "live activities" to 36)) {
-            val found = entry(query, sdk)
-            assertNotNull("$query should stay searchable", found)
-            assertTrue(settingsAvailability(found!!, sdk = 26, hasVibrator = true) is SettingsAvailability.NeedsAndroid)
+    fun `Android 8 sees newer platform features as unavailable but still findable`() {
+        val found = entry("live activities", 36)
+        assertNotNull("live activities should stay searchable", found)
+        assertTrue(settingsAvailability(found!!, sdk = 26, hasVibrator = true) is SettingsAvailability.NeedsAndroid)
+    }
+
+    @Test
+    fun `removed remaster appearance controls stay out of settings search`() {
+        for (query in listOf("dynamic color", "wallpaper", "custom palette", "harness canvas", "glass")) {
+            assertTrue("$query should not be advertised", matchingSettingsEntries(query, text).isEmpty())
         }
     }
 

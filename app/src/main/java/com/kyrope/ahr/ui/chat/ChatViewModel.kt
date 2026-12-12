@@ -96,6 +96,8 @@ data class ChatUiState(
     val isLoadingOlderMessages: Boolean = false,
     val streamingText: String? = null,
     val streamingThinking: String? = null,
+    /** Ordered reasoning/text pieces in the current live model request. */
+    val streamingSegments: List<com.kyrope.ahr.core.ActivitySegment> = emptyList(),
     /** Stable id of the streaming message; the committed row reuses it. */
     val streamingMessageId: String? = null,
     /** True while held content stands in for a just-committed row not yet delivered by Room. */
@@ -415,6 +417,7 @@ class ChatViewModel(
         val messageId: String,
         val text: String?,
         val thinking: String?,
+        val segments: List<com.kyrope.ahr.core.ActivitySegment>,
     )
 
     private var heldStream: HeldStream? = null
@@ -581,6 +584,7 @@ class ChatViewModel(
                             isLoadingMessages = false,
                             hasOlderMessages = window.hasOlder, isLoadingOlderMessages = false,
                             streamingText = null, streamingThinking = null,
+                            streamingSegments = emptyList(),
                             streamingMessageId = null, streamingCommitted = false,
                             codeDrafts = emptyMap(),
                         ).withCurrentAction()
@@ -691,9 +695,10 @@ class ChatViewModel(
         _state.update { st ->
             var streamingText = live.streamingText
             var streamingThinking = live.streamingThinking
+            var streamingSegments = live.streamingSegments
             var streamingMessageId = live.liveMessageId
             var committed = false
-            if (streamingText == null && streamingThinking == null) {
+            if (streamingText == null && streamingThinking == null && streamingSegments.isEmpty()) {
                 val hold = heldStream ?: run {
                     // Only hold the stream that was actually just committed,
                     // matches by id so a stale commit id from an earlier
@@ -701,10 +706,11 @@ class ChatViewModel(
                     val lastId = live.lastCommittedId
                     val prevText = st.streamingText
                     val prevThinking = st.streamingThinking
+                    val prevSegments = st.streamingSegments
                     if (lastId != null && st.streamingMessageId == lastId &&
-                        (!prevText.isNullOrBlank() || !prevThinking.isNullOrBlank())
+                        (!prevText.isNullOrBlank() || !prevThinking.isNullOrBlank() || prevSegments.isNotEmpty())
                     ) {
-                        HeldStream(live.sessionId, lastId, prevText, prevThinking).also { h ->
+                        HeldStream(live.sessionId, lastId, prevText, prevThinking, prevSegments).also { h ->
                             heldStream = h
                             scheduleHoldRelease(h)
                         }
@@ -713,6 +719,7 @@ class ChatViewModel(
                 if (hold != null && st.messages.none { it.id == hold.messageId }) {
                     streamingText = hold.text
                     streamingThinking = hold.thinking
+                    streamingSegments = hold.segments
                     streamingMessageId = hold.messageId
                     committed = true
                 } else if (hold != null) {
@@ -725,6 +732,7 @@ class ChatViewModel(
                 busy = live.running || compactionJob?.isActive == true,
                 streamingText = streamingText,
                 streamingThinking = streamingThinking,
+                streamingSegments = streamingSegments,
                 streamingMessageId = streamingMessageId,
                 streamingCommitted = committed,
                 currentTurnId = live.turnId,
@@ -760,6 +768,7 @@ class ChatViewModel(
                 _state.update {
                     it.copy(
                         streamingText = null, streamingThinking = null,
+                        streamingSegments = emptyList(),
                         streamingMessageId = null, streamingCommitted = false,
                     ).withCurrentAction()
                 }

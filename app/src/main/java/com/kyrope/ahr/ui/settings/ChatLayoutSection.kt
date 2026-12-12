@@ -106,7 +106,7 @@ private fun LabeledSlider(
 @Composable
 private fun ChatLayoutPreview(style: ChatLayoutStyle) {
     val scheme = MaterialTheme.colorScheme
-    val frame = RoundedCornerShape(20.dp)
+    val frame = RoundedCornerShape(16.dp)
     CompositionLocalProvider(LocalChatLayout provides style) {
         Column(
             Modifier.fillMaxWidth()
@@ -126,8 +126,8 @@ private fun ChatLayoutPreview(style: ChatLayoutStyle) {
             Text(stringResource(R.string.chat_layout_preview_composer),
                 style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth()
-                    .background(scheme.surfaceContainerHigh, RoundedCornerShape(28.dp))
-                    .border(1.dp, scheme.outlineVariant.copy(alpha = .55f), RoundedCornerShape(28.dp))
+                    .background(scheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
+                    .border(1.dp, scheme.outlineVariant.copy(alpha = .55f), RoundedCornerShape(16.dp))
                     .padding(horizontal = 18.dp, vertical = 14.dp))
         }
     }

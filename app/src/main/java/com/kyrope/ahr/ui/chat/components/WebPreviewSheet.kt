@@ -241,6 +241,7 @@ fun WebPreviewSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = scheme.surface,
+        shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape,
         dragHandle = null,
     ) {
         Column(

@@ -51,6 +51,7 @@ import com.kyrope.ahr.core.Role
 import com.kyrope.ahr.core.ToolCallData
 import com.kyrope.ahr.core.response.ChatRichResponse
 import com.kyrope.ahr.core.response.RichResponse
+import com.kyrope.ahr.agent.minimalToolCommand
 import com.kyrope.ahr.ui.common.IconButton
 import com.kyrope.ahr.data.RumbleCue
 import com.kyrope.ahr.ui.common.TextButton
@@ -60,6 +61,7 @@ import com.kyrope.ahr.ui.effects.orbs.state
 import com.kyrope.ahr.ui.theme.LocalThinkingOrb
 import com.kyrope.ahr.ui.theme.HarnessRoundedShape
 import com.kyrope.ahr.ui.theme.HarnessCorner
+import com.kyrope.ahr.ui.theme.HarnessMono
 
 /** One chronological disclosure for a Chat turn; the final answer stays outside. */
 @Composable
@@ -67,6 +69,7 @@ internal fun ChatActivity(
     messages: List<ChatMessage>,
     live: Boolean = false,
     streamingThinking: String = "",
+    streamingSegments: List<com.kyrope.ahr.core.ActivitySegment> = emptyList(),
     writing: Boolean = false,
     runningCalls: List<ToolCallData> = emptyList(),
     streamId: String = "live",
@@ -79,8 +82,10 @@ internal fun ChatActivity(
     onOpenUrl: (String) -> Unit = {},
     onStep: (RumbleCue) -> Unit = {},
 ) {
-    val entries = remember(messages, runningCalls, streamingThinking, streamId, streamingCommentary) {
-        ChatActivityPresentation.timeline(messages, runningCalls, streamingThinking, streamId, streamingCommentary)
+    val entries = remember(messages, runningCalls, streamingThinking, streamId, streamingCommentary, streamingSegments) {
+        ChatActivityPresentation.timeline(
+            messages, runningCalls, streamingThinking, streamId, streamingCommentary, streamingSegments,
+        )
     }
     if (!live && entries.isEmpty()) return
     val thoughtStreams = remember { mutableMapOf<String, ThoughtText.Stream>() }
@@ -108,7 +113,7 @@ internal fun ChatActivity(
         }
         live && writing -> stringResource(R.string.chat_writing_reply)
         live -> stringResource(R.string.chat_thinking)
-        thinkingMs > 0 -> stringResource(R.string.chat_thought_duration,
+        thinkingMs >= 1_000 -> stringResource(R.string.chat_thought_duration,
             com.kyrope.ahr.ui.common.formatDuration(thinkingMs))
         else -> stringResource(R.string.chat_thought)
     }
@@ -146,12 +151,21 @@ internal fun ChatActivity(
     if (!showActivity) ChatTurnIntro(started = modelStarted || !live, onFinished = { introDone = true }) else
     ChatActivityRow(title, if (live && showToolPhase) (active ?: lastCall?.call?.takeIf { completedPhase })?.name else null, live, entries.isNotEmpty(), followLatest = live, autoExpand = autoExpand,
         writing = live && writing && active == null, thinking = true,
-        trailing = if (showThinkingMetrics) ({ ThinkingMetricsLabel(messages, streamingThinking, thinkingTiming,
+        footer = if (showThinkingMetrics) ({ ThinkingMetricsLabel(messages, streamingThinking, thinkingTiming,
             reasoningTokens, live, turnStartedAt, streamId) }) else null) {
         rows.forEachIndexed { index, row ->
             val spacing = spacingBefore(rows, index)
             when (row) {
-                is BodyRow.Point -> item(key = row.key) { ThoughtPoint(row.item, row.widestNumber, spacing = spacing) }
+                is BodyRow.Thought -> item(key = row.key) {
+                    ThinkingSegmentBlock(
+                        text = row.text,
+                        durationMs = row.durationMs,
+                        points = row.points,
+                        widestNumber = row.widestNumber,
+                        live = live,
+                        spacing = spacing,
+                    )
+                }
                 is BodyRow.Commentary -> item(key = row.key) { ThoughtRow(null, spacing = spacing) {
                     Text(RichResponse.plainText(ChatRichResponse.normalize(row.text)), Modifier.weight(1f),
                         style = thoughtBodyStyle(), color = thoughtTextColor())
@@ -183,7 +197,13 @@ private enum class ToolState { Running, Failed, Interrupted, Done }
 /** One row of a thinking body, in the order the model produced it. */
 private sealed interface BodyRow {
     val key: String
-    data class Point(override val key: String, val item: ThoughtItem, val widestNumber: String) : BodyRow
+    data class Thought(
+        override val key: String,
+        val text: String,
+        val durationMs: Long,
+        val points: List<ThoughtItem>,
+        val widestNumber: String,
+    ) : BodyRow
     data class Commentary(override val key: String, val text: String) : BodyRow
     data class Search(override val key: String, val found: List<ChatActivityPresentation.Source>, val state: ToolState) : BodyRow
     data class Pages(override val key: String, val pages: List<ChatActivityPresentation.Source>, val state: ToolState, val count: Int = pages.size) : BodyRow
@@ -200,7 +220,7 @@ private fun thinkingRows(
             is ChatActivityPresentation.Entry.Thought -> {
                 val points = streams.getOrPut(entry.key) { ThoughtText.Stream() }.update(entry.text)
                 val widest = points.mapNotNull { it.number }.maxByOrNull { it.length }.orEmpty()
-                points.forEachIndexed { index, point -> add(BodyRow.Point("${entry.key}-$index", point, widest)) }
+                add(BodyRow.Thought(entry.key, entry.text, entry.milliseconds, points, widest))
             }
             is ChatActivityPresentation.Entry.Commentary -> add(BodyRow.Commentary(entry.key, entry.text))
             is ChatActivityPresentation.Entry.WebSearch -> {
@@ -229,8 +249,72 @@ private fun toolState(live: Boolean, results: List<ChatMessage?>): ToolState = w
 /** Room above a row: nothing for the first, and more around the web and tool rows. */
 private fun spacingBefore(rows: List<BodyRow>, index: Int): Dp = when {
     index == 0 -> 0.dp
+    rows[index] is BodyRow.Thought -> ThoughtToolSpacing
     rows[index].isToolRow || rows[index - 1].isToolRow -> ThoughtToolSpacing
     else -> ThoughtPointSpacing
+}
+
+/**
+ * One independent reasoning span. A renewed span gets its own orb and heading,
+ * so text that was already visible can never be pulled into the next block.
+ */
+@Composable
+private fun ThinkingSegmentBlock(
+    text: String,
+    durationMs: Long,
+    points: List<ThoughtItem>,
+    widestNumber: String,
+    live: Boolean,
+    spacing: Dp,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val label = when {
+        live -> stringResource(R.string.chat_thinking)
+        durationMs >= 1_000 -> stringResource(
+            R.string.chat_thought_duration,
+            com.kyrope.ahr.ui.common.formatDuration(durationMs),
+        )
+        else -> stringResource(R.string.chat_thought)
+    }
+    Column(Modifier.fillMaxWidth()) {
+        if (spacing > 0.dp) Spacer(Modifier.height(spacing))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            ThinkingOrb(
+                LocalThinkingOrb.current.state,
+                Modifier,
+                size = OrbSize.S20,
+                displaySize = 22.4.dp,
+                color = scheme.primary,
+                description = null,
+            )
+            Spacer(Modifier.width(9.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = scheme.onSurfaceVariant,
+                )
+                if (points.isEmpty()) {
+                    if (text.isNotBlank()) {
+                        Text(
+                            text,
+                            style = thoughtBodyStyle(),
+                            color = thoughtTextColor(),
+                            modifier = Modifier.padding(top = 3.dp),
+                        )
+                    }
+                } else {
+                    points.forEachIndexed { index, point ->
+                        ThoughtPoint(
+                            point,
+                            widestNumber,
+                            spacing = if (index == 0) 3.dp else ThoughtPointSpacing,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 private val BodyRow.isToolRow: Boolean
@@ -312,7 +396,7 @@ internal fun ChatToolActivity(call: ToolCallData, result: ChatMessage?, running:
         }
     }
     ChatActivityRow(title, call.name, running, result != null || sources.isNotEmpty() || call.argumentsJson.isNotBlank(),
-        compactPreview = imagePreview, inlineDetails = body) { item { body() } }
+        compactPreview = imagePreview, inlineDetails = body, command = minimalToolCommand(call)) { item { body() } }
     if (readerOpen) ToolActivityReader(call, result) { readerOpen = false }
 }
 
@@ -324,13 +408,16 @@ private fun ChatActivityRow(
     tool: String?,
     live: Boolean,
     expandable: Boolean,
+    /** Literal command/path for the compact Bash-style row. */
+    command: String? = null,
     followLatest: Boolean = false,
     autoExpand: Boolean = true,
     /** The answer is streaming: the working log steps aside so the reply has the focus. */
     writing: Boolean = false,
     /** The turn's thinking: an orb in the header, and a rail down the body instead of a card. */
     thinking: Boolean = false,
-    trailing: (@Composable () -> Unit)? = null,
+    /** Content shown after the disclosure body, such as the reasoning token count. */
+    footer: (@Composable () -> Unit)? = null,
     compactPreview: Boolean = false,
     inlineDetails: (@Composable () -> Unit)? = null,
     details: LazyListScope.() -> Unit,
@@ -446,31 +533,43 @@ private fun ChatActivityRow(
     Column(Modifier.fillMaxWidth().bringIntoViewRequester(reveal).onSizeChanged { cardHeight = it.height }) {
         val header: @Composable () -> Unit = {
             if (thinking) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                // The orb keeps moving for as long as the row is on screen, finished turn or not.
-                ThinkingOrb(LocalThinkingOrb.current.state, Modifier, size = OrbSize.S20, displaySize = 22.4.dp,
-                    color = scheme.primary, description = null)
-                Spacer(Modifier.width(8.dp))
                 AnimatedContent(title, transitionSpec = {
                     (fadeIn(tween(if (motion) 180 else 0)) + slideInVertically { if (motion) it / 3 else 0 }) togetherWith
                         fadeOut(tween(if (motion) 100 else 0))
                 }, label = "Chat activity phase", modifier = Modifier.weight(1f, fill = false)) { label ->
                     ChatShimmerText(label, live && motion, style = MaterialTheme.typography.bodyLarge)
                 }
-                trailing?.let { Spacer(Modifier.width(8.dp)); it() }
                 Spacer(Modifier.width(4.dp))
                 if (expandable) Icon(if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
                     stringResource(if (expanded) R.string.ui_collapse else R.string.ui_expand), Modifier.size(20.dp), tint = scheme.onSurfaceVariant)
             } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChatActivityGlyph(tool, live, motion)
-                    AnimatedContent(title, transitionSpec = {
-                        (fadeIn(tween(if (motion) 180 else 0)) + slideInVertically { if (motion) it / 3 else 0 }) togetherWith
-                            fadeOut(tween(if (motion) 100 else 0))
-                    }, label = "Chat activity phase", modifier = Modifier.weight(1f, fill = false)) { label -> ChatShimmerText(label, live && motion) }
+                if (command != null) {
+                    Text(
+                        ">_",
+                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = HarnessMono),
+                        color = scheme.onSurfaceVariant,
+                    )
+                    Text(
+                        command,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = HarnessMono),
+                        color = scheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     if (expandable) Icon(if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
                         stringResource(if (expanded) R.string.ui_collapse else R.string.ui_expand), Modifier.size(16.dp), tint = scheme.onSurfaceVariant)
+                } else {
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ChatActivityGlyph(tool, live, motion)
+                        AnimatedContent(title, transitionSpec = {
+                            (fadeIn(tween(if (motion) 180 else 0)) + slideInVertically { if (motion) it / 3 else 0 }) togetherWith
+                                fadeOut(tween(if (motion) 100 else 0))
+                        }, label = "Chat activity phase", modifier = Modifier.weight(1f, fill = false)) { label -> ChatShimmerText(label, live && motion) }
+                        if (expandable) Icon(if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                            stringResource(if (expanded) R.string.ui_collapse else R.string.ui_expand), Modifier.size(16.dp), tint = scheme.onSurfaceVariant)
+                    }
                 }
-                trailing?.invoke()
             }
         }
         val touchTarget = 40.dp
@@ -522,6 +621,12 @@ private fun ChatActivityRow(
                 }
             }
         }
+        footer?.let { content ->
+            Box(
+                Modifier.fillMaxWidth().padding(start = 30.dp, top = 3.dp, bottom = 2.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) { content() }
+        }
         if (readerOpen) ActivityReader(title, onDismiss = { readerOpen = false }, content = details)
     }
 }
@@ -541,7 +646,7 @@ internal fun ChatSources(messages: List<ChatMessage>, onOpenUrl: (String) -> Uni
             Text(stringResource(R.string.chat_source_count, sources.size), style = MaterialTheme.typography.labelMedium)
         }
     }
-    if (open) ModalBottomSheet(onDismissRequest = { open = false }) {
+    if (open) ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = { open = false }) {
         Column(Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
             Text(stringResource(R.string.chat_sources), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.chat_sources_explanation), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
