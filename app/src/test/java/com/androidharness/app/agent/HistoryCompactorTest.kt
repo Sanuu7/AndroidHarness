@@ -16,6 +16,7 @@ class HistoryCompactorTest {
         override fun streamChat(config: ProviderConfig, apiKey: String, systemPrompt: String,
             messages: List<ChatMessage>, tools: List<ToolSchema>, options: RequestOptions): Flow<StreamEvent> {
             assertTrue(tools.isEmpty()); assertEquals(ThinkingLevel.OFF, options.thinking)
+            assertTrue(options.forceThinkingOff)
             assertEquals(Role.USER, messages.single().role); assertTrue(messages.single().toolCalls.isEmpty())
             assertTrue(messages.single().imageData.isEmpty()); return reply(messages)
         }
@@ -48,6 +49,36 @@ class HistoryCompactorTest {
         budgets.clear()
         HistoryCompactor.summarize(p, config, "key", history.take(1).map { it.copy(text = "goal") }, 16_384, "sid")
         assertEquals(listOf(2_048), budgets)
+    }
+
+    @Test fun `a server that rejects the thinking dial gets one plain retry`() {
+        val attempts = mutableListOf<Boolean>()
+        var first = true
+        val p = object : LlmProvider {
+            override fun streamChat(config: ProviderConfig, apiKey: String, systemPrompt: String,
+                messages: List<ChatMessage>, tools: List<ToolSchema>, options: RequestOptions): Flow<StreamEvent> {
+                attempts += options.forceThinkingOff
+                if (first) { first = false; return flowOf(StreamEvent.Failure("bad request", code = 400)) }
+                return flowOf(StreamEvent.TextDelta("Keep goal"), StreamEvent.Done("stop"))
+            }
+        }
+        HistoryCompactor.summarize(p, config, "key", history.take(1).map { it.copy(text = "goal") }, 262_144, "sid")
+        assertEquals(listOf(true, false), attempts)
+    }
+
+    @Test fun `a failure the dial did not cause is not retried around`() {
+        var calls = 0
+        val p = object : LlmProvider {
+            override fun streamChat(config: ProviderConfig, apiKey: String, systemPrompt: String,
+                messages: List<ChatMessage>, tools: List<ToolSchema>, options: RequestOptions): Flow<StreamEvent> {
+                calls += 1
+                return flowOf(StreamEvent.Failure("unauthorized", code = 401))
+            }
+        }
+        assertThrows(Exception::class.java) {
+            runBlocking { HistoryCompactor.summarize(p, config, "key", history.take(1).map { it.copy(text = "goal") }, 262_144, "sid") }
+        }
+        assertEquals(1, calls)
     }
 
     @Test fun `chunking never drops oversized text or arguments`() {
