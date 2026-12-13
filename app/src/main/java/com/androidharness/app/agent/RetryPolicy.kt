@@ -1,6 +1,7 @@
 package com.androidharness.app.agent
 
 import com.androidharness.app.llm.ApiException
+import com.androidharness.app.llm.ProviderTls
 import java.io.IOException
 
 /**
@@ -31,12 +32,18 @@ internal object RetryPolicy {
      */
     fun isRetryable(cause: Throwable?, message: String?, code: Int? = null): Boolean {
         if (code != null) return isRetryableCode(code)
+        var ioFailure = false
         var c = cause
         while (c != null) {
             if (c is ApiException) return isRetryableCode(c.code)
-            if (c is IOException) return true
+            if (c is IOException) ioFailure = true
             c = c.cause
         }
+        // A certificate verdict (untrusted CA, host name mismatch, expired or
+        // not-yet-valid certificate) cannot change between two attempts made
+        // seconds apart, so retrying only delays the explanation.
+        if (ProviderTls.verdict(cause, message) != null) return false
+        if (ioFailure) return true
         return message != null && TRANSIENT_MESSAGE.containsMatchIn(message)
     }
 

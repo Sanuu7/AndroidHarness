@@ -104,6 +104,15 @@ Relevant code: [credential storage](app/src/main/java/com/androidharness/app/dat
   or command output may be sent to configured services. Custom HTTP endpoints
   are supported; prefer HTTPS and verify the destination before supplying data
   or credentials. Local models do not make unrelated network tools offline.
+- **TLS trust:** app connections accept the CA certificates installed on the
+  device, including private authorities, so an on-premise provider behind your
+  own CA works without rebuilding the app
+  ([network security config](app/src/main/res/xml/network_security_config.xml)).
+  A certificate installed by someone else with device or profile access can
+  therefore also intercept provider traffic; remove anchors you did not install.
+  Cleartext HTTP stays allowed for local model servers and 9router, and the
+  shell tier's CA bundle gains the same user anchors, so `curl` and `git` there
+  trust them too.
 - **MCP:** connecting a server can execute its local command or contact a remote
   service. Workspace configuration has a content-based approval check, and MCP
   tool calls enter the normal permission flow. OAuth uses state and PKCE, but

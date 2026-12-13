@@ -155,7 +155,8 @@ class EnvStatusTool(
                     .append("; SSL_CERT_FILE/CURL_CA_BUNDLE/REQUESTS_CA_BUNDLE/GIT_SSL_CAINFO/NODE_EXTRA_CA_CERTS are exported to every shell ")
                     .append("(the privileged tier resolves them to its deployed copy at ")
                     .append(linuxEnv.tmpPrefix)
-                    .append("/etc/tls/cacert.pem)\n")
+                    .append("/etc/tls/cacert.pem); CA certificates installed by the user are appended to that " +
+                        "bundle, so the shell tier trusts the same private authorities the app accepts (#169)\n")
                 append("Exec-capable scratch (Bug 2 fix): ").append(scratch)
                     .append(": extract JDK/Gradle/native tarballs HERE, never into shared storage (no exec bits, no symlinks); the env var HARNESS_SCRATCH is exported to every shell")
                     .append('\n')
