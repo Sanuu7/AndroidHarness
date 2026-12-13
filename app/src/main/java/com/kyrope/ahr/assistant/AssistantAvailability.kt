@@ -6,7 +6,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Process
 
-/** What the phone says about letting AndroidHarness be its digital assistant. */
+/** What the phone says about letting AHR be its digital assistant. */
 data class AssistantFacts(
     val active: Boolean,
     /** Android starts its voice assistant service only when the phone declares this feature. */
@@ -71,7 +71,7 @@ object AssistantCheck {
     /** Plain English on purpose: it is pasted into bug reports. */
     fun report(facts: AssistantFacts, appVersion: String): String = buildString {
         fun yesNo(value: Boolean) = if (value) "yes" else "no"
-        appendLine("AndroidHarness assistant check")
+        appendLine("AHR assistant check")
         appendLine("App version: $appVersion")
         appendLine("Phone: ${facts.manufacturer} ${facts.model} (brand ${facts.brand})")
         appendLine("Android: ${facts.release} (API ${facts.sdk})")

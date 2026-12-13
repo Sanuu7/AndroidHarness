@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_welcome_title">"AndroidHarness এ স্বাগতম"</string>
+    <string name="setup_welcome_title">"AHR এ স্বাগতম"</string>
     <string name="setup_welcome_body">"আপনার কোডিং এজেন্ট, সরাসরি আপনার ফোনে। আসুন এটি সেট আপ করি।"</string>
     <string name="setup_start_fresh">"নতুন করে শুরু করুন"</string>
-    <string name="setup_start_fresh_body">"একটি সম্পূর্ণ নতুন AndroidHarness সেট আপ করুন"</string>
-    <string name="setup_restore">"AndroidHarness পুনরুদ্ধার করুন"</string>
+    <string name="setup_start_fresh_body">"একটি সম্পূর্ণ নতুন AHR সেট আপ করুন"</string>
+    <string name="setup_restore">"AHR পুনরুদ্ধার করুন"</string>
     <string name="setup_restore_body">"ব্যাকআপ ফাইল থেকে আপনার চ্যাট ও সেটিংস ফিরিয়ে আনুন"</string>
 
     <string name="setup_storage_title">"ফাইল অ্যাক্সেসের অনুমতি দিন"</string>
-    <string name="setup_storage_body">"ঐচ্ছিক। এটি ছাড়া AndroidHarness নিজের ফোল্ডারে কাজ করে এবং কোনো কাজে আপনার ফাইল দরকার হলে জিজ্ঞাসা করে।"</string>
+    <string name="setup_storage_body">"ঐচ্ছিক। এটি ছাড়া AHR নিজের ফোল্ডারে কাজ করে এবং কোনো কাজে আপনার ফাইল দরকার হলে জিজ্ঞাসা করে।"</string>
     <string name="setup_storage_all_files">"সব ফাইলে অ্যাক্সেস"</string>
     <string name="setup_storage_all_files_body">"টার্মিনাল ও ফাইল টুল যেভাবে আশা করে, যেকোনো ফোল্ডার পড়ুন ও সম্পাদনা করুন। কোডিংয়ের জন্য সেরা।"</string>
     <string name="setup_storage_legacy">"স্টোরেজ অনুমতি"</string>

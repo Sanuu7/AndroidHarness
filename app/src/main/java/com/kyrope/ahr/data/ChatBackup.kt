@@ -49,7 +49,6 @@ data class ChatImportPreview(
     val snippets: Int,
     val memoryProjects: List<String> = emptyList(),
     val legacy: Boolean = false,
-    val workProjects: List<BackupWorkProject> = emptyList(),
 )
 
 enum class DuplicatePolicy { SKIP, KEEP_BOTH }
@@ -106,7 +105,6 @@ data class BackupSession(
     val modelSelectionJson: String? = null,
     val workspaceSelectionJson: String? = null,
     val conversationJson: String? = null,
-    val workProjectId: String? = null,
     /** Per-request token records behind the Stats screen. */
     val usage: List<BackupUsage> = emptyList(),
     /** Earlier versions of regenerated answers, stored exactly as the database keeps them. */

@@ -156,9 +156,9 @@
     <string name="settings_search_license_title">许可证</string>
     <string name="settings_search_license_desc">关于 · MIT 许可证及其对分支的意义</string>
     <string name="settings_search_credits_title">致谢</string>
-    <string name="settings_search_credits_desc">关于 · AndroidHarness 背后的开源项目</string>
+    <string name="settings_search_credits_desc">关于 · AHR 背后的开源项目</string>
     <string name="settings_search_author_title">作者</string>
-    <string name="settings_search_author_desc">关于 · 谁在开发 AndroidHarness 以及在哪里找到它</string>
+    <string name="settings_search_author_desc">关于 · 谁在开发 AHR 以及在哪里找到它</string>
 
     <!-- Settings · anchors. -->
     <string name="settings_anchor_progress_bar_style">进度条样式</string>
@@ -312,10 +312,10 @@
     <string name="settings_restore_reconnect_title">重新连接已恢复的对话</string>
     <string name="settings_restore_reconnect_note">只读访问仍保持只读。使用过多个工作区的对话需要为每个工作区分别指定文件夹。</string>
     <string name="settings_accounts_using_plan">你正在使用 ChatGPT 订阅</string>
-    <string name="settings_accounts_using_plan_desc">AndroidHarness 中符合条件的请求会使用你的 ChatGPT 订阅或额度。可在 ChatGPT 设置中查看用量并管理本应用的访问权限。</string>
+    <string name="settings_accounts_using_plan_desc">AHR 中符合条件的请求会使用你的 ChatGPT 订阅或额度。可在 ChatGPT 设置中查看用量并管理本应用的访问权限。</string>
     <string name="settings_action_got_it">知道了</string>
     <string name="settings_accounts_signout_title">退出此账户？</string>
-    <string name="settings_accounts_signout_message">这会将账户从 AndroidHarness 断开，并将其从自动切换中移除。你之后可以重新登录。</string>
+    <string name="settings_accounts_signout_message">这会将账户从 AHR 断开，并将其从自动切换中移除。你之后可以重新登录。</string>
     <string name="settings_action_continue">继续</string>
     <string name="settings_progress_bar_subtitle">选择进度条的显示样式。立即生效。</string>
     <string name="settings_provider_select">选择</string>
@@ -921,7 +921,7 @@
     <string name="chat_handoff_picker_note">选择要使用的工作区。聊天中的计划会一并带入。</string>
     <string name="chat_handoff_close">关闭工作区选择器</string>
     <string name="chat_handoff_no_workspace">请先在代码中添加工作区。</string>
-    <string name="chat_share_target">AndroidHarness 聊天</string>
+    <string name="chat_share_target">AHR 聊天</string>
     <string name="chat_share_title">分享到聊天</string>
     <string name="chat_share_review">检查分享的内容，选择聊天并添加问题。只有在聊天中点击发送后才会发送。</string>
     <string name="chat_share_new">新聊天</string>
@@ -997,7 +997,7 @@
     <string name="glass_unsupported">玻璃效果需要 Android 12 或更高版本。</string>
     <string name="glass_liquid_unsupported">Liquid Glass 需要 Android 13 或更高版本。此设备可以使用毛玻璃。</string>
     <string name="glass_preview_label">玻璃预览</string>
-    <string name="glass_preview_title">AndroidHarness</string>
+    <string name="glass_preview_title">AHR</string>
     <string name="glass_preview_text">清晰的文字。更柔和的背景。</string>
     <string name="glass_transparency">透明度</string>
     <string name="glass_transparency_percent">%1$d%%</string>
@@ -1119,7 +1119,7 @@
     <string name="reminders_on_time">准时提醒</string>
     <string name="reminders_on_time_on">已开启。提醒会在准确的时间点显示。</string>
     <string name="reminders_on_time_off">已关闭。Android 可能延迟几分钟显示提醒。点按即可允许。</string>
-    <string name="reminders_notifications_blocked">AndroidHarness 的通知已被阻止，提醒不会显示。点按即可允许。</string>
+    <string name="reminders_notifications_blocked">AHR 的通知已被阻止，提醒不会显示。点按即可允许。</string>
     <string name="reminders_upcoming">即将到来</string>
     <string name="reminders_cancel">取消提醒</string>
     <string name="reminders_channel">提醒</string>

@@ -114,8 +114,6 @@ class ChatBackupManager(
             snippets = snippets.size,
             memoryProjects = memories.filter { it.scope == MemoryScope.PROJECT.name }
                 .mapNotNull { it.projectId?.takeIf(String::isNotBlank) }.distinct(),
-            workProjects = sessions.mapNotNull { it.workProjectId }.distinct().mapNotNull { dao.workProject(it) }
-                .map { BackupWorkProject(it.id, it.name, it.selectionJson, it.createdAt, it.chatNamePattern) },
         )
         var messages = 0
         var images = 0
@@ -155,7 +153,7 @@ class ChatBackupManager(
         if (isArchive(uri)) {
             val manifest = open(uri).use { ChatBackupArchive.readManifest(it) }
             ChatImportPreview(uri, manifest.chats.map { ImportChat(it, it.id in existing) }, manifest.workspaces,
-                manifest.exportedAt, manifest.memories, manifest.snippets, manifest.memoryProjects, workProjects = manifest.workProjects)
+                manifest.exportedAt, manifest.memories, manifest.snippets, manifest.memoryProjects)
         } else {
             val file = open(uri).use { ChatBackupCodec.decode(it) }
             ChatImportPreview(
@@ -214,20 +212,6 @@ class ChatBackupManager(
         var snippets = emptyList<BackupSnippet>()
         val wanted = HashSet<String>()
         val available = dao.projectsFlow().first().map { it.id }.toSet()
-        val backupProjects = preview.workProjects.associateBy { it.id }
-
-        /** The project a restored chat is filed under: the one already here, or rebuilt from the backup, or none. */
-        suspend fun workProject(id: String): String? {
-            if (dao.workProject(id) != null) return id
-            val saved = backupProjects[id] ?: return null
-            return runCatching {
-                val selection = ChatRestoreMapping.remapSelection(saved.selectionJson, workspaceMapping)
-                workspace.validateSelection(com.kyrope.ahr.workspace.ChatWorkspaceSelection.decode(selection))
-                dao.insertWorkProject(com.kyrope.ahr.data.db.WorkProjectEntity(saved.id, saved.name.take(100), selection,
-                    saved.createdAt, com.kyrope.ahr.core.ChatSeries.normalize(saved.chatNamePattern)))
-                id
-            }.getOrNull()
-        }
 
         suspend fun restoreChat(incoming: BackupSession) {
             job?.ensureActive()
@@ -235,8 +219,7 @@ class ChatBackupManager(
             onProgress(BackupProgress(done, total, incoming.title))
             val exists = dao.session(incoming.id) != null
             if (exists && policy == DuplicatePolicy.SKIP) { skipped++; done++; return }
-            val remapped = ChatRestoreMapping.remap(if (exists) incoming.asCopy() else incoming, workspaceMapping)
-            val session = remapped.copy(workProjectId = remapped.workProjectId?.let { workProject(it) })
+            val session = ChatRestoreMapping.remap(if (exists) incoming.asCopy() else incoming, workspaceMapping)
             require(ChatRestoreMapping.referenced(session).all { it in available }) {
                 "A chosen workspace is no longer available. Review the restored projects again."
             }
@@ -349,16 +332,13 @@ class ChatBackupManager(
                     }
                 }
             }
-            // A chat filed under a project this phone does not have keeps its
-            // messages; only the filing is dropped rather than failing the merge.
-            val workProjectId = session.workProjectId?.takeIf { dao.workProject(it) != null }
             // The export never carries chat-owned workspaces; give the restored chat a fresh private one.
             val ownedProjectId = session.projectId.takeIf { it != null && dao.project(it) != null }
                 ?: runCatching { workspace.ensureForSession(session.id, session.title) }.getOrNull()
             db.withTransaction {
                 if (existing != null) dao.deleteMessages(session.id)
                 val entity = session.toEntity()
-                dao.insertSession(entity.copy(workProjectId = workProjectId, projectId = ownedProjectId))
+                dao.insertSession(entity.copy(projectId = ownedProjectId))
                 session.messages.map { it.toEntity(session.id) }.takeIf { it.isNotEmpty() }
                     ?.chunked(500)?.forEach { dao.insertImportedMessages(it) }
                 val events = session.usage.map { it.toEntity(session.id) }
@@ -427,7 +407,6 @@ private fun SessionEntity.toBackup(
     modelSelectionJson = modelSelectionJson,
     workspaceSelectionJson = workspaceSelectionJson,
     conversationJson = conversationJson,
-    workProjectId = workProjectId,
     messages = rows.map { m ->
         BackupMessage(
             id = m.id,
@@ -475,7 +454,6 @@ private fun BackupSession.toEntity() = SessionEntity(
     modelSelectionJson = modelSelectionJson,
     workspaceSelectionJson = workspaceSelectionJson,
     conversationJson = conversationJson,
-    workProjectId = workProjectId,
 )
 
 private fun BackupMessage.toEntity(sessionId: String) = MessageEntity(

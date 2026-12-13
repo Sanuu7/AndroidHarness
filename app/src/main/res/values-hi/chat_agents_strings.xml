@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"सोच रहा हूँ"</string>
     <string name="chat_agents_knowledge">"ज्ञान"</string>
     <string name="chat_agents_knowledge_desc">"टेक्स्ट, मार्कडाउन, या पठनीय पीडीएफ़ जोड़ें। प्रासंगिक अंशों को स्थानीय स्तर पर खोजा जाता है और जरूरत पड़ने पर आपके चुने हुए मॉडल को आपूर्ति की जाती है।"</string>
-    <string name="chat_agents_knowledge_limit">"अधिकतम 8 फ़ाइलें · 32,000 अक्षर · प्रत्येक · 96,000। पीडीएफ: 30 पेज तक। स्कैन को पहले पाठ पहचान की आवश्यकता होती है।"</string>
     <string name="chat_agents_add_file">"ज्ञान फ़ाइल जोड़ें"</string>
-    <string name="chat_agents_knowledge_usage">"%1$d फ़ाइलें · %2$d / 96,000 अक्षर"</string>
-    <string name="chat_agents_file_size">"%1$d अक्षर"</string>
     <string name="chat_agents_file_reading">"फ़ाइल पढ़ रहा है..."</string>
     <string name="chat_agents_file_error">"इस फ़ाइल को पढ़ा नहीं जा सका."</string>
-    <string name="chat_agents_file_large">"यह फ़ाइल आयात सीमा से अधिक है. एक छोटी फ़ाइल या छोटे अंश का उपयोग करें।"</string>
-    <string name="chat_agents_file_type">"एक टेक्स्ट, मार्कडाउन, या पढ़ने योग्य PDF फ़ाइल चुनें।"</string>
-    <string name="chat_agents_file_empty">"कोई पठनीय पाठ नहीं मिला. स्कैन की गई पीडीएफ़ को पहले पाठ पहचान की आवश्यकता होती है।"</string>
     <string name="chat_agents_remove_file">"%1$s हटाएं"</string>
     <string name="chat_agents_tools">"उपकरण और स्मृति"</string>
     <string name="chat_agents_tools_desc">"चुनें कि यह एजेंट क्या उपयोग कर सकता है. Chat एजेंट Chat क्षमताओं के भीतर रहते हैं।"</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"हो गया"</string>
     <string name="chat_agents_short">"एजेंट"</string>
     <string name="chat_agents_set">"एक चैट एजेंट सेट करें"</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="assistant_service_label">"AndroidHarness"</string>
+    <string name="assistant_service_label">AHR</string>
     <string name="assistant_input_hint">"Magtanong tungkol sa screen na ito"</string>
     <string name="assistant_input_hint_follow_up">"Magtanong ng follow-up"</string>
     <string name="assistant_send">"Ipadala"</string>
@@ -17,12 +17,12 @@
     <string name="assistant_keyboard">"Mag-type na lang"</string>
     <string name="assistant_listening">"Nakikinig"</string>
     <string name="assistant_tap_to_talk">"I-tap ang mic para magsalita"</string>
-    <string name="assistant_mic_permission">"Kailangan ng AndroidHarness ang mikropono. Buksan ang app, i-tap ang mic sa isang chat nang isang beses at payagan ito."</string>
+    <string name="assistant_mic_permission">"Kailangan ng AHR ang mikropono. Buksan ang app, i-tap ang mic sa isang chat nang isang beses at payagan ito."</string>
     <string name="assistant_working">"Ginagawa ito"</string>
-    <string name="assistant_no_model">"Pumili muna ng chat model sa AndroidHarness."</string>
-    <string name="assistant_no_key">"Ikonekta muna ang %1$s sa AndroidHarness."</string>
+    <string name="assistant_no_model">"Pumili muna ng chat model sa AHR."</string>
+    <string name="assistant_no_key">"Ikonekta muna ang %1$s sa AHR."</string>
     <string name="assistant_failed">"Hindi naipadala ang tanong mo. Subukan ulit."</string>
-    <string name="assistant_open_failed">"Hindi mabuksan ang AndroidHarness."</string>
+    <string name="assistant_open_failed">"Hindi mabuksan ang AHR."</string>
     <string name="assistant_thinking_level">"Pag-iisip: %1$s"</string>
     <string name="assistant_thinking_auto">"Nag-iisip nang sarili"</string>
     <string name="assistant_thinking_pick">"Piliin kung gaano kalalim mag-isip"</string>
@@ -35,10 +35,10 @@
     <string name="assistant_settings_title">"Assistant sa ibabaw ng ibang apps"</string>
     <string name="assistant_settings_page_desc">"Magtanong tungkol sa anumang screen nang hindi lumalabas sa app mo"</string>
     <string name="assistant_settings_desc">"Pindutin nang matagal ang power o home button, o mag-swipe pataas mula sa ibabang sulok, para magtanong tungkol sa nasa screen."</string>
-    <string name="assistant_settings_on">"Ang AndroidHarness ang digital assistant mo"</string>
-    <string name="assistant_settings_off">"Itakda ang AndroidHarness bilang digital assistant app para i-on ito"</string>
+    <string name="assistant_settings_on">"Ang AHR ang digital assistant mo"</string>
+    <string name="assistant_settings_off">"Itakda ang AHR bilang digital assistant app para i-on ito"</string>
     <string name="assistant_settings_open">"Pumili ng assistant app"</string>
-    <string name="assistant_settings_steps">"Sa settings ng Android, buksan ang Digital assistant app at piliin ang AndroidHarness. I-on ang Gumamit ng text mula sa screen at Gumamit ng screenshot para makita nito ang nakikita mo."</string>
+    <string name="assistant_settings_steps">"Sa settings ng Android, buksan ang Digital assistant app at piliin ang AHR. I-on ang Gumamit ng text mula sa screen at Gumamit ng screenshot para makita nito ang nakikita mo."</string>
     <string name="assistant_settings_privacy">"Kino-capture lang ang screen kapag tinawag mo ang assistant, at ipinapadala lang ito sa model kapag tungkol dito ang tanong mo. Ang mga app na humaharang sa screenshot ay nananatiling nakatago."</string>
     <string name="assistant_settings_voice_first">"Magsimula sa boses"</string>
     <string name="assistant_settings_voice_first_desc">"Nakikinig agad pagbukas ng assistant. Pwede ka pa ring lumipat sa keyboard."</string>
@@ -54,8 +54,8 @@
     <string name="settings_read_image_text">"Basahin ang text sa mga larawan"</string>
     <string name="settings_read_image_text_desc">"Para sa mga model na hindi nakakakita ng larawan, binabasa sa teleponong ito ang text sa mga litrato at screenshot mo at ipinapadala iyon sa halip. Gumagana offline."</string>
     <string name="chat_attachment_read_as_text">"Hindi nakakakita ng larawan ang model na ito, kaya text lang sa mga ito ang ipinapadala."</string>
-    <string name="assistant_check_unsupported">"Hindi pinapayagan ng teleponong ito ang ibang app na maging digital assistant. Limitasyon ito ng telepono, hindi ng AndroidHarness. Maaari ka pa ring magtanong tungkol sa screen mo sa pamamagitan ng pagbukas ng app."</string>
-    <string name="assistant_check_profile">"Naka-install ang AndroidHarness sa work profile, Secure Folder, private space o second space. Ang mga app lang sa main profile mo ang puwedeng maging assistant, kaya i-install doon."</string>
+    <string name="assistant_check_unsupported">"Hindi pinapayagan ng teleponong ito ang ibang app na maging digital assistant. Limitasyon ito ng telepono, hindi ng AHR. Maaari ka pa ring magtanong tungkol sa screen mo sa pamamagitan ng pagbukas ng app."</string>
+    <string name="assistant_check_profile">"Naka-install ang AHR sa work profile, Secure Folder, private space o second space. Ang mga app lang sa main profile mo ang puwedeng maging assistant, kaya i-install doon."</string>
     <string name="assistant_check_samsung">"Sa Samsung: Mga setting, pagkatapos Apps, pagkatapos Pumili ng default apps, pagkatapos Digital assistant app."</string>
     <string name="assistant_check_generic">"Hindi mahanap? Buksan ang Mga setting at hanapin ang digital assistant o assist. Ibang listahan ito kaysa sa voice input."</string>
     <string name="assistant_check_copy">"Kopyahin ang detalye"</string>

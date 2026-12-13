@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_welcome_title">"歡迎使用 AndroidHarness"</string>
+    <string name="setup_welcome_title">"歡迎使用 AHR"</string>
     <string name="setup_welcome_body">"你的程式設計代理，就在手機上。讓我們完成設定。"</string>
     <string name="setup_start_fresh">"重新開始"</string>
-    <string name="setup_start_fresh_body">"設定全新的 AndroidHarness"</string>
-    <string name="setup_restore">"還原 AndroidHarness"</string>
+    <string name="setup_start_fresh_body">"設定全新的 AHR"</string>
+    <string name="setup_restore">"還原 AHR"</string>
     <string name="setup_restore_body">"從備份檔案取回你的聊天與設定"</string>
 
     <string name="setup_storage_title">"允許檔案存取"</string>
-    <string name="setup_storage_body">"選用。若不允許，AndroidHarness 會在自己的資料夾中運作，並在工作需要你的檔案時詢問。"</string>
+    <string name="setup_storage_body">"選用。若不允許，AHR 會在自己的資料夾中運作，並在工作需要你的檔案時詢問。"</string>
     <string name="setup_storage_all_files">"所有檔案存取權"</string>
     <string name="setup_storage_all_files_body">"像終端機和檔案工具所預期的那樣讀取與編輯任何資料夾。最適合程式設計。"</string>
     <string name="setup_storage_legacy">"儲存權限"</string>

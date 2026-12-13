@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"வழங்குநரை இணைக்கவும்"</string>
     <string name="ui_start_with_an_idea_or_create_a">"ஒரு யோசனையுடன் தொடங்கவும் அல்லது புதிய திட்டத்தை உருவாக்கவும்."</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"தொடங்குவதற்கு OpenAI, Anthropic அல்லது Gemini க்கான API விசையைச் சேர்க்கவும்."</string>
-    <string name="ui_open_buy_me_a_coffee">"பை மீ எ காபியைத் திறக்கவும்"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"உலாவி இல்லை. நன்கொடை வழங்க buymeacoffee.com/sanuj7 ஐப் பார்வையிடவும்."</string>
-    <string name="ui_donate">"தானம் செய்"</string>
     <string name="ui_help_us_keep_building">"தொடர்ந்து கட்ட உதவுங்கள்"</string>
     <string name="ui_open_navigation">"வழிசெலுத்தலைத் திறக்கவும்"</string>
     <string name="ui_forked_session">"முட்கரண்டி அமர்வு"</string>
@@ -638,7 +635,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku முடக்கப்பட்டுள்ளது"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Shizuku இனி கிடைக்காது. அதன் சர்வர் நிறுத்தப்பட்டிருக்கலாம் அல்லது கொல்லப்பட்டிருக்கலாம் "</string>
     <string name="ui_in_the_background_or_this_app_s">"பின்னணியில், அல்லது இந்த பயன்பாட்டின் அணுகல் ரத்துசெய்யப்பட்டிருக்கலாம். "</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Shizuku ஐத் தொடங்கி, அதை மீண்டும் பயன்படுத்த AndroidHarness அணுகலை அனுமதிக்கவும்."</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Shizuku ஐத் தொடங்கி, அதை மீண்டும் பயன்படுத்த AHR அணுகலை அனுமதிக்கவும்."</string>
     <string name="ui_never_show_this_message_again">"இந்த செய்தியை மீண்டும் காட்ட வேண்டாம்"</string>
     <string name="ui_limits_resets">"வரம்புகள் &amp; மீட்டமைப்புகள்"</string>
     <string name="ui_view_live_limits_in_chatgpt">"ChatGPT இல் நேரடி வரம்புகளைக் காண்க"</string>
@@ -1111,7 +1108,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"பயன்பாடு. Linux சூழலில் இருந்து node/python தேவை."</string>
     <string name="ui_not_installed_optional">"நிறுவப்படவில்லை: விருப்பமானது."</string>
     <string name="ui_installed_not_running">"நிறுவப்பட்டது, இயங்கவில்லை."</string>
-    <string name="ui_running_grant_androidharness_access">"இயங்குகிறது: AndroidHarness அணுகலை வழங்கவும்."</string>
+    <string name="ui_running_grant_androidharness_access">"இயங்குகிறது: AHR அணுகலை வழங்கவும்."</string>
     <string name="ui_connected_shell_privileges_ready">"இணைக்கப்பட்டது: ஷெல் சலுகைகள் தயார்."</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"பொருந்தக்கூடிய பயன்முறையில் இணைக்கப்பட்டுள்ளது: ஷெல் சலுகைகள் தயார்."</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"அணுகல் வழங்கப்பட்டது. ஷெல் ரன்னருடன் இணைக்கிறது…"</string>
@@ -1158,10 +1155,10 @@
     <string name="ui_open_source">"திறந்த மூல"</string>
     <string name="ui_use_it_change_it_ship_it_even">"வணிக பயன்பாட்டிற்குள் கூட அதைப் பயன்படுத்தவும், மாற்றவும், அனுப்பவும். ஒரு நிபந்தனை என்னவென்றால் "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"பதிப்புரிமை அறிவிப்பு மற்றும் உரிம உரை குறியீட்டுடன் பயணம். இது எந்த உத்தரவாதமும் இல்லாமல் வருகிறது."</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"AndroidHarness திறந்த மூல வேலையில் கட்டமைக்கப்பட்டுள்ளது மற்றும் அதற்கு முன் வந்த முகவர்களிடமிருந்து யோசனைகளைப் பெறுகிறது."</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"AHR திறந்த மூல வேலையில் கட்டமைக்கப்பட்டுள்ளது மற்றும் அதற்கு முன் வந்த முகவர்களிடமிருந்து யோசனைகளைப் பெறுகிறது."</string>
     <string name="ui_built_with">"கொண்டு கட்டப்பட்டது"</string>
     <string name="ui_inspired_by">"மூலம் ஈர்க்கப்பட்டார்"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"ஒவ்வொரு திட்டமும் அதன் சொந்த உரிமத்தை வைத்திருக்கிறது. AndroidHarness அவர்களுடன் இணைக்கப்படவில்லை."</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"ஒவ்வொரு திட்டமும் அதன் சொந்த உரிமத்தை வைத்திருக்கிறது. AHR அவர்களுடன் இணைக்கப்படவில்லை."</string>
     <string name="ui_exported_chats_messages">"ஏற்றுமதி செய்யப்பட்ட %1$s அரட்டைகள் (%2$s செய்திகள், %3$s நினைவுகள்)."</string>
     <string name="ui_export_failed">"ஏற்றுமதி தோல்வியடைந்தது."</string>
     <string name="ui_export_failed_1230">"ஏற்றுமதி தோல்வி: %1$s"</string>
@@ -1250,7 +1247,7 @@
     <string name="ui_status">"நிலை"</string>
     <string name="ui_retry_resume">"மீண்டும் முயற்சிக்கவும் / மீண்டும் தொடங்கவும்"</string>
     <string name="ui_pause_telegram">"இடைநிறுத்த Telegram"</string>
-    <string name="ui_welcome_to_androidharness">"AndroidHarness க்கு வரவேற்கிறோம்"</string>
+    <string name="ui_welcome_to_androidharness">"AHR க்கு வரவேற்கிறோம்"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"குறியீட்டு முறையைத் தொடங்க சேமிப்பக அணுகலை வழங்கவும். அறிவிப்புகள் மற்றும் பிற கருவிகள் விருப்பமானவை."</string>
     <string name="ui_device_storage_access_granted">"சாதன சேமிப்பக அணுகல் வழங்கப்பட்டது"</string>
     <string name="ui_required_allow_access_to_device_files_and">"தேவை: சாதனக் கோப்புகள் மற்றும் கோப்புறைகளுக்கான அணுகலை அனுமதிக்கவும்"</string>
@@ -1588,7 +1585,7 @@
     <string name="ui_access_mode">"அணுகல் முறை: %1$s"</string>
     <string name="ui_scheduled_tasks">"திட்டமிடப்பட்ட பணிகள்"</string>
     <string name="ui_project_and_chat_sidebar">"திட்டம் மற்றும் அரட்டை பக்கப்பட்டி"</string>
-    <string name="ui_androidharness_icon">"AndroidHarness ஐகான்"</string>
+    <string name="ui_androidharness_icon">"AHR ஐகான்"</string>
     <string name="ui_collapse_sidebar">"பக்கப்பட்டியைச் சுருக்கவும்"</string>
     <string name="ui_search_chats_and_messages">"அரட்டைகள் மற்றும் செய்திகளைத் தேடுங்கள்"</string>
     <string name="ui_search_chats">"அரட்டைகளைத் தேடுங்கள்"</string>
@@ -1640,8 +1637,6 @@
         <item quantity="other">"%1$d வரிசைகள்"</item>
     </plurals>
     <string name="voice_transcribing">"படியெடுத்தல்…"</string>
-    <string name="donate_funding_message">"AndroidHarness மேம்பாட்டைத் தொடர எங்களிடம் நிதி குறைவாக உள்ளது. உங்கள் ஆதரவு நாங்கள் தொடர்ந்து கட்டமைக்க உதவுகிறது."</string>
-    <string name="donate_dismiss_message">"நன்கொடை செய்தியை நிராகரி"</string>
     <string name="background_settings_title">"பின்னணி மற்றும் அறிவிப்புகள்"</string>
     <string name="background_settings_description">"பின்னணி வேலை மற்றும் அறிவிப்புகளை நிர்வகிக்கவும்."</string>
     <string name="background_run_title">"பின்னணியில் இயக்கவும்"</string>
@@ -1650,7 +1645,7 @@
     <string name="background_notifications_description">"பயன்பாட்டு விழிப்பூட்டல்களை அனுமதிக்கவும். Android சேவை அறிவிப்புகளை நிர்வகிக்கிறது."</string>
     <string name="background_android_title">"Android அறிவிப்பு அமைப்புகள்"</string>
     <string name="background_android_description">"அனைத்து Android அறிவிப்பு அமைப்புகளையும் நிர்வகிக்கவும்."</string>
-    <string name="background_run_blocked">"பின்னணி இயக்கம் முடக்கப்பட்டுள்ளது. ஒரு பணியைத் தொடங்க அல்லது தொடர AndroidHarness ஐத் திறக்கவும்."</string>
+    <string name="background_run_blocked">"பின்னணி இயக்கம் முடக்கப்பட்டுள்ளது. ஒரு பணியைத் தொடங்க அல்லது தொடர AHR ஐத் திறக்கவும்."</string>
     <string name="background_service_notice">"பின்னணி சேவை இயங்குகிறது"</string>
     <string name="local_gpu_download_title">"GPU ஆதரவு"</string>
     <string name="local_gpu_runtime_repository">"ஆதாரம்: Sanuu7/AH-GPU-இயக்க நேரம்"</string>
@@ -1854,4 +1849,10 @@
     <string name="lms_field_prompt_threads">"படிக்கும் வேகம்"</string>
     <string name="lms_field_prompt_threads_help">"உங்கள் செய்தியைப் படிக்கும்போது பயன்படும் CPU கோர்கள்."</string>
     <string name="lms_unit_cores">"கோர்கள்"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"Düşünme"</string>
     <string name="chat_agents_knowledge">"Bilgi"</string>
     <string name="chat_agents_knowledge_desc">"Metin, Markdown veya okunabilir PDF\'ler ekleyin. İlgili pasajlar yerel olarak aranır ve gerektiğinde seçtiğiniz modele sunulur."</string>
-    <string name="chat_agents_knowledge_limit">"En fazla 8 dosya · her biri 32.000 karakter · toplam 96.000 karakter. PDF\'ler: 30 sayfaya kadar. Taramalar için öncelikle metin tanıma gerekir."</string>
     <string name="chat_agents_add_file">"Bilgi dosyası ekle"</string>
-    <string name="chat_agents_knowledge_usage">"%1$d dosyaları · %2$d / 96.000 karakter"</string>
-    <string name="chat_agents_file_size">"%1$d karakterler"</string>
     <string name="chat_agents_file_reading">"Dosya okunuyor…"</string>
     <string name="chat_agents_file_error">"Bu dosya okunamadı."</string>
-    <string name="chat_agents_file_large">"Bu dosya içe aktarma sınırını aşıyor. Daha küçük bir dosya veya daha kısa bir alıntı kullanın."</string>
-    <string name="chat_agents_file_type">"Bir metin, Markdown veya okunabilir PDF dosyası seçin."</string>
-    <string name="chat_agents_file_empty">"Okunabilir metin bulunamadı. Taranan PDF\'lerin öncelikle metin tanıması gerekir."</string>
     <string name="chat_agents_remove_file">"%1$s\'yi kaldır"</string>
     <string name="chat_agents_tools">"Araçlar ve bellek"</string>
     <string name="chat_agents_tools_desc">"Bu ajanın ne kullanabileceğini seçin. Chat ajanları Chat yetenekleri dahilinde kalır."</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"Bitti"</string>
     <string name="chat_agents_short">"Ajan"</string>
     <string name="chat_agents_set">"Bir sohbet temsilcisi ayarlayın"</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

@@ -14,10 +14,21 @@ enum class SearchDepth(val maxSources: Int?) {
     DEEP(20),
     AUTO(null),
     DEEP_RESEARCH(50),
-    MAX_RESEARCH(100);
+    MAX_RESEARCH(100),
+    /** User-selected search allowance; its exact size lives in AppSettings. */
+    CUSTOM(null);
 
     companion object {
+        const val CUSTOM_SEARCH_MIN = 5
+        const val CUSTOM_SEARCH_MAX = 300
+        const val CUSTOM_SEARCH_DEFAULT = 25
+
         fun fromStored(value: String?): SearchDepth =
             entries.firstOrNull { it.name == value } ?: AUTO
+
+        fun clampCustomCount(value: Int): Int = value.coerceIn(CUSTOM_SEARCH_MIN, CUSTOM_SEARCH_MAX)
+
+        /** The prompt states an exact whole number, never a percentage. */
+        fun requiredCustomSearches(value: Int): Int = clampCustomCount(value) * 4 / 5
     }
 }

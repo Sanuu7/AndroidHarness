@@ -1,7 +1,7 @@
 <resources>
     <string name="nine_router_title">9Router</string>
     <string name="nine_router_description">Instala y gestiona un enrutador de modelos local</string>
-    <string name="nine_router_intro">Ejecuta 9Router en este teléfono y gestiona sus proveedores, modelos y enrutamiento en el navegador. Usa la cadena de herramientas de Linux de AndroidHarness.</string>
+    <string name="nine_router_intro">Ejecuta 9Router en este teléfono y gestiona sus proveedores, modelos y enrutamiento en el navegador. Usa la cadena de herramientas de Linux de AHR.</string>
     <string name="nine_router_setup">Prepara tu entorno</string>
     <string name="nine_router_not_installed">Listo para instalar</string>
     <string name="nine_router_ready">Instalado · Detenido</string>
@@ -26,12 +26,12 @@
     <string name="nine_router_checking">Comprobando…</string>
     <string name="nine_router_update">Actualizar a %1$s</string>
     <string name="nine_router_auto_start">Iniciar 9Router automáticamente</string>
-    <string name="nine_router_auto_start_body">Inicia el enrutador instalado al abrir AndroidHarness.</string>
+    <string name="nine_router_auto_start_body">Inicia el enrutador instalado al abrir AHR.</string>
     <string name="nine_router_add_provider">Añadir 9Router a los proveedores</string>
     <string name="nine_router_refresh_provider">Actualizar el proveedor 9Router</string>
     <string name="nine_router_provider_body">Inicia 9Router si hace falta y rellena su punto de acceso local y su clave de API automáticamente. Los modelos conectados aparecen en los selectores de modelos de Chat y Código.</string>
     <string name="nine_router_remove_provider">Quitar de los proveedores</string>
-    <string name="nine_router_remove_provider_body">Quita las conexiones de 9Router de AndroidHarness. El enrutador y sus cuentas siguen instalados.</string>
+    <string name="nine_router_remove_provider_body">Quita las conexiones de 9Router de AHR. El enrutador y sus cuentas siguen instalados.</string>
     <string name="nine_router_uninstall">Desinstalar 9Router</string>
     <string name="nine_router_uninstall_title">¿Desinstalar 9Router por completo?</string>
     <string name="nine_router_uninstall_body">Detiene 9Router y elimina su instalación, las cuentas guardadas, las claves de API del enrutador, la configuración, la caché, la preferencia de inicio automático y las conexiones de proveedor de la app. Esto no se puede deshacer. La cadena de herramientas de Linux compartida sigue disponible para otras funciones.</string>

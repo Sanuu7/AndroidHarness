@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_welcome_title">"Maligayang pagdating sa AndroidHarness"</string>
+    <string name="setup_welcome_title">"Maligayang pagdating sa AHR"</string>
     <string name="setup_welcome_body">"Ang coding agent mo, nasa telepono mo na. I-set up natin."</string>
     <string name="setup_start_fresh">"Magsimula bago"</string>
-    <string name="setup_start_fresh_body">"I-set up ang bagong AndroidHarness"</string>
-    <string name="setup_restore">"I-restore ang AndroidHarness"</string>
+    <string name="setup_start_fresh_body">"I-set up ang bagong AHR"</string>
+    <string name="setup_restore">"I-restore ang AHR"</string>
     <string name="setup_restore_body">"Ibalik ang mga chat at setting mo mula sa backup file"</string>
 
     <string name="setup_storage_title">"Payagan ang access sa file"</string>
-    <string name="setup_storage_body">"Opsyonal. Kung wala ito, gumagana ang AndroidHarness sa sarili nitong folder at nagtatanong kapag kailangan ng gawain ang mga file mo."</string>
+    <string name="setup_storage_body">"Opsyonal. Kung wala ito, gumagana ang AHR sa sarili nitong folder at nagtatanong kapag kailangan ng gawain ang mga file mo."</string>
     <string name="setup_storage_all_files">"Access sa lahat ng file"</string>
     <string name="setup_storage_all_files_body">"Basahin at i-edit ang anumang folder, gaya ng inaasahan ng terminal at mga tool sa file. Pinakamainam para sa coding."</string>
     <string name="setup_storage_legacy">"Pahintulot sa storage"</string>

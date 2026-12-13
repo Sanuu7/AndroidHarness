@@ -1,7 +1,7 @@
 <resources>
     <string name="nine_router_title">9Router</string>
     <string name="nine_router_description">ローカルモデルルーターをインストールして管理</string>
-    <string name="nine_router_intro">このスマートフォンで 9Router を実行し、ブラウザでプロバイダー、モデル、ルーティングを管理します。AndroidHarness の Linux ツールチェーンを使用します。</string>
+    <string name="nine_router_intro">このスマートフォンで 9Router を実行し、ブラウザでプロバイダー、モデル、ルーティングを管理します。AHR の Linux ツールチェーンを使用します。</string>
     <string name="nine_router_setup">環境をセットアップ</string>
     <string name="nine_router_not_installed">インストールできます</string>
     <string name="nine_router_ready">インストール済み · 停止中</string>
@@ -26,12 +26,12 @@
     <string name="nine_router_checking">確認しています…</string>
     <string name="nine_router_update">%1$s に更新</string>
     <string name="nine_router_auto_start">9Router を自動起動</string>
-    <string name="nine_router_auto_start_body">AndroidHarness を開いたときにインストール済みのルーターを起動します。</string>
+    <string name="nine_router_auto_start_body">AHR を開いたときにインストール済みのルーターを起動します。</string>
     <string name="nine_router_add_provider">9Router をプロバイダーに追加</string>
     <string name="nine_router_refresh_provider">9Router プロバイダーを更新</string>
     <string name="nine_router_provider_body">必要に応じて 9Router を起動し、ローカルエンドポイントと API キーを自動で入力します。接続したモデルはチャットとコードのモデル選択に表示されます。</string>
     <string name="nine_router_remove_provider">プロバイダーから削除</string>
-    <string name="nine_router_remove_provider_body">AndroidHarness から 9Router の接続を削除します。ルーターとそのアカウントはインストールされたまま残ります。</string>
+    <string name="nine_router_remove_provider_body">AHR から 9Router の接続を削除します。ルーターとそのアカウントはインストールされたまま残ります。</string>
     <string name="nine_router_uninstall">9Router をアンインストール</string>
     <string name="nine_router_uninstall_title">9Router を完全にアンインストールしますか？</string>
     <string name="nine_router_uninstall_body">9Router を停止し、インストール、保存されたアカウント、ルーターの API キー、構成、キャッシュ、自動起動の設定、アプリのプロバイダー接続を削除します。この操作は元に戻せません。共有の Linux ツールチェーンは他の機能で引き続き利用できます。</string>

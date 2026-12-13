@@ -4,17 +4,11 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,18 +16,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,58 +31,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.kyrope.ahr.HarnessApp
 import com.kyrope.ahr.R
-import com.kyrope.ahr.ui.common.ExpressiveIconButton
-import com.kyrope.ahr.ui.theme.expressiveEffectsSpec
-import com.kyrope.ahr.ui.theme.expressiveSpatialSpec
-import kotlinx.coroutines.launch
 import com.kyrope.ahr.ui.theme.HarnessControlShape
 
-
-
-/**
- * The funding line plus the Donate and Discord chips. The new-conversation screen is
- * now the AH mark alone, so these live in the navigation drawer's footer instead.
- */
+/** Community support in the drawer footer; no funding notice or donation action. */
 @Composable
-internal fun DonationFundingNotice() {
-    Column {
-        FundingMessage()
-        SupportRow()
-    }
-}
-
-@Composable
-private fun FundingMessage() {
+internal fun CommunitySupportNotice() {
     val context = LocalContext.current
-    val settings = remember(context) { (context.applicationContext as HarnessApp).container.settings }
-    // Wait for the saved preference, so a dismissed message never flashes on a new chat.
-    val dismissed by settings.donationNoticeDismissed.collectAsState(initial = true)
-    val scope = rememberCoroutineScope()
-    AnimatedVisibility(
-        visible = !dismissed,
-        enter = expandVertically(animationSpec = expressiveSpatialSpec()) + fadeIn(animationSpec = expressiveEffectsSpec()),
-        exit = shrinkVertically(animationSpec = expressiveSpatialSpec()) + fadeOut(animationSpec = expressiveEffectsSpec()),
-    ) {
-        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.Top) {
-            Text(stringResource(R.string.donate_funding_message),
-                Modifier.weight(1f).padding(top = 8.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            ExpressiveIconButton(onClick = { scope.launch { settings.setDonationNoticeDismissed(true) } }) {
-                Icon(Icons.Outlined.Close, stringResource(R.string.donate_dismiss_message))
-            }
-        }
-    }
-}
-
-/** Donation and community: two quiet chips, side by side. */
-@Composable
-internal fun SupportRow() {
-    val context = LocalContext.current
-    val noBrowserCoffee = stringResource(R.string.ui_no_browser_available_visit_buymeacoffee_com_sanuj7)
     val noBrowserDiscord = stringResource(R.string.discord_no_browser)
     fun open(url: String, fallback: String) {
         try {
@@ -108,10 +50,6 @@ internal fun SupportRow() {
         Modifier.fillMaxWidth().padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
-        SupportChip(
-            painterResource(R.drawable.ic_buy_me_a_coffee), Color(0xFFFFDD00), null,
-            stringResource(R.string.ui_donate), stringResource(R.string.ui_open_buy_me_a_coffee),
-        ) { open(DONATION_URL, noBrowserCoffee) }
         SupportChip(
             painterResource(R.drawable.ic_discord), DiscordBlurple, Color.White,
             stringResource(R.string.chat_support_discord), stringResource(R.string.discord_open_invite),

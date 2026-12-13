@@ -10,7 +10,7 @@ import android.service.voice.VoiceInteractionService
 import android.service.voice.VoiceInteractionSession
 import android.service.voice.VoiceInteractionSessionService
 
-/** Bound by Android while AndroidHarness is the chosen digital assistant app. */
+/** Bound by Android while AHR is the chosen digital assistant app. */
 class HarnessAssistantService : VoiceInteractionService()
 
 /** Hands Android one floating panel per assistant call. */
@@ -19,7 +19,7 @@ class HarnessAssistantSessionService : VoiceInteractionSessionService() {
 }
 
 /**
- * Picks the phone's real speech recognizer. Choosing AndroidHarness as the assistant can make
+ * Picks the phone's real speech recognizer. Choosing AHR as the assistant can make
  * Android route recognition to [HarnessRecognitionService], which only declines, so the app's
  * own voice input asks another installed recognizer instead (Google's first).
  */

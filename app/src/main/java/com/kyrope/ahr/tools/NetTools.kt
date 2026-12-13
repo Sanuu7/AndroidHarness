@@ -17,6 +17,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Web search across every provider the user has turned on and made ready (a
@@ -42,7 +43,12 @@ class WebSearchTool(
     private val refreshSetup: suspend () -> SearchSetup = { SearchSetup.single(refreshApi()) },
     /** Result URLs already returned this turn, for the repeat note when no budget tracks them. */
     private val seenThisTurn: MutableSet<String>? = null,
+    /** Exact number of web_search calls required by the user's custom setting. */
+    private val requiredSearches: Int = 0,
+    /** Maximum web_search calls allowed in this turn (Custom mode). */
+    private val maxSearchCalls: Int? = null,
 ) : Tool {
+    private val searchCalls = AtomicInteger(0)
     override val name = "web_search"
     override val description: String get() = buildString {
         append(
@@ -58,6 +64,9 @@ class WebSearchTool(
         }
         sourceBudget?.let {
             append(" This turn allows at most ${it.maxSources} distinct sources; the tool stops returning new sources when the budget is used.")
+        }
+        if (requiredSearches > 0) {
+            append(" The user's custom setting requires $requiredSearches separate web_search calls this turn, with at most ${maxSearchCalls ?: requiredSearches} calls allowed.")
         }
     }
     override val parametersSchema = Schema.obj(
@@ -121,20 +130,45 @@ class WebSearchTool(
     }
 
     /** A run-scoped copy that spends from this turn's source and read budgets. */
-    fun forDepth(depth: com.kyrope.ahr.data.SearchDepth, images: Boolean = false): WebSearchTool =
-        WebSearchTool(
+    fun forDepth(
+        depth: com.kyrope.ahr.data.SearchDepth,
+        customSearchCount: Int? = null,
+        images: Boolean = false,
+    ): WebSearchTool {
+        val safeCustomCount = com.kyrope.ahr.data.SearchDepth.clampCustomCount(customSearchCount ?: com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_DEFAULT)
+        val isCustom = depth == com.kyrope.ahr.data.SearchDepth.CUSTOM
+        // Custom limits search calls, not distinct sources. A source cap would
+        // make the required number of calls impossible once a few broad
+        // queries returned enough pages.
+        val maxSources = if (isCustom) null else depth.maxSources
+        val required = if (isCustom)
+            com.kyrope.ahr.data.SearchDepth.requiredCustomSearches(safeCustomCount) else 0
+        return WebSearchTool(
             client, searchApi,
-            depth.maxSources?.let { SearchSourceBudget(it, researchReadLimit(depth), researchReadMinimum(depth)) },
+            maxSources?.let { SearchSourceBudget(it, researchReadLimit(depth), researchReadMinimum(depth)) },
             depth,
             refreshApi,
             pageReader,
             images,
             setup,
             refreshSetup,
-            seenThisTurn = if (depth.maxSources == null) java.util.Collections.synchronizedSet(HashSet()) else null,
+            seenThisTurn = if (maxSources == null) java.util.Collections.synchronizedSet(HashSet()) else null,
+            requiredSearches = required,
+            maxSearchCalls = if (isCustom) safeCustomCount else null,
         )
+    }
 
     internal fun budget(): SearchSourceBudget? = sourceBudget
+
+    /** Atomically reserves one of this turn's Custom search calls. */
+    private fun claimSearchCall(): Boolean {
+        val limit = maxSearchCalls ?: return true
+        while (true) {
+            val used = searchCalls.get()
+            if (used >= limit) return false
+            if (searchCalls.compareAndSet(used, used + 1)) return true
+        }
+    }
 
     override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
         val started = System.nanoTime()
@@ -145,6 +179,10 @@ class WebSearchTool(
         }
         val searchMs = (System.nanoTime() - started) / 1_000_000
         val query = args["query"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+        if (query.isNotBlank() && !claimSearchCall()) {
+            val limit = maxSearchCalls ?: 0
+            return ToolResult(true, "[Custom search limit reached: $limit web_search calls were already used this turn. Do not search again; answer from the results already collected.]")
+        }
         val wanted = (args["read"]?.jsonPrimitive?.content?.toIntOrNull()
             ?: if (depth != null) READ_DEFAULT else 0).coerceIn(0, READ_MAX)
         val reader = pageReader
@@ -402,7 +440,7 @@ class WebSearchTool(
  * NEVER attached for any other host, whatever the arguments say.
  */
 internal val HTTP_TOOL_USER_AGENT: String =
-    "AndroidHarness/${com.kyrope.ahr.BuildConfig.VERSION_NAME} (+https://github.com/Sanuu7/AndroidHarness)"
+    "AHR/${com.kyrope.ahr.BuildConfig.VERSION_NAME} (+https://github.com/Sanuu7/AndroidHarness)"
 
 internal fun httpReason(code: Int): String? = when (code) {
     200 -> "OK"; 201 -> "Created"; 202 -> "Accepted"; 204 -> "No Content"

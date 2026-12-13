@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"連線提供商"</string>
     <string name="ui_start_with_an_idea_or_create_a">"從一個想法開始，或建立新專案。"</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"新增 OpenAI、Anthropic 或 Gemini 的 API 金鑰以開始使用。"</string>
-    <string name="ui_open_buy_me_a_coffee">"開啟 Buy Me a Coffee"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"沒有可用的瀏覽器。請訪問 buymeacoffee.com/sanuj7 捐贈。"</string>
-    <string name="ui_donate">"捐贈"</string>
     <string name="ui_help_us_keep_building">"支援我們繼續開發"</string>
     <string name="ui_open_navigation">"開啟導航"</string>
     <string name="ui_forked_session">"分支會話"</string>
@@ -636,7 +633,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku 已停用"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Shizuku 已不可用。伺服器可能已停止、被後臺終止，"</string>
     <string name="ui_in_the_background_or_this_app_s">"或此應用的訪問許可權已被撤銷。"</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"啟動 Shizuku 並允許 AndroidHarness 訪問，以再次使用。"</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"啟動 Shizuku 並允許 AHR 訪問，以再次使用。"</string>
     <string name="ui_never_show_this_message_again">"不再顯示此訊息"</string>
     <string name="ui_limits_resets">"限制與重置"</string>
     <string name="ui_view_live_limits_in_chatgpt">"在 ChatGPT 中檢視實時限制"</string>
@@ -1109,7 +1106,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"需要 Linux 環境提供 node/python。"</string>
     <string name="ui_not_installed_optional">"未安裝：可選。"</string>
     <string name="ui_installed_not_running">"已安裝，未執行。"</string>
-    <string name="ui_running_grant_androidharness_access">"正在執行：請授予 AndroidHarness 訪問許可權。"</string>
+    <string name="ui_running_grant_androidharness_access">"正在執行：請授予 AHR 訪問許可權。"</string>
     <string name="ui_connected_shell_privileges_ready">"已連線：Shell 許可權就緒。"</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"已透過相容模式連線：Shell 許可權就緒。"</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"已授權。正在連線 Shell 執行器…"</string>
@@ -1156,10 +1153,10 @@
     <string name="ui_open_source">"開源"</string>
     <string name="ui_use_it_change_it_ship_it_even">"你可以使用、修改和釋出它，包括用於商業應用。唯一要求是"</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"版權宣告和許可證文字隨程式碼保留。本軟體不提供任何擔保。"</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"AndroidHarness 基於開源成果構建，並借鑑了先前智慧體的設計。"</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"AHR 基於開源成果構建，並借鑑了先前智慧體的設計。"</string>
     <string name="ui_built_with">"使用的專案"</string>
     <string name="ui_inspired_by">"靈感來源"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"各專案保留各自的許可證。AndroidHarness 與這些專案無隸屬關係。"</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"各專案保留各自的許可證。AHR 與這些專案無隸屬關係。"</string>
     <string name="ui_exported_chats_messages">"已匯出 %1$s 個聊天（%2$s 條訊息，%3$s 條記憶）。"</string>
     <string name="ui_export_failed">"匯出失敗。"</string>
     <string name="ui_export_failed_1230">"匯出失敗：%1$s"</string>
@@ -1248,7 +1245,7 @@
     <string name="ui_status">"狀態"</string>
     <string name="ui_retry_resume">"重試 / 恢復"</string>
     <string name="ui_pause_telegram">"暫停 Telegram"</string>
-    <string name="ui_welcome_to_androidharness">"歡迎使用 AndroidHarness"</string>
+    <string name="ui_welcome_to_androidharness">"歡迎使用 AHR"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"授予儲存訪問許可權以開始程式設計。通知和其他工具為可選項。"</string>
     <string name="ui_device_storage_access_granted">"已獲得裝置儲存訪問許可權"</string>
     <string name="ui_required_allow_access_to_device_files_and">"必需：允許訪問裝置檔案和資料夾"</string>
@@ -1586,7 +1583,7 @@
     <string name="ui_access_mode">"訪問模式：%1$s"</string>
     <string name="ui_scheduled_tasks">"定時任務"</string>
     <string name="ui_project_and_chat_sidebar">"專案與聊天側邊欄"</string>
-    <string name="ui_androidharness_icon">"AndroidHarness 圖示"</string>
+    <string name="ui_androidharness_icon">"AHR 圖示"</string>
     <string name="ui_collapse_sidebar">"收起側邊欄"</string>
     <string name="ui_search_chats_and_messages">"搜尋聊天和訊息"</string>
     <string name="ui_search_chats">"搜尋聊天"</string>
@@ -1635,8 +1632,6 @@
         <item quantity="other">"%1$d 行"</item>
     </plurals>
     <string name="voice_transcribing">"正在轉寫…"</string>
-    <string name="donate_funding_message">"我們用於持續開發 AndroidHarness 的資金不足。您的支援能幫助我們繼續開發。"</string>
-    <string name="donate_dismiss_message">"關閉捐贈提示"</string>
     <string name="background_settings_title">"後臺與通知"</string>
     <string name="background_settings_description">"管理後臺工作和通知。"</string>
     <string name="background_run_title">"在後臺執行"</string>
@@ -1645,7 +1640,7 @@
     <string name="background_notifications_description">"允許應用提醒。服務通知由 Android 管理。"</string>
     <string name="background_android_title">"Android 通知設定"</string>
     <string name="background_android_description">"管理所有 Android 通知設定。"</string>
-    <string name="background_run_blocked">"後臺執行已關閉。請開啟 AndroidHarness 以開始或繼續任務。"</string>
+    <string name="background_run_blocked">"後臺執行已關閉。請開啟 AHR 以開始或繼續任務。"</string>
     <string name="background_service_notice">"後臺服務正在執行"</string>
     <string name="local_gpu_download_title">"GPU 支援"</string>
     <string name="local_gpu_runtime_repository">"來源：Sanuu7/AH-GPU-Runtime"</string>
@@ -1852,4 +1847,10 @@
     <string name="lms_field_prompt_threads">"讀取速度"</string>
     <string name="lms_field_prompt_threads_help">"讀取你的訊息時使用的 CPU 核心數。"</string>
     <string name="lms_unit_cores">"核心"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

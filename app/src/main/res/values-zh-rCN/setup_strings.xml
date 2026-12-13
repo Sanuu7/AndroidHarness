@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_welcome_title">"欢迎使用 AndroidHarness"</string>
+    <string name="setup_welcome_title">"欢迎使用 AHR"</string>
     <string name="setup_welcome_body">"你的编程代理，就在手机上。让我们完成设置。"</string>
     <string name="setup_start_fresh">"全新开始"</string>
-    <string name="setup_start_fresh_body">"设置一个全新的 AndroidHarness"</string>
-    <string name="setup_restore">"恢复 AndroidHarness"</string>
+    <string name="setup_start_fresh_body">"设置一个全新的 AHR"</string>
+    <string name="setup_restore">"恢复 AHR"</string>
     <string name="setup_restore_body">"从备份文件取回你的聊天和设置"</string>
 
     <string name="setup_storage_title">"允许文件访问"</string>
-    <string name="setup_storage_body">"可选。如果不允许，AndroidHarness 会在自己的文件夹中运行，并在任务需要你的文件时询问。"</string>
+    <string name="setup_storage_body">"可选。如果不允许，AHR 会在自己的文件夹中运行，并在任务需要你的文件时询问。"</string>
     <string name="setup_storage_all_files">"所有文件访问权限"</string>
     <string name="setup_storage_all_files_body">"像终端和文件工具预期的那样读取和编辑任何文件夹。最适合编程。"</string>
     <string name="setup_storage_legacy">"存储权限"</string>

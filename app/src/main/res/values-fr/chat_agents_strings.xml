@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"Penser"</string>
     <string name="chat_agents_knowledge">"Connaissance"</string>
     <string name="chat_agents_knowledge_desc">"Ajoutez du texte, du Markdown ou des PDF lisibles. Les passages pertinents sont recherchés localement et fournis au modèle de votre choix en cas de besoin."</string>
-    <string name="chat_agents_knowledge_limit">"Jusqu\'à 8 fichiers · 32 000 caractères chacun · 96 000 au total. PDF : jusqu\'à 30 pages. Les analyses nécessitent d\'abord une reconnaissance de texte."</string>
     <string name="chat_agents_add_file">"Ajouter un fichier de connaissances"</string>
-    <string name="chat_agents_knowledge_usage">"Fichiers %1$d · %2$d / 96 000 caractères"</string>
-    <string name="chat_agents_file_size">"Caractères %1$d"</string>
     <string name="chat_agents_file_reading">"Lecture du fichier…"</string>
     <string name="chat_agents_file_error">"Impossible de lire ce fichier."</string>
-    <string name="chat_agents_file_large">"Ce fichier dépasse la limite d\'importation. Utilisez un fichier plus petit ou un extrait plus court."</string>
-    <string name="chat_agents_file_type">"Choisissez un fichier texte, Markdown ou PDF lisible."</string>
-    <string name="chat_agents_file_empty">"Aucun texte lisible trouvé. Les PDF numérisés nécessitent d’abord une reconnaissance de texte."</string>
     <string name="chat_agents_remove_file">"Supprimer %1$s"</string>
     <string name="chat_agents_tools">"Outils et mémoire"</string>
     <string name="chat_agents_tools_desc">"Choisissez ce que cet agent peut utiliser. Les agents Chat restent dans les capacités de Chat."</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"Terminé"</string>
     <string name="chat_agents_short">"Agent"</string>
     <string name="chat_agents_set">"Définir un agent de chat"</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

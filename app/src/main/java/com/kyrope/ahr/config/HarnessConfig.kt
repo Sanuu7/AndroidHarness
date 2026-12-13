@@ -74,7 +74,7 @@ data class HarnessConfig(
             agents.values.forEach { append("- ${it.name}: ${it.description.replace(Regex("\\s+"), " ").trim()}\n") }
         }
         agents[agent]?.let { profile ->
-            append("\n# Code agent: ${profile.name}\n${profile.description}\n")
+            append("\n# AHR profile: ${profile.name}\n${profile.description}\n")
             profile.instructions.forEach { append("\n## ${it.path}\n${it.text}\n") }
         }
         if (references.isNotEmpty()) {

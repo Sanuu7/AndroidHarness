@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"Penalaran"</string>
     <string name="chat_agents_knowledge">"Pengetahuan"</string>
     <string name="chat_agents_knowledge_desc">"Tambahkan teks, Markdown, atau PDF yang dapat dibaca. Bagian relevan dicari secara lokal dan diberikan ke model pilihan saat diperlukan."</string>
-    <string name="chat_agents_knowledge_limit">"Hingga 8 file · masing-masing 32.000 karakter · total 96.000. PDF: hingga 30 halaman. Pindaian perlu pengenalan teks terlebih dahulu."</string>
     <string name="chat_agents_add_file">"Tambah file pengetahuan"</string>
-    <string name="chat_agents_knowledge_usage">"%1$d file · %2$d / 96.000 karakter"</string>
-    <string name="chat_agents_file_size">"%1$d karakter"</string>
     <string name="chat_agents_file_reading">"Membaca file…"</string>
     <string name="chat_agents_file_error">"File ini tidak dapat dibaca."</string>
-    <string name="chat_agents_file_large">"File ini melebihi batas impor. Gunakan file lebih kecil atau kutipan lebih pendek."</string>
-    <string name="chat_agents_file_type">"Pilih file teks, Markdown, atau PDF yang dapat dibaca."</string>
-    <string name="chat_agents_file_empty">"Tidak ada teks yang dapat dibaca. PDF hasil pindai perlu pengenalan teks terlebih dahulu."</string>
     <string name="chat_agents_remove_file">"Hapus %1$s"</string>
     <string name="chat_agents_tools">"Alat dan memori"</string>
     <string name="chat_agents_tools_desc">"Pilih yang boleh digunakan agen ini. Agen Chat tetap dalam kemampuan Chat."</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"Selesai"</string>
     <string name="chat_agents_short">Agen</string>
     <string name="chat_agents_set">Atur agen chat</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

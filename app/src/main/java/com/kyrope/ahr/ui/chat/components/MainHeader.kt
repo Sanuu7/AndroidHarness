@@ -49,6 +49,7 @@ import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -86,6 +87,7 @@ import com.kyrope.ahr.ui.common.BiometricAuth
 import com.kyrope.ahr.ui.common.ExpressiveIconButton
 import com.kyrope.ahr.ui.common.TextButton
 import com.kyrope.ahr.ui.theme.HarnessCorner
+import kotlin.math.roundToInt
 
 /**
  * Phones keep the model and thinking controls together in one row.
@@ -127,7 +129,9 @@ internal fun MainHeader(
     onSetCustomThinking: (String) -> Unit = {},
     conversation: com.kyrope.ahr.data.ConversationConfig = com.kyrope.ahr.data.ConversationConfig(),
     searchDepth: com.kyrope.ahr.data.SearchDepth = com.kyrope.ahr.data.SearchDepth.AUTO,
+    customSearchCount: Int = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_DEFAULT,
     onSetSearchDepth: (com.kyrope.ahr.data.SearchDepth) -> Unit = {},
+    onSetCustomSearchCount: (Int) -> Unit = {},
     onOpenChatSettings: (() -> Unit)? = null,
     onOpenSources: (() -> Unit)? = null,
     chatPinned: Boolean = false,
@@ -151,7 +155,8 @@ internal fun MainHeader(
             onOpenContext, onOpenUndo, canUndo, onOpenGitHub, canOpenGitHub, onOpenWebPreview, thinkingResolved, onCustomizeThinking, onSetCustomThinking, onAddThinkingLevel,
             showPreviewShortcut = showWebPreviewShortcut, conversation = conversation,
             workspaceName = workspaceName, onOpenDrawer = onOpenDrawer,
-            searchDepth = searchDepth, onSetSearchDepth = onSetSearchDepth, onFind = onFind,
+            searchDepth = searchDepth, customSearchCount = customSearchCount,
+            onSetSearchDepth = onSetSearchDepth, onSetCustomSearchCount = onSetCustomSearchCount, onFind = onFind,
             onOpenChatSettings = onOpenChatSettings, onOpenSources = onOpenSources,
             chatPinned = chatPinned, chatArchived = chatArchived, onToggleChatPin = onToggleChatPin, onToggleChatArchive = onToggleChatArchive)
         }
@@ -199,7 +204,7 @@ internal fun MainHeader(
                             modifier = Modifier.size(18.dp))
                     }
                     if (glass) Spacer(Modifier.width(4.dp))
-                    SearchDepthControl(searchDepth, onSetSearchDepth)
+                    SearchDepthControl(searchDepth, customSearchCount, onSetSearchDepth, onSetCustomSearchCount)
                     Spacer(Modifier.width(2.dp))
                     Box {
                         ExpressiveIconButton(glassChrome = true, onClick = { menu = true }) {
@@ -393,7 +398,9 @@ private fun DesktopConversationHeader(
     workspaceName: String?,
     onOpenDrawer: () -> Unit,
     searchDepth: com.kyrope.ahr.data.SearchDepth,
+    customSearchCount: Int,
     onSetSearchDepth: (com.kyrope.ahr.data.SearchDepth) -> Unit,
+    onSetCustomSearchCount: (Int) -> Unit,
     onFind: (() -> Unit)? = null,
     onOpenChatSettings: (() -> Unit)? = null,
     onOpenSources: (() -> Unit)? = null,
@@ -437,7 +444,7 @@ private fun DesktopConversationHeader(
                 Icon(Icons.Outlined.Language, uiContext.getString(R.string.ui_open_web_browser), Modifier.size(18.dp))
             }
             Spacer(Modifier.width(6.dp))
-            SearchDepthControl(searchDepth, onSetSearchDepth)
+            SearchDepthControl(searchDepth, customSearchCount, onSetSearchDepth, onSetCustomSearchCount)
             Box {
                 ExpressiveIconButton(glassChrome = true, onClick = { menu = true }, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Filled.MoreVert, uiContext.getString(R.string.ui_conversation_actions), Modifier.size(18.dp))
@@ -533,23 +540,29 @@ private fun ChatOrganizationMenuItems(
     if (onTogglePin != null || onToggleArchive != null) HorizontalDivider()
 }
 
-/** Compact badge for Chat's research depth, next to the conversation menu. */
+/** Compact web-search control with Auto and a user-sized Custom allowance. */
 @Composable
 private fun SearchDepthControl(
     depth: com.kyrope.ahr.data.SearchDepth,
+    customSearchCount: Int,
     onSet: (com.kyrope.ahr.data.SearchDepth) -> Unit,
+    onSetCustomSearchCount: (Int) -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
-    val neutral = depth == com.kyrope.ahr.data.SearchDepth.AUTO || depth == com.kyrope.ahr.data.SearchDepth.OFF
-    val label = uiContext.getString(searchDepthShort(depth))
+    val selected = if (depth == com.kyrope.ahr.data.SearchDepth.CUSTOM)
+        com.kyrope.ahr.data.SearchDepth.CUSTOM else com.kyrope.ahr.data.SearchDepth.AUTO
+    val safeCount = com.kyrope.ahr.data.SearchDepth.clampCustomCount(customSearchCount)
+    val required = com.kyrope.ahr.data.SearchDepth.requiredCustomSearches(safeCount)
+    val label = if (selected == com.kyrope.ahr.data.SearchDepth.CUSTOM)
+        uiContext.getString(R.string.ui_custom) else uiContext.getString(R.string.ui_search_depth_auto_short)
     Box {
         Surface(
             chrome = true,
             shape = RoundedCornerShape(HarnessCorner),
-            color = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) Color.Transparent else if (neutral) scheme.surfaceContainerHigh else scheme.primaryContainer,
-            contentColor = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (neutral) scheme.onSurfaceVariant else scheme.primary,
+            color = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) Color.Transparent else if (selected == com.kyrope.ahr.data.SearchDepth.AUTO) scheme.surfaceContainerHigh else scheme.primaryContainer,
+            contentColor = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (selected == com.kyrope.ahr.data.SearchDepth.AUTO) scheme.onSurfaceVariant else scheme.primary,
             modifier = Modifier
                 .clip(RoundedCornerShape(HarnessCorner))
                 .clickable { menu = true }
@@ -565,25 +578,35 @@ private fun SearchDepthControl(
             }
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            com.kyrope.ahr.data.SearchDepth.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                            Text(uiContext.getString(searchDepthLabel(option)), style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                uiContext.getString(searchDepthHint(option)),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = scheme.onSurfaceVariant,
-                            )
-                        }
+            DropdownMenuItem(
+                text = { Text(uiContext.getString(R.string.ui_search_depth_auto_short)) },
+                trailingIcon = { if (selected == com.kyrope.ahr.data.SearchDepth.AUTO) Icon(Icons.Filled.Check, uiContext.getString(R.string.settings_selected), Modifier.size(16.dp)) },
+                onClick = { menu = false; onSet(com.kyrope.ahr.data.SearchDepth.AUTO) },
+            )
+            DropdownMenuItem(
+                text = { Text(uiContext.getString(R.string.ui_custom)) },
+                trailingIcon = { if (selected == com.kyrope.ahr.data.SearchDepth.CUSTOM) Icon(Icons.Filled.Check, uiContext.getString(R.string.settings_selected), Modifier.size(16.dp)) },
+                onClick = { onSet(com.kyrope.ahr.data.SearchDepth.CUSTOM) },
+            )
+            Column(Modifier.widthIn(min = 240.dp).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(uiContext.getString(R.string.ui_search_depth_searches_label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text("$safeCount", style = MaterialTheme.typography.labelLarge, color = scheme.primary)
+                }
+                Slider(
+                    value = safeCount.toFloat(),
+                    onValueChange = { raw ->
+                        val next = raw.roundToInt().coerceIn(
+                            com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MIN,
+                            com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MAX,
+                        )
+                        onSetCustomSearchCount(next)
+                        onSet(com.kyrope.ahr.data.SearchDepth.CUSTOM)
                     },
-                    trailingIcon = {
-                        if (option == depth) {
-                            Icon(Icons.Filled.Check, uiContext.getString(R.string.settings_selected), Modifier.size(16.dp))
-                        }
-                    },
-                    onClick = { menu = false; onSet(option) },
+                    valueRange = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MIN.toFloat()..com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MAX.toFloat(),
+                    steps = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MAX - com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MIN - 1,
                 )
+                Text(uiContext.getString(R.string.ui_search_depth_requirement, required), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
             }
         }
     }
@@ -596,6 +619,7 @@ private fun searchDepthShort(depth: com.kyrope.ahr.data.SearchDepth): Int = when
     com.kyrope.ahr.data.SearchDepth.AUTO -> R.string.ui_search_depth_auto_short
     com.kyrope.ahr.data.SearchDepth.DEEP_RESEARCH -> R.string.ui_search_depth_research_short
     com.kyrope.ahr.data.SearchDepth.MAX_RESEARCH -> R.string.ui_search_depth_max_short
+    com.kyrope.ahr.data.SearchDepth.CUSTOM -> R.string.ui_custom
 }
 
 private fun searchDepthLabel(depth: com.kyrope.ahr.data.SearchDepth): Int = when (depth) {
@@ -605,6 +629,7 @@ private fun searchDepthLabel(depth: com.kyrope.ahr.data.SearchDepth): Int = when
     com.kyrope.ahr.data.SearchDepth.AUTO -> R.string.ui_search_depth_auto
     com.kyrope.ahr.data.SearchDepth.DEEP_RESEARCH -> R.string.ui_search_depth_research
     com.kyrope.ahr.data.SearchDepth.MAX_RESEARCH -> R.string.ui_search_depth_max
+    com.kyrope.ahr.data.SearchDepth.CUSTOM -> R.string.ui_custom
 }
 
 private fun searchDepthHint(depth: com.kyrope.ahr.data.SearchDepth): Int = when (depth) {
@@ -614,6 +639,7 @@ private fun searchDepthHint(depth: com.kyrope.ahr.data.SearchDepth): Int = when 
     com.kyrope.ahr.data.SearchDepth.AUTO -> R.string.ui_search_depth_auto_hint
     com.kyrope.ahr.data.SearchDepth.DEEP_RESEARCH -> R.string.ui_search_depth_research_hint
     com.kyrope.ahr.data.SearchDepth.MAX_RESEARCH -> R.string.ui_search_depth_max_hint
+    com.kyrope.ahr.data.SearchDepth.CUSTOM -> R.string.ui_custom
 }
 
 @Composable

@@ -44,26 +44,26 @@ class ProjectDeletionDeviceTest {
                 startedAt = 1, status = AutomationStatus.COMPLETED)
             c.automation.repository.addHistory(history)
             c.settings.setPinned(sid, true); c.settings.setArchived(sid, true)
-            c.settings.setProjectPinned(a.id, true); c.settings.setLastActiveSessionId(sid)
+            c.settings.setLastActiveSessionId(sid)
             c.settings.setOnboardingDone(true); c.settings.setResumeLastChat(false)
-            ActivityScenario.launch(MainActivity::class.java).use {
-                tap("Open navigation"); tap("Projects")
-                tap("Actions for project ${a.name}"); tap("Delete project")
-                await("Delete project?"); await("Your folder and files stay on disk.")
+            ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
+                scenario.onActivity { activity -> activity.setContent { HarnessTheme { ProjectsScreen(c, {}, {}) } } }
+                tap("Actions for workspace ${a.name}"); tap("Delete workspace")
+                await("Delete workspace?"); await("Your folder and files stay on disk.")
                 screenshot("sidebar-confirm")
                 tap("Keep project")
                 assertNotNull(c.workspace.projects.first().firstOrNull { it.id == a.id })
-                tap("Actions for project ${a.name}"); tap("Delete project"); await("Keep project")
+                tap("Actions for workspace ${a.name}"); tap("Delete workspace"); await("Keep project")
                 await("Your folder and files stay on disk.")
-                tap("Delete project")
+                tap("Delete workspace")
                 eventually { runBlocking { c.workspace.projects.first().none { it.id == a.id } } }
-                await("Add project")
+                await("Add workspace")
                 assertNull(c.sessions.session(sid)); assertTrue(c.sessions.messages(sid).isEmpty())
                 assertNotNull(c.sessions.session(other)); assertNull(c.automation.repository.task(task.id))
                 assertNull(c.automation.repository.history.value.single { it.id == history.id }.sessionId)
                 val settings = c.settings.settings.first()
                 assertFalse(sid in settings.pinnedSessions); assertFalse(sid in settings.archivedSessions)
-                assertFalse(a.id in settings.pinnedProjects); assertNull(settings.lastActiveSessionId)
+                assertNull(settings.lastActiveSessionId)
                 assertEquals("keep this file", File(root, "alpha/keep.txt").readText())
                 assertTrue(runCatching { c.sessions.createSession("Stale request", a.id) }.isFailure)
             }
@@ -82,9 +82,9 @@ class ProjectDeletionDeviceTest {
                             onOpenFiles = {}, onOpenTerminal = {}, onOpenBuildTest = {}, onSendPrompt = {}) }
                     }
                 } }
-                scrollTo("Project details"); tap("Project details"); tap("Delete project")
+                scrollTo("Workspace details"); tap("Workspace details"); tap("Delete workspace")
                 await("Your folder and files stay on disk."); screenshot("details-large-text")
-                tap("Delete project"); eventually { left.get() }
+                tap("Delete workspace"); eventually { left.get() }
                 assertTrue(c.workspace.projects.first().none { it.id == a.id })
             }
         }
@@ -97,7 +97,7 @@ class ProjectDeletionDeviceTest {
                 listOf(ChatWorkspaceGrant(b.id, true), ChatWorkspaceGrant(a.id))))
             ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                 scenario.onActivity { activity -> activity.setContent { HarnessTheme { ProjectsScreen(c, {}, {}) } } }
-                tap("Actions for project ${a.name}"); tap("Delete project"); await("Keep project")
+                tap("Actions for workspace ${a.name}"); tap("Delete workspace"); await("Keep project")
                 eventually { nodes().any { it.text?.toString()?.startsWith("Used by chats in other projects:") == true } }
                 assertFalse(clickTarget(requireNotNull(find("Delete project"))).isEnabled)
                 screenshot("shared-blocker"); tap("Keep project")
@@ -141,9 +141,8 @@ class ProjectDeletionDeviceTest {
             c.automation.repository.tasks.value.filter { it.projectId in ids }.forEach { c.automation.delete(it.id) }
             c.sessions.sessions.first().filter { it.projectId in ids }.forEach { c.sessions.deleteSession(it) }
             c.workspace.deleteProject(a); c.workspace.deleteProject(b); c.workspace.setActiveProject(previous.id)
-            c.settings.removeProjectReferences(a.id, emptySet()); c.settings.removeProjectReferences(b.id, emptySet())
             c.settings.setOnboardingDone(saved.onboardingDone); c.settings.setResumeLastChat(saved.resumeLastChat)
-            c.settings.setLastActiveSessionId(saved.lastActiveSessionId); c.settings.setSidebarProjects(saved.sidebarProjects)
+            c.settings.setLastActiveSessionId(saved.lastActiveSessionId)
             root.deleteRecursively()
         }
     }

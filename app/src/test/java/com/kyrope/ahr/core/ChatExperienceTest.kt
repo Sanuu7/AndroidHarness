@@ -96,6 +96,14 @@ class ChatExperienceTest {
         assertFalse(auto.contains("enforces this turn's source budget"))
     }
 
+    @Test fun customResearchPromptRequiresTheExactWholeNumber() {
+        val prompt = ChatExperience.researchDepthPrompt(com.kyrope.ahr.data.SearchDepth.CUSTOM, 25)
+        assertTrue(prompt.contains("must perform 20 searches this turn"))
+        assertTrue(prompt.contains("exact required number"))
+        assertTrue(prompt.contains("at most 25 web_search calls"))
+        assertFalse(prompt.contains("80%"))
+    }
+
     @Test fun researchPromptPlansAnglesUpFrontAndPrefersPrimarySources() {
         val auto = ChatExperience.researchDepthPrompt(com.kyrope.ahr.data.SearchDepth.AUTO)
         assertTrue(auto.contains("Go as deep as the question needs"))

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="assistant_service_label">"AndroidHarness"</string>
+    <string name="assistant_service_label">AHR</string>
     <string name="assistant_input_hint">"이 화면에 대해 물어보세요"</string>
     <string name="assistant_input_hint_follow_up">"이어서 질문하기"</string>
     <string name="assistant_send">"보내기"</string>
@@ -17,12 +17,12 @@
     <string name="assistant_keyboard">"대신 입력"</string>
     <string name="assistant_listening">"듣는 중"</string>
     <string name="assistant_tap_to_talk">"마이크를 눌러 말하세요"</string>
-    <string name="assistant_mic_permission">"AndroidHarness에 마이크가 필요합니다. 앱을 열고 채팅에서 마이크를 한 번 눌러 허용하세요."</string>
+    <string name="assistant_mic_permission">"AHR에 마이크가 필요합니다. 앱을 열고 채팅에서 마이크를 한 번 눌러 허용하세요."</string>
     <string name="assistant_working">"처리 중"</string>
-    <string name="assistant_no_model">"먼저 AndroidHarness에서 채팅 모델을 선택하세요."</string>
-    <string name="assistant_no_key">"먼저 AndroidHarness에서 %1$s을(를) 연결하세요."</string>
+    <string name="assistant_no_model">"먼저 AHR에서 채팅 모델을 선택하세요."</string>
+    <string name="assistant_no_key">"먼저 AHR에서 %1$s을(를) 연결하세요."</string>
     <string name="assistant_failed">"질문을 보내지 못했습니다. 다시 시도하세요."</string>
-    <string name="assistant_open_failed">"AndroidHarness를 열지 못했습니다."</string>
+    <string name="assistant_open_failed">"AHR를 열지 못했습니다."</string>
     <string name="assistant_thinking_level">"사고: %1$s"</string>
     <string name="assistant_thinking_auto">"스스로 판단"</string>
     <string name="assistant_thinking_pick">"사고 강도 선택"</string>
@@ -35,10 +35,10 @@
     <string name="assistant_settings_title">"다른 앱 위의 어시스턴트"</string>
     <string name="assistant_settings_page_desc">"지금 사용 중인 앱을 떠나지 않고 어떤 화면이든 물어보세요"</string>
     <string name="assistant_settings_desc">"전원 또는 홈 버튼을 길게 누르거나 화면 아래 모서리에서 위로 밀어 화면 내용을 물어보세요."</string>
-    <string name="assistant_settings_on">"AndroidHarness가 디지털 어시스턴트입니다"</string>
-    <string name="assistant_settings_off">"AndroidHarness를 디지털 어시스턴트 앱으로 설정하면 켜집니다"</string>
+    <string name="assistant_settings_on">"AHR가 디지털 어시스턴트입니다"</string>
+    <string name="assistant_settings_off">"AHR를 디지털 어시스턴트 앱으로 설정하면 켜집니다"</string>
     <string name="assistant_settings_open">"어시스턴트 앱 선택"</string>
-    <string name="assistant_settings_steps">"Android 설정에서 디지털 어시스턴트 앱을 열고 AndroidHarness를 선택하세요. 화면의 텍스트 사용과 스크린샷 사용을 켜면 보이는 것을 인식합니다."</string>
+    <string name="assistant_settings_steps">"Android 설정에서 디지털 어시스턴트 앱을 열고 AHR를 선택하세요. 화면의 텍스트 사용과 스크린샷 사용을 켜면 보이는 것을 인식합니다."</string>
     <string name="assistant_settings_privacy">"화면은 어시스턴트를 부를 때만 캡처되고, 질문이 화면에 관한 것일 때만 모델로 전송됩니다. 스크린샷을 막는 앱은 표시되지 않습니다."</string>
     <string name="assistant_settings_voice_first">"음성으로 시작"</string>
     <string name="assistant_settings_voice_first_desc">"어시스턴트가 열리면 바로 듣습니다. 언제든 키보드로 바꿀 수 있습니다."</string>
@@ -54,8 +54,8 @@
     <string name="settings_read_image_text">"이미지 속 텍스트 읽기"</string>
     <string name="settings_read_image_text_desc">"이미지를 볼 수 없는 모델에는 사진과 스크린샷 속 텍스트를 이 휴대폰에서 읽어 대신 보냅니다. 오프라인에서도 작동합니다."</string>
     <string name="chat_attachment_read_as_text">"이 모델은 이미지를 볼 수 없어 그 안의 텍스트만 전송됩니다."</string>
-    <string name="assistant_check_unsupported">"이 휴대폰은 다른 앱이 디지털 어시스턴트가 되는 것을 허용하지 않습니다. 이는 휴대폰의 제한이며 AndroidHarness의 문제가 아닙니다. 앱을 열어 화면에 대해 물어볼 수는 있습니다."</string>
-    <string name="assistant_check_profile">"AndroidHarness가 직장 프로필, 보안 폴더, 비공개 공간 또는 보조 공간에 설치되어 있습니다. 기본 프로필의 앱만 어시스턴트가 될 수 있으므로 거기에 설치하세요."</string>
+    <string name="assistant_check_unsupported">"이 휴대폰은 다른 앱이 디지털 어시스턴트가 되는 것을 허용하지 않습니다. 이는 휴대폰의 제한이며 AHR의 문제가 아닙니다. 앱을 열어 화면에 대해 물어볼 수는 있습니다."</string>
+    <string name="assistant_check_profile">"AHR가 직장 프로필, 보안 폴더, 비공개 공간 또는 보조 공간에 설치되어 있습니다. 기본 프로필의 앱만 어시스턴트가 될 수 있으므로 거기에 설치하세요."</string>
     <string name="assistant_check_samsung">"삼성: 설정 → 앱 → 기본 앱 선택 → 디지털 어시스턴트 앱."</string>
     <string name="assistant_check_generic">"찾을 수 없나요? 설정을 열고 디지털 어시스턴트 또는 어시스트를 검색하세요. 음성 입력과는 다른 목록입니다."</string>
     <string name="assistant_check_copy">"세부 정보 복사"</string>

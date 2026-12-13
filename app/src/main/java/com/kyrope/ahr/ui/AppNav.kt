@@ -122,7 +122,6 @@ fun AppNav(container: AppContainer) {
     val userWorkspaces by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     // Raw list (includes chat-owned workspaces) so dialogs can name the workspace a chat uses.
     val allWorkspaces by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
-    val workProjects by container.workspace.workProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val keyboard = LocalSoftwareKeyboardController.current
 
     // Setup fires exactly once, decided from DataStore's REAL first emission.
@@ -238,6 +237,21 @@ fun AppNav(container: AppContainer) {
             } catch (e: Exception) { workspaceError = e.message }
         }
     }
+    fun selectWorkspaceSelection(selection: com.kyrope.ahr.workspace.ChatWorkspaceSelection) {
+        scope.launch {
+            try {
+                val sid = workspaceSessionId
+                when {
+                    sid != null -> container.runManager.assignWorkspaces(sid, selection)
+                    workspaceChatViewModel != null -> workspaceChatViewModel?.saveWorkspaces(selection)
+                    else -> container.workspace.setActiveProject(selection.primaryId)
+                }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                workspaceError = e.message
+            }
+        }
+    }
 
     // Track active session in DataStore whenever navigating to a chat session
     androidx.compose.runtime.LaunchedEffect(currentSessionId) {
@@ -273,10 +287,6 @@ fun AppNav(container: AppContainer) {
     var viewingSavedAnswer by remember { mutableStateOf<com.kyrope.ahr.data.db.SavedAnswerRow?>(null) }
     val savedAnswerRows by remember { container.sessions.savedAnswers() }.collectAsStateWithLifecycle(initialValue = emptyList())
     var renamingSession by remember { mutableStateOf<SessionEntity?>(null) }
-    var renamingProject by remember { mutableStateOf<com.kyrope.ahr.data.db.WorkProjectEntity?>(null) }
-    var deletingProject by remember { mutableStateOf<com.kyrope.ahr.data.db.WorkProjectEntity?>(null) }
-    var creatingProject by remember { mutableStateOf(false) }
-    var projectName by remember { mutableStateOf("") }
     var detailsSession by remember { mutableStateOf<SessionEntity?>(null) }
     var deletingSession by remember { mutableStateOf<SessionEntity?>(null) }
     var selectedChatIds by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -422,9 +432,7 @@ fun AppNav(container: AppContainer) {
             currentSessionId?.let(container.sessions::fileChangesFor) ?: kotlinx.coroutines.flow.flowOf(emptyList())
         }.collectAsStateWithLifecycle(initialValue = emptyList())
         ProjectNavigationSidebar(
-            projects = userWorkspaces, sessions = sessions, selectedSession = currentSessionId, selectedProject = currentEntry?.arguments?.getString("workProjectId"),
-            workProjects = workProjects,
-            onCreateProject = { selectedChatIds = emptyList(); scope.launch { drawerState.close() }; creatingProject = true },
+            projects = userWorkspaces, sessions = sessions, selectedSession = currentSessionId,
             pinned = settings.pinnedSessions.toSet(), archived = settings.archivedSessions.toSet(), query = searchQuery,
             onQueryChange = { searchQuery = it }, messageHits = messageHits, fuzzy = fuzzySearch, onFuzzyChange = { fuzzySearch = !fuzzySearch },
             activity = { session ->
@@ -433,25 +441,8 @@ fun AppNav(container: AppContainer) {
                     sidebarActivity(true, session.pendingPlan, live)
                 } else sidebarActivity(false, session.pendingPlan)
             },
-            onNewChat = { navigateFromSidebar {
-                // New chats start in the workspace the user last picked, not the open chat's.
-                openChat(null)
-            } }, onChat = { sid -> navigateFromSidebar { openChat(sid) } },
+            onChat = { sid -> navigateFromSidebar { openChat(sid) } },
             onMessage = { hit -> navigateFromSidebar { openChat(hit.sessionId, hit.messageId) } },
-            onProjectChat = { project -> if (!creatingProjectChat) {
-                creatingProjectChat = true
-                val create = { scope.launch {
-                    try { openChat(container.runManager.createProjectChat(project.id, uiContext.getString(R.string.settings_telegram_new_chat))) }
-                    catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; workspaceError = e.message ?: uiContext.getString(R.string.ui_could_not_create_chat) }
-                    finally { creatingProjectChat = false }
-                }; Unit }
-                if (desktopNavigation) {
-                    // A cancelled editor guard must not leave every new-chat button disabled.
-                    creatingProjectChat = false
-                    desktopGuard.navigate { creatingProjectChat = true; create() }
-                } else create()
-            } },
-            onProjects = { navigateFromSidebar { nav.navigate("work-projects") { launchSingleTop = true } } },
             onChatActions = { actionsSession = it }, onAction = ::sidebarAction,
             selectedChats = selectedChatIds.toSet(), onSelectedChatsChange = { selectedChatIds = it.toList() },
             onSelectedChatsAction = ::selectedChatAction, selectionBusy = batchBusy,
@@ -466,28 +457,10 @@ fun AppNav(container: AppContainer) {
             onWorkspaces = { selectedChatIds = emptyList(); scope.launch { drawerState.close() }; showWorkspaceSheet = true },
             onCollapse = { if (!batchBusy) { selectedChatIds = emptyList(); onCollapse() } },
             opened = opened,
-            currentRoute = currentRoute, projectCreationEnabled = !creatingProjectChat,
+            currentRoute = currentRoute,
             changesSummary = changes.takeIf { it.isNotEmpty() }?.let { uiContext.getString(R.string.ui_files_changed_758, (it.size).toString()) },
             onChanges = { currentSessionId?.let { sid -> navigateFromSidebar { nav.navigate("changes/${encode(sid)}") } } },
             snackbar = sidebarSnackbar,
-            projectsView = settings.sidebarProjects,
-            onProjectsViewChange = { scope.launch { container.settings.setSidebarProjects(it) } },
-            projectPins = settings.pinnedProjects, projectArchives = settings.archivedProjects,
-            onProjectAction = { project, action -> when (action) {
-                SidebarProjectAction.OPEN -> navigateFromSidebar { nav.navigate("work-project/${encode(project.id)}") { launchSingleTop = true } }
-                SidebarProjectAction.RENAME -> { projectName = project.name; renamingProject = project }
-                SidebarProjectAction.DELETE -> {
-                    val show = { deletingProject = project; Unit }
-                    if (desktopNavigation) desktopGuard.navigate(show) else show()
-                }
-                SidebarProjectAction.PIN -> scope.launch { container.settings.setProjectPinned(project.id, project.id !in settings.pinnedProjects) }
-                SidebarProjectAction.ARCHIVE -> scope.launch {
-                    val wasArchived = project.id in settings.archivedProjects
-                    container.settings.setProjectArchived(project.id, !wasArchived)
-                    if (sidebarSnackbar.showSnackbar(if (wasArchived) uiContext.getString(R.string.ui_project_restored) else uiContext.getString(R.string.ui_project_archived), actionLabel = uiContext.getString(R.string.ui_undo)) ==
-                        androidx.compose.material3.SnackbarResult.ActionPerformed) container.settings.setProjectArchived(project.id, wasArchived)
-                }
-            } },
         )
     }
 
@@ -811,27 +784,6 @@ fun AppNav(container: AppContainer) {
                     onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() },
                     onOpenSession = { openChat(it) })
             }
-            composable("work-projects") {
-                com.kyrope.ahr.ui.projects.WorkProjectsScreen(container, onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() },
-                    onOpenProject = { nav.navigate("work-project/${encode(it)}") }, onCreate = { creatingProject = true })
-            }
-            composable("work-project/{workProjectId}", arguments = listOf(navArgument("workProjectId") { type = NavType.StringType })) { entry ->
-                val id = requireNotNull(entry.arguments?.getString("workProjectId"))
-                com.kyrope.ahr.ui.projects.WorkProjectScreen(container, id, onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() },
-                    onOpenChat = { openChat(it) },
-                    onNewChat = { customTitle ->
-                        if (!creatingProjectChat) {
-                            creatingProjectChat = true
-                            scope.launch {
-                                try { openChat(container.runManager.createProjectChat(id, uiContext.getString(R.string.settings_telegram_new_chat), customTitle)) }
-                                catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; workspaceError = e.message ?: uiContext.getString(R.string.ui_could_not_create_chat) }
-                                finally { creatingProjectChat = false }
-                            }
-                        }
-                    }, creatingChat = creatingProjectChat,
-                    onOpenWorkspace = { nav.navigate("project/${encode(it)}") },
-                    onDelete = { deletingProject = it })
-            }
             composable("projects") {
                 ProjectsScreen(container, onBack = androidx.lifecycle.compose.dropUnlessResumed { nav.popBackStack() },
                     onOpenProject = { nav.navigate("project/${encode(it)}") },
@@ -966,16 +918,13 @@ fun AppNav(container: AppContainer) {
         com.kyrope.ahr.ui.common.ShizukuWorkspaceWarningEffect(container.shizuku)
         com.kyrope.ahr.ui.chat.components.WorkspaceSwitcher(
             container, sessionId = workspaceSessionId, currentWorkspaceId = currentWorkspace?.id,
-            onSelect = ::selectWorkspace, onDismiss = { showWorkspaceSheet = false },
+            onSelect = ::selectWorkspace, onSelection = ::selectWorkspaceSelection,
+            onDismiss = { showWorkspaceSheet = false },
             onError = { workspaceError = it },
-            onOpenProject = { id -> nav.navigate("work-project/${encode(id)}") { launchSingleTop = true } },
             onManageWorkspaces = { nav.navigate("projects") { launchSingleTop = true } },
             chatContext = chatWorkspaceContext,
         )
     }
-    if (creatingProject) com.kyrope.ahr.ui.chat.components.ProjectEditorSheet(container, project = null,
-        initialWorkspaceId = currentWorkspace?.id, onDismiss = { creatingProject = false },
-        onSaved = { created -> creatingProject = false; nav.navigate("work-project/${encode(created.id)}") { launchSingleTop = true } })
     workspaceError?.let { message ->
         AlertDialog(onDismissRequest = { workspaceError = null }, title = { Text(uiContext.getString(R.string.ui_workspace)) },
             text = { Text(message) }, confirmButton = { TextButton(onClick = { workspaceError = null }) { Text(uiContext.getString(R.string.ui_ok)) } })
@@ -1124,26 +1073,6 @@ fun AppNav(container: AppContainer) {
                 Text(uiContext.getString(R.string.ui_tokens_used, (formatTokens(session.totalInputTokens + session.totalOutputTokens)).toString()))
                 Text(uiContext.getString(R.string.ui_updated_1710, (formatRelativeTime(session.updatedAt)).toString()))
             } }, confirmButton = { TextButton(onClick = { detailsSession = null }) { Text(uiContext.getString(R.string.settings_action_close)) } })
-    }
-
-    deletingProject?.let { project ->
-        com.kyrope.ahr.ui.projects.WorkProjectDeletionDialog(container, project,
-            onDismiss = { deletingProject = null }, onDeleted = { deletedChats ->
-                deletingProject = null
-                scope.launch { drawerState.close() }
-                if (draftSessionId in deletedChats) draftSessionId = null
-                if (currentSessionId in deletedChats || currentEntry?.arguments?.getString("workProjectId") == project.id) openChat(null)
-            })
-    }
-
-    renamingProject?.let { project ->
-        AlertDialog(onDismissRequest = { renamingProject = null }, title = { Text(uiContext.getString(R.string.ui_rename_project)) },
-            text = { OutlinedTextField(projectName, { projectName = it }, singleLine = true, label = { Text(uiContext.getString(R.string.ui_project_name)) }) },
-            confirmButton = { TextButton(enabled = projectName.isNotBlank(), onClick = { scope.launch {
-                try { container.workspace.renameWorkProject(project.id, projectName); renamingProject = null }
-                catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e; workspaceError = e.message }
-            } }) { Text(uiContext.getString(R.string.settings_action_save)) } },
-            dismissButton = { TextButton(onClick = { renamingProject = null }) { Text(uiContext.getString(R.string.settings_action_cancel)) } })
     }
 
     renamingSession?.let { session ->

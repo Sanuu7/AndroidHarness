@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"กำลังคิด"</string>
     <string name="chat_agents_knowledge">"ความรู้"</string>
     <string name="chat_agents_knowledge_desc">"เพิ่มข้อความ Markdown หรือ PDF ที่อ่านได้ ข้อความที่เกี่ยวข้องจะถูกค้นหาในเครื่องและจัดเตรียมให้กับโมเดลที่คุณเลือกเมื่อจำเป็น"</string>
-    <string name="chat_agents_knowledge_limit">"สูงสุด 8 ไฟล์ · แต่ละไฟล์ 32,000 ตัวอักษร · ทั้งหมด 96,000 ไฟล์ PDF: สูงสุด 30 หน้า การสแกนจำเป็นต้องจดจำข้อความก่อน"</string>
     <string name="chat_agents_add_file">"เพิ่มไฟล์ความรู้"</string>
-    <string name="chat_agents_knowledge_usage">"ไฟล์ %1$d · %2$d / 96,000 อักขระ"</string>
-    <string name="chat_agents_file_size">"อักขระ %1$d"</string>
     <string name="chat_agents_file_reading">"กำลังอ่านไฟล์..."</string>
     <string name="chat_agents_file_error">"ไม่สามารถอ่านไฟล์นี้ได้"</string>
-    <string name="chat_agents_file_large">"ไฟล์นี้เกินขีดจำกัดการนำเข้า ใช้ไฟล์ขนาดเล็กกว่าหรือข้อความที่ตัดตอนมาสั้นกว่า"</string>
-    <string name="chat_agents_file_type">"เลือกข้อความ มาร์กดาวน์ หรือไฟล์ PDF ที่อ่านได้"</string>
-    <string name="chat_agents_file_empty">"ไม่พบข้อความที่สามารถอ่านได้ PDF ที่สแกนต้องมีการจดจำข้อความก่อน"</string>
     <string name="chat_agents_remove_file">"ลบ %1$s ออก"</string>
     <string name="chat_agents_tools">"เครื่องมือและหน่วยความจำ"</string>
     <string name="chat_agents_tools_desc">"เลือกสิ่งที่เอเจนต์นี้สามารถใช้ได้ เอเจนต์ Chat อยู่ภายในความสามารถของ Chat"</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"เสร็จแล้ว"</string>
     <string name="chat_agents_short">"เอเจนต์"</string>
     <string name="chat_agents_set">"ตั้งค่าเอเจนต์แชท"</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

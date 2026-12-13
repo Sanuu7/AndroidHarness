@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_welcome_title">"Добро пожаловать в AndroidHarness"</string>
+    <string name="setup_welcome_title">"Добро пожаловать в AHR"</string>
     <string name="setup_welcome_body">"Ваш агент для написания кода прямо в телефоне. Давайте всё настроим."</string>
     <string name="setup_start_fresh">"Начать с нуля"</string>
-    <string name="setup_start_fresh_body">"Настроить совершенно новый AndroidHarness"</string>
-    <string name="setup_restore">"Восстановить AndroidHarness"</string>
+    <string name="setup_start_fresh_body">"Настроить совершенно новый AHR"</string>
+    <string name="setup_restore">"Восстановить AHR"</string>
     <string name="setup_restore_body">"Верните чаты и настройки из файла резервной копии"</string>
 
     <string name="setup_storage_title">"Разрешить доступ к файлам"</string>
-    <string name="setup_storage_body">"Необязательно. Без этого AndroidHarness работает в собственной папке и спрашивает, когда задаче нужны ваши файлы."</string>
+    <string name="setup_storage_body">"Необязательно. Без этого AHR работает в собственной папке и спрашивает, когда задаче нужны ваши файлы."</string>
     <string name="setup_storage_all_files">"Доступ ко всем файлам"</string>
     <string name="setup_storage_all_files_body">"Читайте и изменяйте любые папки так, как ожидают терминал и файловые инструменты. Лучше всего для программирования."</string>
     <string name="setup_storage_legacy">"Разрешение на хранилище"</string>

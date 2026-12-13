@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="assistant_service_label">"AndroidHarness"</string>
+    <string name="assistant_service_label">AHR</string>
     <string name="assistant_input_hint">"Pregunta sobre esta pantalla"</string>
     <string name="assistant_input_hint_follow_up">"Haz una pregunta de seguimiento"</string>
     <string name="assistant_send">"Enviar"</string>
@@ -17,12 +17,12 @@
     <string name="assistant_keyboard">"Escribir en su lugar"</string>
     <string name="assistant_listening">"Escuchando"</string>
     <string name="assistant_tap_to_talk">"Toca el micrófono para hablar"</string>
-    <string name="assistant_mic_permission">"AndroidHarness necesita el micrófono. Abre la app, toca el micrófono en un chat una vez y permite el acceso."</string>
+    <string name="assistant_mic_permission">"AHR necesita el micrófono. Abre la app, toca el micrófono en un chat una vez y permite el acceso."</string>
     <string name="assistant_working">"Trabajando en ello"</string>
-    <string name="assistant_no_model">"Elige primero un modelo de chat en AndroidHarness."</string>
-    <string name="assistant_no_key">"Conecta primero %1$s en AndroidHarness."</string>
+    <string name="assistant_no_model">"Elige primero un modelo de chat en AHR."</string>
+    <string name="assistant_no_key">"Conecta primero %1$s en AHR."</string>
     <string name="assistant_failed">"No se pudo enviar tu pregunta. Inténtalo de nuevo."</string>
-    <string name="assistant_open_failed">"No se pudo abrir AndroidHarness."</string>
+    <string name="assistant_open_failed">"No se pudo abrir AHR."</string>
     <string name="assistant_thinking_level">"Razonamiento: %1$s"</string>
     <string name="assistant_thinking_auto">"Piensa por su cuenta"</string>
     <string name="assistant_thinking_pick">"Elige cuánto piensa"</string>
@@ -35,10 +35,10 @@
     <string name="assistant_settings_title">"Asistente sobre otras apps"</string>
     <string name="assistant_settings_page_desc">"Pregunta sobre cualquier pantalla sin salir de la app en la que estás"</string>
     <string name="assistant_settings_desc">"Mantén pulsado el botón de encendido o inicio, o desliza hacia arriba desde una esquina inferior, para preguntar por lo que hay en pantalla."</string>
-    <string name="assistant_settings_on">"AndroidHarness es tu asistente digital"</string>
-    <string name="assistant_settings_off">"Configura AndroidHarness como app de asistente digital para activarlo"</string>
+    <string name="assistant_settings_on">"AHR es tu asistente digital"</string>
+    <string name="assistant_settings_off">"Configura AHR como app de asistente digital para activarlo"</string>
     <string name="assistant_settings_open">"Elegir app de asistente"</string>
-    <string name="assistant_settings_steps">"En los ajustes de Android, abre App de asistente digital y elige AndroidHarness. Activa Usar texto de la pantalla y Usar captura de pantalla para que vea lo que tú ves."</string>
+    <string name="assistant_settings_steps">"En los ajustes de Android, abre App de asistente digital y elige AHR. Activa Usar texto de la pantalla y Usar captura de pantalla para que vea lo que tú ves."</string>
     <string name="assistant_settings_privacy">"La pantalla solo se captura cuando llamas al asistente, y solo se envía al modelo cuando tu pregunta trata sobre ella. Las apps que bloquean capturas permanecen ocultas."</string>
     <string name="assistant_settings_voice_first">"Empezar con voz"</string>
     <string name="assistant_settings_voice_first_desc">"Escucha en cuanto se abre el asistente. Aun así puedes cambiar al teclado."</string>
@@ -54,8 +54,8 @@
     <string name="settings_read_image_text">"Leer texto en imágenes"</string>
     <string name="settings_read_image_text_desc">"Con modelos que no ven imágenes, el texto de tus fotos y capturas se lee en este teléfono y se envía en su lugar. Funciona sin conexión."</string>
     <string name="chat_attachment_read_as_text">"Este modelo no puede ver imágenes, así que solo se envía el texto que contienen."</string>
-    <string name="assistant_check_unsupported">"Este teléfono no permite que otras apps sean el asistente digital. Es una limitación del teléfono, no de AndroidHarness. Aún puedes preguntar por tu pantalla abriendo la app."</string>
-    <string name="assistant_check_profile">"AndroidHarness está instalado en un perfil de trabajo, Secure Folder, espacio privado o segundo espacio. Solo las apps del perfil principal pueden ser el asistente; instálalo allí."</string>
+    <string name="assistant_check_unsupported">"Este teléfono no permite que otras apps sean el asistente digital. Es una limitación del teléfono, no de AHR. Aún puedes preguntar por tu pantalla abriendo la app."</string>
+    <string name="assistant_check_profile">"AHR está instalado en un perfil de trabajo, Secure Folder, espacio privado o segundo espacio. Solo las apps del perfil principal pueden ser el asistente; instálalo allí."</string>
     <string name="assistant_check_samsung">"En Samsung: Ajustes, luego Apps, luego Elegir apps predeterminadas, luego App de asistente digital."</string>
     <string name="assistant_check_generic">"¿No lo encuentras? Abre Ajustes y busca asistente digital o asistencia. Es una lista distinta de Entrada de voz."</string>
     <string name="assistant_check_copy">"Copiar detalles"</string>

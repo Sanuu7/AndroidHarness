@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"思考"</string>
     <string name="chat_agents_knowledge">"知识"</string>
     <string name="chat_agents_knowledge_desc">"添加文本、Markdown 或可读取的 PDF。需要时在本地搜索相关段落并提供给所选模型。"</string>
-    <string name="chat_agents_knowledge_limit">"最多 8 个文件，每个 32,000 字符，总计 96,000 字符。PDF 最多 30 页。扫描件须先识别文字。"</string>
     <string name="chat_agents_add_file">"添加知识文件"</string>
-    <string name="chat_agents_knowledge_usage">"%1$d 个文件 · %2$d / 96,000 字符"</string>
-    <string name="chat_agents_file_size">"%1$d 个字符"</string>
     <string name="chat_agents_file_reading">"正在读取文件…"</string>
     <string name="chat_agents_file_error">"无法读取此文件。"</string>
-    <string name="chat_agents_file_large">"此文件超过导入限制。请使用较小的文件或较短的摘录。"</string>
-    <string name="chat_agents_file_type">"请选择文本、Markdown 或可读取的 PDF 文件。"</string>
-    <string name="chat_agents_file_empty">"未找到可读取的文字。扫描 PDF 须先识别文字。"</string>
     <string name="chat_agents_remove_file">"移除 %1$s"</string>
     <string name="chat_agents_tools">"工具与记忆"</string>
     <string name="chat_agents_tools_desc">"选择智能体可使用的功能。聊天智能体仅能使用 Chat 功能。"</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"完成"</string>
     <string name="chat_agents_short">智能体</string>
     <string name="chat_agents_set">设置聊天智能体</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

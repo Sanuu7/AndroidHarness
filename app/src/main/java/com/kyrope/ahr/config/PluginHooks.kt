@@ -197,7 +197,7 @@ class PluginHooks(private val context: Context, private val shell: ((String) -> 
         val input = payload(handler, hook, event, run, plugin.root).toString()
         val prompt = if ("\$ARGUMENTS" in handler.command) handler.command.replace("\$ARGUMENTS", input) else handler.command + "\n\nHook input:\n" + input
         val answer = withTimeout(handler.timeout * 1000L) {
-            evaluate("You evaluate a hook for a coding agent. Reply with only a JSON object: {\"ok\": true} to let it continue, " +
+            evaluate("You evaluate a hook for an AHR task. Reply with only a JSON object: {\"ok\": true} to let it continue, " +
                 "or {\"ok\": false, \"reason\": \"why\"} to block it.", prompt)
         }
         val json = Regex("\\{[\\s\\S]*\\}").find(answer)?.value?.let { runCatching { Json.parseToJsonElement(it).jsonObject }.getOrNull() }

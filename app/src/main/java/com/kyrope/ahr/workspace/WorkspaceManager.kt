@@ -6,7 +6,6 @@ import android.net.Uri
 import androidx.core.net.toUri
 import com.kyrope.ahr.data.db.HarnessDao
 import com.kyrope.ahr.data.db.ProjectEntity
-import com.kyrope.ahr.data.db.WorkProjectEntity
 import com.kyrope.ahr.data.env.PathClassifier
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -34,10 +33,10 @@ data class PathAssessment(
 )
 
 /**
- * Owns workspaces and the projects built from them. A workspace is one folder: the
+ * Owns workspaces and their direct chat selections. A workspace is one folder: the
  * app-private workspace, a picked or browsed device folder, or an SSH folder. Its row
- * is a [ProjectEntity] for historical reasons. A project ([WorkProjectEntity]) exists
- * only when the user creates one, and is the only thing that holds several workspaces.
+ * is a [ProjectEntity] for historical reasons. Each chat keeps its own selected
+ * workspaces; there is no separate project grouping layer.
  */
 class WorkspaceManager(
     private val context: Context,
@@ -60,70 +59,6 @@ class WorkspaceManager(
 
     /** Workspaces the user created or the app provides. Chat-owned workspaces are never listed here. */
     val userProjects: Flow<List<ProjectEntity>> = dao.projectsFlow().map { list -> list.filter { it.kind != KIND_CHAT } }
-
-    /** Projects the user created. Adding a workspace never adds one. */
-    val workProjects: Flow<List<WorkProjectEntity>> = dao.workProjectsFlow()
-
-    fun workProjectForChat(sessionId: String?): Flow<WorkProjectEntity?> = if (sessionId == null) flowOf(null)
-        else combine(dao.sessionFlow(sessionId), workProjects) { saved, list ->
-            list.firstOrNull { it.id == saved?.workProjectId }
-        }.distinctUntilChanged()
-
-    suspend fun workProject(id: String): WorkProjectEntity? = dao.workProject(id)
-
-    suspend fun workProjectChats(id: String) = dao.workProjectSessions(id)
-
-    suspend fun createWorkProject(name: String, selection: ChatWorkspaceSelection, chatNamePattern: String? = null): WorkProjectEntity {
-        val label = projectLabel(name)
-        validateSelection(selection)
-        val project = WorkProjectEntity(UUID.randomUUID().toString(), label, ChatWorkspaceSelection.encode(selection), System.currentTimeMillis(),
-            com.kyrope.ahr.core.ChatSeries.normalize(chatNamePattern))
-        dao.insertWorkProject(project)
-        return project
-    }
-
-    suspend fun renameWorkProject(id: String, name: String) {
-        requireNotNull(dao.workProject(id)) { "This project is no longer available." }
-        dao.renameWorkProject(id, projectLabel(name))
-    }
-
-    suspend fun setWorkProjectChatNames(id: String, pattern: String?) {
-        requireNotNull(dao.workProject(id)) { "This project is no longer available." }
-        dao.setWorkProjectChatNames(id, com.kyrope.ahr.core.ChatSeries.normalize(pattern))
-    }
-
-    private fun projectLabel(name: String): String = name.trim().also {
-        require(it.isNotEmpty() && it.length <= 100) { "Use a project name between 1 and 100 characters." }
-    }
-
-    /** Call through RunManager, which checks every chat in the project first. */
-    suspend fun saveWorkProjectSelection(id: String, selection: ChatWorkspaceSelection) {
-        requireNotNull(dao.workProject(id)) { "This project is no longer available." }
-        dao.setWorkProjectSelection(id, ChatWorkspaceSelection.encode(selection))
-    }
-
-    suspend fun setChatWorkProject(sessionId: String, workProjectId: String?) = dao.setSessionWorkProject(sessionId, workProjectId)
-
-    suspend fun deleteWorkProjectRow(id: String) = dao.deleteWorkProject(id)
-
-    /**
-     * Chats that hold several workspaces without a project predate projects, or came from
-     * a backup. Each distinct set becomes a project so the chats keep their access.
-     */
-    suspend fun adoptUnfiledChats() {
-        val names = projects.first().associate { it.id to it.name }
-        val existing = dao.workProjectsFlow().first().associateBy { it.selectionJson }.toMutableMap()
-        dao.unfiledSelectionSessions().forEach { chat ->
-            val selection = runCatching { ChatWorkspaceSelection.decode(requireNotNull(chat.workspaceSelectionJson)) }.getOrNull() ?: return@forEach
-            if (selection.grants.size < 2) return@forEach
-            val key = ChatWorkspaceSelection.encode(selection.copy(grants = selection.grants.sortedBy { it.projectId }))
-            val project = existing.getOrPut(key) {
-                val label = (names[selection.primaryId] ?: "Workspaces") + " +" + (selection.grants.size - 1)
-                WorkProjectEntity(UUID.randomUUID().toString(), label.take(100), key, System.currentTimeMillis()).also { dao.insertWorkProject(it) }
-            }
-            dao.setSessionWorkProject(chat.id, project.id)
-        }
-    }
 
     val currentProject: Flow<ProjectEntity> = projects.map { rows ->
         val list = rows.filter { it.kind != KIND_CHAT }

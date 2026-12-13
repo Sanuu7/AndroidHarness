@@ -111,6 +111,7 @@ import com.kyrope.ahr.ui.common.AppHeader
 import com.kyrope.ahr.ui.theme.HarnessMono
 import com.kyrope.ahr.ui.theme.LocalStatusColors
 import com.kyrope.ahr.workspace.FsNode
+import com.kyrope.ahr.workspace.WorkspaceManager
 import com.kyrope.ahr.workspace.normalizeRelPath
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -204,6 +205,14 @@ fun FilesScreen(
             try {
                 if (sessionId == null) container.workspace.setActiveProject(id)
                 else container.runManager.assignWorkspace(sessionId, id)
+            } catch (e: Exception) { loadError = e.message }
+        }
+    }
+    fun selectWorkspaceSelection(selection: com.kyrope.ahr.workspace.ChatWorkspaceSelection) {
+        scope.launch {
+            try {
+                if (sessionId == null) container.workspace.setActiveProject(selection.primaryId)
+                else container.runManager.assignWorkspaces(sessionId, selection)
             } catch (e: Exception) { loadError = e.message }
         }
     }
@@ -336,8 +345,11 @@ fun FilesScreen(
         topBar = {
             AppHeader(
                 title = if (selecting) "${selectedNodes.size} selected"
+                    else if (currentWorkspace?.kind == WorkspaceManager.KIND_CHAT) uiContext.getString(R.string.ui_files_in_chat)
                     else currentWorkspace?.name ?: uiContext.getString(R.string.ui_files),
-                subtitle = if (currentPath == ".") fs?.displayPath.orEmpty()
+                subtitle = if (currentWorkspace?.kind == WorkspaceManager.KIND_CHAT) {
+                    if (currentPath == ".") "" else currentPath
+                } else if (currentPath == ".") fs?.displayPath.orEmpty()
                 else "${fs?.displayPath.orEmpty().substringAfterLast('/')}/$currentPath",
                 onBack = { if (selecting) closeSelection() else onBack() },
                 actions = {
@@ -810,6 +822,7 @@ fun FilesScreen(
         com.kyrope.ahr.ui.common.ShizukuWorkspaceWarningEffect(container.shizuku)
         com.kyrope.ahr.ui.chat.components.WorkspaceSwitcher(container, sessionId = sessionId,
             currentWorkspaceId = currentWorkspace?.id, onSelect = ::selectWorkspace,
+            onSelection = ::selectWorkspaceSelection,
             onDismiss = { showWorkspaceSheet = false }, onError = { toast(it) }, chatContext = sessionId != null)
     }
     }

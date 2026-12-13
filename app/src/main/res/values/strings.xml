@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The product name is a brand, not UI copy, so it is never translated. -->
-    <string name="app_name" translatable="false">AndroidHarness Remastered</string>
+    <string name="app_name" translatable="false">AHR</string>
 
     <!-- ================================================================
          Settings · page titles, descriptions and groups.
@@ -160,9 +160,9 @@
     <string name="settings_search_license_title">License</string>
     <string name="settings_search_license_desc">About · The MIT license and what it means for forks</string>
     <string name="settings_search_credits_title">Credits</string>
-    <string name="settings_search_credits_desc">About · Open source projects behind AndroidHarness</string>
+    <string name="settings_search_credits_desc">About · Open source projects behind AHR</string>
     <string name="settings_search_author_title">Author</string>
-    <string name="settings_search_author_desc">About · Who builds AndroidHarness and where to find it</string>
+    <string name="settings_search_author_desc">About · Who builds AHR and where to find it</string>
 
     <!-- Settings · anchors. Referenced by both the search entry and the
          SettingsAnchor call so the pair can never drift apart. -->
@@ -317,10 +317,10 @@
     <string name="settings_restore_reconnect_title">Reconnect restored chats</string>
     <string name="settings_restore_reconnect_note">Read-only access stays read-only. Chats that used multiple workspaces need separate folders for each one.</string>
     <string name="settings_accounts_using_plan">You\'re using your ChatGPT plan</string>
-    <string name="settings_accounts_using_plan_desc">Eligible requests in AndroidHarness use your ChatGPT plan or credits. Review usage and manage this app\'s access in ChatGPT settings.</string>
+    <string name="settings_accounts_using_plan_desc">Eligible requests in AHR use your ChatGPT plan or credits. Review usage and manage this app\'s access in ChatGPT settings.</string>
     <string name="settings_action_got_it">Got it</string>
     <string name="settings_accounts_signout_title">Sign out of this account?</string>
-    <string name="settings_accounts_signout_message">This disconnects the account from AndroidHarness and removes it from automatic switching. You can sign in again later.</string>
+    <string name="settings_accounts_signout_message">This disconnects the account from AHR and removes it from automatic switching. You can sign in again later.</string>
     <string name="settings_action_continue">Continue</string>
     <string name="settings_progress_bar_subtitle">Choose how progress bars look. Applies immediately.</string>
     <string name="settings_provider_select">Select</string>
@@ -992,7 +992,7 @@
     <string name="reminders_on_time">On-time reminders</string>
     <string name="reminders_on_time_on">On. Reminders show at the exact minute.</string>
     <string name="reminders_on_time_off">Off. Android may show reminders a few minutes late. Tap to allow.</string>
-    <string name="reminders_notifications_blocked">Notifications are blocked for AndroidHarness, so reminders will not show. Tap to allow them.</string>
+    <string name="reminders_notifications_blocked">Notifications are blocked for AHR, so reminders will not show. Tap to allow them.</string>
     <string name="reminders_upcoming">Upcoming</string>
     <string name="reminders_cancel">Cancel reminder</string>
     <string name="reminders_channel">Reminders</string>
@@ -1064,7 +1064,7 @@
     <string name="chat_handoff_picker_note">Choose where to build. Your Chat plan comes along.</string>
     <string name="chat_handoff_close">Close workspace picker</string>
     <string name="chat_handoff_no_workspace">Add a workspace in Code to continue.</string>
-    <string name="chat_share_target">AndroidHarness Chat</string>
+    <string name="chat_share_target">AHR Chat</string>
     <string name="chat_share_title">Share to Chat</string>
     <string name="chat_share_review">Review your shared items, choose a Chat, and add a question. Nothing is sent until you tap Send in Chat.</string>
     <string name="chat_share_new">New Chat</string>
@@ -1138,7 +1138,7 @@
     <string name="glass_unsupported">Glass effects need Android 12 or later.</string>
     <string name="glass_liquid_unsupported">Liquid Glass needs Android 13 or later. Frosted glass is available on this device.</string>
     <string name="glass_preview_label">Glass preview</string>
-    <string name="glass_preview_title">AndroidHarness</string>
+    <string name="glass_preview_title">AHR</string>
     <string name="glass_preview_text">Clear text. A softer background.</string>
     <string name="glass_transparency">Transparency</string>
     <string name="glass_transparency_percent">%1$d%%</string>

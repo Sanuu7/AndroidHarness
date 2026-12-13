@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_welcome_title">"AndroidHarness\'ye hoş geldiniz"</string>
+    <string name="setup_welcome_title">"AHR\'ye hoş geldiniz"</string>
     <string name="setup_welcome_body">"Kodlama ajanınız, doğrudan telefonunuzda. Hadi kuralım."</string>
     <string name="setup_start_fresh">"Sıfırdan başla"</string>
-    <string name="setup_start_fresh_body">"Yepyeni bir AndroidHarness kur"</string>
-    <string name="setup_restore">"AndroidHarness\'i geri yükle"</string>
+    <string name="setup_start_fresh_body">"Yepyeni bir AHR kur"</string>
+    <string name="setup_restore">"AHR\'i geri yükle"</string>
     <string name="setup_restore_body">"Sohbetlerini ve ayarlarını bir yedek dosyasından geri getir"</string>
 
     <string name="setup_storage_title">"Dosya erişimine izin ver"</string>
-    <string name="setup_storage_body">"İsteğe bağlı. Bu olmadan AndroidHarness kendi klasöründe çalışır ve bir görev dosyalarınıza ihtiyaç duyduğunda sorar."</string>
+    <string name="setup_storage_body">"İsteğe bağlı. Bu olmadan AHR kendi klasöründe çalışır ve bir görev dosyalarınıza ihtiyaç duyduğunda sorar."</string>
     <string name="setup_storage_all_files">"Tüm dosyalara erişim"</string>
     <string name="setup_storage_all_files_body">"Terminalin ve dosya araçlarının beklediği gibi her klasörü okuyup düzenleyin. Kodlama için en iyisi."</string>
     <string name="setup_storage_legacy">"Depolama izni"</string>

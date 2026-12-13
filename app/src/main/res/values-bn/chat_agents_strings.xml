@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"ভাবছেন"</string>
     <string name="chat_agents_knowledge">"জ্ঞান"</string>
     <string name="chat_agents_knowledge_desc">"পাঠ্য, মার্কডাউন, বা পাঠযোগ্য PDF যোগ করুন। প্রাসঙ্গিক প্যাসেজগুলি স্থানীয়ভাবে অনুসন্ধান করা হয় এবং প্রয়োজনে আপনার নির্বাচিত মডেলে সরবরাহ করা হয়।"</string>
-    <string name="chat_agents_knowledge_limit">"8টি ফাইল পর্যন্ত · 32,000টি অক্ষর প্রতিটি · 96,000 মোট। PDF: 30 পৃষ্ঠা পর্যন্ত। স্ক্যান করার জন্য প্রথমে টেক্সট রিকগনিশন প্রয়োজন।"</string>
     <string name="chat_agents_add_file">"জ্ঞান ফাইল যোগ করুন"</string>
-    <string name="chat_agents_knowledge_usage">"%1$d ফাইল · %2$d / 96,000 অক্ষর"</string>
-    <string name="chat_agents_file_size">"%1$d অক্ষর"</string>
     <string name="chat_agents_file_reading">"ফাইল পড়া হচ্ছে..."</string>
     <string name="chat_agents_file_error">"এই ফাইল পড়া যায়নি."</string>
-    <string name="chat_agents_file_large">"এই ফাইলটি আমদানি সীমা অতিক্রম করেছে৷ একটি ছোট ফাইল বা একটি ছোট উদ্ধৃতি ব্যবহার করুন."</string>
-    <string name="chat_agents_file_type">"একটি পাঠ্য, মার্কডাউন বা পঠনযোগ্য PDF ফাইল চয়ন করুন৷"</string>
-    <string name="chat_agents_file_empty">"কোনো পাঠযোগ্য পাঠ্য পাওয়া যায়নি। স্ক্যান করা পিডিএফের প্রথমে টেক্সট রিকগনিশন প্রয়োজন।"</string>
     <string name="chat_agents_remove_file">"%1$s সরান"</string>
     <string name="chat_agents_tools">"সরঞ্জাম এবং মেমরি"</string>
     <string name="chat_agents_tools_desc">"এই এজেন্ট ব্যবহার করতে পারেন কি চয়ন করুন. Chat এজেন্টরা Chat ক্ষমতার মধ্যে থাকে।"</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"সম্পন্ন"</string>
     <string name="chat_agents_short">"এজেন্ট"</string>
     <string name="chat_agents_set">"একটি চ্যাট এজেন্ট সেট করুন"</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

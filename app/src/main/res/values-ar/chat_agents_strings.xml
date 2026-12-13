@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"التفكير"</string>
     <string name="chat_agents_knowledge">"المعرفة"</string>
     <string name="chat_agents_knowledge_desc">"أضف نصوصًا أو Markdown أو ملفات PDF قابلة للقراءة. يجري البحث محليًا عن المقاطع ذات الصلة وتقديمها للنموذج المختار عند الحاجة."</string>
-    <string name="chat_agents_knowledge_limit">"حتى 8 ملفات · 32,000 حرف لكل ملف · 96,000 إجمالًا. PDF: حتى 30 صفحة. تحتاج الصور الممسوحة إلى التعرّف على النص أولًا."</string>
     <string name="chat_agents_add_file">"إضافة ملف معرفة"</string>
-    <string name="chat_agents_knowledge_usage">"%1$d ملفات · %2$d / 96,000 حرف"</string>
-    <string name="chat_agents_file_size">"%1$d حرف"</string>
     <string name="chat_agents_file_reading">"جارٍ قراءة الملف…"</string>
     <string name="chat_agents_file_error">"تعذّرت قراءة هذا الملف."</string>
-    <string name="chat_agents_file_large">"يتجاوز هذا الملف حد الاستيراد. استخدم ملفًا أصغر أو مقتطفًا أقصر."</string>
-    <string name="chat_agents_file_type">"اختر ملفًا نصيًا أو Markdown أو PDF قابلًا للقراءة."</string>
-    <string name="chat_agents_file_empty">"لم يُعثر على نص قابل للقراءة. تحتاج ملفات PDF الممسوحة إلى التعرّف على النص أولًا."</string>
     <string name="chat_agents_remove_file">"إزالة %1$s"</string>
     <string name="chat_agents_tools">"الأدوات والذاكرة"</string>
     <string name="chat_agents_tools_desc">"اختر ما يمكن لهذا الوكيل استخدامه. يلتزم وكلاء Chat بإمكانات Chat."</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"تم"</string>
     <string name="chat_agents_short">وكيل</string>
     <string name="chat_agents_set">تعيين وكيل دردشة</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

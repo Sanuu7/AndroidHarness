@@ -891,6 +891,12 @@ class SessionRepository(
      * message: the conversation is truncated there and resent.
      */
     suspend fun truncateFrom(sessionId: String, messageId: String) = db.withTransaction {
+        val rows = db.dao().messages(sessionId)
+        val index = rows.indexOfFirst { it.id == messageId }
+        check(index >= 0) { "Message no longer exists in this chat" }
+        // Archived retry variants belong to the deleted response as well.
+        val groupKey = com.kyrope.ahr.core.ChatTurnActions.answerVersionKey(rows.getOrNull(index - 1)?.id, rows[index].text)
+        db.dao().deleteChatAnswerVersionsForGroup(sessionId, groupKey)
         check(db.dao().deleteMessagesFrom(sessionId, messageId) > 0) { "Message no longer exists in this chat" }
         db.dao().setCompaction(sessionId, "", 0)
     }
@@ -903,16 +909,8 @@ class SessionRepository(
      * no unsent draft, are removed; [keep] protects the open and running ones.
      */
     suspend fun pruneUntouchedChats(keep: Set<String>, defaultTitles: Set<String>): Int {
-        // A project's numbered names ("ALPHA 3") count as default titles for its own chats.
-        val patterns = HashMap<String, String?>()
-        suspend fun seriesTitle(session: SessionEntity): Boolean {
-            val projectId = session.workProjectId ?: return false
-            val pattern = if (projectId in patterns) patterns[projectId]
-                else db.dao().workProject(projectId)?.chatNamePattern.also { patterns[projectId] = it }
-            return pattern != null && com.kyrope.ahr.core.ChatSeries.numberOf(pattern, session.title) != null
-        }
         val targets = db.dao().untouchedSessions().filter { session ->
-            session.id !in keep && (session.title.trim() in defaultTitles || seriesTitle(session)) &&
+            session.id !in keep && session.title.trim() in defaultTitles &&
                 ConversationConfig.decode(session.conversationJson).draftText.isBlank()
         }
         deleteSessions(targets)

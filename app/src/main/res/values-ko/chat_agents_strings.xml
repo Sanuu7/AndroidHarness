@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"생각"</string>
     <string name="chat_agents_knowledge">"지식"</string>
     <string name="chat_agents_knowledge_desc">"텍스트, 마크다운 또는 읽을 수 있는 PDF를 추가하세요. 관련 구절은 현지에서 검색되어 필요할 때 선택한 모델에 제공됩니다."</string>
-    <string name="chat_agents_knowledge_limit">"최대 8개 파일 · 각각 32,000자 · 총 96,000자. PDF: 최대 30페이지. 스캔하려면 먼저 텍스트 인식이 필요합니다."</string>
     <string name="chat_agents_add_file">"지식 파일 추가"</string>
-    <string name="chat_agents_knowledge_usage">"%1$d 파일 · %2$d / 96,000자"</string>
-    <string name="chat_agents_file_size">"%1$d 문자"</string>
     <string name="chat_agents_file_reading">"파일을 읽는 중…"</string>
     <string name="chat_agents_file_error">"이 파일을 읽을 수 없습니다."</string>
-    <string name="chat_agents_file_large">"이 파일은 가져오기 제한을 초과합니다. 더 작은 파일이나 더 짧은 발췌문을 사용하세요."</string>
-    <string name="chat_agents_file_type">"텍스트, 마크다운 또는 읽을 수 있는 PDF 파일을 선택하세요."</string>
-    <string name="chat_agents_file_empty">"읽을 수 있는 텍스트가 없습니다. 스캔한 PDF에는 먼저 텍스트 인식이 필요합니다."</string>
     <string name="chat_agents_remove_file">"%1$s 제거"</string>
     <string name="chat_agents_tools">"도구 및 메모리"</string>
     <string name="chat_agents_tools_desc">"이 에이전트가 사용할 수 있는 항목을 선택하세요. Chat 에이전트는 Chat 기능 내에 있습니다."</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"완료"</string>
     <string name="chat_agents_short">"에이전트"</string>
     <string name="chat_agents_set">"채팅 상담원 설정"</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

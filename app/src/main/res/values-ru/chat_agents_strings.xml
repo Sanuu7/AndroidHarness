@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"Рассуждения"</string>
     <string name="chat_agents_knowledge">"Знания"</string>
     <string name="chat_agents_knowledge_desc">"Добавляйте текст, Markdown или PDF с текстом. Нужные отрывки ищутся локально и при необходимости передаются выбранной модели."</string>
-    <string name="chat_agents_knowledge_limit">"До 8 файлов · по 32 000 символов · всего 96 000. PDF: до 30 страниц. Для сканов сначала нужно распознавание текста."</string>
     <string name="chat_agents_add_file">"Добавить файл знаний"</string>
-    <string name="chat_agents_knowledge_usage">"Файлов: %1$d · символов: %2$d / 96 000"</string>
-    <string name="chat_agents_file_size">"Символов: %1$d"</string>
     <string name="chat_agents_file_reading">"Чтение файла…"</string>
     <string name="chat_agents_file_error">"Не удалось прочитать файл."</string>
-    <string name="chat_agents_file_large">"Файл превышает лимит импорта. Выберите файл поменьше или более короткий отрывок."</string>
-    <string name="chat_agents_file_type">"Выберите текстовый файл, Markdown или PDF с текстом."</string>
-    <string name="chat_agents_file_empty">"Читаемый текст не найден. Для сканов PDF сначала нужно распознавание текста."</string>
     <string name="chat_agents_remove_file">"Убрать %1$s"</string>
     <string name="chat_agents_tools">"Инструменты и память"</string>
     <string name="chat_agents_tools_desc">"Выберите доступные агенту возможности. Агенты Chat работают в пределах функций Chat."</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"Готово"</string>
     <string name="chat_agents_short">Агент</string>
     <string name="chat_agents_set">Выбрать агента чата</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

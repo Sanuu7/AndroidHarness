@@ -193,7 +193,7 @@
             android:exported="false">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Persistent local coding agent and terminal runtime with user-controlled stop action" />
+                android:value="Private general-purpose AI chat, research, files, and workspace app with user-controlled tools" />
         </service>
 
         <!-- Resolves notification action buttons (approve/deny/answer) against

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_welcome_title">"Selamat datang di AndroidHarness"</string>
+    <string name="setup_welcome_title">"Selamat datang di AHR"</string>
     <string name="setup_welcome_body">"Agen coding Anda, langsung di ponsel. Mari kita atur."</string>
     <string name="setup_start_fresh">"Mulai baru"</string>
-    <string name="setup_start_fresh_body">"Siapkan AndroidHarness yang benar-benar baru"</string>
-    <string name="setup_restore">"Pulihkan AndroidHarness"</string>
+    <string name="setup_start_fresh_body">"Siapkan AHR yang benar-benar baru"</string>
+    <string name="setup_restore">"Pulihkan AHR"</string>
     <string name="setup_restore_body">"Kembalikan chat dan setelan Anda dari berkas cadangan"</string>
 
     <string name="setup_storage_title">"Izinkan akses berkas"</string>
-    <string name="setup_storage_body">"Opsional. Tanpanya, AndroidHarness bekerja di folder sendiri dan bertanya saat tugas membutuhkan berkas Anda."</string>
+    <string name="setup_storage_body">"Opsional. Tanpanya, AHR bekerja di folder sendiri dan bertanya saat tugas membutuhkan berkas Anda."</string>
     <string name="setup_storage_all_files">"Akses semua berkas"</string>
     <string name="setup_storage_all_files_body">"Baca dan edit folder mana pun seperti yang diharapkan terminal dan alat berkas. Terbaik untuk coding."</string>
     <string name="setup_storage_legacy">"Izin penyimpanan"</string>

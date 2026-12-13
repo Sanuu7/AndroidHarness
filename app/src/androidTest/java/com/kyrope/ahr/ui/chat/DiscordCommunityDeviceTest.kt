@@ -20,7 +20,7 @@ import com.kyrope.ahr.HarnessApp
 import com.kyrope.ahr.R
 import com.kyrope.ahr.data.ThemeMode
 import com.kyrope.ahr.ui.chat.components.DISCORD_INVITE_URL
-import com.kyrope.ahr.ui.chat.components.DonationFundingNotice
+import com.kyrope.ahr.ui.chat.components.CommunitySupportNotice
 import com.kyrope.ahr.ui.theme.HarnessTheme
 import java.io.File
 import kotlinx.coroutines.flow.first
@@ -39,38 +39,7 @@ class DiscordCommunityDeviceTest {
         assertEquals("https://discord.gg/NdC5K3XeWF", DISCORD_INVITE_URL)
     }
 
-    @Test fun dismissingFundingMessagePersistsAcrossRecreation(): Unit = runBlocking {
-        val settings = (context.applicationContext as HarnessApp).container.settings
-        val saved = settings.donationNoticeDismissed.first()
-        fun display(host: ChatListTestActivity) = host.setContent {
-            HarnessTheme(ThemeMode.LIGHT, dynamicColor = false) {
-                Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    // The funding note now lives in the navigation drawer's footer.
-                    Column(Modifier.fillMaxSize()) { DonationFundingNotice() }
-                }
-            }
-        }
-        try {
-            settings.setDonationNoticeDismissed(false)
-            ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
-                scenario.onActivity(::display)
-                reveal(label(R.string.donate_funding_message))
-                screenshot("donation-funding-message")
-                tap(label(R.string.donate_dismiss_message))
-                awaitCondition { find(label(R.string.donate_funding_message)) == null }
-                assertTrue(com.kyrope.ahr.data.SettingsRepository(context).donationNoticeDismissed.first())
-                reveal(label(R.string.ui_donate))
-                reveal(label(R.string.chat_support_discord))
-                screenshot("donation-message-dismissed")
-                scenario.recreate()
-                scenario.onActivity(::display)
-                reveal(label(R.string.chat_support_discord))
-                assertNull(find(label(R.string.donate_funding_message)))
-            }
-        } finally { settings.setDonationNoticeDismissed(saved) }
-    }
-
-    @Test fun drawerFooterOffersCoffeeAndDiscordWithLargeText() {
+    @Test fun drawerFooterOffersOnlyDiscordWithLargeText() {
         val dark = mutableStateOf(false)
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
             scenario.onActivity { host -> host.setContent {
@@ -79,7 +48,7 @@ class DiscordCommunityDeviceTest {
                     HarnessTheme(if (dark.value) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false) {
                         Surface(Modifier.fillMaxSize()) {
                             Box(Modifier.width(320.dp).fillMaxHeight().safeDrawingPadding()) {
-                                Column(Modifier.fillMaxSize()) { DonationFundingNotice() }
+                                Column(Modifier.fillMaxSize()) { CommunitySupportNotice() }
                             }
                         }
                     }
@@ -87,9 +56,9 @@ class DiscordCommunityDeviceTest {
             } }
             for (isDark in listOf(false, true)) {
                 scenario.onActivity { dark.value = isDark }
-                // Donation and Discord stay two quiet chips side by side.
+                // Community support is the only footer action.
                 reveal(label(R.string.chat_support_discord))
-                assertNotNull(find(label(R.string.ui_donate)))
+                assertTrue(nodes().none { it.text?.toString() == "Donate" })
                 screenshot("discord-${if (isDark) "dark" else "light"}-row")
             }
         }

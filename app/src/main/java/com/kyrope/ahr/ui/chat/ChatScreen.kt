@@ -82,6 +82,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.ForkRight
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.StopCircle
@@ -91,6 +92,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -261,12 +263,10 @@ private fun ChatScreenContent(
     }
     // The new-chat screen offers the user's workspaces; picking one connects this chat to it.
     val startWorkspaces by remember { viewModel.workspaces }.collectAsStateWithLifecycle(initialValue = emptyList())
-    val startProject by remember(state.sessionId) { viewModel.container.workspace.workProjectForChat(state.sessionId) }
-        .collectAsStateWithLifecycle(initialValue = null)
     val startSelection by remember(state.sessionId) { viewModel.container.workspace.selectionForChat(state.sessionId) }
         .collectAsStateWithLifecycle(initialValue = null)
     val showCodeWorkspacePicker = conversationStart && startWorkspaces.isNotEmpty() &&
-        startProject == null && (startSelection?.grants?.size ?: 1) <= 1
+        (startSelection?.grants?.size ?: 1) <= 1
     val effectiveImageFrequency = com.kyrope.ahr.core.ChatExperience
         .effectiveImageFrequency(state.conversation.imageFrequency, globalSettings.chatImageFrequency)
     val ttsState by viewModel.container.tts.state.collectAsStateWithLifecycle()
@@ -532,6 +532,8 @@ private fun ChatScreenContent(
     // Set while the retry choice (same model or another) is open; runs the chosen retry.
     var retryRequest by remember { mutableStateOf<((com.kyrope.ahr.data.ModelShortcut?) -> Unit)?>(null) }
     var confirmingEdit by remember { mutableStateOf<Pair<ChatMessage, String>?>(null) }
+    var deletingMessage by remember { mutableStateOf<ChatMessage?>(null) }
+    var revertDeletedFiles by remember { mutableStateOf(false) }
     var showUndoDialog by remember { mutableStateOf(false) }
     // Chosen checkpoint awaiting confirmation with a per-file preview.
     var confirmRewindTurn by remember { mutableStateOf<String?>(null) }
@@ -1001,6 +1003,41 @@ private fun ChatScreenContent(
                         confirmRewindTurn = msg.turnId
                     }) { Text(uiContext.getString(R.string.ui_undo_file_changes_165)) }
                     TextButton(onClick = { actionsMessage = null }) { Text(uiContext.getString(R.string.settings_action_close)) }
+                }
+            },
+        )
+    }
+
+    deletingMessage?.let { msg ->
+        val hasFileChanges = msg.turnId != null && msg.turnId in state.turnsWithCheckpoints
+        AlertDialog(
+            onDismissRequest = { deletingMessage = null; revertDeletedFiles = false },
+            title = { Text(uiContext.getString(R.string.ui_delete_message_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(uiContext.getString(R.string.ui_delete_message_confirm))
+                    if (hasFileChanges) {
+                        Row(
+                            Modifier.fillMaxWidth().clickable { revertDeletedFiles = !revertDeletedFiles },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = revertDeletedFiles, onCheckedChange = { revertDeletedFiles = it })
+                            Text(uiContext.getString(R.string.ui_delete_message_revert_files))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val revert = revertDeletedFiles
+                    deletingMessage = null
+                    revertDeletedFiles = false
+                    viewModel.deleteMessageAndResponse(msg, revert)
+                }) { Text(uiContext.getString(R.string.settings_action_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingMessage = null; revertDeletedFiles = false }) {
+                    Text(uiContext.getString(R.string.settings_action_cancel))
                 }
             },
         )
@@ -1567,7 +1604,9 @@ private fun ChatScreenContent(
                 },
                 modelScopeLabel = if (state.sameModelAcrossChats) null else uiContext.getString(R.string.ui_this_chat),
                 searchDepth = state.searchDepth,
+                customSearchCount = state.customSearchCount,
                 onSetSearchDepth = viewModel::setSearchDepth,
+                onSetCustomSearchCount = viewModel::setCustomSearchCount,
                 mode = state.mode,
                 dualPlanning = state.dualPlanning,
                 thinkingLevel = thinking?.level ?: state.thinkingLevel,
@@ -1883,7 +1922,7 @@ private fun ChatScreenContent(
                                         onCreateAgent = { newAgentId = java.util.UUID.randomUUID().toString() },
                                         onManageAgents = { showChatAgents = true },
                                         workspaces = startWorkspaces,
-                                        selectedWorkspaceId = startProject?.id ?: startSelection?.primaryId,
+                                        selectedWorkspaceId = startSelection?.primaryId,
                                         describeWorkspace = viewModel::workspaceDescription,
                                         onSelectWorkspace = viewModel::chooseStartWorkspace,
                                         onAddWorkspace = { addingStartWorkspace = true },
@@ -1996,16 +2035,35 @@ private fun ChatScreenContent(
                                                 onOpenImage = { index -> imagePreview = message.images to index },
                                                 onLongPress = { actionsMessage = message },
                                             )
-                                            // The latest question gets a visible edit button; long-press still opens every action.
+                                            // The latest question gets edit, retry, and delete actions; long-press still opens every action.
                                             AnimatedVisibility(message.turnId == latestUserTurnId && !state.busy,
                                                 enter = fadeIn(fastEffectsSpec()) + scaleIn(initialScale = 0.8f, animationSpec = fastEffectsSpec()),
                                                 exit = fadeOut(fastEffectsSpec())) {
-                                                com.kyrope.ahr.ui.common.FilledTonalIconButton(onClick = { viewModel.beginEdit(message) },
-                                                    modifier = Modifier.padding(top = 4.dp).size(34.dp),
-                                                    colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
+                                                Row(
+                                                    Modifier.padding(top = 4.dp),
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                ) {
+                                                    val actionColors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
                                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant)) {
-                                                    Icon(Icons.Outlined.Edit, uiContext.getString(R.string.settings_action_edit), Modifier.size(16.dp))
+                                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    )
+                                                    com.kyrope.ahr.ui.common.FilledTonalIconButton(onClick = { viewModel.beginEdit(message) },
+                                                        modifier = Modifier.size(34.dp), colors = actionColors) {
+                                                        Icon(Icons.Outlined.Edit, uiContext.getString(R.string.settings_action_edit), Modifier.size(16.dp))
+                                                    }
+                                                    com.kyrope.ahr.ui.common.FilledTonalIconButton(
+                                                        onClick = { retryRequest = { model -> viewModel.retryLatestResponse(model) } },
+                                                        modifier = Modifier.size(34.dp), colors = actionColors,
+                                                    ) {
+                                                        Icon(Icons.Outlined.Refresh, uiContext.getString(R.string.ui_retry), Modifier.size(16.dp))
+                                                    }
+                                                    com.kyrope.ahr.ui.common.FilledTonalIconButton(onClick = {
+                                                        revertDeletedFiles = false
+                                                        deletingMessage = message
+                                                    }, modifier = Modifier.size(34.dp), colors = actionColors) {
+                                                        Icon(Icons.Outlined.Delete, uiContext.getString(R.string.settings_action_delete), Modifier.size(16.dp))
+                                                    }
                                                 }
                                             }
                                         }

@@ -159,6 +159,3 @@ internal fun EmptyState(
         }
     }
 }
-
-// Verified creator profile: Sanuu, creator of AndroidHarness.
-internal const val DONATION_URL = "https://buymeacoffee.com/sanuj7"

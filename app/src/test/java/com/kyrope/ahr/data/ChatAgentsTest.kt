@@ -80,11 +80,21 @@ class ChatAgentsTest {
 
     @Test fun oversizeInvalidAndDuplicatePresetsAreRejected() {
         val invalid = listOf(agent.copy(name = ""), agent.copy(avatar = "bad"), agent.copy(instructions = "x".repeat(8001)),
-            agent.copy(starters = List(5) { "hello" }), agent.copy(knowledge = listOf(AgentKnowledge(name = "notes", text = "x".repeat(32001)))),
+            agent.copy(starters = List(5) { "hello" }),
             agent.copy(skills = listOf(AgentSkill("huge", "x".repeat(8001)))))
         invalid.forEach { assertTrue(runCatching { it.validated() }.isFailure) }
         assertTrue(runCatching { ChatAgentProfile.encodeList(listOf(agent, agent)) }.isFailure)
         assertTrue(runCatching { ChatAgentProfile.encodeList(List(25) { agent.copy(id = "$it") }) }.isFailure)
+    }
+
+    @Test fun knowledgeFilesHaveNoTypeCountOrTextSizeLimit() {
+        val many = (1..100).map { index ->
+            AgentKnowledge(id = "file-$index", name = "binary-$index.bin", text = "x".repeat(50_000))
+        }
+        val unrestricted = agent.copy(knowledge = many)
+        assertTrue(runCatching { unrestricted.validated() }.isSuccess)
+        assertEquals(100, unrestricted.knowledge.size)
+        assertTrue(unrestricted.knowledge.all { it.text.length > 32_000 })
     }
 
     @Test fun settingsBackupIncludesProfilesAndFiltersNonportableModelReferences() {

@@ -121,6 +121,8 @@ data class ChatUiState(
     val permissionMode: PermissionMode = PermissionMode.CONFIRM_RISKY,
     val thinkingLevel: ThinkingLevel = ThinkingLevel.OFF,
     val searchDepth: com.kyrope.ahr.data.SearchDepth = com.kyrope.ahr.data.SearchDepth.AUTO,
+    /** Custom web-search allowance selected in the header. */
+    val customSearchCount: Int = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_DEFAULT,
     val reasoningConfigs: Map<String, com.kyrope.ahr.agent.CustomReasoningConfig> = emptyMap(),
     val customThinkingLevels: Map<String, String> = emptyMap(),
     val mode: AgentMode = AgentMode.ACT,
@@ -667,6 +669,7 @@ class ChatViewModel(
                         conversation = _state.value.conversation,
                         sessionId = initialSessionId,
                         searchDepth = _state.value.searchDepth,
+                        customSearchCount = _state.value.customSearchCount,
                         chatInstructions = c.settings.settings.first().chatInstructions,
                     )
                     _state.update { it.copy(estimate = fresh) }
@@ -784,7 +787,9 @@ class ChatViewModel(
         _state.update { it.copy(
             permissionMode = settings.permissionMode,
             thinkingLevel = selection.thinking,
-            searchDepth = settings.searchDepth,
+            searchDepth = if (settings.searchDepth == com.kyrope.ahr.data.SearchDepth.CUSTOM)
+                com.kyrope.ahr.data.SearchDepth.CUSTOM else com.kyrope.ahr.data.SearchDepth.AUTO,
+            customSearchCount = settings.customSearchCount,
             reasoningConfigs = settings.reasoningConfigs,
             customThinkingLevels = selection.customThinkingLevels,
             maxContextTokens = settings.maxContextTokens,
@@ -2081,7 +2086,8 @@ class ChatViewModel(
                     queuedPromptId = queuedPromptId,
                     replacementMessageId = replacement?.id,
                     allowModelFallback = s0.sameModelAcrossChats && retryChoice == null,
-                    searchDepthOverride = searchDepth,
+                    searchDepthOverride = searchDepth ?: s0.searchDepth,
+                    customSearchCountOverride = s0.customSearchCount,
                 )
                 if (sessionId == null) {
                     sessionId = sid
@@ -2543,6 +2549,20 @@ class ChatViewModel(
         return startRun(newText, replacement = message, retryModel = retryModel, searchDepth = searchDepth)
     }
 
+    /** Deletes the selected user message and its model response, optionally reverting files. */
+    fun deleteMessageAndResponse(message: ChatMessage, revertFiles: Boolean) {
+        val sid = sessionId
+        val messageId = message.id
+        if (sid == null || messageId == null || message.role != Role.USER || _state.value.busy) return
+        viewModelScope.launch {
+            try {
+                c.runManager.deleteMessageAndResponse(sid, messageId, revertFiles)
+                _state.update { it.copy(error = null, turnsWithCheckpoints = refreshCheckpoints(sid)) }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { _state.update { it.copy(error = e.message) } }
+        }
+    }
+
     /** Answers the latest question again with Deep search, kept as a new answer version; the saved depth is unchanged. */
     fun digDeeper() {
         if (_state.value.busy) return
@@ -2672,6 +2692,7 @@ class ChatViewModel(
                     c.sessions.historyFor(sid).second), chatWorkspace(), current.mode,
                     current.permissionMode == PermissionMode.FULL_ACCESS, conversation = current.conversation,
                     sessionId = sid, searchDepth = current.searchDepth,
+                    customSearchCount = current.customSearchCount,
                     chatInstructions = c.settings.settings.first().chatInstructions)
                 if (sessionId == sid) _state.update { it.copy(estimate = fresh) }
             }
@@ -2698,6 +2719,12 @@ class ChatViewModel(
     fun setSearchDepth(depth: com.kyrope.ahr.data.SearchDepth) {
         _state.update { it.copy(searchDepth = depth) }
         viewModelScope.launch { c.settings.setSearchDepth(depth) }
+    }
+
+    fun setCustomSearchCount(count: Int) {
+        val safe = com.kyrope.ahr.data.SearchDepth.clampCustomCount(count)
+        _state.update { it.copy(customSearchCount = safe) }
+        viewModelScope.launch { c.settings.setCustomSearchCount(safe) }
     }
 
     fun saveReasoningConfig(config: ProviderConfig, custom: com.kyrope.ahr.agent.CustomReasoningConfig?) {

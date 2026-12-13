@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_welcome_title">"Bienvenue à AndroidHarness"</string>
+    <string name="setup_welcome_title">"Bienvenue à AHR"</string>
     <string name="setup_welcome_body">"Votre agent de programmation, directement sur votre téléphone. Configurons tout ensemble."</string>
     <string name="setup_start_fresh">"Repartir de zéro"</string>
-    <string name="setup_start_fresh_body">"Configurer un tout nouveau AndroidHarness"</string>
-    <string name="setup_restore">"Restaurer AndroidHarness"</string>
+    <string name="setup_start_fresh_body">"Configurer un tout nouveau AHR"</string>
+    <string name="setup_restore">"Restaurer AHR"</string>
     <string name="setup_restore_body">"Récupérez vos discussions et réglages depuis un fichier de sauvegarde"</string>
 
     <string name="setup_storage_title">"Autoriser l\'accès aux fichiers"</string>
-    <string name="setup_storage_body">"Facultatif. Sans cela, AndroidHarness travaille dans son propre dossier et demande quand une tâche a besoin de vos fichiers."</string>
+    <string name="setup_storage_body">"Facultatif. Sans cela, AHR travaille dans son propre dossier et demande quand une tâche a besoin de vos fichiers."</string>
     <string name="setup_storage_all_files">"Accès à tous les fichiers"</string>
     <string name="setup_storage_all_files_body">"Lire et modifier n\'importe quel dossier, comme le terminal et les outils de fichiers l\'attendent. Idéal pour programmer."</string>
     <string name="setup_storage_legacy">"Autorisation de stockage"</string>

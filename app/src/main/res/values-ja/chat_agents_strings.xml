@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"思考"</string>
     <string name="chat_agents_knowledge">"知識"</string>
     <string name="chat_agents_knowledge_desc">"テキスト、Markdown、読み取り可能な PDF を追加できます。関連する箇所を端末内で検索し、必要に応じて選択したモデルに渡します。"</string>
-    <string name="chat_agents_knowledge_limit">"最大 8 ファイル、各 32,000 文字、合計 96,000 文字。PDF は最大 30 ページ。スキャン画像は先に文字認識が必要です。"</string>
     <string name="chat_agents_add_file">"知識ファイルを追加"</string>
-    <string name="chat_agents_knowledge_usage">"%1$d ファイル · %2$d / 96,000 文字"</string>
-    <string name="chat_agents_file_size">"%1$d 文字"</string>
     <string name="chat_agents_file_reading">"ファイルを読み込み中…"</string>
     <string name="chat_agents_file_error">"このファイルを読み取れませんでした。"</string>
-    <string name="chat_agents_file_large">"インポートの上限を超えています。小さいファイルか短い抜粋を使用してください。"</string>
-    <string name="chat_agents_file_type">"テキスト、Markdown、読み取り可能な PDF ファイルを選択してください。"</string>
-    <string name="chat_agents_file_empty">"読み取り可能なテキストが見つかりません。スキャンした PDF は先に文字認識が必要です。"</string>
     <string name="chat_agents_remove_file">"%1$s を削除"</string>
     <string name="chat_agents_tools">"ツールとメモリ"</string>
     <string name="chat_agents_tools_desc">"このエージェントが使える機能を選択します。Chat エージェントは Chat の機能の範囲内で動作します。"</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"完了"</string>
     <string name="chat_agents_short">エージェント</string>
     <string name="chat_agents_set">チャットエージェントを設定</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

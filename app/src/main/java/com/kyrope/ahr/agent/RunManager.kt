@@ -191,8 +191,8 @@ class RunManager(
 
     suspend fun assignWorkspaces(sessionId: String, selection: ChatWorkspaceSelection) = workspaceGuard.withLock {
         if (selectionChange(sessionId, selection)) applySelection(sessionId, selection)
-        // A chat's own primary pick is the latest choice; project chats follow their project instead.
-        if (sessions.session(sessionId)?.workProjectId == null) workspace.setActiveProject(selection.primaryId)
+        // A chat's own primary pick is the latest choice for new chats.
+        workspace.setActiveProject(selection.primaryId)
     }
 
     /** Checks that [sessionId] may take [selection]. False when nothing would change. */
@@ -218,58 +218,6 @@ class RunManager(
         synchronized(lock) { allowedTools.remove(sessionId) }
     }
 
-    /** A project's workspaces reach the project and every chat in it, or nothing changes. */
-    suspend fun assignProjectWorkspaces(workProjectId: String, selection: ChatWorkspaceSelection) = workspaceGuard.withLock {
-        workspace.validateSelection(selection.validated())
-        val changed = workspace.workProjectChats(workProjectId).filter { selectionChange(it.id, selection) }
-        changed.forEach { applySelection(it.id, selection) }
-        workspace.saveWorkProjectSelection(workProjectId, selection)
-    }
-
-    /** Files an existing chat under a project; it takes the project's workspaces. */
-    suspend fun moveChatToProject(sessionId: String, workProjectId: String) = workspaceGuard.withLock {
-        val project = requireNotNull(workspace.workProject(workProjectId)) { "This project is no longer available." }
-        val selection = ChatWorkspaceSelection.decode(project.selectionJson)
-        if (selectionChange(sessionId, selection)) applySelection(sessionId, selection)
-        workspace.setChatWorkProject(sessionId, workProjectId)
-    }
-
-    /** The name the next chat in this project's series gets, for prefilling a name field. */
-    suspend fun nextProjectChatTitle(workProjectId: String): String? =
-        workspace.workProject(workProjectId)?.chatNamePattern?.let { nextProjectChatTitle(it, workProjectId) }
-
-    private suspend fun nextProjectChatTitle(pattern: String, workProjectId: String): String =
-        com.kyrope.ahr.core.ChatSeries.next(pattern, workspace.workProjectChats(workProjectId).map { it.title })
-
-    /**
-     * [customTitle] names this one chat; otherwise the project's chat name series picks the
-     * next number, and a project without one uses [defaultTitle].
-     */
-    suspend fun createProjectChat(workProjectId: String, defaultTitle: String, customTitle: String? = null): String = workspaceGuard.withLock {
-        val project = requireNotNull(workspace.workProject(workProjectId)) { "This project is no longer available." }
-        val selection = ChatWorkspaceSelection.decode(project.selectionJson)
-        workspace.validateSelection(selection)
-        val title = customTitle?.trim()?.take(200)?.takeIf { it.isNotEmpty() }
-            ?: project.chatNamePattern?.let { nextProjectChatTitle(it, workProjectId) }
-            ?: defaultTitle
-        val id = sessions.createSession(title, selection.primaryId)
-        workspace.assignSelection(id, selection)
-        workspace.setChatWorkProject(id, workProjectId)
-        id
-    }
-
-    /** Removes a project and its chats. Workspaces and the files in them are left alone. */
-    suspend fun deleteWorkProject(workProjectId: String): Set<String> {
-        val chats = workspace.workProjectChats(workProjectId)
-        chats.forEach { stopAndJoin(it.id) }
-        return workspaceGuard.withLock {
-            val current = workspace.workProjectChats(workProjectId)
-            check(current.none { isRunning(it.id) }) { "Stop running tasks in this project before deleting it." }
-            sessions.deleteSessions(current)
-            workspace.deleteWorkProjectRow(workProjectId)
-            current.mapTo(mutableSetOf()) { it.id }
-        }
-    }
     private val states = mutableMapOf<String, MutableStateFlow<LiveRunState>>()
     private val jobs = mutableMapOf<String, Job>()
     private val followUpJobs = mutableMapOf<String, Job>()
@@ -480,12 +428,14 @@ class RunManager(
         allowModelFallback: Boolean = true,
         /** Research depth for this run only, instead of the saved setting (Chat's "Dig deeper"). */
         searchDepthOverride: com.kyrope.ahr.data.SearchDepth? = null,
+        /** Current custom search allowance, so a slider change applies to the very next turn. */
+        customSearchCountOverride: Int? = null,
     ): String = kotlinx.coroutines.withContext(Dispatchers.IO) { workspaceGuard.withLock {
         startRunLocked(sessionId, text, imageRefs, config, apiKey, permissionMode, mode,
             maxOutputTokens, maxContextTokens, thinking, maxIterations, workspaceOverride,
             notifyOnFinish, resume, queuedPromptId, replacementMessageId,
             onlyIfIdle = onlyIfIdle, automationRunId = automationRunId, allowModelFallback = allowModelFallback,
-            searchDepthOverride = searchDepthOverride)
+            searchDepthOverride = searchDepthOverride, customSearchCountOverride = customSearchCountOverride)
     } }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -512,6 +462,7 @@ class RunManager(
         allowModelFallback: Boolean = true,
         subagentContinuation: Boolean = false,
         searchDepthOverride: com.kyrope.ahr.data.SearchDepth? = null,
+        customSearchCountOverride: Int? = null,
         /** A turn the goal loop started: usage and the task list carry on, so limits cover the whole goal. */
         goalContinuation: Boolean = false,
     ): String {
@@ -735,6 +686,7 @@ class RunManager(
                     mode = mode,
                     conversation = conversation,
                     searchDepth = searchDepthOverride ?: reasoningPrefs.searchDepth,
+                    customSearchCount = customSearchCountOverride ?: reasoningPrefs.customSearchCount,
                     chatImageFrequency = reasoningPrefs.chatImageFrequency,
                     chatInstructions = reasoningPrefs.chatInstructions,
                     maxIterations = maxIterations,
@@ -1525,6 +1477,36 @@ class RunManager(
             sessions.truncateFrom(sessionId, messageId)
         }
     }
+
+    /**
+     * Deletes a user message and the response that followed it. When
+     * [revertFiles] is true, checkpointed files are restored and files created
+     * by that response are removed; otherwise the workspace is left untouched.
+     */
+    suspend fun deleteMessageAndResponse(sessionId: String, messageId: String, revertFiles: Boolean) =
+        kotlinx.coroutines.withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
+            workspaceGuard.withLock {
+                stopAndJoin(sessionId)
+                engine.sideContexts.clear(sessionId)
+                val messages = sessions.messages(sessionId)
+                val index = messages.indexOfFirst { it.id == messageId }
+                check(index >= 0) { "This message no longer exists. Refresh the chat before deleting it." }
+                check(messages[index].role == Role.USER) { "Only user messages can be deleted this way." }
+                val turnIds = messages.drop(index).mapNotNull { it.turnId }.distinct().reversed()
+                if (revertFiles && turnIds.isNotEmpty()) {
+                    val fs = workspace.forSession(sessionId)
+                    check(!workspaceBusy(fs, except = sessionId)) {
+                        "Another task is working in this chat's workspace. Pause it before deleting and reverting files."
+                    }
+                    for (turnId in turnIds) {
+                        val result = checkpoints.rewind(sessionId, turnId, fs)
+                        check(result.failed == 0) { "Some files could not be restored. The chat was kept so you can retry." }
+                    }
+                    sessions.deleteFileEditsForTurns(sessionId, turnIds)
+                }
+                sessions.truncateFrom(sessionId, messageId)
+            }
+        }
 
     /**
      * Full undo of a checkpointed turn: every file touched in [turnId] or any

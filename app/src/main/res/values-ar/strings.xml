@@ -144,9 +144,9 @@
     <string name="settings_search_license_title">"الترخيص"</string>
     <string name="settings_search_license_desc">"حول · ترخيص MIT وما يعنيه للنسخ المتفرّعة"</string>
     <string name="settings_search_credits_title">"الإشادات"</string>
-    <string name="settings_search_credits_desc">"حول · المشاريع المفتوحة المصدر التي يعتمد عليها AndroidHarness"</string>
+    <string name="settings_search_credits_desc">"حول · المشاريع المفتوحة المصدر التي يعتمد عليها AHR"</string>
     <string name="settings_search_author_title">"المطوّر"</string>
-    <string name="settings_search_author_desc">"حول · من يطوّر AndroidHarness وكيف تتواصل معه"</string>
+    <string name="settings_search_author_desc">"حول · من يطوّر AHR وكيف تتواصل معه"</string>
     <string name="settings_anchor_progress_bar_style">"نمط شريط التقدّم"</string>
     <string name="settings_anchor_fallbacks">"البدائل"</string>
     <string name="settings_anchor_continue_chatgpt">"المتابعة باستخدام ChatGPT"</string>
@@ -292,10 +292,10 @@
     <string name="settings_restore_reconnect_title">"إعادة ربط المحادثات المستعادة"</string>
     <string name="settings_restore_reconnect_note">"يبقى الوصول المقيّد بالقراءة للقراءة فقط. تحتاج المحادثات التي استخدمت مساحات عمل متعددة إلى مجلد منفصل لكل منها."</string>
     <string name="settings_accounts_using_plan">"أنت تستخدم اشتراك ChatGPT"</string>
-    <string name="settings_accounts_using_plan_desc">"تستخدم الطلبات المؤهلة في AndroidHarness اشتراك ChatGPT أو أرصدتك. راجع الاستخدام وأدر وصول هذا التطبيق في إعدادات ChatGPT."</string>
+    <string name="settings_accounts_using_plan_desc">"تستخدم الطلبات المؤهلة في AHR اشتراك ChatGPT أو أرصدتك. راجع الاستخدام وأدر وصول هذا التطبيق في إعدادات ChatGPT."</string>
     <string name="settings_action_got_it">"فهمت"</string>
     <string name="settings_accounts_signout_title">"تسجيل الخروج من هذا الحساب؟"</string>
-    <string name="settings_accounts_signout_message">"يفصل هذا الحساب عن AndroidHarness ويزيله من التبديل التلقائي. يمكنك تسجيل الدخول مجدداً لاحقاً."</string>
+    <string name="settings_accounts_signout_message">"يفصل هذا الحساب عن AHR ويزيله من التبديل التلقائي. يمكنك تسجيل الدخول مجدداً لاحقاً."</string>
     <string name="settings_action_continue">"متابعة"</string>
     <string name="settings_progress_bar_subtitle">"اختر مظهر أشرطة التقدّم. يُطبّق فوراً."</string>
     <string name="settings_provider_select">"اختيار"</string>
@@ -895,7 +895,7 @@
     <string name="chat_handoff_picker_note">"اختر مكان البناء. تنتقل خطة المحادثة معك."</string>
     <string name="chat_handoff_close">"إغلاق قائمة مساحات العمل"</string>
     <string name="chat_handoff_no_workspace">"أضف مساحة عمل في قسم الكود للمتابعة."</string>
-    <string name="chat_share_target">"محادثة AndroidHarness"</string>
+    <string name="chat_share_target">"محادثة AHR"</string>
     <string name="chat_share_title">"المشاركة إلى المحادثة"</string>
     <string name="chat_share_review">"راجع العناصر المشتركة واختر محادثة وأضف سؤالاً. لا يُرسل شيء حتى تضغط إرسال في المحادثة."</string>
     <string name="chat_share_new">"محادثة جديدة"</string>
@@ -971,7 +971,7 @@
     <string name="glass_unsupported">تتطلب التأثيرات الزجاجية Android 12 أو أحدث.</string>
     <string name="glass_liquid_unsupported">يتطلب Liquid Glass نظام Android 13 أو أحدث. الزجاج المصنفر متاح على هذا الجهاز.</string>
     <string name="glass_preview_label">معاينة الزجاج</string>
-    <string name="glass_preview_title">AndroidHarness</string>
+    <string name="glass_preview_title">AHR</string>
     <string name="glass_preview_text">نص واضح. خلفية أنعم.</string>
     <string name="glass_transparency">الشفافية</string>
     <string name="glass_transparency_percent">%1$d%%</string>
@@ -1103,7 +1103,7 @@
     <string name="reminders_on_time">"تذكيرات في الوقت المحدد"</string>
     <string name="reminders_on_time_on">"مفعّل. تظهر التذكيرات في الدقيقة المحددة."</string>
     <string name="reminders_on_time_off">"متوقف. قد يعرض Android التذكيرات متأخرة بضع دقائق. اضغط للسماح."</string>
-    <string name="reminders_notifications_blocked">"الإشعارات محظورة لتطبيق AndroidHarness، لذا لن تظهر التذكيرات. اضغط للسماح بها."</string>
+    <string name="reminders_notifications_blocked">"الإشعارات محظورة لتطبيق AHR، لذا لن تظهر التذكيرات. اضغط للسماح بها."</string>
     <string name="reminders_upcoming">"القادمة"</string>
     <string name="reminders_cancel">"إلغاء التذكير"</string>
     <string name="reminders_channel">"التذكيرات"</string>

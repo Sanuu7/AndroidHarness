@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_welcome_title">"සාදරයෙන් පිළිගනිමු AndroidHarness"</string>
+    <string name="setup_welcome_title">"සාදරයෙන් පිළිගනිමු AHR"</string>
     <string name="setup_welcome_body">"ඔබේ කේතන නියෝජිතයා, ඔබේ දුරකථනයේම. අපි එය සකසමු."</string>
     <string name="setup_start_fresh">"අලුතින් අරඹන්න"</string>
-    <string name="setup_start_fresh_body">"සම්පූර්ණ නව AndroidHarness එකක් සකසන්න"</string>
-    <string name="setup_restore">"AndroidHarness ප්‍රතිසාධනය කරන්න"</string>
+    <string name="setup_start_fresh_body">"සම්පූර්ණ නව AHR එකක් සකසන්න"</string>
+    <string name="setup_restore">"AHR ප්‍රතිසාධනය කරන්න"</string>
     <string name="setup_restore_body">"උපස්ථ ගොනුවකින් ඔබේ චැට් සහ සැකසුම් නැවත ගෙන එන්න"</string>
 
     <string name="setup_storage_title">"ගොනු ප්‍රවේශයට අවසර දෙන්න"</string>
-    <string name="setup_storage_body">"විකල්පයි. එය නොමැතිව AndroidHarness තමන්ගේම ෆෝල්ඩරයේ ක්‍රියා කරන අතර කාර්යයකට ඔබේ ගොනු අවශ්‍ය වූ විට අසයි."</string>
+    <string name="setup_storage_body">"විකල්පයි. එය නොමැතිව AHR තමන්ගේම ෆෝල්ඩරයේ ක්‍රියා කරන අතර කාර්යයකට ඔබේ ගොනු අවශ්‍ය වූ විට අසයි."</string>
     <string name="setup_storage_all_files">"සියලු ගොනු ප්‍රවේශය"</string>
     <string name="setup_storage_all_files_body">"ටර්මිනලය සහ ගොනු මෙවලම් අපේක්ෂා කරන පරිදි ඕනෑම ෆෝල්ඩරයක් කියවා සංස්කරණය කරන්න. කේතනයට හොඳම."</string>
     <string name="setup_storage_legacy">"ගබඩා අවසරය"</string>

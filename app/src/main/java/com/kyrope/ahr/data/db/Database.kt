@@ -35,8 +35,6 @@ data class SessionEntity(
     val modelSelectionJson: String? = null,
     val workspaceSelectionJson: String? = null,
     val conversationJson: String? = null,
-    /** The user-made project this chat belongs to. Null for an ordinary chat with one workspace. */
-    val workProjectId: String? = null,
 )
 
 @kotlinx.serialization.Serializable
@@ -122,20 +120,6 @@ data class ProjectEntity(
     val lastUsedAt: Long,
     /** Session that owns this workspace; set only for kind == "CHAT". Deleted with the chat. */
     val ownerSessionId: String? = null,
-)
-
-/**
- * A project the user created: a name and the workspaces its chats work across.
- * [selectionJson] is an encoded ChatWorkspaceSelection (grants plus the primary workspace).
- */
-@Entity(tableName = "work_projects")
-data class WorkProjectEntity(
-    @PrimaryKey val id: String,
-    val name: String,
-    val selectionJson: String,
-    val createdAt: Long,
-    /** How new chats in this project are named, such as "ALPHA #". Null keeps "New chat". See ChatSeries. */
-    val chatNamePattern: String? = null,
 )
 
 /** A saved fact or reviewed digest, owned by a section and optionally scoped to a project. */
@@ -525,6 +509,9 @@ interface HarnessDao {
     @Query("DELETE FROM chat_answer_versions WHERE sessionId = :sessionId")
     suspend fun deleteChatAnswerVersions(sessionId: String)
 
+    @Query("DELETE FROM chat_answer_versions WHERE sessionId = :sessionId AND groupKey = :groupKey")
+    suspend fun deleteChatAnswerVersionsForGroup(sessionId: String, groupKey: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveAnswer(answer: SavedAnswerEntity)
 
@@ -638,37 +625,6 @@ interface HarnessDao {
     /** Batch insert for restored chats; IGNORE keeps a partial collision from aborting the import. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertImportedMessages(messages: List<MessageEntity>)
-
-    // user-made projects
-    @Query("SELECT * FROM work_projects ORDER BY createdAt DESC")
-    fun workProjectsFlow(): Flow<List<WorkProjectEntity>>
-
-    @Query("SELECT * FROM work_projects WHERE id = :id")
-    suspend fun workProject(id: String): WorkProjectEntity?
-
-    @Insert
-    suspend fun insertWorkProject(project: WorkProjectEntity)
-
-    @Query("UPDATE work_projects SET name = :name WHERE id = :id")
-    suspend fun renameWorkProject(id: String, name: String)
-
-    @Query("UPDATE work_projects SET chatNamePattern = :pattern WHERE id = :id")
-    suspend fun setWorkProjectChatNames(id: String, pattern: String?)
-
-    @Query("UPDATE work_projects SET selectionJson = :selection WHERE id = :id")
-    suspend fun setWorkProjectSelection(id: String, selection: String)
-
-    @Query("DELETE FROM work_projects WHERE id = :id")
-    suspend fun deleteWorkProject(id: String)
-
-    @Query("SELECT * FROM sessions WHERE workProjectId = :id")
-    suspend fun workProjectSessions(id: String): List<SessionEntity>
-
-    @Query("UPDATE sessions SET workProjectId = :workProjectId WHERE id = :id")
-    suspend fun setSessionWorkProject(id: String, workProjectId: String?)
-
-    @Query("SELECT * FROM sessions WHERE workProjectId IS NULL AND workspaceSelectionJson IS NOT NULL")
-    suspend fun unfiledSelectionSessions(): List<SessionEntity>
 
     // workspaces
     @Query("SELECT * FROM projects ORDER BY lastUsedAt DESC")
@@ -972,7 +928,6 @@ interface HarnessDao {
         SessionEntity::class,
         MessageEntity::class,
         ProjectEntity::class,
-        WorkProjectEntity::class,
         CheckpointEntity::class,
         SnippetEntity::class,
         UsageEventEntity::class,
@@ -985,13 +940,58 @@ interface HarnessDao {
         ChatAnswerVersionEntity::class,
         SavedAnswerEntity::class,
     ],
-    version = 31,
+    version = 32,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): HarnessDao
 
     companion object {
+        val MIGRATION_31_32 = object : androidx.room.migration.Migration(31, 32) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                // Project grouping is gone. Each chat keeps its own workspaceSelectionJson.
+                db.execSQL("DROP TABLE IF EXISTS work_projects")
+                // Recreate instead of DROP COLUMN so the migration also works on Android
+                // releases whose SQLite predates column-drop support.
+                db.execSQL("ALTER TABLE sessions RENAME TO sessions_old")
+                db.execSQL("""
+                    CREATE TABLE sessions (
+                        id TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL,
+                        totalInputTokens INTEGER NOT NULL,
+                        totalOutputTokens INTEGER NOT NULL,
+                        totalCachedTokens INTEGER NOT NULL,
+                        totalCacheWriteTokens INTEGER NOT NULL,
+                        requestCount INTEGER NOT NULL,
+                        lastInputTokens INTEGER NOT NULL,
+                        projectId TEXT,
+                        compactionSummary TEXT NOT NULL,
+                        compactionBefore INTEGER NOT NULL,
+                        pendingPlan TEXT,
+                        modelSelectionJson TEXT,
+                        workspaceSelectionJson TEXT,
+                        conversationJson TEXT,
+                        PRIMARY KEY(id)
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    INSERT INTO sessions (
+                        id, title, createdAt, updatedAt, totalInputTokens, totalOutputTokens,
+                        totalCachedTokens, totalCacheWriteTokens, requestCount, lastInputTokens,
+                        projectId, compactionSummary, compactionBefore, pendingPlan,
+                        modelSelectionJson, workspaceSelectionJson, conversationJson
+                    )
+                    SELECT id, title, createdAt, updatedAt, totalInputTokens, totalOutputTokens,
+                        totalCachedTokens, totalCacheWriteTokens, requestCount, lastInputTokens,
+                        projectId, compactionSummary, compactionBefore, pendingPlan,
+                        modelSelectionJson, workspaceSelectionJson, conversationJson
+                    FROM sessions_old
+                """.trimIndent())
+                db.execSQL("DROP TABLE sessions_old")
+            }
+        }
         val MIGRATION_30_31 = object : androidx.room.migration.Migration(30, 31) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 // Conversations are one unified mode now; fold the Code memory shelf into the Chat one.

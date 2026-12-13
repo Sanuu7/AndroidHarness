@@ -58,7 +58,7 @@ class ProjectDeletion(private val c: AppContainer) {
                     c.workspace.deleteProjectAndChats(current.project.id, current.chatIds)
                     current.automationIds.forEach(c.automation::delete)
                     c.automation.repository.detachDeletedChats(current.chatIds)
-                    c.settings.removeProjectReferences(current.project.id, current.chatIds)
+                    c.settings.removeChatReferences(current.chatIds)
                 }
             }
         }
@@ -104,7 +104,7 @@ class ProjectDeletion(private val c: AppContainer) {
                     c.workspace.resetAppWorkspace(current.project.id, current.chatIds)
                     current.automationIds.forEach(c.automation::delete)
                     c.automation.repository.detachDeletedChats(current.chatIds)
-                    c.settings.removeProjectReferences(current.project.id, current.chatIds)
+                    c.settings.removeChatReferences(current.chatIds)
                 }
             }
         }

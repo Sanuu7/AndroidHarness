@@ -38,7 +38,7 @@ internal const val DISCORD_INVITE_URL = "https://discord.gg/NdC5K3XeWF"
 // Discord's brand blurple, the background its own mark is drawn on.
 internal val DiscordBlurple = Color(0xFF5865F2)
 
-/** Row that opens the AndroidHarness Discord invite in the user's browser or the Discord app. */
+/** Row that opens the AHR Discord invite in the user's browser or the Discord app. */
 @Composable
 internal fun DiscordCommunityRow() {
     val context = LocalContext.current

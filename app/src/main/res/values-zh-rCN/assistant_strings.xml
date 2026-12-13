@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="assistant_service_label">"AndroidHarness"</string>
+    <string name="assistant_service_label">AHR</string>
     <string name="assistant_input_hint">"问问这个屏幕"</string>
     <string name="assistant_input_hint_follow_up">"继续追问"</string>
     <string name="assistant_send">"发送"</string>
@@ -17,12 +17,12 @@
     <string name="assistant_keyboard">"改用键盘"</string>
     <string name="assistant_listening">"正在聆听"</string>
     <string name="assistant_tap_to_talk">"点按麦克风说话"</string>
-    <string name="assistant_mic_permission">"AndroidHarness 需要麦克风。打开应用，在聊天中点一次麦克风并允许访问。"</string>
+    <string name="assistant_mic_permission">"AHR 需要麦克风。打开应用，在聊天中点一次麦克风并允许访问。"</string>
     <string name="assistant_working">"正在处理"</string>
-    <string name="assistant_no_model">"请先在 AndroidHarness 中选择聊天模型。"</string>
-    <string name="assistant_no_key">"请先在 AndroidHarness 中连接 %1$s。"</string>
+    <string name="assistant_no_model">"请先在 AHR 中选择聊天模型。"</string>
+    <string name="assistant_no_key">"请先在 AHR 中连接 %1$s。"</string>
     <string name="assistant_failed">"无法发送你的问题，请重试。"</string>
-    <string name="assistant_open_failed">"无法打开 AndroidHarness。"</string>
+    <string name="assistant_open_failed">"无法打开 AHR。"</string>
     <string name="assistant_thinking_level">"思考：%1$s"</string>
     <string name="assistant_thinking_auto">"自行决定思考"</string>
     <string name="assistant_thinking_pick">"选择思考强度"</string>
@@ -35,10 +35,10 @@
     <string name="assistant_settings_title">"跨应用助手"</string>
     <string name="assistant_settings_page_desc">"不离开当前应用即可询问任何屏幕"</string>
     <string name="assistant_settings_desc">"长按电源键或主页键，或从屏幕底部角落上滑，即可询问屏幕上的内容。"</string>
-    <string name="assistant_settings_on">"AndroidHarness 已是你的数字助手"</string>
-    <string name="assistant_settings_off">"将 AndroidHarness 设为数字助手应用即可启用"</string>
+    <string name="assistant_settings_on">"AHR 已是你的数字助手"</string>
+    <string name="assistant_settings_off">"将 AHR 设为数字助手应用即可启用"</string>
     <string name="assistant_settings_open">"选择助手应用"</string>
-    <string name="assistant_settings_steps">"在 Android 设置中打开“数字助手应用”并选择 AndroidHarness。开启“使用屏幕文字”和“使用屏幕截图”，它才能看到你所看到的。"</string>
+    <string name="assistant_settings_steps">"在 Android 设置中打开“数字助手应用”并选择 AHR。开启“使用屏幕文字”和“使用屏幕截图”，它才能看到你所看到的。"</string>
     <string name="assistant_settings_privacy">"只有在你唤起助手时才会截取屏幕，且仅当问题涉及屏幕时才发送给模型。禁止截屏的应用始终不会被看到。"</string>
     <string name="assistant_settings_voice_first">"以语音开始"</string>
     <string name="assistant_settings_voice_first_desc">"助手一打开就开始聆听。你仍可切换到键盘。"</string>
@@ -54,8 +54,8 @@
     <string name="settings_read_image_text">"读取图片中的文字"</string>
     <string name="settings_read_image_text_desc">"对于无法看到图片的模型，会在此手机上读取图片和截图中的文字并改为发送文字。可离线使用。"</string>
     <string name="chat_attachment_read_as_text">"此模型无法看到图片，因此只发送其中的文字。"</string>
-    <string name="assistant_check_unsupported">"此手机不允许其他应用充当数字助手。这是手机的限制，不是 AndroidHarness 的问题。你仍可打开应用询问屏幕内容。"</string>
-    <string name="assistant_check_profile">"AndroidHarness 安装在工作资料、安全文件夹、私密空间或第二空间中。只有主资料中的应用才能充当助手，请安装到主资料。"</string>
+    <string name="assistant_check_unsupported">"此手机不允许其他应用充当数字助手。这是手机的限制，不是 AHR 的问题。你仍可打开应用询问屏幕内容。"</string>
+    <string name="assistant_check_profile">"AHR 安装在工作资料、安全文件夹、私密空间或第二空间中。只有主资料中的应用才能充当助手，请安装到主资料。"</string>
     <string name="assistant_check_samsung">"在三星上：设置，然后应用，然后选择默认应用，然后数字助手应用。"</string>
     <string name="assistant_check_generic">"找不到？打开设置并搜索数字助手或辅助。它与语音输入是不同的列表。"</string>
     <string name="assistant_check_copy">"复制详情"</string>

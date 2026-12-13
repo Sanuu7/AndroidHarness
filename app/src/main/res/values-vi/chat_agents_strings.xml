@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"Suy nghĩ"</string>
     <string name="chat_agents_knowledge">"Kiến thức"</string>
     <string name="chat_agents_knowledge_desc">"Thêm văn bản, Markdown hoặc các tệp PDF có thể đọc được. Các đoạn có liên quan được tìm kiếm cục bộ và cung cấp cho mô hình bạn đã chọn khi cần."</string>
-    <string name="chat_agents_knowledge_limit">"Tối đa 8 tệp · Mỗi tệp 32.000 ký tự · Tổng cộng 96.000. PDF: tối đa 30 trang. Quét cần nhận dạng văn bản đầu tiên."</string>
     <string name="chat_agents_add_file">"Thêm file kiến thức"</string>
-    <string name="chat_agents_knowledge_usage">"Tệp %1$d · %2$d / 96.000 ký tự"</string>
-    <string name="chat_agents_file_size">"Ký tự %1$d"</string>
     <string name="chat_agents_file_reading">"Đang đọc tệp…"</string>
     <string name="chat_agents_file_error">"Không thể đọc tập tin này."</string>
-    <string name="chat_agents_file_large">"Tệp này vượt quá giới hạn nhập. Sử dụng tệp nhỏ hơn hoặc đoạn trích ngắn hơn."</string>
-    <string name="chat_agents_file_type">"Chọn một văn bản, Markdown hoặc tệp PDF có thể đọc được."</string>
-    <string name="chat_agents_file_empty">"Không tìm thấy văn bản có thể đọc được. Trước tiên, các tệp PDF được quét cần nhận dạng văn bản."</string>
     <string name="chat_agents_remove_file">"Xóa %1$s"</string>
     <string name="chat_agents_tools">"Công cụ và bộ nhớ"</string>
     <string name="chat_agents_tools_desc">"Chọn những gì trợ lý này có thể sử dụng. Chat trợ lý vẫn nằm trong khả năng của Chat."</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"Xong"</string>
     <string name="chat_agents_short">"Trợ lý"</string>
     <string name="chat_agents_set">"Đặt chat trợ lý"</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

@@ -43,7 +43,7 @@ internal fun describeSchedule(task: AutomationTask): String = when (task.schedul
 }
 
 /**
- * Lets the Code agent schedule a message into the current chat. Every call is
+ * Lets AHR schedule a message into the current chat. Every call is
  * shown to the user for approval in all permission modes, because the message
  * later runs on its own with nobody watching.
  */

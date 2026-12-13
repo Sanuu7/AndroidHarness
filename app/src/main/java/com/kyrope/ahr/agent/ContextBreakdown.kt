@@ -70,13 +70,13 @@ data class ContextBreakdown(
          */
         private val SECTION_HEADINGS: List<Pair<String, Part>> = listOf(
             "## Skills (mandatory)" to Part.SKILLS,
-            "## AndroidHarness operating guide" to Part.SKILLS,
+            "## AHR operating guide" to Part.SKILLS,
             "# Auto-loaded skill:" to Part.SKILLS,
-            "## Live AndroidHarness environment" to Part.ENVIRONMENT,
+            "## Live AHR environment" to Part.ENVIRONMENT,
             "## Tools available for this request" to Part.ENVIRONMENT,
             "# AGENTS.md (project instructions)" to Part.INSTRUCTIONS,
             "# Project instructions:" to Part.INSTRUCTIONS,
-            "# Code agent:" to Part.INSTRUCTIONS,
+            "# AHR profile:" to Part.INSTRUCTIONS,
             "# Reference documents" to Part.INSTRUCTIONS,
             "# User instructions for this chat" to Part.INSTRUCTIONS,
             "# Agent memory (from previous sessions)" to Part.MEMORY,

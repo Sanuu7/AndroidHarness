@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"Denken"</string>
     <string name="chat_agents_knowledge">"Wissen"</string>
     <string name="chat_agents_knowledge_desc">"Füge Text, Markdown oder lesbare PDFs hinzu. Passende Abschnitte werden lokal gesucht und bei Bedarf an das gewählte Modell übermittelt."</string>
-    <string name="chat_agents_knowledge_limit">"Bis zu 8 Dateien · je 32.000 Zeichen · insgesamt 96.000. PDF: bis zu 30 Seiten. Scans benötigen zuerst eine Texterkennung."</string>
     <string name="chat_agents_add_file">"Wissensdatei hinzufügen"</string>
-    <string name="chat_agents_knowledge_usage">"%1$d Dateien · %2$d / 96.000 Zeichen"</string>
-    <string name="chat_agents_file_size">"%1$d Zeichen"</string>
     <string name="chat_agents_file_reading">"Datei wird gelesen…"</string>
     <string name="chat_agents_file_error">"Diese Datei konnte nicht gelesen werden."</string>
-    <string name="chat_agents_file_large">"Diese Datei überschreitet das Importlimit. Verwende eine kleinere Datei oder einen kürzeren Auszug."</string>
-    <string name="chat_agents_file_type">"Wähle eine Textdatei, Markdown oder eine lesbare PDF-Datei."</string>
-    <string name="chat_agents_file_empty">"Kein lesbarer Text gefunden. Gescannte PDFs benötigen zuerst eine Texterkennung."</string>
     <string name="chat_agents_remove_file">"%1$s entfernen"</string>
     <string name="chat_agents_tools">"Werkzeuge und Gedächtnis"</string>
     <string name="chat_agents_tools_desc">"Wähle die verfügbaren Funktionen dieses Agenten. Chat-Agenten bleiben auf Chat-Funktionen beschränkt."</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"Fertig"</string>
     <string name="chat_agents_short">Agent</string>
     <string name="chat_agents_set">Chat-Agent auswählen</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

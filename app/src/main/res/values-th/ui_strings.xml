@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"เชื่อมต่อผู้ให้บริการ"</string>
     <string name="ui_start_with_an_idea_or_create_a">"เริ่มต้นด้วยแนวคิดหรือสร้างโครงการใหม่"</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"เพิ่มคีย์ API สำหรับ OpenAI, Anthropic หรือ Gemini เพื่อเริ่มต้น"</string>
-    <string name="ui_open_buy_me_a_coffee">"เปิดร้าน Buy Me a Coffee"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"ไม่มีเบราว์เซอร์ที่ใช้งานได้ เยี่ยมชม buymeacoffee.com/sanuj7 เพื่อบริจาค"</string>
-    <string name="ui_donate">"บริจาค"</string>
     <string name="ui_help_us_keep_building">"ช่วยให้เราสร้างต่อไป"</string>
     <string name="ui_open_navigation">"เปิดการนำทาง"</string>
     <string name="ui_forked_session">"เซสชันที่แยกจากกัน"</string>
@@ -638,7 +635,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku ถูกปิดใช้งาน"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Shizuku ไม่มีจำหน่ายแล้ว เซิร์ฟเวอร์ของมันอาจถูกหยุดหรือถูกหยุดทำงาน "</string>
     <string name="ui_in_the_background_or_this_app_s">"ในเบื้องหลัง ไม่เช่นนั้นการเข้าถึงของแอปนี้อาจถูกเพิกถอน "</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"เริ่ม Shizuku และอนุญาตให้เข้าถึง AndroidHarness เพื่อใช้งานได้อีกครั้ง"</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"เริ่ม Shizuku และอนุญาตให้เข้าถึง AHR เพื่อใช้งานได้อีกครั้ง"</string>
     <string name="ui_never_show_this_message_again">"ไม่ต้องแสดงข้อความนี้อีก"</string>
     <string name="ui_limits_resets">"ขีดจำกัดและการรีเซ็ต"</string>
     <string name="ui_view_live_limits_in_chatgpt">"ดูขีดจำกัดสดใน ChatGPT"</string>
@@ -1111,7 +1108,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"แอพ ต้องการ node/python จากสภาพแวดล้อม Linux"</string>
     <string name="ui_not_installed_optional">"ไม่ได้ติดตั้ง: เป็นทางเลือก"</string>
     <string name="ui_installed_not_running">"ติดตั้งแล้ว ใช้งานไม่ได้"</string>
-    <string name="ui_running_grant_androidharness_access">"กำลังทำงาน: ให้สิทธิ์การเข้าถึง AndroidHarness"</string>
+    <string name="ui_running_grant_androidharness_access">"กำลังทำงาน: ให้สิทธิ์การเข้าถึง AHR"</string>
     <string name="ui_connected_shell_privileges_ready">"เชื่อมต่อแล้ว: สิทธิ์ของเชลล์พร้อมแล้ว"</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"เชื่อมต่อในโหมดความเข้ากันได้: สิทธิ์ของเชลล์พร้อมแล้ว"</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"ให้สิทธิ์การเข้าถึงแล้ว กำลังเชื่อมต่อกับเชลล์รันเนอร์..."</string>
@@ -1158,10 +1155,10 @@
     <string name="ui_open_source">"โอเพ่นซอร์ส"</string>
     <string name="ui_use_it_change_it_ship_it_even">"ใช้ เปลี่ยนแปลง จัดส่ง แม้กระทั่งภายในแอปเชิงพาณิชย์ เงื่อนไขประการหนึ่งก็คือว่า "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"ประกาศเกี่ยวกับลิขสิทธิ์และข้อความใบอนุญาตเดินทางพร้อมรหัส มันไม่มีการรับประกัน"</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"AndroidHarness สร้างขึ้นจากงานโอเพ่นซอร์สและยืมแนวคิดจากเอเจนต์ที่มีมาก่อน"</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"AHR สร้างขึ้นจากงานโอเพ่นซอร์สและยืมแนวคิดจากเอเจนต์ที่มีมาก่อน"</string>
     <string name="ui_built_with">"สร้างด้วย"</string>
     <string name="ui_inspired_by">"แรงบันดาลใจจาก"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"ทุกโครงการมีใบอนุญาตของตัวเอง AndroidHarness ไม่มีส่วนเกี่ยวข้องกับพวกเขา"</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"ทุกโครงการมีใบอนุญาตของตัวเอง AHR ไม่มีส่วนเกี่ยวข้องกับพวกเขา"</string>
     <string name="ui_exported_chats_messages">"ส่งออกการแชท %1$s (ข้อความ %2$s, ความทรงจำ %3$s)"</string>
     <string name="ui_export_failed">"การส่งออกล้มเหลว"</string>
     <string name="ui_export_failed_1230">"การส่งออกล้มเหลว: %1$s"</string>
@@ -1250,7 +1247,7 @@
     <string name="ui_status">"สถานะ"</string>
     <string name="ui_retry_resume">"ลองอีกครั้ง / ดำเนินการต่อ"</string>
     <string name="ui_pause_telegram">"หยุด Telegram ชั่วคราว"</string>
-    <string name="ui_welcome_to_androidharness">"ยินดีต้อนรับสู่ AndroidHarness"</string>
+    <string name="ui_welcome_to_androidharness">"ยินดีต้อนรับสู่ AHR"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"ให้สิทธิ์เข้าถึงพื้นที่เก็บข้อมูลเพื่อเริ่มเขียนโค้ด การแจ้งเตือนและเครื่องมืออื่นๆ เป็นทางเลือก"</string>
     <string name="ui_device_storage_access_granted">"อนุญาตให้เข้าถึงที่เก็บข้อมูลอุปกรณ์แล้ว"</string>
     <string name="ui_required_allow_access_to_device_files_and">"จำเป็น: อนุญาตให้เข้าถึงไฟล์และโฟลเดอร์ของอุปกรณ์"</string>
@@ -1588,7 +1585,7 @@
     <string name="ui_access_mode">"โหมดการเข้าถึง: %1$s"</string>
     <string name="ui_scheduled_tasks">"งานที่กำหนดเวลาไว้"</string>
     <string name="ui_project_and_chat_sidebar">"แถบด้านข้างโครงการและแชท"</string>
-    <string name="ui_androidharness_icon">"ไอคอน AndroidHarness"</string>
+    <string name="ui_androidharness_icon">"ไอคอน AHR"</string>
     <string name="ui_collapse_sidebar">"ยุบแถบด้านข้าง"</string>
     <string name="ui_search_chats_and_messages">"ค้นหาแชทและข้อความ"</string>
     <string name="ui_search_chats">"ค้นหาแชท"</string>
@@ -1638,8 +1635,6 @@
         <item quantity="other">"แถว %1$d"</item>
     </plurals>
     <string name="voice_transcribing">"กำลังถอดเสียง..."</string>
-    <string name="donate_funding_message">"เราขาดแคลนเงินทุนสำหรับการพัฒนา AndroidHarness ต่อไป การสนับสนุนของคุณช่วยให้เราสร้างต่อไป"</string>
-    <string name="donate_dismiss_message">"ปิดข้อความการบริจาค"</string>
     <string name="background_settings_title">"ความเป็นมาและการแจ้งเตือน"</string>
     <string name="background_settings_description">"จัดการงานเบื้องหลังและการแจ้งเตือน"</string>
     <string name="background_run_title">"ทำงานในพื้นหลัง"</string>
@@ -1648,7 +1643,7 @@
     <string name="background_notifications_description">"อนุญาตการแจ้งเตือนของแอป Android จัดการประกาศการบริการ"</string>
     <string name="background_android_title">"การตั้งค่าการแจ้งเตือน Android"</string>
     <string name="background_android_description">"จัดการการตั้งค่าการแจ้งเตือน Android ทั้งหมด"</string>
-    <string name="background_run_blocked">"การทำงานเบื้องหลังปิดอยู่ เปิด AndroidHarness เพื่อเริ่มหรือทำงานต่อ"</string>
+    <string name="background_run_blocked">"การทำงานเบื้องหลังปิดอยู่ เปิด AHR เพื่อเริ่มหรือทำงานต่อ"</string>
     <string name="background_service_notice">"บริการเบื้องหลังกำลังทำงานอยู่"</string>
     <string name="local_gpu_download_title">"รองรับ GPU"</string>
     <string name="local_gpu_runtime_repository">"ที่มา: Sanuu7/AH-GPU-Runtime"</string>
@@ -1852,4 +1847,10 @@
     <string name="lms_field_prompt_threads">"ความเร็วในการอ่าน"</string>
     <string name="lms_field_prompt_threads_help">"คอร์ CPU ที่ใช้ขณะอ่านข้อความของคุณ"</string>
     <string name="lms_unit_cores">"คอร์"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

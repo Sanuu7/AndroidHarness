@@ -32,15 +32,9 @@
     <string name="chat_agents_thinking">"யோசிக்கிறேன்"</string>
     <string name="chat_agents_knowledge">"அறிவு"</string>
     <string name="chat_agents_knowledge_desc">"உரை, மார்க் டவுன் அல்லது படிக்கக்கூடிய PDFகளைச் சேர்க்கவும். தொடர்புடைய பத்திகள் உள்ளூரில் தேடப்பட்டு, தேவைப்படும்போது நீங்கள் தேர்ந்தெடுத்த மாதிரிக்கு வழங்கப்படும்."</string>
-    <string name="chat_agents_knowledge_limit">"8 கோப்புகள் வரை · ஒவ்வொன்றும் 32,000 எழுத்துகள் · மொத்தம் 96,000. PDFகள்: 30 பக்கங்கள் வரை. ஸ்கேன்களுக்கு முதலில் உரை அங்கீகாரம் தேவை."</string>
     <string name="chat_agents_add_file">"அறிவு கோப்பை சேர்க்கவும்"</string>
-    <string name="chat_agents_knowledge_usage">"%1$d கோப்புகள் · %2$d / 96,000 எழுத்துகள்"</string>
-    <string name="chat_agents_file_size">"%1$d எழுத்துகள்"</string>
     <string name="chat_agents_file_reading">"கோப்பைப் படிக்கிறது…"</string>
     <string name="chat_agents_file_error">"இந்தக் கோப்பைப் படிக்க முடியவில்லை."</string>
-    <string name="chat_agents_file_large">"இந்தக் கோப்பு இறக்குமதி வரம்பை மீறுகிறது. சிறிய கோப்பு அல்லது சிறிய பகுதியைப் பயன்படுத்தவும்."</string>
-    <string name="chat_agents_file_type">"உரை, மார்க் டவுன் அல்லது படிக்கக்கூடிய PDF கோப்பைத் தேர்ந்தெடுக்கவும்."</string>
-    <string name="chat_agents_file_empty">"படிக்கக்கூடிய உரை எதுவும் இல்லை. ஸ்கேன் செய்யப்பட்ட PDFகளுக்கு முதலில் உரை அங்கீகாரம் தேவை."</string>
     <string name="chat_agents_remove_file">"%1$s ஐ அகற்று"</string>
     <string name="chat_agents_tools">"கருவிகள் மற்றும் நினைவகம்"</string>
     <string name="chat_agents_tools_desc">"இந்த முகவர் எதைப் பயன்படுத்தலாம் என்பதைத் தேர்வுசெய்யவும். Chat முகவர்கள் Chat திறன்களுக்குள் இருக்கும்."</string>
@@ -91,4 +85,7 @@
     <string name="chat_agents_done">"முடிந்தது"</string>
     <string name="chat_agents_short">"முகவர்"</string>
     <string name="chat_agents_set">"அரட்டை முகவரை அமைக்கவும்"</string>
+    <string name="chat_agents_file_size_bytes">%1$s</string>
+    <string name="chat_agents_knowledge_unlimited">Any file type · no file-count limit. Files are copied into a knowledge folder when the chat starts.</string>
+    <string name="chat_agents_knowledge_usage_unlimited">%1$d files · %2$s</string>
 </resources>

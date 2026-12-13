@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="assistant_service_label">"AndroidHarness"</string>
+    <string name="assistant_service_label">AHR</string>
     <string name="assistant_input_hint">"ถามเกี่ยวกับหน้าจอนี้"</string>
     <string name="assistant_input_hint_follow_up">"ถามต่อ"</string>
     <string name="assistant_send">"ส่ง"</string>
@@ -17,12 +17,12 @@
     <string name="assistant_keyboard">"พิมพ์แทน"</string>
     <string name="assistant_listening">"กำลังฟัง"</string>
     <string name="assistant_tap_to_talk">"แตะไมโครโฟนเพื่อพูด"</string>
-    <string name="assistant_mic_permission">"AndroidHarness ต้องใช้ไมโครโฟน เปิดแอป แตะไมโครโฟนในแชทหนึ่งครั้ง แล้วอนุญาต"</string>
+    <string name="assistant_mic_permission">"AHR ต้องใช้ไมโครโฟน เปิดแอป แตะไมโครโฟนในแชทหนึ่งครั้ง แล้วอนุญาต"</string>
     <string name="assistant_working">"กำลังดำเนินการ"</string>
-    <string name="assistant_no_model">"เลือกโมเดลแชทใน AndroidHarness ก่อน"</string>
-    <string name="assistant_no_key">"เชื่อมต่อ %1$s ใน AndroidHarness ก่อน"</string>
+    <string name="assistant_no_model">"เลือกโมเดลแชทใน AHR ก่อน"</string>
+    <string name="assistant_no_key">"เชื่อมต่อ %1$s ใน AHR ก่อน"</string>
     <string name="assistant_failed">"ส่งคำถามไม่สำเร็จ ลองอีกครั้ง"</string>
-    <string name="assistant_open_failed">"เปิด AndroidHarness ไม่ได้"</string>
+    <string name="assistant_open_failed">"เปิด AHR ไม่ได้"</string>
     <string name="assistant_thinking_level">"ความคิด: %1$s"</string>
     <string name="assistant_thinking_auto">"คิดด้วยตนเอง"</string>
     <string name="assistant_thinking_pick">"เลือกความเข้มของการคิด"</string>
@@ -35,10 +35,10 @@
     <string name="assistant_settings_title">"ผู้ช่วยเหนือแอปอื่น"</string>
     <string name="assistant_settings_page_desc">"ถามเกี่ยวกับหน้าจอใดก็ได้โดยไม่ต้องออกจากแอปที่ใช้อยู่"</string>
     <string name="assistant_settings_desc">"กดปุ่มเปิดปิดหรือปุ่มโฮมค้างไว้ หรือปัดขึ้นจากมุมล่างของหน้าจอ เพื่อถามเกี่ยวกับสิ่งที่อยู่บนหน้าจอ"</string>
-    <string name="assistant_settings_on">"AndroidHarness เป็นผู้ช่วยดิจิทัลของคุณ"</string>
-    <string name="assistant_settings_off">"ตั้ง AndroidHarness เป็นแอปผู้ช่วยดิจิทัลเพื่อเปิดใช้"</string>
+    <string name="assistant_settings_on">"AHR เป็นผู้ช่วยดิจิทัลของคุณ"</string>
+    <string name="assistant_settings_off">"ตั้ง AHR เป็นแอปผู้ช่วยดิจิทัลเพื่อเปิดใช้"</string>
     <string name="assistant_settings_open">"เลือกแอปผู้ช่วย"</string>
-    <string name="assistant_settings_steps">"ในการตั้งค่า Android เปิดแอปผู้ช่วยดิจิทัลแล้วเลือก AndroidHarness เปิดใช้ข้อความจากหน้าจอและใช้ภาพหน้าจอ เพื่อให้เห็นสิ่งที่คุณเห็น"</string>
+    <string name="assistant_settings_steps">"ในการตั้งค่า Android เปิดแอปผู้ช่วยดิจิทัลแล้วเลือก AHR เปิดใช้ข้อความจากหน้าจอและใช้ภาพหน้าจอ เพื่อให้เห็นสิ่งที่คุณเห็น"</string>
     <string name="assistant_settings_privacy">"หน้าจอจะถูกจับเฉพาะเมื่อคุณเรียกผู้ช่วย และส่งให้โมเดลเฉพาะเมื่อคำถามเกี่ยวกับหน้าจอนั้น แอปที่บล็อกภาพหน้าจอจะไม่ถูกมองเห็น"</string>
     <string name="assistant_settings_voice_first">"เริ่มด้วยเสียง"</string>
     <string name="assistant_settings_voice_first_desc">"ฟังทันทีที่ผู้ช่วยเปิด คุณยังเปลี่ยนไปใช้แป้นพิมพ์ได้"</string>
@@ -54,8 +54,8 @@
     <string name="settings_read_image_text">"อ่านข้อความในรูปภาพ"</string>
     <string name="settings_read_image_text_desc">"สำหรับโมเดลที่มองไม่เห็นรูปภาพ ข้อความในรูปและภาพหน้าจอจะถูกอ่านบนโทรศัพท์นี้แล้วส่งแทน ใช้งานได้แบบออฟไลน์"</string>
     <string name="chat_attachment_read_as_text">"โมเดลนี้มองไม่เห็นรูปภาพ จึงส่งเฉพาะข้อความในภาพ"</string>
-    <string name="assistant_check_unsupported">"โทรศัพท์นี้ไม่อนุญาตให้แอปอื่นเป็นผู้ช่วยดิจิทัล นี่คือข้อจำกัดของโทรศัพท์ ไม่ใช่ของ AndroidHarness คุณยังถามเกี่ยวกับหน้าจอได้โดยเปิดแอป"</string>
-    <string name="assistant_check_profile">"AndroidHarness ติดตั้งในโปรไฟล์งาน, Secure Folder, พื้นที่ส่วนตัว หรือพื้นที่ที่สอง เฉพาะแอปในโปรไฟล์หลักเท่านั้นที่เป็นผู้ช่วยได้ โปรดติดตั้งที่นั่น"</string>
+    <string name="assistant_check_unsupported">"โทรศัพท์นี้ไม่อนุญาตให้แอปอื่นเป็นผู้ช่วยดิจิทัล นี่คือข้อจำกัดของโทรศัพท์ ไม่ใช่ของ AHR คุณยังถามเกี่ยวกับหน้าจอได้โดยเปิดแอป"</string>
+    <string name="assistant_check_profile">"AHR ติดตั้งในโปรไฟล์งาน, Secure Folder, พื้นที่ส่วนตัว หรือพื้นที่ที่สอง เฉพาะแอปในโปรไฟล์หลักเท่านั้นที่เป็นผู้ช่วยได้ โปรดติดตั้งที่นั่น"</string>
     <string name="assistant_check_samsung">"บน Samsung: การตั้งค่า → แอป → เลือกแอปเริ่มต้น → แอปผู้ช่วยดิจิทัล"</string>
     <string name="assistant_check_generic">"หาไม่เจอ? เปิดการตั้งค่าแล้วค้นหาผู้ช่วยดิจิทัลหรือ assist เป็นรายการที่ต่างจากอินพุตเสียง"</string>
     <string name="assistant_check_copy">"คัดลอกรายละเอียด"</string>

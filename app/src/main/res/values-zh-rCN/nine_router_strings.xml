@@ -1,7 +1,7 @@
 <resources>
     <string name="nine_router_title">9Router</string>
     <string name="nine_router_description">安装并管理本地模型路由器</string>
-    <string name="nine_router_intro">在此手机上运行 9Router，并在浏览器中管理其提供方、模型和路由。使用 AndroidHarness 的 Linux 工具链。</string>
+    <string name="nine_router_intro">在此手机上运行 9Router，并在浏览器中管理其提供方、模型和路由。使用 AHR 的 Linux 工具链。</string>
     <string name="nine_router_setup">设置你的环境</string>
     <string name="nine_router_not_installed">可以安装</string>
     <string name="nine_router_ready">已安装 · 已停止</string>
@@ -26,12 +26,12 @@
     <string name="nine_router_checking">正在检查…</string>
     <string name="nine_router_update">更新到 %1$s</string>
     <string name="nine_router_auto_start">自动启动 9Router</string>
-    <string name="nine_router_auto_start_body">在打开 AndroidHarness 时启动已安装的路由器。</string>
+    <string name="nine_router_auto_start_body">在打开 AHR 时启动已安装的路由器。</string>
     <string name="nine_router_add_provider">将 9Router 添加到提供方</string>
     <string name="nine_router_refresh_provider">刷新 9Router 提供方</string>
     <string name="nine_router_provider_body">按需启动 9Router，并自动填入其本地端点和 API 密钥。已连接的模型会出现在聊天和代码的模型选择器中。</string>
     <string name="nine_router_remove_provider">从提供方移除</string>
-    <string name="nine_router_remove_provider_body">从 AndroidHarness 中移除 9Router 连接。路由器和其账户仍保持安装。</string>
+    <string name="nine_router_remove_provider_body">从 AHR 中移除 9Router 连接。路由器和其账户仍保持安装。</string>
     <string name="nine_router_uninstall">卸载 9Router</string>
     <string name="nine_router_uninstall_title">完全卸载 9Router？</string>
     <string name="nine_router_uninstall_body">停止 9Router 并删除其安装文件、已保存的账户、路由器 API 密钥、配置、缓存、自动启动设置以及应用的提供方连接。此操作无法撤销。共享的 Linux 工具链仍可供其他功能使用。</string>

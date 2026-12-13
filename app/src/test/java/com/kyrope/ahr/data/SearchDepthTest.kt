@@ -26,8 +26,18 @@ class SearchDepthTest {
         }
     }
 
-    @Test fun settingsDefaultToAuto() {
+    @Test fun customCountIsClampedAndRequiresExactlyEightyPercentAsAWholeNumber() {
+        assertEquals(5, SearchDepth.clampCustomCount(1))
+        assertEquals(300, SearchDepth.clampCustomCount(999))
+        assertEquals(25, SearchDepth.clampCustomCount(25))
+        assertEquals(4, SearchDepth.requiredCustomSearches(5))
+        assertEquals(20, SearchDepth.requiredCustomSearches(25))
+        assertEquals(240, SearchDepth.requiredCustomSearches(300))
+    }
+
+    @Test fun settingsDefaultToAutoAndKeepCustomCountSeparate() {
         assertEquals(SearchDepth.AUTO, AppSettings().searchDepth)
+        assertEquals(SearchDepth.CUSTOM_SEARCH_DEFAULT, AppSettings().customSearchCount)
         assertTrue(AppSettings().memoryEnabled)
     }
 }

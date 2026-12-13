@@ -54,9 +54,10 @@ class ChatSelectionDeviceTest {
                             var selection by remember { mutableStateOf(setOf("One", "Two")) }
                             Box(Modifier.fillMaxSize()) {
                             Box(Modifier.width(280.dp).then(if (compact.value) Modifier.height(360.dp) else Modifier.fillMaxHeight()).safeDrawingPadding()) {
-                                ProjectNavigationSidebar(emptyList(), chats, null, null, emptySet(), emptySet(), "", {}, emptyList(), false, {},
-                                    activity = { null }, onNewChat = {}, onChat = {}, onMessage = {}, onProjectChat = {}, onProjects = {},
-                                    onChatActions = {}, onAction = { _, _ -> }, onBuild = {}, onTerminal = {}, onAutomation = {}, onProviders = {}, onSettings = {},
+                                ProjectNavigationSidebar(emptyList(), chats, null, emptySet(), emptySet(), "", {},
+                                    emptyList(), false, {}, activity = { null },
+                                    onChat = {}, onMessage = {}, onChatActions = {}, onAction = { _, _ -> },
+                                    onBuild = {}, onTerminal = {}, onAutomation = {}, onProviders = {}, onSettings = {},
                                     workspaceLabel = "Workspaces", workspaceSummary = "", onWorkspaces = {}, onCollapse = {}, currentRoute = null,
                                     selectedChats = selection, onSelectedChatsChange = { selection = it },
                                     onSelectedChatsAction = { ids, action -> if (action == SidebarChatAction.DETAILS) details.set(ids) })
@@ -97,7 +98,6 @@ class ChatSelectionDeviceTest {
             c.sessions.addMessage(keep, ChatMessage(Role.USER, "Keep this unselected history"))
             c.settings.setOnboardingDone(true)
             c.settings.setWorkspaceLayout(WorkspaceLayoutMode.PHONE)
-            c.settings.setSidebarProjects(false)
             c.settings.setLastActiveSessionId(first)
             c.settings.setThemeMode(ThemeMode.DARK)
             c.settings.setPinned(first, true); c.settings.setPinned(keep, true)

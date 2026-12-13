@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"Ikonekta ang isang provider"</string>
     <string name="ui_start_with_an_idea_or_create_a">"Magsimula sa isang ideya o lumikha ng isang bagong proyekto."</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"Magdagdag ng API key para sa OpenAI, Anthropic o Gemini upang makapagsimula."</string>
-    <string name="ui_open_buy_me_a_coffee">"Buksan ang Buy Me a Coffee"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"Walang available na browser. Bisitahin ang buymeacoffee.com/sanuj7 para mag-donate."</string>
-    <string name="ui_donate">"Mag-donate"</string>
     <string name="ui_help_us_keep_building">"Tulungan kaming magpatuloy sa pagbuo"</string>
     <string name="ui_open_navigation">"Buksan ang nabigasyon"</string>
     <string name="ui_forked_session">"Forked session"</string>
@@ -638,7 +635,7 @@
     <string name="ui_shizuku_is_disabled">"Ang Shizuku ay hindi pinagana"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Hindi na available ang Shizuku. Maaaring tumigil o napatay ang server nito "</string>
     <string name="ui_in_the_background_or_this_app_s">"sa background, o maaaring binawi ang access ng app na ito. "</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Simulan ang Shizuku at payagan ang AndroidHarness na access na magamit itong muli."</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Simulan ang Shizuku at payagan ang AHR na access na magamit itong muli."</string>
     <string name="ui_never_show_this_message_again">"Huwag kailanman ipakita muli ang mensaheng ito"</string>
     <string name="ui_limits_resets">"Mga limitasyon at pag-reset"</string>
     <string name="ui_view_live_limits_in_chatgpt">"Tingnan ang mga live na limitasyon sa ChatGPT"</string>
@@ -1111,7 +1108,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"ang app. Kailangan ng node/python mula sa Linux na kapaligiran."</string>
     <string name="ui_not_installed_optional">"Hindi naka-install: opsyonal."</string>
     <string name="ui_installed_not_running">"Naka-install, hindi tumatakbo."</string>
-    <string name="ui_running_grant_androidharness_access">"Tumatakbo: bigyan ng AndroidHarness access."</string>
+    <string name="ui_running_grant_androidharness_access">"Tumatakbo: bigyan ng AHR access."</string>
     <string name="ui_connected_shell_privileges_ready">"Nakakonekta: handa na ang mga pribilehiyo ng shell."</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"Nakakonekta sa compatibility mode: handa na ang mga pribilehiyo ng shell."</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"Ibinigay ang access. Kumokonekta sa shell runner…"</string>
@@ -1158,10 +1155,10 @@
     <string name="ui_open_source">"Open source"</string>
     <string name="ui_use_it_change_it_ship_it_even">"Gamitin ito, baguhin ito, ipadala ito, kahit sa loob ng isang komersyal na app. Ang isang kundisyon ay ang "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"abiso sa copyright at ang text ng lisensya na naglalakbay kasama ang code. Wala itong warranty."</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"Ang AndroidHarness ay binuo sa open source na trabaho at humihiram ng mga ideya mula sa mga ahente na nauna rito."</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"Ang AHR ay binuo sa open source na trabaho at humihiram ng mga ideya mula sa mga ahente na nauna rito."</string>
     <string name="ui_built_with">"Itinayo gamit ang"</string>
     <string name="ui_inspired_by">"May inspirasyon ng"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"Ang bawat proyekto ay nagpapanatili ng sarili nitong lisensya. Ang AndroidHarness ay hindi kaakibat sa kanila."</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"Ang bawat proyekto ay nagpapanatili ng sarili nitong lisensya. Ang AHR ay hindi kaakibat sa kanila."</string>
     <string name="ui_exported_chats_messages">"Na-export na %1$s chat (%2$s messages, %3$s memories)."</string>
     <string name="ui_export_failed">"Nabigo ang pag-export."</string>
     <string name="ui_export_failed_1230">"Nabigo ang pag-export: %1$s"</string>
@@ -1250,7 +1247,7 @@
     <string name="ui_status">"Katayuan"</string>
     <string name="ui_retry_resume">"Subukan muli / ipagpatuloy"</string>
     <string name="ui_pause_telegram">"I-pause ang Telegram"</string>
-    <string name="ui_welcome_to_androidharness">"Maligayang pagdating sa AndroidHarness"</string>
+    <string name="ui_welcome_to_androidharness">"Maligayang pagdating sa AHR"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"Bigyan ng access ang storage para simulan ang coding. Ang mga abiso at iba pang mga tool ay opsyonal."</string>
     <string name="ui_device_storage_access_granted">"Ibinigay ang access sa storage ng device"</string>
     <string name="ui_required_allow_access_to_device_files_and">"Kinakailangan: payagan ang pag-access sa mga file at folder ng device"</string>
@@ -1588,7 +1585,7 @@
     <string name="ui_access_mode">"Access mode: %1$s"</string>
     <string name="ui_scheduled_tasks">"Mga naka-iskedyul na gawain"</string>
     <string name="ui_project_and_chat_sidebar">"Project at chat sidebar"</string>
-    <string name="ui_androidharness_icon">"AndroidHarness icon"</string>
+    <string name="ui_androidharness_icon">"AHR icon"</string>
     <string name="ui_collapse_sidebar">"I-collapse ang sidebar"</string>
     <string name="ui_search_chats_and_messages">"Maghanap ng mga chat at mensahe"</string>
     <string name="ui_search_chats">"Maghanap ng mga chat"</string>
@@ -1640,8 +1637,6 @@
         <item quantity="other">"%1$d na mga hilera"</item>
     </plurals>
     <string name="voice_transcribing">"Tina-transcribe..."</string>
-    <string name="donate_funding_message">"Kapos kami sa pondo para mapanatili ang pag-unlad ng AndroidHarness. Ang iyong suporta ay tumutulong sa amin na magpatuloy sa pagbuo."</string>
-    <string name="donate_dismiss_message">"I-dismiss ang mensahe ng donasyon"</string>
     <string name="background_settings_title">"Background at mga notification"</string>
     <string name="background_settings_description">"Pamahalaan ang background work at mga notification."</string>
     <string name="background_run_title">"Tumakbo sa background"</string>
@@ -1650,7 +1645,7 @@
     <string name="background_notifications_description">"Payagan ang mga alerto sa app. Ang Android ay namamahala sa mga paunawa sa serbisyo."</string>
     <string name="background_android_title">"Mga setting ng notification ng Android"</string>
     <string name="background_android_description">"Pamahalaan ang lahat ng mga setting ng notification ng Android."</string>
-    <string name="background_run_blocked">"Naka-off ang background running. Buksan ang AndroidHarness upang simulan o ipagpatuloy ang isang gawain."</string>
+    <string name="background_run_blocked">"Naka-off ang background running. Buksan ang AHR upang simulan o ipagpatuloy ang isang gawain."</string>
     <string name="background_service_notice">"Ang serbisyo sa background ay tumatakbo"</string>
     <string name="local_gpu_download_title">"Suporta sa GPU"</string>
     <string name="local_gpu_runtime_repository">"Pinagmulan: Sanuu7/AH-GPU-Runtime"</string>
@@ -1854,4 +1849,10 @@
     <string name="lms_field_prompt_threads">"Bilis sa pagbasa"</string>
     <string name="lms_field_prompt_threads_help">"Mga core ng CPU habang binabasa ang mensahe mo."</string>
     <string name="lms_unit_cores">"core"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

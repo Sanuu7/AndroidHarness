@@ -144,9 +144,9 @@
     <string name="settings_search_license_title">"Lesen"</string>
     <string name="settings_search_license_desc">"Mengenai · Lesen MIT dan maksudnya untuk garpu"</string>
     <string name="settings_search_credits_title">"Kredit"</string>
-    <string name="settings_search_credits_desc">"Mengenai · Projek sumber terbuka di belakang AndroidHarness"</string>
+    <string name="settings_search_credits_desc">"Mengenai · Projek sumber terbuka di belakang AHR"</string>
     <string name="settings_search_author_title">"Pengarang"</string>
-    <string name="settings_search_author_desc">"Mengenai · Siapa yang membina AndroidHarness dan di mana untuk mencarinya"</string>
+    <string name="settings_search_author_desc">"Mengenai · Siapa yang membina AHR dan di mana untuk mencarinya"</string>
     <string name="settings_anchor_progress_bar_style">"Gaya bar kemajuan"</string>
     <string name="settings_anchor_fallbacks">"Fallbacks"</string>
     <string name="settings_anchor_continue_chatgpt">"Teruskan dengan ChatGPT"</string>
@@ -292,10 +292,10 @@
     <string name="settings_restore_reconnect_title">"Sambung semula sembang yang dipulihkan"</string>
     <string name="settings_restore_reconnect_note">"Akses baca sahaja kekal baca sahaja. Sembang yang menggunakan berbilang ruang kerja memerlukan folder berasingan untuk setiap satu."</string>
     <string name="settings_accounts_using_plan">"Anda menggunakan pelan ChatGPT anda"</string>
-    <string name="settings_accounts_using_plan_desc">"Permintaan yang layak dalam AndroidHarness menggunakan pelan atau kredit ChatGPT anda. Semak penggunaan dan urus akses apl ini dalam tetapan ChatGPT."</string>
+    <string name="settings_accounts_using_plan_desc">"Permintaan yang layak dalam AHR menggunakan pelan atau kredit ChatGPT anda. Semak penggunaan dan urus akses apl ini dalam tetapan ChatGPT."</string>
     <string name="settings_action_got_it">"Faham"</string>
     <string name="settings_accounts_signout_title">"Log keluar daripada akaun ini?"</string>
-    <string name="settings_accounts_signout_message">"Ini memutuskan sambungan akaun daripada AndroidHarness dan mengeluarkannya daripada penukaran automatik. Anda boleh log masuk semula kemudian."</string>
+    <string name="settings_accounts_signout_message">"Ini memutuskan sambungan akaun daripada AHR dan mengeluarkannya daripada penukaran automatik. Anda boleh log masuk semula kemudian."</string>
     <string name="settings_action_continue">"Teruskan"</string>
     <string name="settings_progress_bar_subtitle">"Pilih bagaimana bar kemajuan kelihatan. Berlaku serta merta."</string>
     <string name="settings_provider_select">"Pilih"</string>
@@ -901,7 +901,7 @@
     <string name="chat_handoff_picker_note">"Pilih tempat untuk dibina. Pelan Chat anda disertakan."</string>
     <string name="chat_handoff_close">"Tutup pemilih ruang kerja"</string>
     <string name="chat_handoff_no_workspace">"Tambahkan ruang kerja dalam Code untuk meneruskan."</string>
-    <string name="chat_share_target">"AndroidHarness Chat"</string>
+    <string name="chat_share_target">"AHR Chat"</string>
     <string name="chat_share_title">"Kongsi kepada Chat"</string>
     <string name="chat_share_review">"Semak item kongsi anda, pilih Chat dan tambahkan soalan. Tiada apa-apa dihantar sehingga anda mengetik Hantar dalam Chat."</string>
     <string name="chat_share_new">"Chat baharu"</string>
@@ -975,7 +975,7 @@
     <string name="glass_unsupported">"Kesan kaca memerlukan Android 12 atau lebih baru."</string>
     <string name="glass_liquid_unsupported">"Kaca Cecair memerlukan Android 13 atau lebih baru. Kaca beku tersedia pada peranti ini."</string>
     <string name="glass_preview_label">"Pratonton kaca"</string>
-    <string name="glass_preview_title">"AndroidHarness"</string>
+    <string name="glass_preview_title">"AHR"</string>
     <string name="glass_preview_text">"Kosongkan teks. Latar belakang yang lebih lembut."</string>
     <string name="glass_transparency">"Ketelusan"</string>
     <string name="glass_transparency_percent">"%1$d%%"</string>
@@ -1088,7 +1088,7 @@
     <string name="reminders_on_time">"Peringatan tepat masa"</string>
     <string name="reminders_on_time_on">"Hidup. Peringatan muncul pada minit yang tepat."</string>
     <string name="reminders_on_time_off">"Mati. Android mungkin menunjukkan peringatan beberapa minit lewat. Ketik untuk benarkan."</string>
-    <string name="reminders_notifications_blocked">"Pemberitahuan AndroidHarness disekat, jadi peringatan tidak akan muncul. Ketik untuk benarkan."</string>
+    <string name="reminders_notifications_blocked">"Pemberitahuan AHR disekat, jadi peringatan tidak akan muncul. Ketik untuk benarkan."</string>
     <string name="reminders_upcoming">"Akan datang"</string>
     <string name="reminders_cancel">"Batal peringatan"</string>
     <string name="reminders_channel">"Peringatan"</string>
