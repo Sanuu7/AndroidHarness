@@ -124,11 +124,12 @@ Use harness-svg (or harness-html with canvas for generative or animated pieces) 
 class VisualGuideTool : Tool {
     override val name = "visual_guide"
     override val description =
-        "Load detailed design rules before drawing a custom visual in a reply (harness-html or harness-svg fence). " +
-            "Call it once per conversation before your first custom visual of a kind; it is not needed for native harness-ui " +
-            "components or plain Markdown. Modules: diagram (flows, architecture, timelines), chart (custom data visualisation), " +
-            "interactive (explorable widgets, calculators, simulations, quizzes), mockup (UI screens), art (illustration, generative). " +
-            "The basics (fences, theme tokens, hx-* design kit, harness JS helper) are always included."
+        "Load detailed design rules before drawing a custom visual in a reply (harness-html or harness-svg " +
+        "fence). Call once per conversation before your first custom visual of a kind; skip it for native " +
+        "harness-ui components and plain Markdown. Modules: diagram (flows, architecture, timelines), chart " +
+        "(custom data visualisation), interactive (explorable widgets, calculators, simulations, quizzes), " +
+        "mockup (UI screens), art (illustration, generative). The basics (fences, theme tokens, hx-* design " +
+        "kit, harness JS helper) are always included."
     override val parametersSchema = Schema.obj(
         mapOf("modules" to Schema.array(Schema.string("diagram, chart, interactive, mockup or art"),
             "The modules that fit the visual you are about to make. Pick all that apply.")),

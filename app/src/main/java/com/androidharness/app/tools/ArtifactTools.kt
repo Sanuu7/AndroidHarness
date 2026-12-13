@@ -11,10 +11,12 @@ typealias ArtifactLoader = suspend (sessionId: String) -> List<ChatArtifact>
 /** Creates a message attachment, never a workspace file or an executable native action. */
 class CreateArtifactTool(private val load: ArtifactLoader) : Tool {
     override val name = "create_artifact"
-    override val description = "Show an interactive visual concept, UI mockup, chart, diagram, or small tool directly in this chat. " +
-        "Provide complete self-contained HTML with inline CSS and JavaScript (up to 256 KB). " +
-        "The preview has no network, files, cookies, native bridge, popups, or permissions. Use inline SVG/canvas for graphics; no CDN dependencies. " +
-        "For revisions, pass this chat's existing artifact_id and the complete updated HTML. This does not modify workspace files."
+    override val description =
+        "Show an interactive visual concept, UI mockup, chart, diagram, or small tool directly in this chat " +
+        "as complete self-contained HTML with inline CSS/JS (up to 256 KB). The preview runs without network, " +
+        "files, cookies, native bridge, popups, or permissions; use inline SVG/canvas and keep CDN " +
+        "dependencies out. For revisions, pass this chat's existing artifact_id and the complete updated " +
+        "HTML. Leaves workspace files untouched."
     override val parametersSchema = Schema.obj(mapOf(
         "title" to Schema.string("Short descriptive title, up to 80 characters."),
         "html" to Schema.string("Complete responsive HTML document with inline CSS/JS. Must work offline at phone widths."),

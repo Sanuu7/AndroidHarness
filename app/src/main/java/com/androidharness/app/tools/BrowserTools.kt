@@ -70,14 +70,13 @@ class BrowserNavigateTool(
 ) : Tool {
     override val name = "browser_navigate"
     override val description =
-        "Navigate the in-app browser/WebView to a target URL, a localhost dev server (e.g. http://localhost:3000), " +
-        "or a workspace-relative local file (e.g. 'index.html', 'docs/about.html'). Local files are served under " +
-        "https://harness.workspace/ws/... via request interception, so relative links, form submits, assets, and " +
-        "back/forward history behave like a real site. Returns page title, URL, scroll position, text excerpt, " +
-        "and an indexed catalog of interactive elements ([id]) for clicking and typing. The call fails, rather " +
-        "than reporting the previous page, when the target produces no page at all (a download or attachment " +
-        "response, or a scheme the WebView refuses to render), and says so when a slow page has not finished " +
-        "loading yet."
+        "Navigate the in-app browser/WebView to a URL, a localhost dev server, or a workspace-relative local " +
+        "file (e.g. 'index.html'). Local files are served under https://harness.workspace/ws/... via request " +
+        "interception, so relative links, form submits, assets, and history behave like a real site. Returns " +
+        "page title, URL, scroll position, text excerpt, and an indexed catalog of interactive elements " +
+        "([id]) for clicking and typing. The call fails rather than reporting the previous page when the " +
+        "target produces no page at all (download/attachment response or a refused scheme), and says so when " +
+        "a slow page has not finished loading."
     override val parametersSchema = Schema.obj(
         mapOf(
             "url" to Schema.string("The target URL (e.g. 'https://example.com', 'http://localhost:5173', or 'index.html')."),
@@ -107,11 +106,11 @@ class BrowserClickTool(
 ) : Tool {
     override val name = "browser_click"
     override val description =
-        "Click an interactive element on the current browser page by its numeric id (from browser_navigate or " +
-            "browser_get_dom) or a CSS selector. Supply only one: when both are given the selector is used and " +
-            "the result says so, because an id is only valid for the page state it was indexed from. " +
-            "Automatically scrolls the element into view and returns the updated page state. Clicking a disabled " +
-            "element still dispatches the click (as a real user click would) but the result warns that nothing happened."
+        "Click an interactive element on the current page by numeric id (from browser_navigate or " +
+        "browser_get_dom) or CSS selector; supply only one — with both, the selector wins and the result says " +
+        "so (an id is valid only for the page state it was indexed from). The element is scrolled into view; " +
+        "the updated page state is returned. Clicking a disabled element still dispatches the click, but the " +
+        "result warns nothing happened."
     override val parametersSchema = Schema.obj(
         mapOf(
             "id" to Schema.integer("The numeric element id from previous DOM indexing (e.g. 3). Ignored when 'selector' is supplied."),
@@ -145,10 +144,10 @@ class BrowserTypeTool(
 ) : Tool {
     override val name = "browser_type"
     override val description =
-        "Type text into an input, textarea, or contenteditable element by its numeric id or CSS selector. " +
-            "Supply only one: when both are given the selector is used and the result says so. " +
-            "Dispatches standard input and change events so JavaScript reactive forms update properly. Typing into " +
-            "a disabled field still dispatches the events but the result warns that nothing happened."
+        "Type text into an input, textarea, or contenteditable element by numeric id or CSS selector; supply " +
+        "only one — with both, the selector wins and the result says so. Dispatches standard input and change " +
+        "events so JavaScript reactive forms update. Typing into a disabled field still dispatches events but " +
+        "the result warns nothing happened."
     override val parametersSchema = Schema.obj(
         mapOf(
             "text" to Schema.string("The text to type into the element."),
@@ -188,8 +187,8 @@ class BrowserScrollTool(
 ) : Tool {
     override val name = "browser_scroll"
     override val description =
-        "Scroll the current page viewport in a specified direction (up, down, left, right) by a pixel amount. " +
-        "Returns the updated DOM state."
+        "Scroll the current page viewport in a direction (up, down, left, right) by a pixel amount. Returns " +
+        "the updated DOM state."
     override val parametersSchema = Schema.obj(
         mapOf(
             "direction" to Schema.string("Scroll direction: 'down' (default), 'up', 'left', or 'right'."),
@@ -245,11 +244,12 @@ class BrowserReadTool(
 ) : Tool {
     override val name = "browser_read"
     override val description =
-        "Render a URL in the in-app browser, let JavaScript run, and return the visible text with the " +
-            "final URL and title. Use it when web_fetch reports that a page requires JavaScript or returns " +
-            "almost no readable text. max_chars caps the returned text. Set images=true to collect the " +
-            "image URLs the rendered page actually shows, including lazy-loaded gallery images. These are assets, not screenshots of HTML/CSS mockups. " +
-            "Set screenshot=viewport or full_page to inspect the rendered page itself. A screenshot requires the unlocked app to be visible; the screenshot result explicitly reports whether an image was attached."
+        "Render a URL in the in-app browser, let JavaScript run, and return the visible text with the final " +
+        "URL and title. Use when web_fetch reports a page requires JavaScript or returns almost no readable " +
+        "text. max_chars caps the text. images=true collects image URLs the rendered page actually shows, " +
+        "including lazy-loaded gallery images (assets, not screenshots of HTML/CSS mockups). " +
+        "screenshot=viewport or full_page inspects the rendered page; a screenshot requires the unlocked app " +
+        "to be visible, and the result reports whether an image was attached."
     override val parametersSchema = Schema.obj(
         mapOf(
             "url" to Schema.string("The http(s) URL to render."),
@@ -429,8 +429,8 @@ class BrowserEvalTool(
     override val name = "browser_eval"
     override val description =
         "Evaluate JavaScript in the page context inside a sandboxed async function: `await` is allowed, the " +
-        "completion value (or an explicit `return`) is the result, and thrown errors are reported as tool " +
-        "failures. Each call is isolated; persist state via localStorage/sessionStorage, not globals."
+        "completion value (or explicit `return`) is the result, thrown errors are reported as tool failures. " +
+        "Each call is isolated; persist state via localStorage/sessionStorage since globals reset per call."
     override val parametersSchema = Schema.obj(
         mapOf(
             "code" to Schema.string("JavaScript to run, e.g. `return document.title;` or `await fetch('/api').then(r => r.json())`."),
@@ -465,9 +465,9 @@ class BrowserScreenshotTool(
 ) : Tool {
     override val name = "browser_screenshot"
     override val description =
-        "Capture a screenshot image of the current page/WebView viewport. The image is shown inline in the " +
-        "chat transcript. Works without the preview open, including while Harness is in the background. " +
-        "Waits for loaded fonts, images and finite animations first."
+        "Capture a screenshot of the current page/WebView viewport, shown inline in the chat transcript. " +
+        "Works without the preview open, including while Harness is in the background. Waits for loaded " +
+        "fonts, images and finite animations first."
     override val parametersSchema = Schema.obj(emptyMap())
     override val isReadOnly = true
 
@@ -498,8 +498,8 @@ class BrowserGetLogsTool(
 ) : Tool {
     override val name = "browser_get_logs"
     override val description =
-        "Retrieve recent browser console logs, warnings, and JavaScript runtime errors, each tagged with the page " +
-        "URL that produced it. Set clear=true to empty the buffer after reading (equivalent to browser_clear_logs)."
+        "Retrieve recent browser console logs, warnings, and JavaScript runtime errors, each tagged with the " +
+        "page URL that produced it. clear=true empties the buffer after reading."
     override val parametersSchema = Schema.obj(
         mapOf(
             "level" to Schema.string("Filter by level: 'ERROR', 'WARN', 'LOG', 'DEBUG', or leave empty for all."),
@@ -583,8 +583,8 @@ class BrowserBackTool(
 ) : Tool {
     override val name = "browser_back"
     override val description =
-        "Go back one page in browser history. Preserves console logs and, for workspace pages, restores app " +
-        "state better than re-navigating."
+        "Go back one page in browser history. Preserves console logs and restores workspace app state better " +
+        "than re-navigating."
     override val parametersSchema = Schema.obj(emptyMap())
     override val isReadOnly = false
 
@@ -621,8 +621,8 @@ class BrowserRefreshTool(
 ) : Tool {
     override val name = "browser_refresh"
     override val description =
-        "Reload the current page in place. Unlike re-navigating, in-page state that the browser owns " +
-        "(history entry, scroll anchor) behaves like a normal reload, and console logs are preserved."
+        "Reload the current page in place. Unlike re-navigating, browser-owned in-page state (history entry, " +
+        "scroll anchor) behaves like a normal reload, and console logs are preserved."
     override val parametersSchema = Schema.obj(emptyMap())
     override val isReadOnly = false
 
@@ -644,8 +644,8 @@ class BrowserGetUrlTool(
 ) : Tool {
     override val name = "browser_get_url"
     override val description =
-        "Return just the current page URL and title, without re-reading the DOM. Cheap way to confirm where " +
-        "the browser ended up after a click or navigation."
+        "Return just the current page URL and title without re-reading the DOM; a cheap way to confirm where " +
+        "the browser ended up."
     override val parametersSchema = Schema.obj(emptyMap())
     override val isReadOnly = true
 

@@ -9,7 +9,9 @@ import kotlinx.serialization.json.intOrNull
 
 class SearchAgentKnowledgeTool(private val profile: ChatAgentProfile) : Tool {
     override val name = "search_agent_knowledge"
-    override val description = "Search this agent's saved knowledge for passages. Returns filenames and passage numbers to cite. No other agent, chat or workspace files are accessible."
+    override val description =
+        "Search this agent's saved knowledge for passages. Returns filenames and passage numbers to cite. " +
+        "Other agents, chats, and workspace files stay inaccessible."
     override val parametersSchema = Schema.obj(mapOf(
         "query" to Schema.string("Words or a question to find in the knowledge files."),
         "file_id" to Schema.string("Optional exact source ID from the agent knowledge list."),

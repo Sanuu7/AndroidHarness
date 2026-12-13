@@ -7,10 +7,12 @@ import kotlinx.serialization.json.*
 /** Explicit owner-app execution; never silently substitutes for ADB, root, or SSH. */
 class DeviceOwnerShellTool(private val manager: DhizukuManager, private val access: DeviceAccessManager) : Tool {
     override val name = "device_owner_shell"
-    override val description = "Run an Android shell command through an explicitly authorized Dhizuku Device Owner service. " +
-        "Runs as the owner application's UID, NOT ADB shell or root. Android app-UID and SELinux limits still apply; " +
-        "this does not turn shell commands into DevicePolicyManager API calls. Use shell access=shizuku for Shizuku/Shevery ADB commands. " +
-        "Commands run on this Android device with / as the working directory, not the project folder. No automatic fallback or retry."
+    override val description =
+        "Run an Android shell command through an explicitly authorized Dhizuku Device Owner service. Runs as " +
+        "the owner application's UID rather than ADB shell or root; app-UID and SELinux limits still apply, " +
+        "and DevicePolicyManager API access is separate. Use shell access=shizuku for Shizuku/Shevery ADB " +
+        "commands. Commands run on this device with / as the working directory rather than the project " +
+        "folder. Automatic fallback and retry are unavailable."
     override val parametersSchema = Schema.obj(mapOf(
         "command" to Schema.string("Android shell command to execute as the Device Owner app. Use absolute device paths. No background jobs."),
         "timeout_seconds" to Schema.integer("Timeout in seconds; default 30, maximum 120."),

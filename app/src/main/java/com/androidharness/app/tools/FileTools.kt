@@ -68,8 +68,8 @@ private const val MAX_GREP_MATCHES = 200
 class ListDirTool : Tool {
     override val name = "list_dir"
     override val description =
-        "List the contents of a directory in the workspace, directories first. Directories are marked with a trailing /. " +
-            "Large directories are paged: use offset and limit to see the rest."
+        "List the contents of a directory in the workspace, directories first, marked with a trailing /. " +
+        "Large directories are paged: use offset and limit to see the rest."
     override val parametersSchema = Schema.obj(
         mapOf(
             "path" to Schema.string("Directory path relative to the workspace root. Use \".\" for the root."),
@@ -468,9 +468,9 @@ class WriteFileTool : Tool {
 class EditFileTool : Tool {
     override val name = "edit_file"
     override val description =
-        "Replace a string in a file. Matching tolerates whitespace drift " +
-            "(indentation, trailing spaces, line endings); the match must still be unique. " +
-            "Fails if not found or appears more than once (unless replace_all is true)."
+        "Replace a string in a file. Matching tolerates whitespace drift (indentation, trailing spaces, line " +
+        "endings); the match must still be unique. Fails when the target is missing or appears more than once " +
+        "(unless replace_all is true)."
     override val parametersSchema = Schema.obj(
         mapOf(
             "path" to Schema.string("File path relative to the workspace root."),

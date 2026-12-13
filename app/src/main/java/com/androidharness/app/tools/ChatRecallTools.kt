@@ -30,10 +30,11 @@ class SearchChatsTool(
     var canAccess: suspend (String?, String) -> Boolean = { _, _ -> true }
     override val name = "search_chats"
     override val description =
-        "Search the user's other AndroidHarness chats for relevant messages. Use it when the user " +
-            "refers to an earlier conversation, a previous decision, or something discussed before. " +
-            "Searches message text and chat titles across projects. Results appear as tappable chat cards. Returns compact excerpts with chat titles and dates, not full chats. Use read_chat_snippet " +
-            "only when an excerpt is not enough."
+        "Search the user's other AndroidHarness chats for relevant messages. Use when the user refers to an " +
+        "earlier conversation, a previous decision, or something discussed before. Searches message text and " +
+        "chat titles across projects. Results appear as tappable chat cards with compact excerpts, chat " +
+        "titles and dates, rather than full chats. Use read_chat_snippet only when an excerpt is " +
+        "insufficient."
     override val parametersSchema = Schema.obj(
         mapOf(
             "query" to Schema.string("Distinctive keywords, names, or a short phrase. At least two characters."),
@@ -100,9 +101,9 @@ class RecentChatsTool(
     var canAccess: suspend (String?, String) -> Boolean = { _, _ -> true }
     override val name = "recent_chats"
     override val description =
-        "List the user's most recent AndroidHarness chats and Code sessions with titles, dates, and session IDs. " +
-            "Use it when the user asks what they were working on or refers to a chat without enough keywords. " +
-            "Follow with read_chat_snippet for details."
+        "List the user's most recent AndroidHarness chats and Code sessions with titles, dates, and session " +
+        "IDs. Use when the user asks what they were working on or refers to a chat without enough keywords. " +
+        "Follow with read_chat_snippet for details."
     override val parametersSchema = Schema.obj(
         mapOf("limit" to Schema.integer("Number of sessions (default 8, max 12).")),
     )
@@ -140,7 +141,8 @@ class ReadChatSnippetTool(
     override val name = "read_chat_snippet"
     override val description =
         "Read a small window of visible messages around a chat search hit, or the latest messages when " +
-            "message_id is omitted. Use it only when search_chats or recent_chats is not enough. Never request a whole chat."
+        "message_id is omitted. Use only when search_chats or recent_chats is insufficient. Keep each request " +
+        "to a small snippet."
     override val parametersSchema = Schema.obj(
         mapOf(
             "session_id" to Schema.string("Session ID from search_chats or recent_chats."),

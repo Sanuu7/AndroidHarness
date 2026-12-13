@@ -60,11 +60,11 @@ class GitHubCreatePullRequestTool(
     override val name = "github_create_pull_request"
     override val description =
         "Open a GitHub pull request from the current, already-pushed branch of the workspace repository " +
-            "(origin must be on GitHub; uses the connected GitHub account). Commit with git_commit and push " +
-            "with git_push first. The description is written automatically from the branch's commits, " +
-            "changed files and the build/test checks recorded in this chat; pass summary for a short " +
-            "reviewer overview on top. If a pull request from this branch is already open, it is returned " +
-            "instead of opening a duplicate. Never merges. Runs as a modifying operation, so the user approves it first."
+        "(origin must be on GitHub; uses the connected GitHub account). Commit with git_commit and push with " +
+        "git_push first. The description is written automatically from the branch's commits, changed files " +
+        "and the build/test checks recorded in this chat; pass summary for a short reviewer overview. If a " +
+        "pull request from this branch is already open, it is returned instead of opening a duplicate. " +
+        "Merging stays a separate step. Modifying operation: the user approves it first."
     override val parametersSchema = Schema.obj(
         mapOf(
             "title" to Schema.string("Pull request title: a short imperative sentence describing the change."),

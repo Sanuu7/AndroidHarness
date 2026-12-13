@@ -15,9 +15,9 @@ import kotlinx.serialization.json.jsonPrimitive
 class MultiEditTool : Tool {
     override val name = "multi_edit"
     override val description =
-        "Apply multiple edits to one file atomically. Each edit is a string replacement " +
-            "(tolerant of whitespace drift); the whole call fails if any edit's old_string is missing or ambiguous. " +
-            "Applies edits in order, so make each old_string unique against the result of the previous edits."
+        "Apply multiple edits to one file atomically. Each edit is a string replacement (tolerant of " +
+        "whitespace drift); the whole call fails if any edit's old_string is missing or ambiguous. Edits " +
+        "apply in order, so make each old_string unique against the result of the previous edits."
     override val parametersSchema = Schema.obj(
         mapOf(
             "path" to Schema.string("File path relative to the workspace root."),
@@ -92,16 +92,12 @@ class MultiEditTool : Tool {
 class ApplyPatchTool : Tool {
     override val name = "apply_patch"
     override val description =
-        "Apply a unified diff to the workspace. Format: '--- a/path', '+++ b/path', '@@ ...' hunks. " +
-            "Use '--- /dev/null' to create a file and '+++ /dev/null' to delete one. " +
-            "The whole patch is validated first: if ANY hunk fails to match, nothing is written " +
-            "and every failing hunk is reported by number and reason (atomic across hunks and files). " +
-            "Context lines must match the CURRENT file contents (whitespace drift is tolerated); " +
-            "a trailing newline terminates the last line, so never end a hunk with an extra empty " +
-            "context line for the file's final newline. Set dry_run=true to validate only. " +
-            "Hunks are matched against the file as it exists when this call runs; " +
-            "if earlier edits in the same turn changed the file, " +
-            "re-read it and rebuild the patch instead of reusing a pre-computed diff."
+        "Apply a unified diff ('--- a/path', '+++ b/path', '@@' hunks) to the workspace; '/dev/null' sides " +
+        "create/delete files. Validation is atomic: any failing hunk blocks the whole patch and is reported " +
+        "by number and reason. Context lines must match current contents (whitespace drift tolerated); a " +
+        "trailing newline ends the last line; keep it as the single final terminator. dry_run=true validates " +
+        "only. Hunks match the file as it exists when the call runs; if earlier edits this turn changed it, " +
+        "re-read and rebuild rather than reuse a pre-computed diff."
     override val parametersSchema = Schema.obj(
         mapOf(
             "patch" to Schema.string("The complete unified diff text."),

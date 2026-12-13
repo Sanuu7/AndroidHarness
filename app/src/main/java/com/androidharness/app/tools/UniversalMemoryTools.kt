@@ -14,16 +14,17 @@ import kotlinx.serialization.json.jsonPrimitive
 class RememberTool(private val memory: MemoryRepository) : Tool {
     override val name = "remember"
     override val description =
-        "Save a durable fact in the current Chat or Code memory. Recall related facts before saving. " +
-        "To correct a saved fact, pass its memory_id and exact previous_text instead of creating a duplicate. " +
-        "For a consolidated memory, first retrieve its full text with recall(memory_id) and preserve the other facts when editing. " +
-            "Use it for stable user preferences, ongoing work, decisions, and reusable project facts. " +
-            "Keep each entry short and standalone. Do not save secrets, credentials, transient details, " +
-            "or long code. Use recall first when you may be repeating or correcting an existing memory. " +
-            "Memories live in folders: the built-in profile, preference, project, decision and fact folders, or a folder you name. " +
-            "Name a new folder only when a topic keeps coming up (for example \"Lease 2027\"); it is created and the user can rename or delete it. " +
-            "Add keywords when a fact matters only around certain words, so it is supplied whenever they come up. " +
-            "Set trigger_only as well when the fact is useless otherwise, such as background lore, so it stays out of the prompt until a keyword comes up."
+        "Save a durable fact in the current Chat or Code memory. Use recall first when you may be repeating " +
+        "or correcting an existing memory: to correct, pass its memory_id and exact previous_text; for a " +
+        "consolidated memory, retrieve its full text with recall(memory_id) and preserve the other facts when " +
+        "editing. Use for stable user preferences, ongoing work, decisions, and reusable project facts; keep " +
+        "each entry short and standalone. Save only durable, short facts; skip secrets, credentials, " +
+        "transient details, and long code. Memories live in folders: the built-in profile, preference, " +
+        "project, decision and fact folders, or one you name — name a new folder only when a topic keeps " +
+        "coming up (e.g. 'Lease 2027'); it is created and the user can rename or delete it. Add keywords when " +
+        "a fact matters only around certain words, so it is supplied whenever they come up; set trigger_only " +
+        "as well when the fact is useless otherwise (e.g. background lore), so it stays out of the prompt " +
+        "until a keyword comes up."
     override val parametersSchema = Schema.obj(
         mapOf(
             "memory_id" to Schema.string("Existing memory ID to update. Omit only for a new fact."),
@@ -97,12 +98,12 @@ class RememberTool(private val memory: MemoryRepository) : Tool {
 class RecallTool(private val memory: MemoryRepository) : Tool {
     override val name = "recall"
     override val description =
-        "Search the user's saved memories (written with remember) for the current section, including existing shared memories. " +
-        "A query also searches this workspace's project notes (.harness/memory.md and .harness/memory/*.md), so one call covers both. " +
-        "Pass folder to list or search one folder. " +
-        "Use section=chat or section=code for an explicit other-section lookup when enabled in Settings. Use it when the user refers to " +
-            "something from an earlier conversation or when stored preferences or project facts would help. " +
-            "With no query, returns the most recently saved memories."
+        "Search the user's saved memories (written with remember) for the current section, including existing " +
+        "shared memories. A query also searches this workspace's project notes (.harness/memory.md and " +
+        ".harness/memory/*.md), so one call covers both. Pass folder to list or search one folder; " +
+        "section=chat or section=code for an explicit other-section lookup when enabled in Settings. Use when " +
+        "the user refers to something from an earlier conversation or when stored preferences or project " +
+        "facts would help. With no query, returns the most recently saved memories."
     override val parametersSchema = Schema.obj(
         mapOf("memory_id" to Schema.string("Read the complete memory by ID before updating, especially an organized digest."),
             "query" to Schema.string("Optional words to find in saved memories."),

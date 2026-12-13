@@ -10,21 +10,13 @@ import kotlinx.serialization.json.JsonObject
 class TaskTool : Tool {
     override val name = "task"
     override val description =
-        "Run a subagent with its own context. By default it explores read-only; " +
-        "when Subagent action tools is enabled in Settings, it can also edit files and run tools " +
-        "in Act mode under the current permission mode. " +
-        "Use it for delegated work whose raw output would bloat this conversation: " +
-        "you get back only the subagent's final, self-contained answer. " +
-        "Give each delegate a short, recognizable name with `name` and a clear task in `prompt`. " +
-        "Set `background: true` to continue the main conversation immediately; the result returns a task_id. " +
-        "Background delegates explore read-only. Use subagent_status to check real activity, subagent_wait " +
-        "when you need an answer, and subagent_stop to cancel one delegate. Completed background results " +
-        "are delivered between requests; do not claim a result until it is available. " +
-        "Need several independent explorations? Issue ALL task calls in ONE message: " +
-        "they run concurrently. Never serialize independent research into separate turns. " +
-        "A model chosen in Sub-Agent settings is used for every subagent. Otherwise, " +
-        "pass `model` to run the task on a cheaper or faster catalog model than this conversation uses. " +
-        "The subagent cannot ask you questions or spawn further subagents."
+        "Run a subagent in its own context for delegated work whose raw output would bloat this conversation; " +
+        "you get back only its final, self-contained answer. It explores read-only by default (Act mode if " +
+        "Subagent action tools is enabled in Settings) with questions and further subagents unavailable. Give " +
+        "it a short `name` and a clear `prompt`; pass `model` to use a cheaper/faster model. " +
+        "`background=true` returns a task_id now and lets you continue; track with " +
+        "`subagent_status`/`subagent_wait`/`subagent_stop`, and claim a background result only once it is " +
+        "delivered. Issue all independent task calls in one message so they run concurrently."
     override val parametersSchema = Schema.obj(
         mapOf(
             "name" to Schema.string("Short name for this subagent, such as Build checker or UI reviewer. Keep it under 40 characters."),

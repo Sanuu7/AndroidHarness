@@ -8,7 +8,10 @@ class ViewChatImageTool(private val images: com.androidharness.app.data.ImageSto
     private var sourceLookup: (() -> List<ChatImageSource>)? = null
     internal fun forInventory(lookup: () -> List<ChatImageSource>) = ViewChatImageTool(images, history).apply { sourceLookup = lookup }
     override val name = "view_chat_image"
-    override val description = "Inspect a full image. Provide exactly one of image_id (preferred), image_number from the current chat image list, or a direct public image URL. The result explicitly reports success/failure and identifies the attached image. Do not describe an image if image_attached is false."
+    override val description =
+        "Inspect a full image. Provide exactly one of image_id (preferred), image_number from the current " +
+        "chat image list, or a direct public image URL. The result explicitly reports success/failure and " +
+        "identifies the attached image. Describe an image only when image_attached is true."
     override val parametersSchema = Schema.obj(mapOf("url" to Schema.string("A direct public image URL; omit for a chat image."),
         "image_id" to Schema.string("Stable image_id from the current chat's image list."),
         "image_number" to Schema.integer("Position in the current chat image list. Prefer image_id.")))
@@ -56,7 +59,9 @@ class ViewChatImageTool(private val images: com.androidharness.app.data.ImageSto
 /** Reads conversation input, never a workspace or a user-supplied filesystem path. */
 class ReadChatTextTool(private val load: suspend (String) -> List<ChatMessage>) : Tool {
     override val name = "read_chat_text"
-    override val description = "Read user-supplied text and inline text-file attachments in this chat. Omit message_id for the latest user message. No filesystem access."
+    override val description =
+        "Read user-supplied text and inline text-file attachments in this chat. Omit message_id for the " +
+        "latest user message. Filesystem access is unavailable."
     override val parametersSchema = Schema.obj(mapOf(
         "message_id" to Schema.string("Optional user message id from this chat."),
         "offset" to Schema.integer("1-based character offset, default 1."),
@@ -79,7 +84,9 @@ class ReadChatTextTool(private val load: suspend (String) -> List<ChatMessage>) 
 
 class OfferCodeHandoffTool : Tool {
     override val name = "offer_code_handoff"
-    override val description = "Offer a Continue in Code card only when the user requests Code or project editing/execution is needed. Does not navigate, run commands, or change files."
+    override val description =
+        "Offer a Continue in Code card only when the user requests Code or project editing/execution is " +
+        "needed. Navigation, commands, and file changes stay out of this tool."
     override val parametersSchema = Schema.obj(mapOf(
         "title" to Schema.string("Concise action title for the card in the user's language, such as Build your reading tracker. Up to 80 characters."),
         "reason" to Schema.string("One short sentence describing the project editing or execution needed, in the user's language. Up to 400 characters."),

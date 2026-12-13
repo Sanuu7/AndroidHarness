@@ -10,15 +10,13 @@ import kotlinx.serialization.json.jsonPrimitive
 class AskUserTool : Tool {
     override val name = "ask_user"
     override val description =
-        "Ask the user a clarifying question and wait for their answer. Use this whenever " +
-        "a decision is genuinely the user's to make instead of guessing. You may call ask_user " +
-        "several times in the same turn to gather everything you need before acting. " +
-        "Provide 2-4 short options when possible; the user can also type a free-form answer. " +
-        "Set multi_select=true when several answers can be true at once (the user gets " +
-        "checkboxes instead of single-choice chips); offer up to 8 options then. " +
-        "List the option you recommend first and name it in `recommended` (its exact text or its number); " +
-        "the user sees a Recommended badge on it. When the user is away for 5 minutes the app may continue " +
-        "with it on their behalf, so never recommend an option that deletes data, spends money or cannot be undone."
+        "Ask the user a clarifying question and wait for the answer. Use when a decision is genuinely the " +
+        "user's rather than something to guess; you may call it several times in one turn. Provide 2-4 short " +
+        "options when possible; the user can also type free-form. multi_select=true gives checkboxes for " +
+        "questions where several answers can be true (up to 8 options). List your recommended option first " +
+        "and name it in `recommended` (exact text or number); the user sees a Recommended badge. If the user " +
+        "is away 5 minutes the app may proceed with it, so recommend only options that are safe to " +
+        "auto-continue: reversible, no spending, no data loss."
     override val parametersSchema = Schema.obj(
         mapOf(
             "question" to Schema.string("The question to show the user."),
@@ -46,11 +44,11 @@ class AskUserTool : Tool {
 class MemoryWriteTool : Tool {
     override val name = "memory_write"
     override val description =
-        "Write to this workspace's project notes (not the user's saved memories, which remember handles). Without topic: the core memory file (.harness/memory.md), " +
-            "which is automatically loaded at the start of every conversation, so keep it to small, " +
-            "always-relevant facts (preferences, conventions, decisions). With topic: a topic file " +
-            "under .harness/memory/<topic>.md for longer, task-specific notes; topic files are " +
-            "listed by name in the system prompt and retrieved with memory_read/memory_search."
+        "Write to this workspace's project notes; the user's saved memories belong to remember. Without " +
+        "topic: the core memory file (.harness/memory.md), automatically loaded at every conversation start — " +
+        "keep it to small, always-relevant facts. With topic: a topic file under .harness/memory/<topic>.md " +
+        "for longer, task-specific notes; topic files are listed by name in the system prompt and retrieved " +
+        "with memory_read/memory_search."
     override val parametersSchema = Schema.obj(
         mapOf(
             "content" to Schema.string("Text to write."),

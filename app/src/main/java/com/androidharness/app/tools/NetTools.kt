@@ -452,12 +452,11 @@ class HttpRequestTool(
 ) : Tool {
     override val name = "http_request"
     override val description =
-        "Send an HTTP request (GET/POST/PUT/PATCH/DELETE) with optional headers and body. " +
-        "Public addresses only; localhost/private destinations are blocked and redirects are not followed. " +
-        "Returns status, headers and the truncated response body. Requests to api.github.com " +
-        "and uploads.github.com are authenticated with the configured GitHub token automatically " +
-        "(set github_auth=false to go anonymous); github_auth=true extends auth to other " +
-        "github.com/githubusercontent.com hosts."
+        "Send an HTTP request (GET/POST/PUT/PATCH/DELETE) with optional headers and body. Public addresses " +
+        "only; localhost/private destinations are blocked and redirects are ignored. Returns status, headers " +
+        "and the truncated response body. Requests to api.github.com and uploads.github.com are authenticated " +
+        "with the configured GitHub token automatically (github_auth=false goes anonymous); github_auth=true " +
+        "extends auth to other github.com/githubusercontent.com hosts."
     override val parametersSchema = Schema.obj(
         mapOf(
             "method" to Schema.string("HTTP method. Defaults to GET."),

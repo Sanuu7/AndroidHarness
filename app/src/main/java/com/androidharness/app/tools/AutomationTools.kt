@@ -152,8 +152,9 @@ class AutomationCreateTool(private val host: AutomationToolHost) : Tool {
 /** Lists scheduled messages, this chat's first. */
 class AutomationListTool(private val host: AutomationToolHost) : Tool {
     override val name = "automation_list"
-    override val description = "List scheduled automations: id, title, schedule, next run, last status and whether each " +
-        "targets this chat. Use before changing or deleting one."
+    override val description =
+        "List scheduled automations: id, title, schedule, next run, last status, and whether each targets " +
+        "this chat. Use before changing or deleting one."
     override val isReadOnly = true
     override val parametersSchema = Schema.obj(emptyMap())
 
@@ -173,7 +174,7 @@ class AutomationListTool(private val host: AutomationToolHost) : Tool {
 /** Pauses, resumes or deletes one automation. */
 class AutomationManageTool(private val host: AutomationToolHost) : Tool {
     override val name = "automation_manage"
-    override val description = "Pause, resume or delete a scheduled automation by id (from automation_list)."
+    override val description = "Pause, resume, or delete a scheduled automation by id (from automation_list)."
     override val isReadOnly = false
     override val parametersSchema = Schema.obj(
         mapOf(

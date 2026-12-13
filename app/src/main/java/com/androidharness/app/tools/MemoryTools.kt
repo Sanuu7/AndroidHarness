@@ -52,9 +52,9 @@ class MemoryReadTool : Tool {
     override val name = "memory_read"
     override val description =
         "Read this workspace's project notes (.harness/memory.md and its topic files) without truncation. " +
-            "These are separate from the user's saved memories, which recall searches. With no arguments: the core notes plus a " +
-            "list of available topic files. With topic: that topic file in full. Use " +
-            "memory_search first when you are looking for where something was recorded."
+        "These are separate from the user's saved memories, which recall searches. No arguments: the core " +
+        "notes plus a list of available topic files. topic: that topic file in full. Use memory_search first " +
+        "when looking for where something was recorded."
     override val parametersSchema = Schema.obj(
         mapOf(
             "topic" to Schema.string(
@@ -104,9 +104,10 @@ class MemoryReadTool : Tool {
 class MemorySearchTool : Tool {
     override val name = "memory_search"
     override val description =
-        "Search this workspace's project notes (.harness/memory.md and its topic files) for a case-insensitive " +
-            "substring. It does not search the user's saved memories; use recall for those. Returns file:line matches. Use it to recall details that are not in " +
-            "the always-loaded core memory, and before memory_write to avoid duplicate notes."
+        "Search this workspace's project notes (.harness/memory.md and its topic files) for a " +
+        "case-insensitive substring. The user's saved memories belong to recall; use it for those. Returns " +
+        "file:line matches. Use to recall details beyond the always-loaded core memory, and before " +
+        "memory_write to prevent duplicate notes."
     override val parametersSchema = Schema.obj(
         mapOf("query" to Schema.string("Text to search for (case-insensitive).")),
         required = listOf("query"),

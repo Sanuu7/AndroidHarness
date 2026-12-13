@@ -58,8 +58,8 @@ class CreateDirTool : Tool {
 class DeleteFileTool : Tool {
     override val name = "delete_file"
     override val description =
-        "Delete a file or directory in the workspace. Deleting a directory that contains anything " +
-            "requires recursive=true. This cannot be undone. The workspace root can never be deleted."
+        "Delete a file or directory in the workspace. A non-empty directory requires recursive=true. " +
+        "Irreversible; the workspace root is protected from deletion."
     override val parametersSchema = Schema.obj(
         mapOf(
             "path" to Schema.string("Path relative to the workspace root. Must not be the workspace root."),
@@ -249,9 +249,9 @@ class WebFetchTool(
 ) : Tool {
     override val name = "web_fetch"
     override val description =
-        "Fetch a URL and return readable text. HTML is reduced to the main content, with scripts, " +
-            "navigation, and footers removed; PDFs are text-extracted. Long pages can be paged with " +
-            "offset and max_chars, or searched with find. Set images=true to also return direct image URLs from the page."
+        "Fetch a URL and return readable text. HTML is reduced to the main content, with scripts, navigation, " +
+        "and footers removed; PDFs are text-extracted. Long pages can be paged with offset and max_chars, or " +
+        "searched with find. images=true also returns direct image URLs from the page."
     override val parametersSchema = Schema.obj(
         mapOf(
             "url" to Schema.string("The http(s) URL to fetch."),
@@ -638,11 +638,10 @@ class TodoWriteTool(
 ) : Tool {
     override val name = "todo_write"
     override val description =
-        "Maintain a task list for this session. Use it to plan multi-step work: mark tasks " +
-        "in_progress before starting work or delegating it, then completed as each milestone is verified. " +
-        "Update before moving to the next task; do not wait until the final answer. Replaces the whole list. " +
-        "The todos parameter must be a JSON array like " +
-        "[{\"content\": \"Do X\", \"status\": \"pending\"}], with statuses: pending, in_progress, completed."
+        "Maintain a task list for this session to plan multi-step work: mark tasks in_progress before " +
+        "starting or delegating them, then completed as each milestone is verified. Update before moving to " +
+        "the next task; keep the list current throughout. Replaces the whole list. todos must be a JSON array " +
+        "like [{\"content\": \"Do X\", \"status\": \"pending\"}]; statuses: pending, in_progress, completed."
     override val parametersSchema = Schema.obj(
         mapOf(
             "todos" to Schema.string(

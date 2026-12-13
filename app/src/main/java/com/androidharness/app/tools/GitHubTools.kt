@@ -301,10 +301,10 @@ class GitHubApiTool(
     private val api = GitHubReadClient(client, token)
     override val name = "github_api"
     override val description =
-        "Read-only GitHub REST GET. Use it for repository details, issues, pull requests, comments, commits, " +
-            "releases, branches, users, notifications, or any api.github.com GET path. It uses the connected " +
-            "GitHub account (sign-in or personal access token) when available; otherwise public data only. " +
-            "It can only read: creating, editing, commenting, merging and pushing are impossible through this tool."
+        "Read-only GitHub REST GET: repository details, issues, pull requests, comments, commits, releases, " +
+        "branches, users, notifications, or any api.github.com GET path. Uses the connected GitHub account " +
+        "(sign-in or personal access token) when available; otherwise public data only. Read-only: creating, " +
+        "editing, commenting, merging and pushing are impossible through this tool."
     override val parametersSchema = Schema.obj(mapOf(
         "path" to Schema.string(
             "GitHub API GET path beginning with /, for example /repos/owner/repository, " +
