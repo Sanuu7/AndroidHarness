@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">Colores personalizados</string>
+    <string name="settings_custom_colors_description">Elige el color de acento, el fondo de la aplicación, los paneles y el color del texto. Se aplican en todos los modos de apariencia.</string>
+    <string name="settings_custom_colors_accent">Acento</string>
+    <string name="settings_custom_colors_background">Fondo de la aplicación</string>
+    <string name="settings_custom_colors_surface">Paneles y tarjetas</string>
+    <string name="settings_custom_colors_text">Texto</string>
+    <string name="settings_custom_colors_reset">Restablecer colores personalizados</string>
+    <string name="settings_custom_colors_hex_hint">Introduce un código de color hexadecimal de 6 dígitos.</string>
+</resources>

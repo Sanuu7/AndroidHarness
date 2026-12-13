@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">สีกำหนดเอง</string>
+    <string name="settings_custom_colors_description">เลือกสีเน้น พื้นหลังแอป แผง และสีข้อความ การกำหนดเองนี้จะใช้กับโหมดการแสดงผลทั้งหมด</string>
+    <string name="settings_custom_colors_accent">สีเน้น</string>
+    <string name="settings_custom_colors_background">พื้นหลังแอป</string>
+    <string name="settings_custom_colors_surface">แผงและการ์ด</string>
+    <string name="settings_custom_colors_text">ข้อความ</string>
+    <string name="settings_custom_colors_reset">รีเซ็ตสีกำหนดเอง</string>
+    <string name="settings_custom_colors_hex_hint">ป้อนรหัสสี HEX 6 หลัก</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">Warna kustom</string>
+    <string name="settings_custom_colors_description">Pilih aksen, latar aplikasi, panel, dan warna teks. Kustom ini berlaku di semua mode tampilan.</string>
+    <string name="settings_custom_colors_accent">Aksen</string>
+    <string name="settings_custom_colors_background">Latar aplikasi</string>
+    <string name="settings_custom_colors_surface">Panel dan kartu</string>
+    <string name="settings_custom_colors_text">Teks</string>
+    <string name="settings_custom_colors_reset">Atur ulang warna kustom</string>
+    <string name="settings_custom_colors_hex_hint">Masukkan kode warna HEX 6 digit.</string>
+</resources>

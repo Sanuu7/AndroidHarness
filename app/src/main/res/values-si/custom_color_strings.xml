@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">අභිරක්ෂ පාදර</string>
+    <string name="settings_custom_colors_description">අභිරක්ෂ පාදරය, ප්‍රයෝජක පසුබිම, පැනල් සහ පෙළ පාදරය තෝරන්න. මෙම අභිරක්ෂ සැකසුම් සියලුම පෙනහැලි මූමුණු ආකෘතිවලදී යොදයි.</string>
+    <string name="settings_custom_colors_accent">අභිරක්ෂ පාදර</string>
+    <string name="settings_custom_colors_background">ප්‍රයෝජක පසුබිම</string>
+    <string name="settings_custom_colors_surface">පැනල් සහ කාඩ්</string>
+    <string name="settings_custom_colors_text">පෙළ</string>
+    <string name="settings_custom_colors_reset">අභිරක්ෂ පාදර යළි පිහිටන්න</string>
+    <string name="settings_custom_colors_hex_hint">අක්ෂර 6ක හෙක්ස් පාදර කේතයක් ඇතුළත් කරන්න.</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">কাস্টম রঙ</string>
+    <string name="settings_custom_colors_description">অ্যাকসেন্ট, অ্যাপ ব্যাকগ্রাউন্ড, প্যানেল এবং টেক্সট রঙ বেছে নিন। এই কাস্টম রঙ সব চেহারার মোডে প্রযোজ্য।</string>
+    <string name="settings_custom_colors_accent">অ্যাকসেন্ট</string>
+    <string name="settings_custom_colors_background">অ্যাপ ব্যাকগ্রাউন্ড</string>
+    <string name="settings_custom_colors_surface">প্যানেল ও কার্ড</string>
+    <string name="settings_custom_colors_text">টেক্সট</string>
+    <string name="settings_custom_colors_reset">কাস্টম রঙ রিসেট করুন</string>
+    <string name="settings_custom_colors_hex_hint">৬ ডিজিটের হেক্স রঙ কোড লিখুন।</string>
+</resources>

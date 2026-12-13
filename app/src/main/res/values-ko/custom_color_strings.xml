@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">사용자 지정 색상</string>
+    <string name="settings_custom_colors_description">강조색, 앱 배경, 패널 및 텍스트 색상을 선택하세요. 이러한 설정은 모든 화면 모드에 적용됩니다.</string>
+    <string name="settings_custom_colors_accent">강조색</string>
+    <string name="settings_custom_colors_background">앱 배경</string>
+    <string name="settings_custom_colors_surface">패널 및 카드</string>
+    <string name="settings_custom_colors_text">텍스트</string>
+    <string name="settings_custom_colors_reset">사용자 지정 색상 초기화</string>
+    <string name="settings_custom_colors_hex_hint">6자리 16진수 색상 코드를 입력하세요.</string>
+</resources>

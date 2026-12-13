@@ -16,4 +16,12 @@
     <string name="theme_palette_forest">Forest</string>
     <string name="theme_palette_teal">Teal</string>
     <string name="theme_palette_slate">Slate</string>
+    <string name="settings_custom_colors_title">Custom colors</string>
+    <string name="settings_custom_colors_description">Choose the accent, app background, panels, and text color. These overrides apply in every appearance mode.</string>
+    <string name="settings_custom_colors_accent">Accent</string>
+    <string name="settings_custom_colors_background">App background</string>
+    <string name="settings_custom_colors_surface">Panels &amp; cards</string>
+    <string name="settings_custom_colors_text">Text</string>
+    <string name="settings_custom_colors_reset">Reset custom colors</string>
+    <string name="settings_custom_colors_hex_hint">Enter a 6-digit hex color.</string>
 </resources>

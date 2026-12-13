@@ -11,8 +11,21 @@ data class CustomThemePalette(
     val tertiary: Long? = null,
 )
 
+/** User-selected colors applied on top of the selected light, dark, or AMOLED theme. */
+@Serializable
+data class CustomColorSettings(
+    val enabled: Boolean = false,
+    val accent: Long? = null,
+    val background: Long? = null,
+    val surface: Long? = null,
+    val text: Long? = null,
+)
+
 internal fun CustomThemePalette.valid(): Boolean = id.length in 1..100 && name.isNotBlank() && name.length <= 40 &&
     listOfNotNull(primary, secondary, tertiary).all { it in 0xFF000000..0xFFFFFFFF }
+
+internal fun CustomColorSettings.valid(): Boolean =
+    listOfNotNull(accent, background, surface, text).all { it in 0xFF000000..0xFFFFFFFF }
 
 internal val canvasImageIdPattern = Regex("canvas-[a-fA-F0-9-]{36}\\.(jpg|png)")
 

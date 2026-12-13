@@ -227,6 +227,7 @@ internal fun AssistantPanelRoot(
         colorPalette = s.colorPalette,
         customPalette = s.customPalettes.firstOrNull { it.id == s.activeCustomPaletteId }
             .takeUnless { s.dynamicColor || s.harnessCanvas.adaptColors },
+        customColors = s.customColors,
         chatLayout = s.chatLayout,
     ) {
         val state by controller.state.collectAsStateWithLifecycle()

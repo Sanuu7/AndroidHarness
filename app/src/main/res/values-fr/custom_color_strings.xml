@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">Couleurs personnalisées</string>
+    <string name="settings_custom_colors_description">Choisissez la couleur d’accentuation, l’arrière-plan de l’application, les panneaux et la couleur du texte. Ces réglages s’appliquent à tous les modes d’apparence.</string>
+    <string name="settings_custom_colors_accent">Accent</string>
+    <string name="settings_custom_colors_background">Arrière-plan de l’application</string>
+    <string name="settings_custom_colors_surface">Panneaux et cartes</string>
+    <string name="settings_custom_colors_text">Texte</string>
+    <string name="settings_custom_colors_reset">Réinitialiser les couleurs personnalisées</string>
+    <string name="settings_custom_colors_hex_hint">Saisissez un code couleur hexadécimal à 6 chiffres.</string>
+</resources>

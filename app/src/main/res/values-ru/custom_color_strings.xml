@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">Пользовательские цвета</string>
+    <string name="settings_custom_colors_description">Выберите акцент, фон приложения, панели и цвет текста. Эти настройки применяются во всех режимах оформления.</string>
+    <string name="settings_custom_colors_accent">Акцент</string>
+    <string name="settings_custom_colors_background">Фон приложения</string>
+    <string name="settings_custom_colors_surface">Панели и карточки</string>
+    <string name="settings_custom_colors_text">Текст</string>
+    <string name="settings_custom_colors_reset">Сбросить пользовательские цвета</string>
+    <string name="settings_custom_colors_hex_hint">Введите шестизначный HEX-код цвета.</string>
+</resources>

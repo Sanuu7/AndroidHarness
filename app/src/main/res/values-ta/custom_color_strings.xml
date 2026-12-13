@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">தனிப்பயல் வண்ணங்கள்</string>
+    <string name="settings_custom_colors_description">உசாரம், பயன்பாட்டின் பின்னணி, பேனல்கள் மற்றும் உரை வண்ணத்தைத் தேர்ந்தெடுக்கவும். இவை அனைத்து தோற்ற முறைகளிலும் பயன்படும்.</string>
+    <string name="settings_custom_colors_accent">உசாரம்</string>
+    <string name="settings_custom_colors_background">பயன்பாட்டின் பின்னணி</string>
+    <string name="settings_custom_colors_surface">பேனல்கள் மற்றும் அட்டைகள்</string>
+    <string name="settings_custom_colors_text">உரை</string>
+    <string name="settings_custom_colors_reset">தனிப்பயல் வண்ணங்களை மீட்டமைக்கவும்</string>
+    <string name="settings_custom_colors_hex_hint">6 இலக்கமுள்ள HEX வண்ணக் குறியீட்டை உள்ளிடவும்.</string>
+</resources>

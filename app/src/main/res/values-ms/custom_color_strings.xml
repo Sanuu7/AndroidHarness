@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">Warna tersuai</string>
+    <string name="settings_custom_colors_description">Pilih warna aksen, latar apl, panel dan warna teks. Penyesuaian ini digunakan dalam semua mod rupa.</string>
+    <string name="settings_custom_colors_accent">Aksen</string>
+    <string name="settings_custom_colors_background">Latar apl</string>
+    <string name="settings_custom_colors_surface">Panel dan kad</string>
+    <string name="settings_custom_colors_text">Teks</string>
+    <string name="settings_custom_colors_reset">Set semula warna tersuai</string>
+    <string name="settings_custom_colors_hex_hint">Masukkan kod warna heks 6 digit.</string>
+</resources>

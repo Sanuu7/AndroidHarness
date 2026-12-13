@@ -43,6 +43,8 @@ data class AppSettings(
     val dynamicColor: Boolean = true,
     val colorPalette: ThemePalette = ThemePalette.BLUE,
     val customPalettes: List<CustomThemePalette> = emptyList(),
+    /** User-selected accent, background, surface, and text colors. */
+    val customColors: CustomColorSettings = CustomColorSettings(),
     /** Settings sections the user built for themselves, shown on the settings home. */
     val customSections: List<CustomSettingsSection> = emptyList(),
     val activeCustomPaletteId: String? = null,
@@ -358,6 +360,7 @@ class SettingsRepository(private val context: Context) {
         val DEBUG_CONSOLE_CONSENT = booleanPreferencesKey("debug_console_consent")
         val COLOR_PALETTE = stringPreferencesKey("color_palette")
         val CUSTOM_PALETTES = stringPreferencesKey("custom_palettes")
+        val CUSTOM_COLORS = stringPreferencesKey("custom_colors")
         val CUSTOM_SECTIONS = stringPreferencesKey("custom_settings_sections")
         val ACTIVE_CUSTOM_PALETTE = stringPreferencesKey("active_custom_palette")
         val HARNESS_CANVAS = stringPreferencesKey("harness_canvas")
@@ -509,6 +512,9 @@ class SettingsRepository(private val context: Context) {
             dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
             colorPalette = ThemePalette.fromStored(prefs[Keys.COLOR_PALETTE]),
             customPalettes = runCatching { kotlinx.serialization.json.Json.decodeFromString<List<CustomThemePalette>>(prefs[Keys.CUSTOM_PALETTES] ?: "[]") }.getOrDefault(emptyList()),
+            customColors = runCatching {
+                kotlinx.serialization.json.Json.decodeFromString<CustomColorSettings>(prefs[Keys.CUSTOM_COLORS] ?: "{}")
+            }.getOrDefault(CustomColorSettings()).takeIf { it.valid() } ?: CustomColorSettings(),
             customSections = CustomSettingsSections.decode(prefs[Keys.CUSTOM_SECTIONS]),
             activeCustomPaletteId = prefs[Keys.ACTIVE_CUSTOM_PALETTE],
             harnessCanvas = runCatching { kotlinx.serialization.json.Json.decodeFromString<HarnessCanvasSettings>(prefs[Keys.HARNESS_CANVAS] ?: "{}") }.getOrDefault(HarnessCanvasSettings()),
@@ -665,6 +671,7 @@ class SettingsRepository(private val context: Context) {
             p[Keys.DYNAMIC_COLOR] = s.dynamicColor
             p[Keys.COLOR_PALETTE] = s.colorPalette.name
             p[Keys.CUSTOM_PALETTES] = kotlinx.serialization.json.Json.encodeToString(s.customPalettes)
+            p[Keys.CUSTOM_COLORS] = kotlinx.serialization.json.Json.encodeToString(s.customColors)
             p[Keys.CUSTOM_SECTIONS] = CustomSettingsSections.encode(s.customSections)
             s.activeCustomPaletteId?.let { p[Keys.ACTIVE_CUSTOM_PALETTE] = it } ?: p.remove(Keys.ACTIVE_CUSTOM_PALETTE)
             p[Keys.HARNESS_CANVAS] = kotlinx.serialization.json.Json.encodeToString(s.harnessCanvas)
@@ -936,6 +943,18 @@ class SettingsRepository(private val context: Context) {
     suspend fun setCustomSections(sections: List<CustomSettingsSection>) {
         require(CustomSettingsSections.valid(sections)) { "Those sections break the limits." }
         context.settingsStore.edit { prefs -> prefs[Keys.CUSTOM_SECTIONS] = CustomSettingsSections.encode(sections) }
+    }
+
+    /** Updates the user's color overrides and rejects malformed ARGB values. */
+    suspend fun setCustomColors(transform: (CustomColorSettings) -> CustomColorSettings) {
+        context.settingsStore.edit { prefs ->
+            val current = runCatching {
+                kotlinx.serialization.json.Json.decodeFromString<CustomColorSettings>(prefs[Keys.CUSTOM_COLORS] ?: "{}")
+            }.getOrDefault(CustomColorSettings())
+            val next = transform(current)
+            require(next.valid()) { "Those custom colors are invalid." }
+            prefs[Keys.CUSTOM_COLORS] = kotlinx.serialization.json.Json.encodeToString(next)
+        }
     }
 
     suspend fun saveCustomPalette(palette: CustomThemePalette) {

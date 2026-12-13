@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">Cores personalizadas</string>
+    <string name="settings_custom_colors_description">Escolha a cor de destaque, o fundo do app, os painéis e a cor do texto. Essas personalizações se aplicam a todos os modos de aparência.</string>
+    <string name="settings_custom_colors_accent">Destaque</string>
+    <string name="settings_custom_colors_background">Fundo do app</string>
+    <string name="settings_custom_colors_surface">Painéis e cartões</string>
+    <string name="settings_custom_colors_text">Texto</string>
+    <string name="settings_custom_colors_reset">Redefinir cores personalizadas</string>
+    <string name="settings_custom_colors_hex_hint">Digite um código de cor hexadecimal de 6 dígitos.</string>
+</resources>

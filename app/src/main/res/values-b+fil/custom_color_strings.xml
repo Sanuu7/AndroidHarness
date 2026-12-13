@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">Mga custom na kulay</string>
+    <string name="settings_custom_colors_description">Pumili ng accent, background ng app, panel, at kulay ng teksto. Nalalapat ang mga ito sa lahat ng appearance mode.</string>
+    <string name="settings_custom_colors_accent">Accent</string>
+    <string name="settings_custom_colors_background">Background ng app</string>
+    <string name="settings_custom_colors_surface">Mga panel at card</string>
+    <string name="settings_custom_colors_text">Teksto</string>
+    <string name="settings_custom_colors_reset">I-reset ang mga custom na kulay</string>
+    <string name="settings_custom_colors_hex_hint">Maglagay ng 6-digit na hex color code.</string>
+</resources>

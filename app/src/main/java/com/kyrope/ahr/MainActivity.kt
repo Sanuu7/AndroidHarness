@@ -106,6 +106,7 @@ class MainActivity : AppCompatActivity() {
                 colorPalette = currentSettings.colorPalette,
                 customPalette = currentSettings.customPalettes.firstOrNull { it.id == currentSettings.activeCustomPaletteId }
                     .takeUnless { currentSettings.dynamicColor || currentSettings.harnessCanvas.adaptColors },
+                customColors = currentSettings.customColors,
                 canvasSeed = currentSettings.harnessCanvas.takeIf { it.adaptColors && com.kyrope.ahr.data.HarnessCanvasStore.image(this, it.imageId) != null }?.seed,
                 glassEnabled = currentSettings.harnessGlassEnabled,
                 liquidGlass = currentSettings.harnessLiquidGlass,

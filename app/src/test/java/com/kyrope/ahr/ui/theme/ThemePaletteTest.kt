@@ -39,10 +39,10 @@ class ThemePaletteTest {
         assertEquals(Color(0xFFF4F4F4), LightColors.surfaceContainer)
         assertEquals(Color(0xFF6E6E73), LightColors.onSurfaceVariant)
 
-        assertEquals(Color(0xFF000000), DarkColors.background)
+        assertEquals(Color(0xFF111113), DarkColors.background)
         assertEquals(Color(0xFFECECEC), DarkColors.primary)
-        assertEquals(Color(0xFF141414), DarkColors.surfaceContainer)
-        assertEquals(Color(0xFF98989F), DarkColors.onSurfaceVariant)
+        assertEquals(Color(0xFF19191C), DarkColors.surfaceContainer)
+        assertEquals(Color(0xFFA0A0A7), DarkColors.onSurfaceVariant)
 
         listOf(
             LightColors.onSurfaceVariant to LightColors.background,

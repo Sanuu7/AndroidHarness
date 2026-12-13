@@ -2184,6 +2184,12 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
             }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            SettingsAnchor(R.string.settings_custom_colors_title) {
+                CustomColorsSection(settings.customColors) { updated ->
+                    scope.launch { container.settings.setCustomColors { updated } }
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             SettingsAnchor(R.string.settings_anchor_progress_bar_style) {
                 ProgressBarStyleSection(settings.progressBarStyle) {
                     scope.launch { container.settings.setProgressBarStyle(it) }

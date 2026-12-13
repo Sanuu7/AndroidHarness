@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">Özel renkler</string>
+    <string name="settings_custom_colors_description">Vurgu rengini, uygulama arka planını, panelleri ve metin rengini seçin. Bu özel ayarlar tüm görünüm modlarında uygulanır.</string>
+    <string name="settings_custom_colors_accent">Vurgu</string>
+    <string name="settings_custom_colors_background">Uygulama arka planı</string>
+    <string name="settings_custom_colors_surface">Paneller ve kartlar</string>
+    <string name="settings_custom_colors_text">Metin</string>
+    <string name="settings_custom_colors_reset">Özel renkleri sıfırla</string>
+    <string name="settings_custom_colors_hex_hint">6 haneli onaltılık renk kodu girin.</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">Eigene Farben</string>
+    <string name="settings_custom_colors_description">Wähle Akzent, App-Hintergrund, Bedienfelder und Textfarbe. Diese Anpassungen gelten in allen Erscheinungsmodi.</string>
+    <string name="settings_custom_colors_accent">Akzent</string>
+    <string name="settings_custom_colors_background">App-Hintergrund</string>
+    <string name="settings_custom_colors_surface">Bedienfelder und Karten</string>
+    <string name="settings_custom_colors_text">Text</string>
+    <string name="settings_custom_colors_reset">Eigene Farben zurücksetzen</string>
+    <string name="settings_custom_colors_hex_hint">Gib einen 6-stelligen Hex-Farbcode ein.</string>
+</resources>

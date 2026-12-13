@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">رنگ‌های سفارشی</string>
+    <string name="settings_custom_colors_description">رنگ تأکید، پس‌زمینه برنامه، پنل‌ها و رنگ متن را انتخاب کنید. این تنظیمات در همه حالت‌های ظاهری اعمال می‌شوند.</string>
+    <string name="settings_custom_colors_accent">رنگ تأکید</string>
+    <string name="settings_custom_colors_background">پس‌زمینه برنامه</string>
+    <string name="settings_custom_colors_surface">پنل‌ها و کارت‌ها</string>
+    <string name="settings_custom_colors_text">متن</string>
+    <string name="settings_custom_colors_reset">بازنشانی رنگ‌های سفارشی</string>
+    <string name="settings_custom_colors_hex_hint">یک کد رنگ شش‌رقمی هگز وارد کنید.</string>
+</resources>

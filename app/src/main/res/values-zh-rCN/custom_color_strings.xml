@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_custom_colors_title">自定义颜色</string>
+    <string name="settings_custom_colors_description">选择强调色、应用背景、面板和文字颜色。这些自定义项会应用于所有外观模式。</string>
+    <string name="settings_custom_colors_accent">强调色</string>
+    <string name="settings_custom_colors_background">应用背景</string>
+    <string name="settings_custom_colors_surface">面板和卡片</string>
+    <string name="settings_custom_colors_text">文字</string>
+    <string name="settings_custom_colors_reset">重置自定义颜色</string>
+    <string name="settings_custom_colors_hex_hint">请输入 6 位十六进制颜色代码。</string>
+</resources>

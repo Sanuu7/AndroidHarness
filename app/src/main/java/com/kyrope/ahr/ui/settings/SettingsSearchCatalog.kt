@@ -28,6 +28,9 @@ private fun control(
 ) = SettingsSearchEntry(title, description, page, keywords, anchor = title, minSdk = minSdk, needsVibrator = needsVibrator, within = within)
 
 internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
+    SettingsSearchEntry(R.string.settings_custom_colors_title, R.string.settings_custom_colors_description, SettingsPage.APPEARANCE,
+        "custom colors colour accent background surface panels cards text hex theme dark light amoled",
+        anchor = R.string.settings_custom_colors_title),
     SettingsSearchEntry(R.string.motion_blur_title, R.string.motion_blur_description, SettingsPage.APPEARANCE,
         "motion blur scroll scrolling smear camera pan movement speed appearance", anchor = R.string.motion_blur_title,
         minSdk = android.os.Build.VERSION_CODES.S),

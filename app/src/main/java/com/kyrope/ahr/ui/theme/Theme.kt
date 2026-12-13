@@ -11,6 +11,7 @@ import com.kyrope.ahr.data.ThemeMode
 import com.kyrope.ahr.data.ProgressBarStyle
 import com.kyrope.ahr.data.ThinkingOrbStyle
 import com.kyrope.ahr.data.ThemePalette
+import com.kyrope.ahr.data.CustomColorSettings
 import com.kyrope.ahr.ui.effects.core.LocalEffectDarkTheme
 
 val LocalProgressBarStyle = staticCompositionLocalOf { ProgressBarStyle.SQUIGGLY }
@@ -36,6 +37,7 @@ fun HarnessTheme(
     thinkingOrb: ThinkingOrbStyle = ThinkingOrbStyle.RIBBON,
     colorPalette: ThemePalette = ThemePalette.BLUE,
     customPalette: com.kyrope.ahr.data.CustomThemePalette? = null,
+    customColors: CustomColorSettings = CustomColorSettings(),
     canvasSeed: Long? = null,
     glassEnabled: Boolean = false,
     liquidGlass: Boolean = false,
@@ -51,10 +53,11 @@ fun HarnessTheme(
         ThemeMode.DARK, ThemeMode.AMOLED -> true
     }
     // The visual remaster deliberately replaces wallpaper-derived and user-palette
-    // colors with Conduit's neutral theme. The settings remain persisted so the
-    // app can restore the previous choice if this theme is ever reverted.
+    // colors with Conduit's neutral theme. Explicit Custom colors overrides are
+    // applied afterward; the older palette settings remain persisted for restore.
     val base = if (dark) DarkColors else LightColors
-    val colorScheme = if (themeMode == ThemeMode.AMOLED) base.amoledSurfaces() else base
+    val themed = if (themeMode == ThemeMode.AMOLED) base.amoledSurfaces() else base
+    val colorScheme = themed.withCustomColors(customColors)
     // Glass belongs to the former Material You shell. Conduit uses opaque grouped
     // surfaces, so the experiment is intentionally inactive in this visual language.
     val glass = HarnessGlassStyle(HarnessGlassMode.OFF, colorScheme.surface, glassTransparency)

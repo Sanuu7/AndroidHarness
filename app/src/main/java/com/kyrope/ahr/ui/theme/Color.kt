@@ -5,6 +5,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import com.kyrope.ahr.data.CustomColorSettings
 
 /**
  * Conduit's monochrome palette.
@@ -52,35 +54,35 @@ internal val LightColors = lightColorScheme(
 internal val DarkColors = darkColorScheme(
     primary = Color(0xFFECECEC),
     onPrimary = Color(0xFF000000),
-    primaryContainer = Color(0xFF232323),
+    primaryContainer = Color(0xFF2B2B2F),
     onPrimaryContainer = Color(0xFFECECEC),
     inversePrimary = Color(0xFF000000),
-    secondary = Color(0xFF1A1A1A),
+    secondary = Color(0xFF1B1B1E),
     onSecondary = Color(0xFFECECEC),
-    secondaryContainer = Color(0xFF1A1A1A),
+    secondaryContainer = Color(0xFF1B1B1E),
     onSecondaryContainer = Color(0xFFECECEC),
-    tertiary = Color(0xFF1A1A1A),
+    tertiary = Color(0xFF1B1B1E),
     onTertiary = Color(0xFFECECEC),
-    tertiaryContainer = Color(0xFF232323),
+    tertiaryContainer = Color(0xFF2B2B2F),
     onTertiaryContainer = Color(0xFFECECEC),
     error = Color(0xFFEF4444),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFF450A0A),
     onErrorContainer = Color(0xFFFEE2E2),
-    background = Color(0xFF000000),
+    background = Color(0xFF111113),
     onBackground = Color(0xFFECECEC),
-    surface = Color(0xFF000000),
+    surface = Color(0xFF111113),
     onSurface = Color(0xFFECECEC),
     surfaceTint = Color.Transparent,
-    surfaceVariant = Color(0xFF1A1A1A),
-    onSurfaceVariant = Color(0xFF98989F),
-    outline = Color(0xFF6E6E73),
-    outlineVariant = Color(0xFF1E1E1E),
-    surfaceContainerLowest = Color(0xFF000000),
-    surfaceContainerLow = Color(0xFF0D0D0D),
-    surfaceContainer = Color(0xFF141414),
-    surfaceContainerHigh = Color(0xFF1A1A1A),
-    surfaceContainerHighest = Color(0xFF232323),
+    surfaceVariant = Color(0xFF1B1B1E),
+    onSurfaceVariant = Color(0xFFA0A0A7),
+    outline = Color(0xFF77777E),
+    outlineVariant = Color(0xFF2A2A2E),
+    surfaceContainerLowest = Color(0xFF0B0B0D),
+    surfaceContainerLow = Color(0xFF151517),
+    surfaceContainer = Color(0xFF19191C),
+    surfaceContainerHigh = Color(0xFF202024),
+    surfaceContainerHighest = Color(0xFF29292E),
     inverseSurface = Color(0xFFECECEC),
     inverseOnSurface = Color(0xFF000000),
     scrim = Color(0xFF000000),
@@ -98,6 +100,67 @@ internal fun ColorScheme.amoledSurfaces(): ColorScheme = copy(
     surfaceContainerHighest = Color(0xFF1A1A1A),
     outlineVariant = Color(0xFF1E1E1E),
 )
+
+/**
+ * Applies the user's exact colors while deriving readable container and muted-text roles.
+ * A missing override keeps the selected theme's corresponding role.
+ */
+internal fun ColorScheme.withCustomColors(custom: CustomColorSettings): ColorScheme {
+    if (!custom.enabled) return this
+    val accent = custom.accent?.let(::Color) ?: primary
+    val customBackground = custom.background?.let(::Color) ?: background
+    val customSurface = custom.surface?.let(::Color) ?: customBackground
+    val customText = custom.text?.let(::Color) ?: onSurface
+    val accentForeground = readableForeground(accent)
+    val mutedText = blend(customText, customBackground, .48f)
+    val accentContainer = blend(customSurface, accent, .18f)
+    val secondaryContainer = blend(customSurface, accent, .10f)
+    val tertiaryContainer = blend(customSurface, accent, .22f)
+    return copy(
+        primary = accent,
+        onPrimary = accentForeground,
+        primaryContainer = accentContainer,
+        onPrimaryContainer = readableForeground(accentContainer),
+        inversePrimary = blend(accent, customBackground, .55f),
+        secondary = accent,
+        onSecondary = accentForeground,
+        secondaryContainer = secondaryContainer,
+        onSecondaryContainer = readableForeground(secondaryContainer),
+        tertiary = accent,
+        onTertiary = accentForeground,
+        tertiaryContainer = tertiaryContainer,
+        onTertiaryContainer = readableForeground(tertiaryContainer),
+        background = customBackground,
+        onBackground = customText,
+        surface = customSurface,
+        onSurface = customText,
+        surfaceVariant = blend(customSurface, customText, .08f),
+        onSurfaceVariant = mutedText,
+        outline = blend(customText, customBackground, .55f),
+        outlineVariant = blend(customText, customBackground, .20f),
+        surfaceContainerLowest = blend(customBackground, customText, .03f),
+        surfaceContainerLow = blend(customSurface, customBackground, .45f),
+        surfaceContainer = blend(customSurface, customText, .045f),
+        surfaceContainerHigh = blend(customSurface, customText, .10f),
+        surfaceContainerHighest = blend(customSurface, customText, .18f),
+        inverseSurface = customText,
+        inverseOnSurface = customBackground,
+        scrim = Color.Black,
+    )
+}
+
+private fun readableForeground(color: Color): Color =
+    if (color.luminance() >= .18f) Color(0xFF111111) else Color(0xFFFFFFFF)
+
+private fun blend(from: Color, to: Color, amount: Float): Color {
+    val fraction = amount.coerceIn(0f, 1f)
+    return Color(
+        red = from.red + (to.red - from.red) * fraction,
+        green = from.green + (to.green - from.green) * fraction,
+        blue = from.blue + (to.blue - from.blue) * fraction,
+        alpha = 1f,
+    )
+}
 
 /** Semantic status colors shared by the light and dark Conduit themes. */
 class StatusColors(val success: Color, val warning: Color)
