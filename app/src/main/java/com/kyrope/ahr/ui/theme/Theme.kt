@@ -14,7 +14,7 @@ import com.kyrope.ahr.data.ThemePalette
 import com.kyrope.ahr.ui.effects.core.LocalEffectDarkTheme
 
 val LocalProgressBarStyle = staticCompositionLocalOf { ProgressBarStyle.SQUIGGLY }
-val LocalThinkingOrb = staticCompositionLocalOf { ThinkingOrbStyle.ORBITS }
+val LocalThinkingOrb = staticCompositionLocalOf { ThinkingOrbStyle.RIBBON }
 
 /** Chat density, line spacing and side margin from Appearance settings. */
 val LocalChatLayout = androidx.compose.runtime.compositionLocalOf { com.kyrope.ahr.data.ChatLayoutStyle() }
@@ -33,7 +33,7 @@ fun HarnessTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = true,
     progressBarStyle: ProgressBarStyle = ProgressBarStyle.SQUIGGLY,
-    thinkingOrb: ThinkingOrbStyle = ThinkingOrbStyle.ORBITS,
+    thinkingOrb: ThinkingOrbStyle = ThinkingOrbStyle.RIBBON,
     colorPalette: ThemePalette = ThemePalette.BLUE,
     customPalette: com.kyrope.ahr.data.CustomThemePalette? = null,
     canvasSeed: Long? = null,

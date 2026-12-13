@@ -54,9 +54,9 @@ data class AppSettings(
     val motionBlurEnabled: Boolean = false,
     val motionBlurIntensity: Float = 0.5f,
     val progressBarStyle: ProgressBarStyle = ProgressBarStyle.SQUIGGLY,
-    val thinkingOrb: ThinkingOrbStyle = ThinkingOrbStyle.ORBITS,
+    val thinkingOrb: ThinkingOrbStyle = ThinkingOrbStyle.RIBBON,
     /** Which glow the digital assistant wears over other apps. */
-    val assistantGlow: AssistantGlowStyle = AssistantGlowStyle.PULSE_OUTSIDE,
+    val assistantGlow: AssistantGlowStyle = AssistantGlowStyle.BEAM,
     val chatLayout: ChatLayoutStyle = ChatLayoutStyle(),
     val workspaceLayout: WorkspaceLayoutMode = WorkspaceLayoutMode.AUTO,
     val editorWordWrap: Boolean = false,
@@ -520,9 +520,9 @@ class SettingsRepository(private val context: Context) {
             progressBarStyle = ProgressBarStyle.entries.firstOrNull { it.name == prefs[Keys.PROGRESS_BAR_STYLE] }
                 ?: ProgressBarStyle.SQUIGGLY,
             thinkingOrb = ThinkingOrbStyle.entries.firstOrNull { it.name == prefs[Keys.THINKING_ORB] }
-                ?: ThinkingOrbStyle.ORBITS,
+                ?: ThinkingOrbStyle.RIBBON,
             assistantGlow = AssistantGlowStyle.entries.firstOrNull { it.name == prefs[Keys.ASSISTANT_GLOW] }
-                ?: AssistantGlowStyle.PULSE_OUTSIDE,
+                ?: AssistantGlowStyle.BEAM,
             chatLayout = ChatLayoutStyle(
                 density = ChatDensity.entries.firstOrNull { it.name == prefs[Keys.CHAT_DENSITY] } ?: ChatDensity.DEFAULT,
                 lineSpacing = ChatLayoutStyle.clampLineSpacing(prefs[Keys.CHAT_LINE_SPACING]),
