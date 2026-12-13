@@ -34,7 +34,7 @@ internal object TextFileWrites {
     fun prompt(): String = """
 
 ## Writing files on this connection
-This provider only delivers a tool call once it is complete, so the contents of a write_file call cannot be shown while you write them. To create or overwrite a file, write its full contents in your reply inside a block that opens with five backticks, the word file and the path, and closes with five backticks on their own line:
+This provider only delivers a tool call once it is complete, so write_file contents appear only after the call completes. To create or overwrite a file, write its full contents in your reply inside a block that opens with five backticks, the word file and the path, and closes with five backticks on their own line:
 
 ${FENCE}file src/example/Main.kt
 (the complete file contents)
