@@ -1074,7 +1074,6 @@
     <string name="chat_answer_outline">"பகுதிக்குச் செல்"</string>
     <string name="chat_claim_check">"இந்தக் கூற்றைச் சரிபார்"</string>
     <string name="chat_claim_sources">"மூலங்கள் முரண்படுகின்றன அல்லது ஒன்று மட்டுமே இதை ஆதரிக்கிறது"</string>
-    <string name="chat_draft_checking">"வரைவு. இன்னும் சில மூலங்களைச் சரிபார்க்கிறது"</string>
     <string name="chat_attachment_image_unconfirmed_hint">"இந்த மாதிரிக்கான பட ஆதரவு உறுதி செய்யப்படவில்லை."</string>
     <string name="ui_attachment">"இணைப்பு"</string>
     <string name="ui_image_counter">"%2$d இல் %1$d"</string>
@@ -1356,4 +1355,5 @@
     <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
     <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
     <string name="chat_sync_error">Chat sync: %1$s</string>
+    <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
 </resources>

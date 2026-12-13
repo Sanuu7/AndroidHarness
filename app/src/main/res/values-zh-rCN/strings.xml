@@ -1102,7 +1102,6 @@
     <string name="chat_answer_outline">跳到章节</string>
     <string name="chat_claim_check">核查这个说法</string>
     <string name="chat_claim_sources">来源说法不一，或只有一个来源支持</string>
-    <string name="chat_draft_checking">草稿。正在核对更多来源</string>
     <string name="chat_attachment_image_unconfirmed_hint">此模型的图片支持尚未确认。</string>
     <string name="ui_attachment">附件</string>
     <string name="ui_image_counter">第 %1$d 张，共 %2$d 张</string>
@@ -1376,4 +1375,5 @@
     <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
     <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
     <string name="chat_sync_error">Chat sync: %1$s</string>
+    <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
 </resources>

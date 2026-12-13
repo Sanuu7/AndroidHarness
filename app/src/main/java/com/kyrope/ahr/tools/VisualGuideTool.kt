@@ -38,9 +38,11 @@ FENCES. Write the markup directly; never wrap it in JSON.
 ```harness-svg title="Short title"
 <svg viewBox="0 0 640 360" role="img" aria-label="What the diagram shows">…</svg>
 ```
-- title: 2-5 words shown above the visual. loading: optional 2-6 word status shown while it streams; keep it plain for serious topics.
+- title: 2-5 words that name the visual; it appears in the bar of the fullscreen view, not above the visual itself. loading: optional 2-6 word status shown while it streams; keep it plain for serious topics.
+- The visual appears on its own: no frame, no card, no caption, no buttons around it. Put only the visual in the fence and let the surrounding prose carry the explanation. A tap on the visual opens it fullscreen, so the inline version must stay legible at phone width.
 - harness-svg must contain exactly one <svg> element. Use harness-html when you need script, controls or several elements.
 - Put prose before or after the fence; never explain the code inside the reply unless asked. Never show the source as a code block unless the user asks for source.
+- Keep the visual itself minimal: one clear idea, no wrapper card, no repeated title, no decorative chrome. The app supplies the frame and the fullscreen view.
 - Limits: under 24 KB when possible, 64 KB maximum. Self-contained and offline: no CDN, remote fonts, images, fetch or forms. Data and images must be inline (SVG, canvas, data: URLs).
 
 THEME TOKENS (CSS variables, already set; they follow the user's app theme, light or dark):

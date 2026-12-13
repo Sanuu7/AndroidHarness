@@ -276,6 +276,83 @@ class ChatActivityPresentationTest {
         )
     }
 
+    @Test fun aTurnReadsAsProseThenWorkThenProse() {
+        val search = call("search", "web_search")
+        val messages = listOf(
+            ChatMessage(Role.ASSISTANT, "Let me check the repo.", toolCalls = listOf(search), id = "a"), result("search", "ok"),
+            ChatMessage(Role.ASSISTANT, "Done, here is the summary.", id = "b"),
+        )
+        val rounds = ChatActivityPresentation.roundEntries(messages)
+        assertEquals(setOf("a", "b"), rounds.keys)
+        assertEquals(listOf("Let me check the repo."), rounds["a"].orEmpty()
+            .filterIsInstance<ChatActivityPresentation.Entry.Commentary>().map { it.text })
+        // The final answer is drawn on its own below the turn, not as prose inside it.
+        assertTrue(rounds["b"].orEmpty().none { it is ChatActivityPresentation.Entry.Commentary })
+        // The blocks of the whole turn alternate between the work and the prose.
+        val blocks = ChatActivityPresentation.blocks(rounds.values.flatten())
+        assertEquals(2, blocks.size)
+        assertTrue(blocks[0] is ChatActivityPresentation.Block.Prose)
+        assertTrue(blocks[1] is ChatActivityPresentation.Block.Activity)
+    }
+
+    @Test fun withinOneRoundTheWordsComeBeforeTheWork() {
+        val search = call("search", "web_search")
+        val messages = listOf(
+            ChatMessage(Role.ASSISTANT, "Let me check the repo.", toolCalls = listOf(search), id = "a"), result("search", "ok"),
+        )
+        val blocks = ChatActivityPresentation.roundBlocks(ChatActivityPresentation.roundEntries(messages)["a"].orEmpty())
+        assertEquals(2, blocks.size)
+        assertTrue(blocks[0] is ChatActivityPresentation.Block.Prose)
+        assertTrue(blocks[1] is ChatActivityPresentation.Block.Activity)
+        assertEquals("Let me check the repo.", (blocks[0] as ChatActivityPresentation.Block.Prose).text)
+    }
+
+    @Test fun theFinalAnswerStaysOutOfTheProseBlocks() {
+        val messages = listOf(ChatMessage(Role.ASSISTANT, "The final answer", id = "answer"))
+        val blocks = ChatActivityPresentation.blocks(ChatActivityPresentation.roundEntries(messages).values.flatten())
+        assertTrue(blocks.isEmpty())
+        assertEquals("answer", ChatActivityPresentation.answerMessageId(messages))
+    }
+
+    @Test fun aFinalAnswerWithSegmentedReasoningKeepsOnlyItsThinking() {
+        val answer = ChatMessage(
+            role = Role.ASSISTANT,
+            text = "The final answer",
+            id = "answer",
+            generation = GenerationMetadata(activitySegments = listOf(
+                ActivitySegment(ActivitySegmentKind.REASONING, "Last thought", 75),
+                ActivitySegment(ActivitySegmentKind.TEXT, "The final answer"),
+            )),
+        )
+        val entries = ChatActivityPresentation.roundEntries(listOf(answer))["answer"].orEmpty()
+        // The words are the answer, which is drawn on its own; only the thinking is a block.
+        assertEquals(1, entries.size)
+        assertTrue(entries.single() is ChatActivityPresentation.Entry.Thought)
+        val blocks = ChatActivityPresentation.roundBlocks(entries)
+        assertEquals(1, blocks.size)
+        assertTrue(blocks.single() is ChatActivityPresentation.Block.Activity)
+    }
+
+    @Test fun aToolStillRunningBelongsToTheLiveBlockNotToTheSavedRound() {
+        val search = call("search", "web_search")
+        val messages = listOf(ChatMessage(Role.ASSISTANT, "Let me check.", toolCalls = listOf(search), id = "a"))
+        val saved = ChatActivityPresentation.roundEntries(messages, listOf(search))["a"].orEmpty()
+        assertTrue(saved.none { it is ChatActivityPresentation.Entry.ToolLike })
+    }
+
+    @Test fun theAnswerOfATurnWithEarlierRoundsIsStillFound() {
+        val search = call("search", "web_search")
+        val messages = listOf(
+            ChatMessage(Role.ASSISTANT, "Let me check.", toolCalls = listOf(search), id = "a"), result("search", "ok"),
+            ChatMessage(Role.ASSISTANT, "Here is the summary.", id = "b"),
+        )
+        assertEquals("b", ChatActivityPresentation.answerMessageId(messages))
+        // The earlier round keeps its prose; the answer does not.
+        val rounds = ChatActivityPresentation.roundEntries(messages)
+        assertEquals(1, rounds["a"].orEmpty().filterIsInstance<ChatActivityPresentation.Entry.Commentary>().size)
+        assertTrue(rounds["b"].orEmpty().none { it is ChatActivityPresentation.Entry.Commentary })
+    }
+
     @Test fun sourceLedgerLimitCapsTheAggregate() {
         val search = call("s", "web_search")
         val text = (1..5).joinToString("\n") { "$it. T$it\n   https://e$it.test/a\n   x" }

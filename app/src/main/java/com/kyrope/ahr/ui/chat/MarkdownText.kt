@@ -1021,6 +1021,52 @@ private data class StyledResult(
     val inlineContent: Map<String, InlineTextContent>,
 )
 
+/**
+ * The colour names a reply may use, and the tones they map to.
+ *
+ * `{{red:important}}` colours a run of text; the run may hold any other inline
+ * markup. The tones are picked so they stay readable on both the light and the
+ * dark chat background.
+ */
+internal object MarkdownColors {
+    private val tones = mapOf(
+        "red" to 0xFFE5484D,
+        "green" to 0xFF30A46C,
+        "yellow" to 0xFFF5A524,
+        "amber" to 0xFFF5A524,
+        "orange" to 0xFFF76B15,
+        "blue" to 0xFF3B82F6,
+        "purple" to 0xFF8E4EC6,
+        "violet" to 0xFF8E4EC6,
+        "pink" to 0xFFE93D82,
+        "teal" to 0xFF12A594,
+        "cyan" to 0xFF12A594,
+        "gray" to 0xFF8D8D8D,
+        "grey" to 0xFF8D8D8D,
+        "white" to 0xFFF5F5F5,
+        "black" to 0xFF1A1A1A,
+    )
+
+    /** A named tone, or a hex colour such as `#ff8800`. Null when the name is unknown. */
+    fun color(name: String): Color? {
+        val key = name.trim().lowercase()
+        tones[key]?.let { return Color(it) }
+        if (!key.startsWith("#")) return null
+        val hex = key.removePrefix("#")
+        if (hex.length != 6 && hex.length != 8) return null
+        val value = hex.toLongOrNull(16) ?: return null
+        return if (hex.length == 6) Color(value or 0xFF000000L) else Color(value)
+    }
+
+    /** The coloured run at [start], or null when there is none. */
+    fun spanAt(text: String, start: Int): Span? =
+        com.kyrope.ahr.core.response.ColorSpans.parse(text, start)?.let { span ->
+            color(span.name)?.let { Span(it, span.contentStart, span.contentEnd) }
+        }
+
+    data class Span(val color: Color, val contentStart: Int, val contentEnd: Int)
+}
+
 /** Plain text with inline styling and underlined links, used where inline content is not laid out. */
 @Composable
 private fun styledText(text: String): AnnotatedString = styled(text, math = false, linkIcons = false).text
@@ -1115,6 +1161,7 @@ private fun styled(
                 var i = from
                 while (i < to) {
                     val link = links[i]
+                    val colorSpan = MarkdownColors.spanAt(normalized, i)
                     when {
                         // A link that starts inside but ends outside this span is
                         // broken nesting; let it fall through as plain text.
@@ -1172,6 +1219,18 @@ private fun styled(
                                 pop()
                             }
                             i = link.range.last + 1
+                        }
+
+                        colorSpan != null -> {
+                            val span = colorSpan
+                            if (span.contentEnd <= to && span.contentStart < span.contentEnd) {
+                                pushStyle(SpanStyle(color = span.color))
+                                walk(span.contentStart, span.contentEnd)
+                                pop()
+                                i = span.contentEnd + 2
+                            } else {
+                                append(normalized[i]); i++
+                            }
                         }
 
                         normalized.startsWith("**", i) -> {

@@ -1071,7 +1071,6 @@
     <string name="chat_answer_outline">"セクションへ移動"</string>
     <string name="chat_claim_check">"この主張を確認"</string>
     <string name="chat_claim_sources">"情報源が食い違っているか、1 件しか裏付けがありません"</string>
-    <string name="chat_draft_checking">"下書き。追加の情報源を確認中"</string>
     <string name="chat_attachment_image_unconfirmed_hint">"このモデルの画像対応は未確認です。"</string>
     <string name="ui_attachment">"添付ファイル"</string>
     <string name="ui_image_counter">"%1$d / %2$d"</string>
@@ -1343,4 +1342,5 @@
     <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
     <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
     <string name="chat_sync_error">Chat sync: %1$s</string>
+    <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
 </resources>

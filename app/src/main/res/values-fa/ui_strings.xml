@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"برخی از محتوای پیش‌نمایش بارگیری نشد."</string>
     <string name="ui_reload_response_preview">"بارگیری مجدد پیش نمایش پاسخ"</string>
     <string name="ui_ask_about_this">"در این مورد بپرسید"</string>
-    <string name="ui_preview_expanded">"پیش نمایش گسترش یافت"</string>
     <string name="ui_context_and_usage">"زمینه و کاربرد"</string>
     <string name="ui_context_window">"پنجره زمینه"</string>
     <string name="ui_messages">"پیام ها"</string>

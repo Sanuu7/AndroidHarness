@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"일부 미리보기 콘텐츠를 로드할 수 없습니다."</string>
     <string name="ui_reload_response_preview">"응답 미리보기 새로고침"</string>
     <string name="ui_ask_about_this">"이것에 대해 물어보세요"</string>
-    <string name="ui_preview_expanded">"미리보기 확장됨"</string>
     <string name="ui_context_and_usage">"상황과 사용법"</string>
     <string name="ui_context_window">"컨텍스트 창"</string>
     <string name="ui_messages">"메시지"</string>

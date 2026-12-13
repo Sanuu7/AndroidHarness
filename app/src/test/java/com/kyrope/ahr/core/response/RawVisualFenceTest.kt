@@ -74,6 +74,17 @@ class RawVisualFenceTest {
         assertTrue(source.contains("--c1:#abcdef"))
     }
 
+    @Test fun `a tap on the visual asks the app to show it fullscreen`() {
+        val artifact = ChatArtifact.create("Kit", "<div class=\"hx-card\">x</div>")
+        val source = ArtifactSandbox.sourceDocument(artifact, false, responseLayout = true)
+        // The visual reports the tap; the host forwards it through the title it already uses.
+        assertTrue(source.contains("harness:expand"))
+        val frame = ArtifactSandbox.frameDocument(artifact, false, responseLayout = true)
+        assertTrue(frame.contains("harness:expand"))
+        // Controls keep their own taps, so a button does not open the fullscreen view.
+        assertTrue(source.contains("closest('button"))
+    }
+
     @Test fun `both Chat and Code prompts teach the raw fences and the guide`() {
         for (prompt in listOf(RichResponse.INSTRUCTIONS)) {
             assertTrue(prompt.contains("```harness-html"))

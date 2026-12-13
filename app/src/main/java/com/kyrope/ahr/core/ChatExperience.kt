@@ -17,7 +17,8 @@ object ChatExperience {
     )
 
 
-    fun title(text: String): String = com.kyrope.ahr.core.response.UserMessageContent.visibleText(text)
+    fun title(text: String): String = com.kyrope.ahr.core.response.ColorSpans.strip(
+        com.kyrope.ahr.core.response.UserMessageContent.visibleText(text))
         .substringBefore("[Attached file:").replace(Regex("\\s+"), " ").trim().take(72)
 
     /** Header label: Chat shows the model name without the catalog's provider prefix. */

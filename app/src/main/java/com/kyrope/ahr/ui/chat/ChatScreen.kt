@@ -604,25 +604,8 @@ private fun ChatScreenContent(
     var findPosition by remember(state.sessionId) { mutableStateOf(0) }
     var findTargetId by remember(state.sessionId) { mutableStateOf<String?>(null) }
     val activeFindId = if (findOpen) findTargetId else searchMessageId
-    // An answer the model pulls back to do more research stays on screen,
-    // dimmed, until the new answer starts streaming over it. Without this the
-    // reply vanished mid-read and the turn looked cut off.
-    var withdrawnDraft by remember(state.sessionId, state.currentTurnId) { mutableStateOf<String?>(null) }
-    val lastLiveText = remember(state.sessionId, state.currentTurnId) { arrayOf("") }
-    val liveChatText = if (state.busy) state.streamingText.orEmpty() else ""
-    val turnHasFinalAnswer = state.currentTurnId != null && state.messages.any {
-        it.turnId == state.currentTurnId && it.role == Role.ASSISTANT && it.toolCalls.isEmpty() && it.text.isNotBlank()
-    }
-    SideEffect {
-        if (liveChatText.isNotBlank()) {
-            lastLiveText[0] = liveChatText
-            if (withdrawnDraft != null) withdrawnDraft = null
-        } else if (lastLiveText[0].isNotBlank()) {
-            if (state.busy && !turnHasFinalAnswer && lastLiveText[0].length >= KEEP_DRAFT_MIN_CHARS) withdrawnDraft = lastLiveText[0]
-            lastLiveText[0] = ""
-        }
-        if (withdrawnDraft != null && (!state.busy || turnHasFinalAnswer)) withdrawnDraft = null
-    }
+    // The model pulling an answer back to research further no longer parks a
+    // dimmed copy of it in the transcript: the words stay where they were written.
     // A real drag pauses following until the reader returns to the bottom.
     var pinnedToBottom by remember(state.sessionId) { mutableStateOf(false) }
     var returnToQuestion by remember(state.sessionId) { mutableStateOf(true) }
@@ -1869,9 +1852,12 @@ private fun ChatScreenContent(
                             }
                             // One composition path keeps the disclosure and its inner scroll
                             // position intact when live activity becomes a saved message.
-                            fun chatActivityItem(activityKey: String?, messages: List<ChatMessage>, running: Boolean, committed: Boolean) {
-                                indexedItem(key = "chat-turn-$activityKey-activity", contentType = ChatListContentType.Thinking) {
+                            fun chatActivityItem(activityKey: String?, messages: List<ChatMessage>, running: Boolean, committed: Boolean,
+                                entries: List<com.kyrope.ahr.core.ChatActivityPresentation.Entry>? = null,
+                                blockKey: String = "activity") {
+                                indexedItem(key = "chat-turn-$activityKey-$blockKey", contentType = ChatListContentType.Thinking) {
                                     com.kyrope.ahr.ui.chat.components.ChatActivity(messages, live = running,
+                                        entries = entries,
                                         showThinkingMetrics = true,
                                         thinkingTiming = state.thinkingTiming.takeIf { running && !committed },
                                         reasoningTokens = state.reasoningTokens.takeIf { running && !committed },
@@ -1883,6 +1869,15 @@ private fun ChatScreenContent(
                                         streamingSegments = if (running && !committed) state.streamingSegments else emptyList(),
                                         writing = running && !state.streamingText.isNullOrBlank(),
                                         streamId = state.streamingMessageId ?: "live",
+                                        onOpenUrl = { url -> webPreviewUrl = url; showWebPreview = true })
+                                }
+                            }
+                            // The prose the model wrote for the user, drawn as an ordinary reply.
+                            fun chatProseItem(itemKey: String, text: String, streaming: Boolean = false) {
+                                indexedItem(key = "chat-$itemKey-prose", contentType = ChatListContentType.AssistantText) {
+                                    com.kyrope.ahr.ui.chat.components.AssistantText(
+                                        text = com.kyrope.ahr.core.response.ChatRichResponse.normalize(text),
+                                        streaming = streaming,
                                         onOpenUrl = { url -> webPreviewUrl = url; showWebPreview = true })
                                 }
                             }
@@ -2079,8 +2074,23 @@ private fun ChatScreenContent(
                                     (state.currentTurnId == null && message.turnId == state.messages.lastOrNull { it.turnId != null }?.turnId))
                                 val conversationTurn = message.turnId?.let { chatTurns[it] }.orEmpty().ifEmpty { listOf(message) }
                                 val activityKey = message.turnId ?: messageKey
-                                if (renderedChatActivities.add(activityKey)) {
-                                    chatActivityItem(activityKey, conversationTurn, isTurnRunning, chatStreamCommitted)
+                                // The turn reads like a conversation: the model's own words,
+                                // then the work behind them, then its words again.
+                                val roundKey = message.id ?: messageKey
+                                if (renderedChatActivities.add("$activityKey-$roundKey")) {
+                                    val roundEntries = com.kyrope.ahr.core.ChatActivityPresentation
+                                        .roundEntries(conversationTurn, state.runningCalls)[roundKey].orEmpty()
+                                    com.kyrope.ahr.core.ChatActivityPresentation.roundBlocks(roundEntries).forEach { block ->
+                                        when (block) {
+                                            is com.kyrope.ahr.core.ChatActivityPresentation.Block.Prose ->
+                                                chatProseItem("$activityKey-$roundKey-${block.key}", block.text)
+                                            is com.kyrope.ahr.core.ChatActivityPresentation.Block.Activity ->
+                                                // A saved round is history; the work still in flight
+                                                // belongs to the live block below.
+                                                chatActivityItem(activityKey, conversationTurn, false, chatStreamCommitted,
+                                                    entries = block.entries, blockKey = "$roundKey-${block.key}")
+                                        }
+                                    }
                                 }
                                 // Progress prose stays in the chronological disclosure; only the answer renders here.
                                 val answerItemIndex = nextItemIndex
@@ -2252,8 +2262,21 @@ private fun ChatScreenContent(
                     val streamAlreadyCommitted = state.streamingMessageId != null &&
                         state.messages.any { it.id == state.streamingMessageId }
                     val liveTurn = state.currentTurnId?.let { chatTurns[it] }.orEmpty()
-                    if (state.busy && state.currentTurnId !in renderedChatActivities) {
-                        chatActivityItem(state.currentTurnId, liveTurn, running = true, committed = streamAlreadyCommitted)
+                    if (state.busy) {
+                        // The round that is still running. The rounds already committed are
+                        // drawn with their own messages above.
+                        val liveEntries = com.kyrope.ahr.core.ChatActivityPresentation.timeline(
+                            emptyList(), state.runningCalls, state.streamingThinking.orEmpty(),
+                            state.streamingMessageId ?: "live", "", state.streamingSegments)
+                        com.kyrope.ahr.core.ChatActivityPresentation.roundBlocks(liveEntries).forEach { block ->
+                            when (block) {
+                                is com.kyrope.ahr.core.ChatActivityPresentation.Block.Prose ->
+                                    chatProseItem("live-${block.key}", block.text)
+                                is com.kyrope.ahr.core.ChatActivityPresentation.Block.Activity ->
+                                    chatActivityItem(state.currentTurnId, liveTurn, running = true, committed = streamAlreadyCommitted,
+                                        entries = block.entries, blockKey = "live-${block.key}")
+                            }
+                        }
                     }
 
                     if (!streamAlreadyCommitted) {
@@ -2286,15 +2309,6 @@ private fun ChatScreenContent(
                                     }
                                     }
                                 }
-                            }
-                        }
-                    }
-
-                    withdrawnDraft?.takeIf { state.streamingText.isNullOrBlank() }?.let { draft ->
-                        indexedItem(key = "chat-${state.currentTurnId}-draft", contentType = ChatListContentType.AssistantText) {
-                            Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = fastEffectsSpec())) {
-                                com.kyrope.ahr.ui.chat.components.WithdrawnDraft(
-                                    remember(draft) { com.kyrope.ahr.core.response.ChatRichResponse.normalize(draft) })
                             }
                         }
                     }
@@ -2975,7 +2989,6 @@ private suspend fun LazyListState.snapToEndIfDrifted(tail: Int = 0) {
 private const val FOLLOW_MIN_INTERVAL_MS = 16L
 
 /** Shorter pulled-back text is a "let me check" note that already lives in the working log. */
-private const val KEEP_DRAFT_MIN_CHARS = 200
 
 /** Floating jump-to-latest button; pulses when content landed while away. */
 @Composable

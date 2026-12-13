@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"कुछ पूर्वावलोकन सामग्री लोड नहीं हो सकी."</string>
     <string name="ui_reload_response_preview">"प्रतिक्रिया पूर्वावलोकन पुनः लोड करें"</string>
     <string name="ui_ask_about_this">"इस बारे में पूछें"</string>
-    <string name="ui_preview_expanded">"पूर्वावलोकन का विस्तार किया गया"</string>
     <string name="ui_context_and_usage">"संदर्भ और उपयोग"</string>
     <string name="ui_context_window">"प्रसंग विंडो"</string>
     <string name="ui_messages">"संदेश"</string>

@@ -472,7 +472,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"تعذّر تحميل بعض محتوى المعاينة."</string>
     <string name="ui_reload_response_preview">"إعادة تحميل معاينة الرد"</string>
     <string name="ui_ask_about_this">"السؤال عن هذا"</string>
-    <string name="ui_preview_expanded">"المعاينة موسّعة"</string>
     <string name="ui_context_and_usage">"السياق والاستخدام"</string>
     <string name="ui_context_window">"نافذة السياق"</string>
     <string name="ui_messages">"الرسائل"</string>

@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"一部のプレビューコンテンツを読み込めませんでした。"</string>
     <string name="ui_reload_response_preview">"レスポンスプレビューを再読み込み"</string>
     <string name="ui_ask_about_this">"これについて質問"</string>
-    <string name="ui_preview_expanded">"プレビューを展開しました"</string>
     <string name="ui_context_and_usage">"コンテキストと使用状況"</string>
     <string name="ui_context_window">"コンテキストウィンドウ"</string>
     <string name="ui_messages">"メッセージ"</string>

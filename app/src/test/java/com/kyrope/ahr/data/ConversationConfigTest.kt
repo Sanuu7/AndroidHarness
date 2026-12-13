@@ -26,7 +26,7 @@ class ConversationConfigTest {
         assertEquals("legacy custom", legacy.effectiveInstructions("global"))
         assertTrue(ConversationConfig.decode("""{"kind":"CHAT"}""").useGlobalInstructions)
         assertEquals(ConversationConfig.MAX_INSTRUCTIONS_CHARS,
-            ConversationConfig(ConversationKind.CHAT).effectiveInstructions("x".repeat(5000)).length)
+            ConversationConfig(ConversationKind.CHAT).effectiveInstructions("x".repeat(ConversationConfig.MAX_INSTRUCTIONS_CHARS + 500)).length)
     }
     @Test fun malformedPreferencesFallBackToFullAgentAccess() {
         assertEquals(ConversationKind.CODE, ConversationConfig.decode(null).kind)

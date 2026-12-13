@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"কিছু প্রিভিউ কন্টেন্ট লোড করা যায়নি।"</string>
     <string name="ui_reload_response_preview">"প্রতিক্রিয়া পূর্বরূপ পুনরায় লোড করুন"</string>
     <string name="ui_ask_about_this">"এই সম্পর্কে জিজ্ঞাসা করুন"</string>
-    <string name="ui_preview_expanded">"প্রিভিউ প্রসারিত"</string>
     <string name="ui_context_and_usage">"প্রসঙ্গ এবং ব্যবহার"</string>
     <string name="ui_context_window">"প্রসঙ্গ উইন্ডো"</string>
     <string name="ui_messages">"বার্তা"</string>

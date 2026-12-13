@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Bazı önizleme içeriği yüklenemedi."</string>
     <string name="ui_reload_response_preview">"Yanıt önizlemesini yeniden yükle"</string>
     <string name="ui_ask_about_this">"Bunu sor"</string>
-    <string name="ui_preview_expanded">"Önizleme genişletildi"</string>
     <string name="ui_context_and_usage">"Bağlam ve Kullanım"</string>
     <string name="ui_context_window">"Bağlam Penceresi"</string>
     <string name="ui_messages">"Mesajlar"</string>

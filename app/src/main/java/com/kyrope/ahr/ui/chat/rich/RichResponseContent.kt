@@ -87,17 +87,13 @@ internal fun RichResponseContent(text: String, streaming: Boolean, onOpenUrl: ((
 private fun PendingVisualCard(title: String, loading: String) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = scheme.surface,
-        border = BorderStroke(1.dp, scheme.outlineVariant)) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title.ifBlank { uiContext.getString(R.string.ui_preparing_visual) }, style = MaterialTheme.typography.labelLarge)
-            Box(Modifier.fillMaxWidth().height(140.dp).background(scheme.surfaceContainerLow, RoundedCornerShape(10.dp)),
-                contentAlignment = Alignment.Center) {
-                com.kyrope.ahr.ui.common.CatalogLoadingIndicator(Modifier.size(36.dp))
-            }
-            Text(loading.ifBlank { uiContext.getString(R.string.ui_preparing_visual) }, style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurfaceVariant, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    // The placeholder is as plain as the visual it becomes: no card, no frame.
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.fillMaxWidth().height(140.dp), contentAlignment = Alignment.Center) {
+            com.kyrope.ahr.ui.common.CatalogLoadingIndicator(Modifier.size(36.dp))
         }
+        Text(loading.ifBlank { uiContext.getString(R.string.ui_preparing_visual) }, style = MaterialTheme.typography.bodySmall,
+            color = scheme.onSurfaceVariant, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
 }
 

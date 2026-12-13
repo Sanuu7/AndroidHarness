@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Algunos contenidos de la vista previa no se pudieron cargar."</string>
     <string name="ui_reload_response_preview">"Recargar vista previa de respuesta"</string>
     <string name="ui_ask_about_this">"Preguntar sobre esto"</string>
-    <string name="ui_preview_expanded">"Vista previa expandida"</string>
     <string name="ui_context_and_usage">"Contexto y uso"</string>
     <string name="ui_context_window">"Ventana de contexto"</string>
     <string name="ui_messages">"Mensajes"</string>

@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Certains contenus d\'aperçu n\'ont pas pu être chargés."</string>
     <string name="ui_reload_response_preview">"Recharger l\'aperçu de la réponse"</string>
     <string name="ui_ask_about_this">"Renseignez-vous à ce sujet"</string>
-    <string name="ui_preview_expanded">"Aperçu développé"</string>
     <string name="ui_context_and_usage">"Contexte et utilisation"</string>
     <string name="ui_context_window">"Fenêtre contextuelle"</string>
     <string name="ui_messages">"Messages"</string>

@@ -16,13 +16,13 @@ class SettingsBackupPolicyTest {
         assertFalse(SettingsBackupPolicy.exportSettings(optedIn, emptySet()).localModelExperimental)
         assertFalse(SettingsBackupPolicy.withoutLocalModels(SettingsBackupFile(settings = optedIn)).settings.localModelExperimental)
     }
-    @Test fun globalChatInstructionsArePortableAndOlderSettingsDefaultToEmpty() {
+    @Test fun globalChatInstructionsArePortableAndOlderSettingsGetTheShippedOnes() {
         val original = AppSettings(chatInstructions = "Answer clearly in German.")
         val exported = SettingsBackupPolicy.exportSettings(original, emptySet())
         val json = Json { encodeDefaults = true }
         val restored = json.decodeFromString(AppSettings.serializer(), json.encodeToString(AppSettings.serializer(), exported))
         assertEquals(original.chatInstructions, restored.chatInstructions)
-        assertEquals("", json.decodeFromString(AppSettings.serializer(), "{}").chatInstructions)
+        assertEquals(ChatInstructions.DEFAULT, json.decodeFromString(AppSettings.serializer(), "{}").chatInstructions)
     }
     private fun api(id: String = "api") = ProviderConfig(id, "API", ProviderType.OPENAI_COMPAT, "https://example.com/v1", "remote-model")
     private fun local(id: String) = ProviderConfig("local-model:$id", "Local", ProviderType.OPENAI_COMPAT, "local://$id", "local-model:$id")

@@ -196,7 +196,7 @@ data class AppSettings(
     val rumbleCombo: Int = RUMBLE_DEFAULT_COMBO,
     /** Default image appetite for chats that have not overridden it. */
     val chatImageFrequency: ImageFrequency = ImageFrequency.DEFAULT,
-    val chatInstructions: String = "",
+    val chatInstructions: String = ChatInstructions.DEFAULT,
     val chatAgents: List<ChatAgentProfile> = emptyList(),
     /** Code opens a fresh conversation unless the user asks to continue the latest one. */
     /** Web research effort for Chat turns. */
@@ -604,7 +604,7 @@ class SettingsRepository(private val context: Context) {
             rumbleSkipOnBatterySaver = prefs[Keys.RUMBLE_BATTERY_SAVER] ?: true,
             rumbleCues = decodeRumbleCues(prefs[Keys.RUMBLE_CUES]),
             rumbleCombo = (prefs[Keys.RUMBLE_COMBO] ?: RUMBLE_DEFAULT_COMBO).coerceIn(0, RUMBLE_COMBO_COUNT - 1),
-            chatInstructions = prefs[Keys.CHAT_INSTRUCTIONS].orEmpty(),
+            chatInstructions = prefs[Keys.CHAT_INSTRUCTIONS] ?: ChatInstructions.DEFAULT,
             chatAgents = ChatAgentProfile.decodeList(prefs[Keys.CHAT_AGENTS]),
             chatImageFrequency = prefs[Keys.CHAT_IMAGE_FREQUENCY]?.let {
                 runCatching { ImageFrequency.valueOf(it) }.getOrNull()

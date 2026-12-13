@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"සමහර ප්රතිවිචන අන්තර්ගතයක් ලෝඩ් කරන්න බැරි වුණා."</string>
     <string name="ui_reload_response_preview">"ප්රතිචාර ප්රතිචාර ප්රතිචාරය"</string>
     <string name="ui_ask_about_this">"මේ ගැන අහන්න"</string>
-    <string name="ui_preview_expanded">"පෙර දැක්ම පුළුල්"</string>
     <string name="ui_context_and_usage">"පරිසරය සහ භාවිතය"</string>
     <string name="ui_context_window">"පරිසරය වින්ඩෝස්"</string>
     <string name="ui_messages">"තැපැල්"</string>

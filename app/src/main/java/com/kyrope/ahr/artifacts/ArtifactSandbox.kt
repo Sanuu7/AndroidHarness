@@ -44,12 +44,21 @@ object ArtifactSandbox {
       let queued=false;function report(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;let b=document.body;parent.postMessage({type:'harness:height',height:Math.ceil(Math.max(b.scrollHeight,b.getBoundingClientRect().height))},'*')})}
       if(typeof ResizeObserver!=='undefined')new ResizeObserver(report).observe(document.body);
       addEventListener('load',report);if(document.fonts)document.fonts.ready.then(report);report();
+      // A tap on the visual itself asks the app to show it fullscreen. Controls keep their own taps.
+      addEventListener('click',function(e){
+        var t=e.target;
+        try{if(t&&t.closest&&t.closest('button,a,input,select,textarea,label,summary,[contenteditable=true],[role=button],[role=link],[role=tab],[role=checkbox],[role=radio],[role=switch],[role=menuitem],[role=slider],[onclick]'))return;}catch(err){}
+        try{if(t&&getComputedStyle(t).cursor==='pointer')return;}catch(err){}
+        try{parent.postMessage({type:'harness:expand'},'*');}catch(err){}
+      },true);
     })();</script>"""
-    private const val LAYOUT_HOST = """<script>(function(){let height=220,summary='';const frame=document.getElementById('response');
+    private const val LAYOUT_HOST = """<script>(function(){let height=220,summary='',expand=false;const frame=document.getElementById('response');
       addEventListener('message',function(e){if(e.source!==frame.contentWindow||!e.data)return;
         if(e.data.type==='harness:height'&&typeof e.data.height==='number'&&Number.isFinite(e.data.height))height=Math.max(80,Math.min(12000,Math.round(e.data.height)));
-        else if(e.data.type==='harness:state'&&typeof e.data.summary==='string')summary=e.data.summary.slice(0,1500);else return;
-        document.title='harness-response:'+JSON.stringify({height:height,summary:summary});
+        else if(e.data.type==='harness:state'&&typeof e.data.summary==='string')summary=e.data.summary.slice(0,1500);
+        else if(e.data.type==='harness:expand')expand=true;else return;
+        document.title='harness-response:'+JSON.stringify({height:height,summary:summary,expand:expand});
+        expand=false;
       });})();</script>"""
 
     fun origin(artifact: ChatArtifact) = "https://concept-${artifact.id}-${artifact.revision}.invalid/"

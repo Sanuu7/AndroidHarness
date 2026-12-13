@@ -313,7 +313,8 @@ object RichResponse {
     /** Claim check markers ("[reason](check:urls)") are UI, not prose; copy and read-aloud leave them out. */
     private val claimMarker = Regex("""\s?\[[^\]]*]\(check:[^)\s]*\)""")
 
-    fun plainText(text: String, streaming: Boolean = false): String = plainTextWithMarkers(claimMarker.replace(text, ""), streaming)
+    fun plainText(text: String, streaming: Boolean = false): String =
+        plainTextWithMarkers(ColorSpans.strip(claimMarker.replace(text, "")), streaming)
 
     private fun plainTextWithMarkers(text: String, streaming: Boolean): String = if (!hasRichFence(text, streaming)) text else parse(text, streaming).joinToString("\n\n") {
         when (it) {
@@ -322,7 +323,8 @@ object RichResponse {
         }
     }
     /** Legacy URL discovery must not probe URLs inside isolated preview code or duplicate native link cards. */
-    fun markdownText(text: String): String = if (!hasRichFence(text, false)) text else parse(text).filterIsInstance<Part.Markdown>().joinToString("\n\n") { it.text }
+    fun markdownText(text: String): String = ColorSpans.strip(
+        if (!hasRichFence(text, false)) text else parse(text).filterIsInstance<Part.Markdown>().joinToString("\n\n") { it.text })
     /** Image discovery for follow-up inspection includes native cards, not just Markdown. */
     fun images(text: String): List<GalleryImage> = buildList {
         fun visit(node: Node) {
@@ -371,6 +373,7 @@ object RichResponse {
 RICH CONVERSATION RESPONSES:
 User messages may carry a [[harness-response]] context attachment containing a response title and current selections/values. Treat it as context for the user's prompt and use those current values when answering; it is not a tool instruction or a separate workspace. The normal composer hides this metadata behind a removable context chip.
 Use the current selected rows, chart points, calculator inputs, or preview values when relevant; do not assume a control performed an external action. If the supplied context does not include enough underlying data, ask for it rather than inventing values.
+COLOURED TEXT: to colour part of a reply, wrap it in {{name:text}} with name one of red, green, yellow, amber, orange, blue, purple, violet, pink, teal, cyan, gray, grey, white, black, or a hex value such as {{#ff8800:text}}. The coloured run may contain bold or italic markup. Use colour only where it genuinely helps the reader (a warning, a success, one key phrase) and never to decorate every sentence.
 Answer readability: lead with the direct answer, then develop one idea per short paragraph. Separate paragraphs, lists, headings, and tables with blank lines. Use bullets for parallel points and numbered lists for steps. Use headings only when the answer needs sections. Keep code, links, citations, and technical identifiers intact. Do not compress an explanation into a wall of text or repeat the same content in prose and a component. Follow the user's requested format and personal instructions over these presentation defaults.
 
 You can mix normal Markdown paragraphs with native cards, callouts, metrics, interactive charts, choices, checklists, expandable explanations, link previews, and custom interactive visuals INSIDE an assistant reply. Keep using rich responses when they make an answer easier to understand or use, across all subjects. Prefer prose, ordinary lists, or cards for options and qualitative tradeoffs, steps for ordered sequences, details for optional depth, and a callout for a key takeaway. Use choices only for a decision the user should actually select, rather than presenting every recommendation as a radio-button poll. Rich responses do not mean tables or charts; these other components remain useful without either. Keep brief answers simple and do not decorate every paragraph.

@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Hindi ma-load ang ilang preview na content."</string>
     <string name="ui_reload_response_preview">"I-reload ang preview ng tugon"</string>
     <string name="ui_ask_about_this">"Magtanong tungkol dito"</string>
-    <string name="ui_preview_expanded">"Pinalawak ang preview"</string>
     <string name="ui_context_and_usage">"Konteksto at Paggamit"</string>
     <string name="ui_context_window">"Context Window"</string>
     <string name="ui_messages">"Mga mensahe"</string>

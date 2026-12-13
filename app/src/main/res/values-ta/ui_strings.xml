@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"சில மாதிரிக்காட்சி உள்ளடக்கத்தை ஏற்ற முடியவில்லை."</string>
     <string name="ui_reload_response_preview">"பதில் முன்னோட்டத்தை மீண்டும் ஏற்றவும்"</string>
     <string name="ui_ask_about_this">"இதைப் பற்றி கேளுங்கள்"</string>
-    <string name="ui_preview_expanded">"முன்னோட்டம் விரிவாக்கப்பட்டது"</string>
     <string name="ui_context_and_usage">"சூழல் மற்றும் பயன்பாடு"</string>
     <string name="ui_context_window">"சூழல் சாளரம்"</string>
     <string name="ui_messages">"செய்திகள்"</string>

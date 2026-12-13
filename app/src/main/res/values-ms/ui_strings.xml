@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Sesetengah kandungan pratonton tidak dapat dimuatkan."</string>
     <string name="ui_reload_response_preview">"Muat semula pratonton respons"</string>
     <string name="ui_ask_about_this">"Tanya tentang ini"</string>
-    <string name="ui_preview_expanded">"Pratonton dikembangkan"</string>
     <string name="ui_context_and_usage">"Konteks dan Penggunaan"</string>
     <string name="ui_context_window">"Tetingkap Konteks"</string>
     <string name="ui_messages">"Mesej"</string>

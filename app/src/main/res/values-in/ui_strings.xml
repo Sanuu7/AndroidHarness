@@ -472,7 +472,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Sebagian konten pratinjau tidak dapat dimuat."</string>
     <string name="ui_reload_response_preview">"Muat ulang pratinjau respons"</string>
     <string name="ui_ask_about_this">"Tanyakan tentang ini"</string>
-    <string name="ui_preview_expanded">"Pratinjau diperluas"</string>
     <string name="ui_context_and_usage">"Konteks dan Penggunaan"</string>
     <string name="ui_context_window">"Jendela Konteks"</string>
     <string name="ui_messages">"Pesan"</string>

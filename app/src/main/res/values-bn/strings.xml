@@ -1074,7 +1074,6 @@
     <string name="chat_answer_outline">"বিভাগে যান"</string>
     <string name="chat_claim_check">"এই দাবিটি যাচাই করুন"</string>
     <string name="chat_claim_sources">"উৎসগুলি পরস্পরবিরোধী বা কেবল একটি উৎস এটি সমর্থন করে"</string>
-    <string name="chat_draft_checking">"খসড়া। আরও কিছু উৎস যাচাই করা হচ্ছে"</string>
     <string name="chat_attachment_image_unconfirmed_hint">"এই মডেলের জন্য ছবি সমর্থন নিশ্চিত নয়।"</string>
     <string name="ui_attachment">"সংযুক্তি"</string>
     <string name="ui_image_counter">"%2$d এর মধ্যে %1$d"</string>
@@ -1356,4 +1355,5 @@
     <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
     <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
     <string name="chat_sync_error">Chat sync: %1$s</string>
+    <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
 </resources>

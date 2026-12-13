@@ -235,7 +235,7 @@ internal object AgentSettingsCatalog {
             "Pause rumble while battery saver is on.", keywords = "haptics battery",
             read = { it.rumbleSkipOnBatterySaver.toString() }, write = { r, v -> r.setRumbleSkipOnBatterySaver(bool(v)) }),
         // Chat options
-        AgentSetting("chat_instructions", R.string.chat_global_instructions, SettingsPage.CHAT_OPTIONS, SettingKind.Text(4_000),
+        AgentSetting("chat_instructions", R.string.chat_global_instructions, SettingsPage.CHAT_OPTIONS, SettingKind.Text(12_000),
             "Custom instructions added to every Chat conversation.", R.string.chat_global_instructions, "custom instructions persona system prompt",
             sensitive = true, read = { it.chatInstructions }, write = { r, v -> r.setChatInstructions(v) }),
         AgentSetting("search_depth", R.string.ui_search_depth, SettingsPage.CHAT_OPTIONS, enumChoice(arrayOf(SearchDepth.AUTO, SearchDepth.CUSTOM),

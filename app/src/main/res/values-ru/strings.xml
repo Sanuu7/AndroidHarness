@@ -1080,7 +1080,6 @@
     <string name="chat_answer_outline">"Перейти к разделу"</string>
     <string name="chat_claim_check">"Проверить утверждение"</string>
     <string name="chat_claim_sources">"Источники расходятся или только один подтверждает"</string>
-    <string name="chat_draft_checking">"Черновик. Проверяю ещё несколько источников"</string>
     <string name="chat_attachment_image_unconfirmed_hint">"Поддержка изображений для этой модели не подтверждена."</string>
     <string name="ui_attachment">"Вложение"</string>
     <string name="ui_image_counter">"%1$d из %2$d"</string>
@@ -1382,4 +1381,5 @@
     <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
     <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
     <string name="chat_sync_error">Chat sync: %1$s</string>
+    <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
 </resources>

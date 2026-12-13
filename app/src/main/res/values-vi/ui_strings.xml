@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Không thể tải một số nội dung xem trước."</string>
     <string name="ui_reload_response_preview">"Tải lại bản xem trước phản hồi"</string>
     <string name="ui_ask_about_this">"Hỏi về điều này"</string>
-    <string name="ui_preview_expanded">"Đã mở rộng bản xem trước"</string>
     <string name="ui_context_and_usage">"Bối cảnh và cách sử dụng"</string>
     <string name="ui_context_window">"Cửa sổ ngữ cảnh"</string>
     <string name="ui_messages">"Tin nhắn"</string>

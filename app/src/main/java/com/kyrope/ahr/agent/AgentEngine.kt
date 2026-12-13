@@ -915,7 +915,17 @@ class AgentEngine(
                     if (nudge == Nudge.RESEARCH) researchNudges++ else imageNudges++
                     // The model sees its draft, so it can extend it instead of writing the whole answer again.
                     working += ChatMessage(role = Role.ASSISTANT, text = text.toString())
-                    emit(AgentEvent.DraftDiscarded)
+                    // The draft is kept in the transcript as ordinary prose instead of being
+                    // pulled back into a dimmed placeholder.
+                    if (text.isNotBlank()) {
+                        activity.finish(System.nanoTime())
+                        val draft = assistantMessage(text, calls, working, thinking, thinkingTiming, outputTokens,
+                            requestStartedNs, firstTokenNs, lastTokenNs, reasoningTokens, reasoningSetting, suppliedMemories, config.model, responseState,
+                            activity.snapshot())
+                        working += draft
+                        publishSide()
+                        emit(AgentEvent.AssistantCommitted(draft))
+                    } else emit(AgentEvent.DraftDiscarded)
                     working += nudgeRequest(nudge, searchDepth, scopedSearch?.budget())
                 }
                 Nudge.NONE -> if (text.isNotBlank() || calls.isNotEmpty()) {

@@ -47,7 +47,8 @@ internal fun InlineResponsePreview(node: RichResponse.Node.Preview, onFollowUp: 
     var expanded by rememberSaveable(node) { mutableStateOf(false) }
     val web = remember(artifact.revision, theme, reload) {
         ArtifactWebView(context, onLoading = { loading = it }, onError = { error = it }, onUnavailable = { unavailable = true; error = it },
-            onResponseLayout = { measured, state -> height = measured; summary = state })
+            onResponseLayout = { measured, state -> height = measured; summary = state },
+            onExpandRequest = { expanded = true })
     }
     DisposableEffect(web) { onDispose { web.release() } }
     LaunchedEffect(web) { error = null; unavailable = false; summary = ""; web.show(artifact, dark, responseLayout = true, theme = theme) }
@@ -66,6 +67,7 @@ internal fun InlineResponsePreview(node: RichResponse.Node.Preview, onFollowUp: 
         }, onRelease = { host -> if (web.parent === host) host.removeView(web) })
         if (loading) AppLinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
     } }
+    // The fullscreen sheet keeps a small bar so the visual can be closed again.
     val controls: @Composable (Boolean) -> Unit = { fullscreen ->
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(node.title, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
@@ -82,12 +84,14 @@ internal fun InlineResponsePreview(node: RichResponse.Node.Preview, onFollowUp: 
             TextButton(onClick = { expanded = false; follow(RichResponse.followUp("Help me explore this further.", node.title, summary)) }, Modifier.padding(horizontal = 2.dp)) { Text(uiContext.getString(R.string.ui_ask_about_this)) }
         }
     }
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-        Column {
-            controls(false)
-            if (!expanded) { content(Modifier.fillMaxWidth().height(height.coerceIn(100, 900).dp)); footer() }
-            else Text(uiContext.getString(R.string.ui_preview_expanded), Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
+    // The visual stands on its own: no frame, no title bar, no buttons. A tap on it opens it fullscreen.
+    if (!expanded) Box(Modifier.fillMaxWidth()) {
+        content(Modifier.fillMaxWidth().height(height.coerceIn(100, 900).dp))
+        if (error != null) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(uiContext.getString(R.string.ui_some_preview_content_couldn_t_load), Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            IconButton(onClick = { reload++ }) { Icon(Icons.Outlined.Refresh, uiContext.getString(R.string.ui_reload_response_preview), Modifier.size(18.dp)) }
         }
     }
     // A large sheet keeps the conversation/composer visible behind it. Follow-up returns to the same composer.

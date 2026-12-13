@@ -1077,7 +1077,6 @@
     <string name="chat_answer_outline">"Aller à la section"</string>
     <string name="chat_claim_check">"Vérifier cette affirmation"</string>
     <string name="chat_claim_sources">"Les sources divergent ou une seule l\'appuie"</string>
-    <string name="chat_draft_checking">"Brouillon. Vérification de quelques sources de plus"</string>
     <string name="chat_attachment_image_unconfirmed_hint">"La prise en charge des images n\'est pas confirmée pour ce modèle."</string>
     <string name="ui_attachment">"Pièce jointe"</string>
     <string name="ui_image_counter">"%1$d sur %2$d"</string>
@@ -1369,4 +1368,5 @@
     <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
     <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
     <string name="chat_sync_error">Chat sync: %1$s</string>
+    <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
 </resources>

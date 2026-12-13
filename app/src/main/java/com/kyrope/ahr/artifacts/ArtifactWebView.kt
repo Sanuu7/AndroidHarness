@@ -17,6 +17,8 @@ class ArtifactWebView(
     private val onError: (String) -> Unit = {},
     private val onUnavailable: (String) -> Unit = {},
     private val onResponseLayout: ((Int, String) -> Unit)? = null,
+    /** The visual was tapped; the app shows it fullscreen. */
+    private val onExpandRequest: (() -> Unit)? = null,
 ) : WebView(context) {
     var isReleased = false
         private set
@@ -80,8 +82,10 @@ class ArtifactWebView(
                     val data = kotlinx.serialization.json.Json.parseToJsonElement(title.removePrefix("harness-response:")) as kotlinx.serialization.json.JsonObject
                     val height = (data["height"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: return
                     val summary = (data["summary"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
+                    val expand = (data["expand"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
                     responseContentHeight = height.coerceIn(80, 12_000)
                     onResponseLayout(responseContentHeight, summary.take(1500))
+                    if (expand) onExpandRequest?.invoke()
                 }
             }
             override fun onPermissionRequest(request: PermissionRequest?) { request?.deny() }

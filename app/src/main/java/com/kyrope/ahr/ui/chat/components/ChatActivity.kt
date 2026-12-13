@@ -62,6 +62,8 @@ internal fun ChatActivity(
     live: Boolean = false,
     streamingThinking: String = "",
     streamingSegments: List<com.kyrope.ahr.core.ActivitySegment> = emptyList(),
+    /** The exact pieces this block draws; null draws the whole turn. */
+    entries: List<com.kyrope.ahr.core.ChatActivityPresentation.Entry>? = null,
     writing: Boolean = false,
     runningCalls: List<ToolCallData> = emptyList(),
     streamId: String = "live",
@@ -74,16 +76,16 @@ internal fun ChatActivity(
     onOpenUrl: (String) -> Unit = {},
     onStep: (RumbleCue) -> Unit = {},
 ) {
-    val entries = remember(messages, runningCalls, streamingThinking, streamId, streamingCommentary, streamingSegments) {
+    val drawn = entries ?: remember(messages, runningCalls, streamingThinking, streamId, streamingCommentary, streamingSegments) {
         ChatActivityPresentation.timeline(
             messages, runningCalls, streamingThinking, streamId, streamingCommentary, streamingSegments,
         )
     }
-    if (!live && entries.isEmpty()) return
+    if (!live && drawn.isEmpty()) return
     val thoughtStreams = remember { mutableMapOf<String, ThoughtText.Stream>() }
-    val rows = thinkingRows(entries, live, thoughtStreams)
+    val rows = thinkingRows(drawn, live, thoughtStreams)
     val active = remember(messages, runningCalls) { ChatActivityPresentation.activeCall(messages, runningCalls) }
-    val lastCall = remember(entries) { entries.filterIsInstance<ChatActivityPresentation.Entry.ToolLike>().lastOrNull() }
+    val lastCall = remember(drawn) { drawn.filterIsInstance<ChatActivityPresentation.Entry.ToolLike>().lastOrNull() }
     // Tool updates are two-second notices; resumed thinking does not shorten them.
     val phaseKey = active?.let { "${it.id}:running" }
         ?: lastCall?.takeIf { it.result != null }?.let { "${it.call.id}:finished" }
@@ -97,6 +99,14 @@ internal fun ChatActivity(
     // A web search or page read is its own row in the body, so the header keeps saying Thinking.
     val phase = (active ?: lastCall?.call?.takeIf { completedPhase })?.name?.takeUnless { it in WebTools }
     val thinkingMs = thinkingElapsedMs(messages, thinkingTiming, com.kyrope.ahr.agent.ThinkingTiming.now())
+    // A finished block summarises its work the way a colleague would: what was
+    // done first, and how much else followed.
+    val worked = drawn.filterIsInstance<ChatActivityPresentation.Entry.ToolLike>()
+    // The number of calls that ran, not the number of rows: one search that read
+    // three pages is one call.
+    val callCount = drawn.filterIsInstance<ChatActivityPresentation.Entry.ToolLike>()
+        .flatMap { entry -> (entry as? ChatActivityPresentation.Entry.PagesRead)?.calls ?: listOf(entry.call) }
+        .distinctBy { it.id }.size
     val title = when {
         live && showToolPhase && phase != null -> when {
             active != null -> activityLabel(phase, true)
@@ -105,6 +115,9 @@ internal fun ChatActivity(
         }
         live && writing -> stringResource(R.string.chat_writing_reply)
         live -> stringResource(R.string.chat_thinking)
+        callCount > 1 -> stringResource(R.string.chat_activity_more_tools,
+            activityLabel(worked.first().call.name, false), callCount - 1)
+        worked.size == 1 -> activityLabel(worked.first().call.name, false)
         thinkingMs >= 1_000 -> stringResource(R.string.chat_thought_duration,
             com.kyrope.ahr.ui.common.formatDuration(thinkingMs))
         else -> stringResource(R.string.chat_thought)
@@ -125,7 +138,7 @@ internal fun ChatActivity(
     }
     val introContext = androidx.compose.ui.platform.LocalContext.current
     // The model has sent something of its own: reasoning, words, or a tool call.
-    val modelStarted = entries.isNotEmpty() || writing || runningCalls.isNotEmpty() ||
+    val modelStarted = drawn.isNotEmpty() || writing || runningCalls.isNotEmpty() ||
         streamingThinking.isNotEmpty() || thinkingTiming?.startedAt != null
     // The brand intro plays for a turn that has just started, and for one still waiting on
     // the model when it comes back into view, but not for a turn already under way.
@@ -141,7 +154,7 @@ internal fun ChatActivity(
         fadeIn(tween(160)) togetherWith fadeOut(tween(120))
     }, label = "Chat turn intro") { showActivity ->
     if (!showActivity) ChatTurnIntro(started = modelStarted || !live, onFinished = { introDone = true }) else
-    ChatActivityRow(title, if (live && showToolPhase) (active ?: lastCall?.call?.takeIf { completedPhase })?.name else null, live, entries.isNotEmpty(), followLatest = live, autoExpand = autoExpand,
+    ChatActivityRow(title, if (live && showToolPhase) (active ?: lastCall?.call?.takeIf { completedPhase })?.name else null, live, drawn.isNotEmpty(), followLatest = live, autoExpand = autoExpand,
         writing = live && writing && active == null, thinking = true,
         trailing = if (showThinkingMetrics) ({ ThinkingMetricsLabel(messages, streamingThinking, thinkingTiming,
             reasoningTokens, live, turnStartedAt, streamId) }) else null) {

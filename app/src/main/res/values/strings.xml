@@ -832,7 +832,6 @@
     <string name="chat_sources_library_empty">No web sources in this chat yet.</string>
     <string name="chat_thought_duration">Thought for %1$s</string>
     <string name="chat_writing_reply">Writing a reply</string>
-    <string name="chat_draft_checking">Draft. Checking a few more sources</string>
     <string name="chat_searching">Searching the web</string>
     <string name="chat_searched">Searched the web</string>
     <string name="chat_searching_chats">Searching past chats</string>
@@ -1381,4 +1380,5 @@
     <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
     <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
     <string name="chat_sync_error">Chat sync: %1$s</string>
+    <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
 </resources>

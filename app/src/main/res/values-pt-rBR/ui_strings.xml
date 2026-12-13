@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Parte do conteúdo da pré-visualização não pôde ser carregada."</string>
     <string name="ui_reload_response_preview">"Recarregar pré-visualização da resposta"</string>
     <string name="ui_ask_about_this">"Perguntar sobre isso"</string>
-    <string name="ui_preview_expanded">"Pré-visualização expandida"</string>
     <string name="ui_context_and_usage">"Contexto e uso"</string>
     <string name="ui_context_window">"Janela de contexto"</string>
     <string name="ui_messages">"Mensagens"</string>

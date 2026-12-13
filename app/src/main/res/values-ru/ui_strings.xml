@@ -472,7 +472,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Часть содержимого предпросмотра не загрузилась."</string>
     <string name="ui_reload_response_preview">"Перезагрузить предпросмотр ответа"</string>
     <string name="ui_ask_about_this">"Спросить об этом"</string>
-    <string name="ui_preview_expanded">"Предпросмотр развёрнут"</string>
     <string name="ui_context_and_usage">"Контекст и использование"</string>
     <string name="ui_context_window">"Окно контекста"</string>
     <string name="ui_messages">"Сообщения"</string>

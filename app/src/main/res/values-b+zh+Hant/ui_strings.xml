@@ -472,7 +472,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"部分預覽內容未能載入。"</string>
     <string name="ui_reload_response_preview">"重新載入響應預覽"</string>
     <string name="ui_ask_about_this">"繼續探討"</string>
-    <string name="ui_preview_expanded">"預覽已展開"</string>
     <string name="ui_context_and_usage">"上下文與用量"</string>
     <string name="ui_context_window">"上下文視窗"</string>
     <string name="ui_messages">"訊息"</string>

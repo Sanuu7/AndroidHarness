@@ -42,7 +42,7 @@ data class ConversationConfig(
     val allowedTools: Set<String>? get() = agent?.let(ChatAgentPolicy::tools)
 
     companion object {
-        const val MAX_INSTRUCTIONS_CHARS = 4_000
+        const val MAX_INSTRUCTIONS_CHARS = 12_000
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
         fun decode(value: String?): ConversationConfig = if (value == null) ConversationConfig() else
             runCatching {

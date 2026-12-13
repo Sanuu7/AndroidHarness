@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"ไม่สามารถโหลดเนื้อหาตัวอย่างบางรายการได้"</string>
     <string name="ui_reload_response_preview">"โหลดตัวอย่างการตอบกลับอีกครั้ง"</string>
     <string name="ui_ask_about_this">"ถามเกี่ยวกับเรื่องนี้"</string>
-    <string name="ui_preview_expanded">"ดูตัวอย่างขยายแล้ว"</string>
     <string name="ui_context_and_usage">"บริบทและการใช้งาน"</string>
     <string name="ui_context_window">"หน้าต่างบริบท"</string>
     <string name="ui_messages">"ข้อความ"</string>

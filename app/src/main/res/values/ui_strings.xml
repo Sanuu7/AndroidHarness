@@ -474,7 +474,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Some preview content couldn’t load."</string>
     <string name="ui_reload_response_preview">"Reload response preview"</string>
     <string name="ui_ask_about_this">"Ask about this"</string>
-    <string name="ui_preview_expanded">"Preview expanded"</string>
     <string name="ui_context_and_usage">"Context and Usage"</string>
     <string name="ui_context_window">"Context Window"</string>
     <string name="ui_messages">"Messages"</string>

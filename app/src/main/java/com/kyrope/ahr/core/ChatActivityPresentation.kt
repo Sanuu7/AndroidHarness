@@ -84,6 +84,122 @@ internal object ChatActivityPresentation {
         }
     }
 
+    /**
+     * One turn split into the prose the user reads and the work around it.
+     *
+     * The model may write a line for the user, call a tool, and write again.
+     * Each piece of prose stands on its own, and the thinking and tool work
+     * between two pieces becomes one block.
+     */
+    sealed interface Block {
+        val key: String
+        /** Text the model wrote for the user. */
+        data class Prose(override val key: String, val text: String) : Block
+        /** Thinking and tool work, drawn as one block. */
+        data class Activity(override val key: String, val entries: List<Entry>) : Block
+    }
+
+    /** Splits a timeline into prose and activity blocks, in the order the model produced them. */
+    fun blocks(entries: List<Entry>): List<Block> = buildList {
+        var activity = mutableListOf<Entry>()
+        fun flush() {
+            if (activity.isEmpty()) return
+            add(Block.Activity("activity-${activity.first().key}", activity.toList()))
+            activity = mutableListOf()
+        }
+        for (entry in entries) {
+            if (entry is Entry.Commentary) {
+                flush()
+                add(Block.Prose(entry.key, entry.text))
+            } else activity += entry
+        }
+        flush()
+    }
+
+    /**
+     * The blocks of one model round: the words the model wrote, then its work.
+     *
+     * A model often writes a line and calls a tool in the same response. The
+     * line comes first, the way a person says what they are about to do, and
+     * the tool work is the one collapsed thinking block behind it.
+     */
+    fun roundBlocks(entries: List<Entry>): List<Block> {
+        val prose = entries.filterIsInstance<Entry.Commentary>()
+        val work = entries.filter { it !is Entry.Commentary }
+        return buildList {
+            prose.forEach { add(Block.Prose(it.key, it.text)) }
+            if (work.isNotEmpty()) add(Block.Activity("activity-${work.first().key}", work))
+        }
+    }
+
+    /**
+     * The entries of every assistant round, keyed by the message that carried them.
+     *
+     * Each round is one model request: the reasoning, the prose the model wrote
+     * for the user, and the tools it called. The rounds keep their order, so a
+     * turn reads as prose, work, prose, work.
+     */
+    fun roundEntries(messages: List<ChatMessage>, running: List<ToolCallData> = emptyList()): Map<String, List<Entry>> {
+        val results = messages.filter { it.role == Role.TOOL }.associateBy { it.toolCallId }
+        // A tool that is still in flight belongs to the live block, not to the saved round.
+        val runningIds = running.mapTo(mutableSetOf()) { it.id }
+        val parents = messages.withIndex().filter { it.value.role == Role.ASSISTANT && it.value.toolCallId == null }
+        // The last assistant message without tool calls is the answer; its text is drawn
+        // below the turn, not as prose inside it.
+        val answerIndex = parents.lastOrNull()?.takeIf { it.value.toolCalls.isEmpty() }?.index
+        val titles = searchTitles(messages, results)
+        val out = LinkedHashMap<String, List<Entry>>()
+        for ((index, message) in parents) {
+            val key = message.id ?: "message-$index"
+            val entries = mutableListOf<Entry>()
+            val ordered = message.generation.activitySegments
+            if (ordered.isNotEmpty()) {
+                ordered.forEachIndexed { segmentIndex, segment ->
+                    when (segment.kind) {
+                        ActivitySegmentKind.REASONING -> {
+                            if (segment.text.isNotBlank() || segment.durationMs > 0) {
+                                entries += Entry.Thought("$key-reasoning-$segmentIndex", segment.text, segment.durationMs)
+                            }
+                        }
+                        ActivitySegmentKind.TEXT -> {
+                            // The final answer is rendered below the activity. Text before a
+                            // tool call is commentary and stays in chronological order.
+                            if (segment.text.isNotBlank() && index != answerIndex) {
+                                entries += Entry.Commentary("$key-text-$segmentIndex", segment.text)
+                            }
+                        }
+                    }
+                }
+            } else {
+                if (message.thinking.isNotBlank() || message.thinkingMs > 0 || (message.generation.reasoningTokens ?: 0) > 0)
+                    entries += Entry.Thought("$key-thinking", message.thinking, message.thinkingMs)
+                if (message.text.isNotBlank() && index != answerIndex) entries += Entry.Commentary("$key-commentary", message.text)
+            }
+            for (call in message.toolCalls) {
+                if (call.name == "offer_code_handoff" || call.id in runningIds) continue
+                when (call.name) {
+                    "web_search" -> {
+                        val text = results[call.id]?.takeUnless { it.isError }?.text.orEmpty()
+                        entries += Entry.WebSearch("tool-${call.id}", call, results[call.id], searchResults(text),
+                            com.kyrope.ahr.tools.SearchPassages.readSources(text).mapNotNull { source(it.title, it.url, true) })
+                    }
+                    "web_fetch", "browser_read" -> entries += Entry.PagesRead("read-${call.id}", listOf(call), listOf(results[call.id]),
+                        listOfNotNull(readPage(call, results[call.id], titles)))
+                    else -> entries += Entry.Tool("tool-${call.id}", call, results[call.id])
+                }
+            }
+            out[key] = entries
+        }
+        return out
+    }
+
+    /** The id of the message that carries the turn's answer, when there is one. */
+    fun answerMessageId(messages: List<ChatMessage>): String? {
+        val parents = messages.withIndex().filter { it.value.role == Role.ASSISTANT && it.value.toolCallId == null }
+        val index = parents.lastOrNull()?.takeIf { it.value.toolCalls.isEmpty() }?.index ?: return null
+        return parents.firstOrNull { it.index == index }?.value?.id
+    }
+
     /** Preserve model request boundaries: thought, commentary, calls, then the next request. */
     fun timeline(
         messages: List<ChatMessage>,
@@ -165,7 +281,8 @@ internal object ChatActivityPresentation {
                         ActivitySegmentKind.TEXT -> {
                             // Until a tool starts, streamed text may be the final answer. Once a
                             // call is active it is commentary and can sit in the activity log.
-                            if (running.isNotEmpty() && segment.text.isNotBlank()) {
+                            // The live commentary already carries those words, so they are not repeated.
+                            if (running.isNotEmpty() && streamingCommentary.isBlank() && segment.text.isNotBlank()) {
                                 add(Entry.Commentary("$streamId-text-$segmentIndex", segment.text))
                             }
                         }
