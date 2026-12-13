@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">Panel dan kad</string>
     <string name="settings_custom_colors_text">Teks</string>
     <string name="settings_custom_colors_reset">Set semula warna tersuai</string>
-    <string name="settings_custom_colors_hex_hint">Masukkan kod warna heks 6 digit.</string>
 </resources>

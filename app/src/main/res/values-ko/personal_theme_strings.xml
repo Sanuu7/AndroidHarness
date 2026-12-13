@@ -9,8 +9,6 @@
     <string name="theme_custom_main">"메인"</string>
     <string name="theme_custom_accent">"악센트"</string>
     <string name="theme_custom_highlight">"하이라이트"</string>
-    <string name="theme_custom_hex">"16진수 색상"</string>
-    <string name="theme_custom_invalid_hex">"6750A4와 같이 6자리 16진수를 입력합니다."</string>
     <string name="theme_custom_hue">"색조"</string>
     <string name="theme_custom_saturation">"채도"</string>
     <string name="theme_custom_brightness">"밝기"</string>

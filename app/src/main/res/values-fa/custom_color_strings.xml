@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">پنل‌ها و کارت‌ها</string>
     <string name="settings_custom_colors_text">متن</string>
     <string name="settings_custom_colors_reset">بازنشانی رنگ‌های سفارشی</string>
-    <string name="settings_custom_colors_hex_hint">یک کد رنگ شش‌رقمی هگز وارد کنید.</string>
 </resources>

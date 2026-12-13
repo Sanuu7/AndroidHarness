@@ -1369,4 +1369,9 @@
     <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
     <string name="chat_sync_error">Chat sync: %1$s</string>
     <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
+    <string name="user_name_title">"What should I call you?"</string>
+    <string name="user_name_message">"The assistant can greet you by name. You can also stay unnamed — you can always change this later in Settings."</string>
+    <string name="user_name_label">"Your name"</string>
+    <string name="user_name_save">"Save name"</string>
+    <string name="user_name_skip">"No name, thanks"</string>
 </resources>

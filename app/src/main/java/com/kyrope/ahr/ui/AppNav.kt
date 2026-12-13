@@ -931,6 +931,17 @@ fun AppNav(container: AppContainer) {
             text = { Text(message) }, confirmButton = { TextButton(onClick = { workspaceError = null }) { Text(uiContext.getString(R.string.ui_ok)) } })
     }
 
+    // The app asks once what to call the user, so the assistant can greet them
+    // by name. The question has no dismiss gesture: the user answers with a
+    // name or by choosing to stay unnamed.
+    if (settings.onboardingDone && !settings.userNameAsked) {
+        com.kyrope.ahr.ui.common.UserNameDialog(
+            currentName = settings.userName,
+            onSave = { name -> scope.launch { container.settings.setUserName(name) } },
+            onSkip = { scope.launch { container.settings.setNoUserName() } },
+        )
+    }
+
     // One-time "the toolchain gained new packages" notice for installs that
     // predate the addition. "Fetch now" lands on Settings and starts the
     // update so the progress card is visible; every path marks it as seen.

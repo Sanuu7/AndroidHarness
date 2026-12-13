@@ -17,4 +17,5 @@
     <string name="theme_palette_forest">"Orman"</string>
     <string name="theme_palette_teal">"Turkuaz"</string>
     <string name="theme_palette_slate">"Arduvaz"</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

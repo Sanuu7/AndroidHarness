@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">パネルとカード</string>
     <string name="settings_custom_colors_text">テキスト</string>
     <string name="settings_custom_colors_reset">カスタムカラーをリセット</string>
-    <string name="settings_custom_colors_hex_hint">6桁の16進カラーコードを入力してください。</string>
 </resources>

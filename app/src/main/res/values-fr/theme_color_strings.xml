@@ -17,4 +17,5 @@
     <string name="theme_palette_forest">"Forêt"</string>
     <string name="theme_palette_teal">"Sarcelle"</string>
     <string name="theme_palette_slate">"Ardoise"</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

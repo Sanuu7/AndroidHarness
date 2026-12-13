@@ -9,8 +9,6 @@
     <string name="theme_custom_main">"প্রধান"</string>
     <string name="theme_custom_accent">"উচ্চারণ"</string>
     <string name="theme_custom_highlight">"হাইলাইট করুন"</string>
-    <string name="theme_custom_hex">"হেক্স রঙ"</string>
-    <string name="theme_custom_invalid_hex">"ছয় হেক্স ডিজিট লিখুন, যেমন 6750A4।"</string>
     <string name="theme_custom_hue">"হিউ"</string>
     <string name="theme_custom_saturation">"স্যাচুরেশন"</string>
     <string name="theme_custom_brightness">"উজ্জ্বলতা"</string>

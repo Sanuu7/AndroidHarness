@@ -472,6 +472,9 @@ private fun SettingsScreenContent(
                             onSearchCodeChats = { value -> scope.launch { container.settings.setChatSearchCodeChats(value) } },
                             reminders = container.reminders,
                             onRemindersEnabled = { value -> scope.launch { container.settings.setChatRemindersEnabled(value) } },
+                            onUserName = { value ->
+                                if (value.isBlank()) container.settings.setNoUserName() else container.settings.setUserName(value)
+                            },
                         )
                         SettingsPage.MEMORY -> {
                             MemoryOptionsSection(

@@ -8,8 +8,6 @@
     <string name="theme_custom_main">Основной</string>
     <string name="theme_custom_accent">Акцент</string>
     <string name="theme_custom_highlight">Выделение</string>
-    <string name="theme_custom_hex">Цвет в HEX</string>
-    <string name="theme_custom_invalid_hex">Введите шесть шестнадцатеричных цифр, например 6750A4.</string>
     <string name="theme_custom_hue">Тон</string>
     <string name="theme_custom_saturation">Насыщенность</string>
     <string name="theme_custom_brightness">Яркость</string>

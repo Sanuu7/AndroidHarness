@@ -23,5 +23,5 @@
     <string name="settings_custom_colors_surface">Panels &amp; cards</string>
     <string name="settings_custom_colors_text">Text</string>
     <string name="settings_custom_colors_reset">Reset custom colors</string>
-    <string name="settings_custom_colors_hex_hint">Enter a 6-digit hex color.</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

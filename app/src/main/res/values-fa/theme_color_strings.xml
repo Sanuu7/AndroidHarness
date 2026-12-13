@@ -16,4 +16,5 @@
     <string name="theme_palette_forest">جنگل</string>
     <string name="theme_palette_teal">سبزآبی</string>
     <string name="theme_palette_slate">سنگ‌لوحی</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

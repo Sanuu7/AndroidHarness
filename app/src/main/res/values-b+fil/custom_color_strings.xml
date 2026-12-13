@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">Mga panel at card</string>
     <string name="settings_custom_colors_text">Teksto</string>
     <string name="settings_custom_colors_reset">I-reset ang mga custom na kulay</string>
-    <string name="settings_custom_colors_hex_hint">Maglagay ng 6-digit na hex color code.</string>
 </resources>

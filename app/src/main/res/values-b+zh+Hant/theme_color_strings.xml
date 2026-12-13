@@ -17,4 +17,5 @@
     <string name="theme_palette_forest">"森林"</string>
     <string name="theme_palette_teal">"藍綠"</string>
     <string name="theme_palette_slate">"石板"</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

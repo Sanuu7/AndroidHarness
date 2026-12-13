@@ -16,4 +16,5 @@
     <string name="theme_palette_forest">Floresta</string>
     <string name="theme_palette_teal">Verde-azulado</string>
     <string name="theme_palette_slate">Ardósia</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

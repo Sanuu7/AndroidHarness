@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">面板與卡片</string>
     <string name="settings_custom_colors_text">文字</string>
     <string name="settings_custom_colors_reset">重設自訂顏色</string>
-    <string name="settings_custom_colors_hex_hint">請輸入 6 位十六進位色碼。</string>
 </resources>

@@ -8,8 +8,6 @@
     <string name="theme_custom_main">رئيسي</string>
     <string name="theme_custom_accent">لون التمييز</string>
     <string name="theme_custom_highlight">الإبراز</string>
-    <string name="theme_custom_hex">لون سداسي عشري</string>
-    <string name="theme_custom_invalid_hex">أدخل ستة أرقام سداسية عشرية، مثل 6750A4.</string>
     <string name="theme_custom_hue">درجة اللون</string>
     <string name="theme_custom_saturation">التشبع</string>
     <string name="theme_custom_brightness">السطوع</string>

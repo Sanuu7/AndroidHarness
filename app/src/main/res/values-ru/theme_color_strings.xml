@@ -16,4 +16,5 @@
     <string name="theme_palette_forest">Лес</string>
     <string name="theme_palette_teal">Бирюза</string>
     <string name="theme_palette_slate">Сланец</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

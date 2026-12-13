@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">Панели и карточки</string>
     <string name="settings_custom_colors_text">Текст</string>
     <string name="settings_custom_colors_reset">Сбросить пользовательские цвета</string>
-    <string name="settings_custom_colors_hex_hint">Введите шестизначный HEX-код цвета.</string>
 </resources>

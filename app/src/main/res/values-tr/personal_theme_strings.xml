@@ -9,8 +9,6 @@
     <string name="theme_custom_main">"Ana renk"</string>
     <string name="theme_custom_accent">"Vurgu rengi"</string>
     <string name="theme_custom_highlight">"Vurgula"</string>
-    <string name="theme_custom_hex">"Altıgen renk"</string>
-    <string name="theme_custom_invalid_hex">"6750A4 gibi altı onaltılık rakam girin."</string>
     <string name="theme_custom_hue">"Renk tonu"</string>
     <string name="theme_custom_saturation">"Doygunluk"</string>
     <string name="theme_custom_brightness">"Parlaklık"</string>

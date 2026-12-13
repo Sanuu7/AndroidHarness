@@ -17,4 +17,5 @@
     <string name="theme_palette_forest">"숲"</string>
     <string name="theme_palette_teal">"청록색"</string>
     <string name="theme_palette_slate">"슬레이트"</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

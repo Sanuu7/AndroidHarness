@@ -222,7 +222,6 @@ data class ChatUiState(
     /** Fetched model catalogs per provider id. */
     val catalogs: Map<String, List<com.kyrope.ahr.llm.ModelEntry>> = emptyMap(),
     /** Precomputed human-readable activity line (computed in the ViewModel, never in composition). */
-    val currentAction: String? = null,
     val retryStatus: String? = null,
     val pendingEnvironment: com.kyrope.ahr.agent.EnvironmentRequest? = null,
     val envState: com.kyrope.ahr.data.env.EnvState =
@@ -531,7 +530,7 @@ class ChatViewModel(
         }
         viewModelScope.launch {
             c.linuxEnv.state.collect { envState ->
-                _state.update { it.copy(envState = envState).withCurrentAction() }
+                _state.update { it.copy(envState = envState) }
             }
         }
         viewModelScope.launch {
@@ -589,7 +588,7 @@ class ChatViewModel(
                             streamingSegments = emptyList(),
                             streamingMessageId = null, streamingCommitted = false,
                             codeDrafts = emptyMap(),
-                        ).withCurrentAction()
+                        )
                     }
                 } else {
                     _state.update { it.copy(messages = msgs, isLoadingMessages = false,
@@ -758,7 +757,7 @@ class ChatViewModel(
                 estimate = live.estimate,
                 compactionNote = if (compactionJob?.isActive == true) st.compactionNote else live.compactionNote,
                 error = live.error ?: st.error,
-            ).withCurrentAction()
+            )
         }
     }
 
@@ -773,13 +772,12 @@ class ChatViewModel(
                         streamingText = null, streamingThinking = null,
                         streamingSegments = emptyList(),
                         streamingMessageId = null, streamingCommitted = false,
-                    ).withCurrentAction()
+                    )
                 }
             }
         }
     }
 
-    private fun ChatUiState.withCurrentAction(): ChatUiState = copy(currentAction = computeCurrentAction())
 
     private fun applyModelState(models: com.kyrope.ahr.data.ChatModelState) {
         val settings = models.settings
@@ -845,31 +843,6 @@ class ChatViewModel(
      * fast local operations ("Editing app.py…") stay visible before "Thinking…".
      * Computed once per state emission, not per recomposition.
      */
-    private fun ChatUiState.computeCurrentAction(): String? = when {
-        pendingQuestion != null -> c.appContext.getString(R.string.ui_waiting_for_your_answer)
-        pendingApproval != null -> "Waiting for your approval"
-        installingEnvironment != null -> c.appContext.getString(R.string.ui_installing_linux_environment)
-        pendingEnvironment != null -> when {
-            envState is com.kyrope.ahr.data.env.EnvState.NotInstalled -> c.appContext.getString(R.string.ui_waiting_for_your_approval)
-            envState is com.kyrope.ahr.data.env.EnvState.Failed -> c.appContext.getString(R.string.ui_linux_install_failed)
-            pendingEnvironment.repair -> when {
-                envState is com.kyrope.ahr.data.env.EnvState.Downloading ||
-                    envState is com.kyrope.ahr.data.env.EnvState.Installing ->
-                    c.appContext.getString(R.string.ui_repairing_linux_environment_notice4)
-                else -> c.appContext.getString(R.string.ui_waiting_for_your_approval)
-            }
-            else -> c.appContext.getString(R.string.ui_installing_linux_environment_notice5)
-        }
-        retryStatus != null -> retryStatus
-        runningCalls.isNotEmpty() -> currentToolAction ?: describeToolCall(runningCalls.last())
-        codeDrafts.values.any { it.stage == com.kyrope.ahr.agent.CodeDraftStage.GENERATING } -> c.appContext.getString(R.string.ui_generating_code)
-        streamingThinking != null && streamingText.isNullOrEmpty() -> "Thinking…"
-        streamingText != null -> c.appContext.getString(R.string.ui_writing_response)
-        currentToolAction != null -> currentToolAction
-        busy -> if (mode == AgentMode.PLAN) c.appContext.getString(R.string.ui_planning) else c.appContext.getString(R.string.ui_working)
-        else -> null
-    }
-
     // ------------------------------------------------------------------
     // Sending & slash commands
     // ------------------------------------------------------------------
@@ -2265,7 +2238,7 @@ class ChatViewModel(
     fun setMode(mode: AgentMode) {
         if (_state.value.mode == mode && !_state.value.dualPlanning) return
         val wasDual = _state.value.dualPlanning
-        _state.update { it.copy(mode = mode, dualPlanning = false).withCurrentAction() }
+        _state.update { it.copy(mode = mode, dualPlanning = false) }
         if (wasDual) {
             _state.update { it.copy(modeToast = "Dual planning off: ${if (mode == AgentMode.PLAN) c.appContext.getString(R.string.ui_plan_mode) else c.appContext.getString(R.string.ui_act_mode)}") }
         } else {
@@ -2276,7 +2249,7 @@ class ChatViewModel(
     fun toggleDualPlanning() {
         val s = _state.value
         if (s.dualPlanning) {
-            _state.update { it.copy(dualPlanning = false, mode = AgentMode.ACT).withCurrentAction() }
+            _state.update { it.copy(dualPlanning = false, mode = AgentMode.ACT) }
             _state.update { it.copy(modeToast = c.appContext.getString(R.string.ui_dual_planning_off)) }
             return
         }
@@ -2300,7 +2273,7 @@ class ChatViewModel(
             it.copy(
                 dualPlanning = true,
                 mode = AgentMode.PLAN,
-            ).withCurrentAction()
+            )
         }
         _state.update { it.copy(modeToast = c.appContext.getString(R.string.ui_dual_planning_on, (planName).toString(), (execName).toString())) }
     }
@@ -2309,7 +2282,7 @@ class ChatViewModel(
     fun executePendingPlan() {
         val sid = sessionId ?: return
         c.runManager.clearPendingPlan(sid)
-        _state.update { it.copy(mode = AgentMode.ACT, pendingPlan = null).withCurrentAction() }
+        _state.update { it.copy(mode = AgentMode.ACT, pendingPlan = null) }
         startRun("The plan above is approved. Execute it step by step now.")
     }
 
@@ -2405,7 +2378,7 @@ class ChatViewModel(
                 pendingPlan = null,
                 dualPlanning = false,
                 mode = AgentMode.ACT,
-            ).withCurrentAction()
+            )
         }
     }
 
@@ -2795,7 +2768,7 @@ class ChatViewModel(
             if (target == ModelSelectionTarget.ACTIVE && s.dualPlanning) {
                 val chosen = (model ?: s.providers.firstOrNull { it.id == providerId }?.model)?.substringAfterLast('/') ?: "default"
                 _state.update { it.copy(dualPlanning = false, mode = AgentMode.ACT,
-                    modeToast = c.appContext.getString(R.string.ui_dual_planning_off_switched_to, (chosen).toString())).withCurrentAction() }
+                    modeToast = c.appContext.getString(R.string.ui_dual_planning_off_switched_to, (chosen).toString())) }
             }
         }
     }

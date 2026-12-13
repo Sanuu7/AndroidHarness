@@ -302,15 +302,8 @@ internal fun ProjectNavigationSidebar(
                         onToggleSaved = { onQueryChange(""); showArchived = false; showSaved = !showSaved },
                         onToggleArchived = { onQueryChange(""); showSaved = false; showArchived = !showArchived },
                     )
-                    Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 2.dp, bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Spacer(Modifier.weight(1f))
-                        ExpressiveIconButton(onClick = { onQueryChange(""); showArchived = !showArchived }) {
-                            Icon(if (showArchived) Icons.AutoMirrored.Outlined.ArrowBack else Icons.Outlined.Archive,
-                                if (showArchived) uiContext.getString(R.string.ui_back_to_active, "chats") else uiContext.getString(R.string.ui_show_archived, "chats"),
-                                Modifier.size(19.dp), tint = if (showArchived) scheme.primary else scheme.onSurfaceVariant)
-                        }
-                    }
+                    // The Archived toggle above is the only way into the archive, so the
+                    // drawer has no second, stray archive button here.
                     if (query.isNotBlank()) TextButton(onClick = onFuzzyChange,
                         modifier = Modifier.padding(horizontal = 14.dp).semantics { stateDescription = if (fuzzy) uiContext.getString(R.string.ui_contains_text) else uiContext.getString(R.string.ui_match_words) }) {
                         Icon(Icons.Outlined.Tune, null, Modifier.size(15.dp)); Spacer(Modifier.width(6.dp))

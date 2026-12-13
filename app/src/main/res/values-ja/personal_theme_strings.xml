@@ -8,8 +8,6 @@
     <string name="theme_custom_main">メイン</string>
     <string name="theme_custom_accent">アクセント</string>
     <string name="theme_custom_highlight">ハイライト</string>
-    <string name="theme_custom_hex">16 進数カラー</string>
-    <string name="theme_custom_invalid_hex">16 進数 6 桁を入力してください（例: 6750A4）。</string>
     <string name="theme_custom_hue">色相</string>
     <string name="theme_custom_saturation">彩度</string>
     <string name="theme_custom_brightness">明るさ</string>

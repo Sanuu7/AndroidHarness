@@ -98,6 +98,8 @@ internal fun EmptyState(
     onCreateAgent: () -> Unit = {},
     onManageAgents: () -> Unit = {},
     showWorkspace: Boolean = false,
+    /** What the assistant may call the user; the line under the mark uses it. */
+    userName: String? = null,
 ) {
     if (hasProvider) {
         ChatEmptyState(
@@ -117,6 +119,7 @@ internal fun EmptyState(
             onCreateAgent = onCreateAgent,
             onManageAgents = onManageAgents,
             showWorkspace = showWorkspace,
+            userName = userName,
         )
         return
     }

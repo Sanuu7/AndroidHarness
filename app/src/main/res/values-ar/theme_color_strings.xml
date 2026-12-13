@@ -16,4 +16,5 @@
     <string name="theme_palette_forest">غابة</string>
     <string name="theme_palette_teal">أزرق مخضر</string>
     <string name="theme_palette_slate">أردوازي</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

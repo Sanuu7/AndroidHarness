@@ -8,8 +8,6 @@
     <string name="theme_custom_main">ප්‍රධාන</string>
     <string name="theme_custom_accent">උද්දීපනය</string>
     <string name="theme_custom_highlight">ඉස්මතු කිරීම</string>
-    <string name="theme_custom_hex">Hex වර්ණය</string>
-    <string name="theme_custom_invalid_hex">Hex ඉලක්කම් හයක් ඇතුළත් කරන්න, උදා 6750A4.</string>
     <string name="theme_custom_hue">වර්ණය</string>
     <string name="theme_custom_saturation">සන්තෘප්තිය</string>
     <string name="theme_custom_brightness">දීප්තිය</string>

@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">पैनल और कार्ड</string>
     <string name="settings_custom_colors_text">टेक्स्ट</string>
     <string name="settings_custom_colors_reset">कस्टम रंग रीसेट करें</string>
-    <string name="settings_custom_colors_hex_hint">6 अंकों का हेक्स रंग कोड दर्ज करें।</string>
 </resources>

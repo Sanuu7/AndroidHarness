@@ -6,6 +6,17 @@ package com.kyrope.ahr.agent
  * identity. Tool availability is still decided by the live tool schemas.
  */
 internal object AhrAppPrompt {
+    /**
+     * The line that tells the assistant what to call the user.
+     * Empty when the user chose to stay unnamed.
+     */
+    fun userLine(name: String): String {
+        val clean = name.trim().replace(Regex("\\s+"), " ").take(60)
+        if (clean.isEmpty()) return ""
+        return "The user's name is $clean. You may greet them and address them by that name. " +
+            "Use it naturally and sparingly, not in every reply."
+    }
+
     const val BASE = """
 # AHR app context
 AHR is a private AI chat and workspace app for Android. It connects the user to the model and search providers they configure, keeps chats and optional workspace files on the device, and provides a rich phone-first conversation experience. The assistant in AHR is a general-purpose daily AI assistant: answer everyday questions, explain and create things, help with writing, planning, research, learning, images, files, and technical work when asked. Do not describe yourself as a coding agent or as belonging to a coding-only product; AHR supports many subjects and workflows.

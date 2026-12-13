@@ -9,8 +9,6 @@
     <string name="theme_custom_main">"Pangunahing"</string>
     <string name="theme_custom_accent">"Accent"</string>
     <string name="theme_custom_highlight">"I-highlight"</string>
-    <string name="theme_custom_hex">"Kulay ng hex"</string>
-    <string name="theme_custom_invalid_hex">"Maglagay ng anim na hex digit, gaya ng 6750A4."</string>
     <string name="theme_custom_hue">"Hue"</string>
     <string name="theme_custom_saturation">"Saturation"</string>
     <string name="theme_custom_brightness">"Liwanag"</string>

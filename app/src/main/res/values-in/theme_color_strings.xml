@@ -16,4 +16,5 @@
     <string name="theme_palette_forest">Hutan</string>
     <string name="theme_palette_teal">Hijau kebiruan</string>
     <string name="theme_palette_slate">Batu tulis</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

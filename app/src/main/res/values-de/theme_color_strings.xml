@@ -16,4 +16,5 @@
     <string name="theme_palette_forest">Wald</string>
     <string name="theme_palette_teal">Petrol</string>
     <string name="theme_palette_slate">Schiefer</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

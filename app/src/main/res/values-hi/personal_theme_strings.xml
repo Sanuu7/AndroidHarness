@@ -9,8 +9,6 @@
     <string name="theme_custom_main">"मुख्य"</string>
     <string name="theme_custom_accent">"उच्चारण"</string>
     <string name="theme_custom_highlight">"हाइलाइट करें"</string>
-    <string name="theme_custom_hex">"हेक्स रंग"</string>
-    <string name="theme_custom_invalid_hex">"छह हेक्स अंक दर्ज करें, जैसे 6750ए4।"</string>
     <string name="theme_custom_hue">"रंग"</string>
     <string name="theme_custom_saturation">"संतृप्ति"</string>
     <string name="theme_custom_brightness">"चमक"</string>

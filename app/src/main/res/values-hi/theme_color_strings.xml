@@ -17,4 +17,5 @@
     <string name="theme_palette_forest">"जंगल"</string>
     <string name="theme_palette_teal">"चैती"</string>
     <string name="theme_palette_slate">"स्लेट"</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

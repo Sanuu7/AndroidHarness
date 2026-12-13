@@ -8,8 +8,6 @@
     <string name="theme_custom_main">Principal</string>
     <string name="theme_custom_accent">Acento</string>
     <string name="theme_custom_highlight">Resaltado</string>
-    <string name="theme_custom_hex">Color hexadecimal</string>
-    <string name="theme_custom_invalid_hex">Introduce seis dígitos hexadecimales, por ejemplo 6750A4.</string>
     <string name="theme_custom_hue">Tono</string>
     <string name="theme_custom_saturation">Saturación</string>
     <string name="theme_custom_brightness">Brillo</string>

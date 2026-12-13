@@ -17,4 +17,5 @@
     <string name="theme_palette_forest">"বন"</string>
     <string name="theme_palette_teal">"টিল"</string>
     <string name="theme_palette_slate">"স্লেট"</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

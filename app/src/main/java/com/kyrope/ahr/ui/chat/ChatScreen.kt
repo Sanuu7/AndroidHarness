@@ -141,7 +141,6 @@ import com.kyrope.ahr.core.Role
 import com.kyrope.ahr.core.ChatMessage
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import com.kyrope.ahr.ui.chat.components.AgentStatusBar
 import com.kyrope.ahr.ui.chat.components.ApprovalCard
 import com.kyrope.ahr.ui.chat.components.AssistantText
 import com.kyrope.ahr.ui.chat.components.EmptyState
@@ -1923,6 +1922,7 @@ private fun ChatScreenContent(
                                         onSelectWorkspace = viewModel::chooseStartWorkspace,
                                         onAddWorkspace = { addingStartWorkspace = true },
                                         showWorkspace = showCodeWorkspacePicker,
+                                        userName = globalSettings.userName,
                                         onAddProvider = { addProviderInitially = true; activeProviderManagerTarget = ModelSelectionTarget.ACTIVE },
                                     )
                                 }
@@ -2523,24 +2523,8 @@ private fun ChatScreenContent(
                     CompactionBanner(note, Modifier.padding(bottom = 6.dp))
                 }
 
-                run {
-                    // The last tool's outline lingers while its "Editing…" line does, instead of snapping back.
-                    var lastToolShape by remember { mutableStateOf<com.kyrope.ahr.ui.common.LogoShape?>(null) }
-                    val runningCall = state.runningCalls.lastOrNull()
-                    LaunchedEffect(runningCall?.id, state.busy) {
-                        if (runningCall != null) lastToolShape = com.kyrope.ahr.ui.chat.components.toolLogoShape(runningCall)
-                        else if (!state.busy) lastToolShape = null
-                    }
-                    val statusShape = com.kyrope.ahr.ui.chat.components.codeLogoShape(
-                        runningCall = runningCall,
-                        waiting = state.pendingApproval != null || state.pendingQuestion != null,
-                        drafting = state.codeDrafts.values.any { it.stage == com.kyrope.ahr.agent.CodeDraftStage.GENERATING },
-                        thinking = state.streamingThinking != null && state.streamingText.isNullOrEmpty(),
-                        writing = state.streamingText != null,
-                        lastTool = lastToolShape.takeIf { state.currentToolAction != null },
-                    )
-                    AgentStatusBar(action = state.currentAction, busy = state.busy, shape = statusShape)
-                }
+                // No status strip above the composer: the turn's own disclosure in the
+                // transcript already says what the model is doing.
                 com.kyrope.ahr.ui.automation.ScheduledMessageRow(chatSchedules, scheduleConnection, scheduleNow) {
                     if (chatSchedules.size == 1) scheduleDraft = chatSchedules.first() else showScheduledList = true
                 }

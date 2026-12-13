@@ -9,8 +9,6 @@
     <string name="theme_custom_main">"Chính"</string>
     <string name="theme_custom_accent">"Màu nhấn"</string>
     <string name="theme_custom_highlight">"Đánh dấu"</string>
-    <string name="theme_custom_hex">"Màu lục giác"</string>
-    <string name="theme_custom_invalid_hex">"Nhập sáu chữ số hex, chẳng hạn như 6750A4."</string>
     <string name="theme_custom_hue">"Huế"</string>
     <string name="theme_custom_saturation">"Độ bão hòa"</string>
     <string name="theme_custom_brightness">"Độ sáng"</string>

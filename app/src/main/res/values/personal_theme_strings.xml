@@ -8,8 +8,6 @@
     <string name="theme_custom_main">Main</string>
     <string name="theme_custom_accent">Accent</string>
     <string name="theme_custom_highlight">Highlight</string>
-    <string name="theme_custom_hex">Hex color</string>
-    <string name="theme_custom_invalid_hex">Enter six hex digits, such as 6750A4.</string>
     <string name="theme_custom_hue">Hue</string>
     <string name="theme_custom_saturation">Saturation</string>
     <string name="theme_custom_brightness">Brightness</string>

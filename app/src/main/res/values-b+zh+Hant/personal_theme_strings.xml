@@ -9,8 +9,6 @@
     <string name="theme_custom_main">"主色"</string>
     <string name="theme_custom_accent">"強調色"</string>
     <string name="theme_custom_highlight">"高亮色"</string>
-    <string name="theme_custom_hex">"十六進位制顏色"</string>
-    <string name="theme_custom_invalid_hex">"輸入六位十六進位制數字，例如 6750A4。"</string>
     <string name="theme_custom_hue">"色相"</string>
     <string name="theme_custom_saturation">"飽和度"</string>
     <string name="theme_custom_brightness">"亮度"</string>

@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">패널 및 카드</string>
     <string name="settings_custom_colors_text">텍스트</string>
     <string name="settings_custom_colors_reset">사용자 지정 색상 초기화</string>
-    <string name="settings_custom_colors_hex_hint">6자리 16진수 색상 코드를 입력하세요.</string>
 </resources>

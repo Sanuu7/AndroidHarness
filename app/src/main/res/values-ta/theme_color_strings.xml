@@ -17,4 +17,5 @@
     <string name="theme_palette_forest">"காடு"</string>
     <string name="theme_palette_teal">"டீல்"</string>
     <string name="theme_palette_slate">"ஸ்லேட்"</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -97,6 +98,7 @@ internal fun CustomPaletteDialog(existing: CustomThemePalette?, onDismiss: () ->
     val scheme = remember(main, accent, highlight, dark) { draft.colorScheme(dark) }
     val active = when (role) { 1 -> accent ?: (scheme.secondary.toArgb().toLong() and 0xFFFFFFFF); 2 -> highlight ?: (scheme.tertiary.toArgb().toLong() and 0xFFFFFFFF); else -> main }
     var hex by remember(role, active) { mutableStateOf(themeHex(active).removePrefix("#")) }
+    LaunchedEffect(active) { hex = themeHex(active).removePrefix("#") }
     fun setColor(color: Long) { when (role) { 1 -> accent = color; 2 -> highlight = color; else -> main = color } }
     AlertDialog(onDismissRequest = onDismiss,
         title = { Text(stringResource(if (existing == null) R.string.theme_custom_add else R.string.theme_custom_edit)) },
@@ -109,11 +111,16 @@ internal fun CustomPaletteDialog(existing: CustomThemePalette?, onDismiss: () ->
                     FilterChip(selected = role == index, onClick = { role = index }, label = { Text(stringResource(label), maxLines = 1) })
                 }
             }
-            key(role) { HsvColorPicker(active, ::setColor) }
-            OutlinedTextField(hex, { value -> hex = value.take(7); parseThemeHex(hex)?.let(::setColor) },
-                label = { Text(stringResource(R.string.theme_custom_hex)) }, prefix = { Text("#") },
-                isError = parseThemeHex(hex) == null, singleLine = true, modifier = Modifier.fillMaxWidth())
-            if (parseThemeHex(hex) == null) Text(stringResource(R.string.theme_custom_invalid_hex), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            // The colour is picked with the wheel, the sliders and the swatches; the
+            // hex code is only shown, never typed.
+            key(role) { ColorPickerBody(active, ::setColor) }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Surface(shape = RoundedCornerShape(10.dp), color = Color(active.toInt()), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                    Box(Modifier.size(38.dp))
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(themeHex(active), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             TextButton(onClick = { accent = null; highlight = null }) { Text(stringResource(R.string.theme_custom_automatic)) }
             Surface(shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainer, contentColor = scheme.onSurface) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -122,49 +129,7 @@ internal fun CustomPaletteDialog(existing: CustomThemePalette?, onDismiss: () ->
             }
             if (existing != null) TextButton(onClick = { onDelete(existing) }) { Text(stringResource(R.string.theme_custom_delete), color = MaterialTheme.colorScheme.error) }
         } },
-        confirmButton = { TextButton(enabled = name.isNotBlank() && parseThemeHex(hex) != null,
+        confirmButton = { TextButton(enabled = name.isNotBlank(),
             onClick = { onSave(draft.copy(id = existing?.id ?: UUID.randomUUID().toString(), name = name.trim())) }) { Text(stringResource(R.string.theme_custom_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_action_cancel)) } })
 }
-
-@Composable
-private fun HsvColorPicker(color: Long, onColor: (Long) -> Unit) {
-    var hsv by remember { mutableStateOf(FloatArray(3).also { android.graphics.Color.colorToHSV(color.toInt(), it) }) }
-    var lastEmitted by remember { mutableLongStateOf(color) }
-    LaunchedEffect(color) {
-        if (color != lastEmitted) hsv = FloatArray(3).also { android.graphics.Color.colorToHSV(color.toInt(), it) }
-    }
-    val latestHsv by rememberUpdatedState(hsv)
-    val change by rememberUpdatedState<(Float, Float, Float) -> Unit>({ hue, saturation, value ->
-        hsv = floatArrayOf(hue, saturation, value)
-        lastEmitted = hsvArgb(hue, saturation, value)
-        onColor(lastEmitted)
-    })
-    val areaLabel = stringResource(R.string.theme_canvas_color_area)
-    Canvas(Modifier.fillMaxWidth().height(130.dp).clip(RoundedCornerShape(16.dp)).semantics { contentDescription = areaLabel }
-        .pointerInput(Unit) { detectTapGestures { point -> change(latestHsv[0], (point.x / size.width).coerceIn(0f, 1f), 1f - (point.y / size.height).coerceIn(0f, 1f)) } }
-        .pointerInput(Unit) { detectDragGestures { event, _ ->
-            event.consume(); change(latestHsv[0], (event.position.x / size.width).coerceIn(0f, 1f), 1f - (event.position.y / size.height).coerceIn(0f, 1f))
-        } }) {
-        drawRect(Brush.horizontalGradient(listOf(Color.White, Color.hsv(hsv[0], 1f, 1f))))
-        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
-        val point = Offset(hsv[1] * size.width, (1f - hsv[2]) * size.height)
-        drawCircle(Color.Black, 8.dp.toPx(), point, style = Stroke(3.dp.toPx()))
-        drawCircle(Color.White, 8.dp.toPx(), point, style = Stroke(1.5.dp.toPx()))
-    }
-    val rainbow = remember { (0..6).map { Color.hsv(minOf(it * 60f, 359.99f), 1f, 1f) } }
-    val hueLabel = stringResource(R.string.theme_custom_hue)
-    Text(hueLabel, style = MaterialTheme.typography.labelMedium)
-    Slider(value = hsv[0], valueRange = 0f..359.99f, onValueChange = { change(it, hsv[1], hsv[2]) },
-        modifier = Modifier.fillMaxWidth().background(Brush.horizontalGradient(rainbow), RoundedCornerShape(16.dp)).semantics(mergeDescendants = true) { contentDescription = hueLabel },
-        colors = SliderDefaults.colors(activeTrackColor = Color.Transparent, inactiveTrackColor = Color.Transparent, thumbColor = Color(color)))
-    listOf(R.string.theme_custom_saturation, R.string.theme_custom_brightness).forEachIndexed { index, res ->
-        val label = stringResource(res)
-        Text("$label ${(hsv[index + 1] * 100).toInt()}%", style = MaterialTheme.typography.labelMedium)
-        Slider(hsv[index + 1], { value -> if (index == 0) change(hsv[0], value, hsv[2]) else change(hsv[0], hsv[1], value) },
-            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = label })
-    }
-}
-
-private fun hsvArgb(hue: Float, saturation: Float, value: Float): Long =
-    android.graphics.Color.HSVToColor(floatArrayOf(hue, saturation, value)).toLong() and 0xFFFFFFFF

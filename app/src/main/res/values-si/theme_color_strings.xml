@@ -16,4 +16,5 @@
     <string name="theme_palette_forest">වනාන්තර</string>
     <string name="theme_palette_teal">නිල් කොළ</string>
     <string name="theme_palette_slate">ස්ලේට්</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

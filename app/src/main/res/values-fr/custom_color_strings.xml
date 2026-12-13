@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">Panneaux et cartes</string>
     <string name="settings_custom_colors_text">Texte</string>
     <string name="settings_custom_colors_reset">Réinitialiser les couleurs personnalisées</string>
-    <string name="settings_custom_colors_hex_hint">Saisissez un code couleur hexadécimal à 6 chiffres.</string>
 </resources>

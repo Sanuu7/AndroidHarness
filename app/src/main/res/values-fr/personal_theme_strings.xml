@@ -9,8 +9,6 @@
     <string name="theme_custom_main">"Principal"</string>
     <string name="theme_custom_accent">"Accent"</string>
     <string name="theme_custom_highlight">"Mettre en surbrillance"</string>
-    <string name="theme_custom_hex">"Couleur hexagonale"</string>
-    <string name="theme_custom_invalid_hex">"Entrez six chiffres hexadécimaux, par exemple 6750A4."</string>
     <string name="theme_custom_hue">"Teinte"</string>
     <string name="theme_custom_saturation">"Saturation"</string>
     <string name="theme_custom_brightness">"Luminosité"</string>

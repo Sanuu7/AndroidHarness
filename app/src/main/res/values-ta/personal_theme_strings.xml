@@ -9,8 +9,6 @@
     <string name="theme_custom_main">"முக்கிய"</string>
     <string name="theme_custom_accent">"உச்சரிப்பு"</string>
     <string name="theme_custom_highlight">"முன்னிலைப்படுத்தவும்"</string>
-    <string name="theme_custom_hex">"ஹெக்ஸ் நிறம்"</string>
-    <string name="theme_custom_invalid_hex">"6750A4 போன்ற ஆறு ஹெக்ஸ் இலக்கங்களை உள்ளிடவும்."</string>
     <string name="theme_custom_hue">"சாயல்"</string>
     <string name="theme_custom_saturation">"செறிவு"</string>
     <string name="theme_custom_brightness">"பிரகாசம்"</string>

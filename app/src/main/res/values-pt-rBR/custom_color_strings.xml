@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">Painéis e cartões</string>
     <string name="settings_custom_colors_text">Texto</string>
     <string name="settings_custom_colors_reset">Redefinir cores personalizadas</string>
-    <string name="settings_custom_colors_hex_hint">Digite um código de cor hexadecimal de 6 dígitos.</string>
 </resources>

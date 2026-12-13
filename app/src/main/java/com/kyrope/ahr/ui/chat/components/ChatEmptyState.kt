@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import com.kyrope.ahr.R
 import com.kyrope.ahr.data.ChatAgentProfile
 import com.kyrope.ahr.ui.common.ExpressiveDropdownMenu
-import com.kyrope.ahr.ui.common.HarnessWordmark
 import com.kyrope.ahr.ui.theme.expressiveSpatialSpec
 import com.kyrope.ahr.ui.theme.HarnessCorner
 
@@ -77,6 +77,8 @@ internal fun ChatEmptyState(
     onCreateAgent: () -> Unit = {},
     onManageAgents: () -> Unit = {},
     showWorkspace: Boolean = false,
+    /** What the assistant may call the user; the line under the mark uses it. */
+    userName: String? = null,
 ) {
     val chatLabel = stringResource(R.string.chat_empty_title)
     val codeLabel = stringResource(R.string.ui_what_do_you_want_to_build)
@@ -106,14 +108,24 @@ internal fun ChatEmptyState(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    // Just the mark: no headline, no starters, no funding row underneath.
+                    // The mark with the cog turning inside it, and one line under it.
                     // The label keeps the screen findable for TalkBack and UI tests.
-                    HarnessWordmark(
-                        Modifier.semantics {
-                            contentDescription = if (code) codeLabel else chatLabel
-                        },
-                        fillFraction = 0.6f,
-                    )
+                    val greeting = Greetings.line(userName)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        com.kyrope.ahr.ui.common.CogHeadMark(
+                            Modifier.semantics {
+                                contentDescription = if (code) codeLabel else chatLabel
+                            },
+                            fillFraction = 0.42f,
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        Text(
+                            greeting,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        )
+                    }
                 }
             }
         }

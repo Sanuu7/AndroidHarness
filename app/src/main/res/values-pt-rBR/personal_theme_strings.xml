@@ -8,8 +8,6 @@
     <string name="theme_custom_main">Principal</string>
     <string name="theme_custom_accent">Acento</string>
     <string name="theme_custom_highlight">Realce</string>
-    <string name="theme_custom_hex">Cor hexadecimal</string>
-    <string name="theme_custom_invalid_hex">Digite seis dígitos hexadecimais, como 6750A4.</string>
     <string name="theme_custom_hue">Matiz</string>
     <string name="theme_custom_saturation">Saturação</string>
     <string name="theme_custom_brightness">Brilho</string>

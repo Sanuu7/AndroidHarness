@@ -16,4 +16,5 @@
     <string name="theme_palette_forest">フォレスト</string>
     <string name="theme_palette_teal">ティール</string>
     <string name="theme_palette_slate">スレート</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

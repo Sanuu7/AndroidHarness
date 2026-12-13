@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">اللوحات والبطاقات</string>
     <string name="settings_custom_colors_text">النص</string>
     <string name="settings_custom_colors_reset">إعادة تعيين الألوان المخصصة</string>
-    <string name="settings_custom_colors_hex_hint">أدخل رمز لون سداسي من 6 أرقام.</string>
 </resources>

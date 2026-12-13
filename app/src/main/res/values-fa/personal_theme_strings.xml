@@ -8,8 +8,6 @@
     <string name="theme_custom_main">اصلی</string>
     <string name="theme_custom_accent">رنگ تأکید</string>
     <string name="theme_custom_highlight">برجسته‌سازی</string>
-    <string name="theme_custom_hex">رنگ شانزده‌دهی</string>
-    <string name="theme_custom_invalid_hex">شش رقم شانزده‌دهی وارد کنید، مانند 6750A4.</string>
     <string name="theme_custom_hue">فام</string>
     <string name="theme_custom_saturation">اشباع</string>
     <string name="theme_custom_brightness">روشنایی</string>

@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">Bedienfelder und Karten</string>
     <string name="settings_custom_colors_text">Text</string>
     <string name="settings_custom_colors_reset">Eigene Farben zurücksetzen</string>
-    <string name="settings_custom_colors_hex_hint">Gib einen 6-stelligen Hex-Farbcode ein.</string>
 </resources>

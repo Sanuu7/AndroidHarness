@@ -9,8 +9,6 @@
     <string name="theme_custom_main">"สีหลัก"</string>
     <string name="theme_custom_accent">"สีเน้น"</string>
     <string name="theme_custom_highlight">"ไฮไลท์"</string>
-    <string name="theme_custom_hex">"สีฐานสิบหก"</string>
-    <string name="theme_custom_invalid_hex">"ป้อนเลขฐานสิบหกหกหลัก เช่น 6750A4"</string>
     <string name="theme_custom_hue">"เว้"</string>
     <string name="theme_custom_saturation">"ความอิ่มตัว"</string>
     <string name="theme_custom_brightness">"ความสว่าง"</string>

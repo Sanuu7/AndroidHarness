@@ -451,8 +451,11 @@ class AgentEngine(
             // also for models that run without the full agent context.
             val chatFilesText = "\n\n" + ChatContextBuffer.FILES_SECTION +
                 (if (contextBufferNote.isBlank()) "" else "\n\n" + contextBufferNote)
-            if (!agentContextEnabled) return AhrAppPrompt.BASE + chatFilesText
-            val base = AhrAppPrompt.BASE + "\n\n" + systemPrompt(workspace, mode, fullAccess = fullAccess, repoMapEnabled = repoMapEnabled, sessionId = sessionId, memoryQuery = memoryQuery, memoryAllowed = conversation.personalizationEnabled,
+            // What the assistant may call the user, when they told us.
+            val nameLine = AhrAppPrompt.userLine(cavemanSettings().userName)
+            val identity = if (nameLine.isBlank()) AhrAppPrompt.BASE else AhrAppPrompt.BASE + "\n\n" + nameLine
+            if (!agentContextEnabled) return identity + chatFilesText
+            val base = identity + "\n\n" + systemPrompt(workspace, mode, fullAccess = fullAccess, repoMapEnabled = repoMapEnabled, sessionId = sessionId, memoryQuery = memoryQuery, memoryAllowed = conversation.personalizationEnabled,
                 memoryChars = memoryChars(), countMemoryUse = countMemoryUse()) { memories ->
                 suppliedMemories = memories.map { com.kyrope.ahr.core.SuppliedMemory(it.id, it.text) }
             }

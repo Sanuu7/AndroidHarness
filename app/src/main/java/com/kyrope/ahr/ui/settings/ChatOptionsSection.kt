@@ -15,6 +15,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -42,7 +43,51 @@ internal fun ChatOptionsSection(
     onSearchCodeChats: (Boolean) -> Unit = {},
     reminders: com.kyrope.ahr.reminders.ReminderManager? = null,
     onRemindersEnabled: (Boolean) -> Unit = {},
+    /** Saves what the assistant may call the user. */
+    onUserName: suspend (String) -> Unit = {},
 ) {
+    val scope = rememberCoroutineScope()
+    // What the assistant calls the user. It can always be changed, and it can
+    // be cleared again to stay unnamed.
+    SettingsAnchor(R.string.user_name_title) {
+        var editing by rememberSaveable { mutableStateOf(false) }
+        var name by rememberSaveable(settings.userName) { mutableStateOf(settings.userName) }
+        var saving by remember { mutableStateOf(false) }
+        SettingsPanel(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().clickable { name = settings.userName; editing = true }.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.user_name_title), style = MaterialTheme.typography.titleSmall)
+                    Text(settings.userName.ifBlank { stringResource(R.string.user_name_skip) },
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Icon(androidx.compose.material.icons.Icons.Rounded.Edit, null, Modifier.size(20.dp))
+            }
+        }
+        if (editing) AlertDialog(
+            onDismissRequest = { if (!saving) editing = false },
+            title = { Text(stringResource(R.string.user_name_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.user_name_message), style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(value = name, onValueChange = { name = it.take(60) },
+                        label = { Text(stringResource(R.string.user_name_label)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                }
+            },
+            confirmButton = { TextButton(onClick = {
+                saving = true
+                scope.launch {
+                    try { onUserName(name.trim()); editing = false } finally { saving = false }
+                }
+            }, enabled = !saving) { Text(stringResource(R.string.user_name_save)) } },
+            dismissButton = { TextButton(onClick = {
+                saving = true
+                scope.launch {
+                    try { onUserName(""); editing = false } finally { saving = false }
+                }
+            }, enabled = !saving) { Text(stringResource(R.string.user_name_skip)) } },
+        )
+    }
     ChatHistoryAccessOption(chat = true, enabled = settings.chatSearchCodeChats, onChange = onSearchCodeChats)
     SettingsAnchor(R.string.chat_agents_title) {
         SettingsPanel(Modifier.fillMaxWidth()) {

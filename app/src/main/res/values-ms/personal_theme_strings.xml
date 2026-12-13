@@ -9,8 +9,6 @@
     <string name="theme_custom_main">"Warna utama"</string>
     <string name="theme_custom_accent">"Warna aksen"</string>
     <string name="theme_custom_highlight">"Serlahkan"</string>
-    <string name="theme_custom_hex">"Warna hex"</string>
-    <string name="theme_custom_invalid_hex">"Masukkan enam digit heks, seperti 6750A4."</string>
     <string name="theme_custom_hue">"Hue"</string>
     <string name="theme_custom_saturation">"Ketepuan"</string>
     <string name="theme_custom_brightness">"Kecerahan"</string>

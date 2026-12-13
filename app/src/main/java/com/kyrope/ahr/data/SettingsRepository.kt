@@ -90,6 +90,10 @@ data class AppSettings(
     val archivedSessions: Set<String> = emptySet(),
     /** First-run setup was finished or skipped; stops the setup gate. */
     val onboardingDone: Boolean = false,
+    /** What the assistant may call the user. Empty means the user chose no name. */
+    val userName: String = "",
+    /** The name prompt has been answered, with a name or by choosing none. */
+    val userNameAsked: Boolean = false,
     /**
      * Model selected from the active provider's catalog. Null = use the
      * provider entry's saved default model.
@@ -397,6 +401,8 @@ class SettingsRepository(private val context: Context) {
         val PINNED = stringSetPreferencesKey("pinned_sessions")
         val ARCHIVED = stringSetPreferencesKey("archived_sessions")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
+        val USER_NAME = stringPreferencesKey("user_name")
+        val USER_NAME_ASKED = booleanPreferencesKey("user_name_asked")
         val ACTIVE_MODEL = stringPreferencesKey("active_model")
         val SAME_MODEL_ACROSS_CHATS = booleanPreferencesKey("same_model_across_chats")
         val DISABLED_SKILLS = stringSetPreferencesKey("disabled_skills")
@@ -547,6 +553,8 @@ class SettingsRepository(private val context: Context) {
             pinnedSessions = prefs[Keys.PINNED] ?: emptySet(),
             archivedSessions = prefs[Keys.ARCHIVED] ?: emptySet(),
             onboardingDone = prefs[Keys.ONBOARDING_DONE] ?: false,
+            userName = prefs[Keys.USER_NAME].orEmpty().take(60),
+            userNameAsked = prefs[Keys.USER_NAME_ASKED] ?: false,
             activeModel = prefs[Keys.ACTIVE_MODEL],
             sameModelAcrossChats = prefs[Keys.SAME_MODEL_ACROSS_CHATS] ?: true,
             disabledSkills = prefs[Keys.DISABLED_SKILLS] ?: emptySet(),
@@ -1503,6 +1511,23 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setChatImageFrequency(value: ImageFrequency) {
         context.settingsStore.edit { it[Keys.CHAT_IMAGE_FREQUENCY] = value.name }
+    }
+
+    /** Saves what the assistant may call the user, and remembers that they were asked. */
+    suspend fun setUserName(name: String) {
+        val clean = name.trim().replace(Regex("\\s+"), " ").take(60)
+        context.settingsStore.edit {
+            it[Keys.USER_NAME] = clean
+            it[Keys.USER_NAME_ASKED] = true
+        }
+    }
+
+    /** The user chose to go unnamed; the assistant never addresses them by name. */
+    suspend fun setNoUserName() {
+        context.settingsStore.edit {
+            it[Keys.USER_NAME] = ""
+            it[Keys.USER_NAME_ASKED] = true
+        }
     }
 
     suspend fun setChatInstructions(value: String) {

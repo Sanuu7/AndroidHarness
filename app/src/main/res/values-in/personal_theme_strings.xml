@@ -8,8 +8,6 @@
     <string name="theme_custom_main">Utama</string>
     <string name="theme_custom_accent">Aksen</string>
     <string name="theme_custom_highlight">Sorotan</string>
-    <string name="theme_custom_hex">Warna heks</string>
-    <string name="theme_custom_invalid_hex">Masukkan enam digit heksadesimal, misalnya 6750A4.</string>
     <string name="theme_custom_hue">Rona</string>
     <string name="theme_custom_saturation">Saturasi</string>
     <string name="theme_custom_brightness">Kecerahan</string>

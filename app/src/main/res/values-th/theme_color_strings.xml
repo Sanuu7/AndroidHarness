@@ -17,4 +17,5 @@
     <string name="theme_palette_forest">"ป่า"</string>
     <string name="theme_palette_teal">"นกเป็ดน้ำ"</string>
     <string name="theme_palette_slate">"กระดานชนวน"</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

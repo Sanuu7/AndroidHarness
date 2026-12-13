@@ -6,5 +6,4 @@
     <string name="settings_custom_colors_surface">Paneller ve kartlar</string>
     <string name="settings_custom_colors_text">Metin</string>
     <string name="settings_custom_colors_reset">Özel renkleri sıfırla</string>
-    <string name="settings_custom_colors_hex_hint">6 haneli onaltılık renk kodu girin.</string>
 </resources>

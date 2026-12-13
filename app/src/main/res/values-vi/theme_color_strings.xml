@@ -17,4 +17,5 @@
     <string name="theme_palette_forest">"Rừng"</string>
     <string name="theme_palette_teal">"Màu xanh mòng két"</string>
     <string name="theme_palette_slate">"Đá phiến"</string>
+    <string name="theme_custom_presets">"Preset colours"</string>
 </resources>

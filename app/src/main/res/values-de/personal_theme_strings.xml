@@ -8,8 +8,6 @@
     <string name="theme_custom_main">Hauptfarbe</string>
     <string name="theme_custom_accent">Akzent</string>
     <string name="theme_custom_highlight">Hervorhebung</string>
-    <string name="theme_custom_hex">Hex-Farbe</string>
-    <string name="theme_custom_invalid_hex">Gib sechs Hex-Ziffern ein, zum Beispiel 6750A4.</string>
     <string name="theme_custom_hue">Farbton</string>
     <string name="theme_custom_saturation">Sättigung</string>
     <string name="theme_custom_brightness">Helligkeit</string>
