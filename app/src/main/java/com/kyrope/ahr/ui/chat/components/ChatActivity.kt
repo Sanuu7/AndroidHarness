@@ -121,7 +121,7 @@ internal fun ChatActivity(
     val step = when {
         !live -> null
         showToolPhase && active != null -> RumbleCue.TOOL_START to active.id
-        completedPhase -> (if (lastCall!!.result?.isError == true) RumbleCue.TOOL_FAILED else RumbleCue.TOOL_DONE) to lastCall.call.id
+        completedPhase -> (if (lastCall.result?.isError == true) RumbleCue.TOOL_FAILED else RumbleCue.TOOL_DONE) to lastCall.call.id
         writing -> RumbleCue.WRITE to null
         else -> RumbleCue.THINK to null
     }
@@ -156,15 +156,8 @@ internal fun ChatActivity(
         rows.forEachIndexed { index, row ->
             val spacing = spacingBefore(rows, index)
             when (row) {
-                is BodyRow.Thought -> item(key = row.key) {
-                    ThinkingSegmentBlock(
-                        text = row.text,
-                        durationMs = row.durationMs,
-                        points = row.points,
-                        widestNumber = row.widestNumber,
-                        live = live,
-                        spacing = spacing,
-                    )
+                is BodyRow.Point -> item(key = row.key) {
+                    ThoughtPoint(row.item, row.widestNumber, spacing = spacing)
                 }
                 is BodyRow.Commentary -> item(key = row.key) { ThoughtRow(null, spacing = spacing) {
                     Text(RichResponse.plainText(ChatRichResponse.normalize(row.text)), Modifier.weight(1f),
@@ -197,13 +190,7 @@ private enum class ToolState { Running, Failed, Interrupted, Done }
 /** One row of a thinking body, in the order the model produced it. */
 private sealed interface BodyRow {
     val key: String
-    data class Thought(
-        override val key: String,
-        val text: String,
-        val durationMs: Long,
-        val points: List<ThoughtItem>,
-        val widestNumber: String,
-    ) : BodyRow
+    data class Point(override val key: String, val item: ThoughtItem, val widestNumber: String) : BodyRow
     data class Commentary(override val key: String, val text: String) : BodyRow
     data class Search(override val key: String, val found: List<ChatActivityPresentation.Source>, val state: ToolState) : BodyRow
     data class Pages(override val key: String, val pages: List<ChatActivityPresentation.Source>, val state: ToolState, val count: Int = pages.size) : BodyRow
@@ -220,7 +207,7 @@ private fun thinkingRows(
             is ChatActivityPresentation.Entry.Thought -> {
                 val points = streams.getOrPut(entry.key) { ThoughtText.Stream() }.update(entry.text)
                 val widest = points.mapNotNull { it.number }.maxByOrNull { it.length }.orEmpty()
-                add(BodyRow.Thought(entry.key, entry.text, entry.milliseconds, points, widest))
+                points.forEachIndexed { index, point -> add(BodyRow.Point("${entry.key}-$index", point, widest)) }
             }
             is ChatActivityPresentation.Entry.Commentary -> add(BodyRow.Commentary(entry.key, entry.text))
             is ChatActivityPresentation.Entry.WebSearch -> {
@@ -249,72 +236,8 @@ private fun toolState(live: Boolean, results: List<ChatMessage?>): ToolState = w
 /** Room above a row: nothing for the first, and more around the web and tool rows. */
 private fun spacingBefore(rows: List<BodyRow>, index: Int): Dp = when {
     index == 0 -> 0.dp
-    rows[index] is BodyRow.Thought -> ThoughtToolSpacing
     rows[index].isToolRow || rows[index - 1].isToolRow -> ThoughtToolSpacing
     else -> ThoughtPointSpacing
-}
-
-/**
- * One independent reasoning span. A renewed span gets its own orb and heading,
- * so text that was already visible can never be pulled into the next block.
- */
-@Composable
-private fun ThinkingSegmentBlock(
-    text: String,
-    durationMs: Long,
-    points: List<ThoughtItem>,
-    widestNumber: String,
-    live: Boolean,
-    spacing: Dp,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val label = when {
-        live -> stringResource(R.string.chat_thinking)
-        durationMs >= 1_000 -> stringResource(
-            R.string.chat_thought_duration,
-            com.kyrope.ahr.ui.common.formatDuration(durationMs),
-        )
-        else -> stringResource(R.string.chat_thought)
-    }
-    Column(Modifier.fillMaxWidth()) {
-        if (spacing > 0.dp) Spacer(Modifier.height(spacing))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            ThinkingOrb(
-                LocalThinkingOrb.current.state,
-                Modifier,
-                size = OrbSize.S20,
-                displaySize = 22.4.dp,
-                color = scheme.primary,
-                description = null,
-            )
-            Spacer(Modifier.width(9.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = scheme.onSurfaceVariant,
-                )
-                if (points.isEmpty()) {
-                    if (text.isNotBlank()) {
-                        Text(
-                            text,
-                            style = thoughtBodyStyle(),
-                            color = thoughtTextColor(),
-                            modifier = Modifier.padding(top = 3.dp),
-                        )
-                    }
-                } else {
-                    points.forEachIndexed { index, point ->
-                        ThoughtPoint(
-                            point,
-                            widestNumber,
-                            spacing = if (index == 0) 3.dp else ThoughtPointSpacing,
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 private val BodyRow.isToolRow: Boolean
@@ -385,7 +308,7 @@ internal fun ChatToolActivity(call: ToolCallData, result: ChatMessage?, running:
                 }
                 ChatSources(listOfNotNull(ChatMessage(Role.ASSISTANT, toolCalls = listOf(call)), result), onOpenUrl)
             } else if (images.isEmpty() && !result?.text.isNullOrBlank()) {
-                Text(result!!.text.take(6_000), style = MaterialTheme.typography.bodySmall,
+                Text(result.text.take(6_000), style = MaterialTheme.typography.bodySmall,
                     fontFamily = com.kyrope.ahr.ui.theme.HarnessMono, color = MaterialTheme.colorScheme.onSurface)
             } else if (images.isEmpty()) Text(stringResource(when {
                 result?.isError == true -> R.string.chat_tool_result_failed
@@ -533,6 +456,16 @@ private fun ChatActivityRow(
     Column(Modifier.fillMaxWidth().bringIntoViewRequester(reveal).onSizeChanged { cardHeight = it.height }) {
         val header: @Composable () -> Unit = {
             if (thinking) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                ThinkingOrb(
+                    LocalThinkingOrb.current.state,
+                    Modifier,
+                    size = OrbSize.S20,
+                    displaySize = 22.4.dp,
+                    color = scheme.primary,
+                    paused = !live,
+                    description = null,
+                )
+                Spacer(Modifier.width(8.dp))
                 AnimatedContent(title, transitionSpec = {
                     (fadeIn(tween(if (motion) 180 else 0)) + slideInVertically { if (motion) it / 3 else 0 }) togetherWith
                         fadeOut(tween(if (motion) 100 else 0))
@@ -606,7 +539,7 @@ private fun ChatActivityRow(
                     }
                 } else Surface(shape = RoundedCornerShape(if (inline) 16.dp else 20.dp), color = scheme.surfaceContainerLow,
                     border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = .45f))) {
-                    if (inline) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) { inlineDetails!!() }
+                    if (inline) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) { inlineDetails() }
                     else Column {
                         ActivityScrollFrame(scroll, Modifier.fillMaxWidth().heightIn(max = if (compactPreview) 180.dp else detailHeight)) {
                             LazyColumn(Modifier.fillMaxWidth().containChatDetailScroll().nestedScroll(userScroll), state = scroll,

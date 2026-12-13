@@ -20,7 +20,7 @@ val LocalThinkingOrb = staticCompositionLocalOf { ThinkingOrbStyle.ORBITS }
 val LocalChatLayout = androidx.compose.runtime.compositionLocalOf { com.kyrope.ahr.data.ChatLayoutStyle() }
 
 /**
- * App theme: Conduit's monochrome light/dark palette, platform-sans typography and
+ * App theme: Conduit's monochrome light/dark palette, bundled Space Grotesk typography and
  * calm standard motion.
  *
  * Dynamic color, wallpaper palettes and the old glass experiment are deliberately
