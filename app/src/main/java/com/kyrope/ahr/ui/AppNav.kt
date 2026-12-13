@@ -927,18 +927,6 @@ fun AppNav(container: AppContainer) {
                     onRunSetup = { nav.navigate("setup") },
                     onOpenSkills = { nav.navigate("skills") },
                     onOpenProviders = { nav.navigate("providers") },
-                    onOpenLearnDestination = { destination ->
-                        when (destination) {
-                            com.kyrope.ahr.ui.learn.LearnDestination.CHAT -> openChat(null)
-                            com.kyrope.ahr.ui.learn.LearnDestination.CODE -> openChat(null)
-                            com.kyrope.ahr.ui.learn.LearnDestination.PROJECTS -> nav.navigate("projects")
-                            com.kyrope.ahr.ui.learn.LearnDestination.FILES -> nav.navigate("files?project=${encode(workspaceProjectId.orEmpty())}")
-                            com.kyrope.ahr.ui.learn.LearnDestination.TERMINAL -> nav.navigate("terminal?project=${encode(workspaceProjectId.orEmpty())}")
-                            com.kyrope.ahr.ui.learn.LearnDestination.BUILD_TEST -> nav.navigate("build-test?project=${encode(workspaceProjectId.orEmpty())}")
-                            com.kyrope.ahr.ui.learn.LearnDestination.AUTOMATION -> nav.navigate("automation")
-                            com.kyrope.ahr.ui.learn.LearnDestination.PROVIDERS -> nav.navigate("providers")
-                        }
-                    },
                 )
             }
             composable("skills") {

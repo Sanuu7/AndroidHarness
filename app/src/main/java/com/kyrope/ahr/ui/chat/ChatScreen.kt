@@ -23,7 +23,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.kyrope.ahr.data.AppSettings
 import com.kyrope.ahr.data.SteeringMode
-import com.kyrope.ahr.ui.chat.components.RunTipHost
 import com.kyrope.ahr.ui.settings.settingsTarget
 import com.kyrope.ahr.data.audio.TtsError
 import com.kyrope.ahr.data.audio.TtsPhase
@@ -2427,16 +2426,6 @@ private fun ChatScreenContent(
                         CacheUsageFooter(state.turnCacheUsage[state.currentTurnId].orEmpty(), running = true)
                     }
                 }
-                if (!suggestionsOpen) RunTipHost(
-                    busy = state.busy,
-                    settings = globalSettings,
-                    onShown = { cursor -> scope.launch { viewModel.container.settings.setRunTipCursor(cursor) } },
-                    onOpen = { tip ->
-                        tip.page?.let { viewModel.container.pendingSettingsScroll.value = settingsTarget(it, tip.anchor) }
-                        onOpenSettings()
-                    },
-                    onTurnOff = { scope.launch { viewModel.container.settings.setRunTipsEnabled(false) } },
-                )
                 state.taskControl.goal?.takeIf { !suggestionsOpen }?.let { goal ->
                     com.kyrope.ahr.ui.chat.components.GoalProgressPill(goal, running = state.busy,
                         onClick = { viewModel.openGoalSheet() }, stalled = goalStalled, onResume = { viewModel.resumeGoal() })

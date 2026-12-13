@@ -32,7 +32,6 @@
     <string name="as_access_allowed_desc">Los cambios se aplican al momento con una tarjeta para deshacer. Los sensibles, como el bloqueo de la app, siguen preguntando.</string>
     <string name="as_picker_detail">Pide en Chat o Code que active o desactive un ajuste, mueva un control deslizante o cree una paleta de colores. Los ajustes sensibles siempre preguntan antes y las claves API quedan fuera de su alcance.</string>
     <string name="as_search_desc">Cambia ajustes pidiéndolo en Chat o Code</string>
-    <string name="tip_ask_settings" formatted="false">Pídeme cambiar un ajuste, como «pon la vibración al 70 %» o «crea una paleta verde azulado». Una tarjeta muestra lo que cambió, con Deshacer.</string>
     <plurals name="as_changes_count">
         <item quantity="one">%1$d cambio</item>
         <item quantity="other">%1$d cambios</item>

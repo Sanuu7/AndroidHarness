@@ -32,7 +32,6 @@
     <string name="as_access_allowed_desc">Änderungen gelten sofort, mit einer Karte zum Rückgängigmachen. Sensible wie die App-Sperre fragen trotzdem.</string>
     <string name="as_picker_detail">Bitte im Chat oder in Code darum, eine Einstellung ein- oder auszuschalten, einen Regler zu verschieben oder eine Farbpalette zu erstellen. Sensible Einstellungen fragen immer zuerst, und API-Schlüssel bleiben unerreichbar.</string>
     <string name="as_search_desc">Einstellungen ändern, indem du im Chat oder in Code fragst</string>
-    <string name="tip_ask_settings" formatted="false">Bitte mich, eine Einstellung zu ändern, etwa „Rumble auf 70 %“ oder „mach eine Petrol-Palette“. Eine Karte zeigt die Änderung, mit Rückgängig.</string>
     <plurals name="as_changes_count">
         <item quantity="one">%1$d Änderung</item>
         <item quantity="other">%1$d Änderungen</item>

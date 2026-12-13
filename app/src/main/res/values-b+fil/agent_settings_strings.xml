@@ -32,7 +32,6 @@
     <string name="as_access_allowed_desc">"Nalalapat kaagad ang mga pagbabago sa isang Undo card. Nagtatanong pa rin ang mga sensitibo, tulad ng lock ng app."</string>
     <string name="as_picker_detail">"Magtanong sa Chat o Code na i-on o i-off ang isang setting, ilipat ang slider o gumawa ng color palette. Palaging magtanong muna ang mga sensitibong setting, at hindi maabot ang mga API key."</string>
     <string name="as_search_desc">"Baguhin ang mga setting sa pamamagitan ng pagtatanong sa Chat o Code"</string>
-    <string name="tip_ask_settings" formatted="false">"Hilingin sa akin na baguhin ang isang setting, tulad ng \"itakda ang rumble sa 70%\" o \"gumawa ng isang teal palette.\" Ipinapakita ng card kung ano ang nagbago, kasama ang I-undo."</string>
     <plurals name="as_changes_count">
         <item quantity="one">"%1$d pagbabago"</item>
         <item quantity="other">"%1$d pagbabago"</item>

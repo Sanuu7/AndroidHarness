@@ -8,10 +8,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -22,17 +20,20 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -55,25 +56,6 @@ internal fun QuestionCard(question: QuestionRequest, onAnswer: (String) -> Unit,
     // Some providers reuse call IDs. A changed question must not inherit the previous answer.
     key(question.callId, question.question, question.options, question.multiSelect) {
         QuestionCardBody(question, onAnswer, autoContinueAt)
-    }
-}
-
-@Composable
-private fun RecommendedBadge() {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier
-            .background(MaterialTheme.colorScheme.tertiaryContainer, HarnessRoundedShape)
-            .padding(start = 6.dp, end = 9.dp, top = 3.dp, bottom = 3.dp),
-    ) {
-        Icon(Icons.Filled.AutoAwesome, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer)
-        Text(
-            stringResource(R.string.question_recommended),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
-        )
     }
 }
 
@@ -119,7 +101,7 @@ private fun QuestionCardBody(question: QuestionRequest, onAnswer: (String) -> Un
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MorphingStatusBadge(if (submitted) WorkState.Done else WorkState.Waiting,
-                    Icons.Outlined.ChatBubbleOutline, size = 40.dp, showOutcome = false)
+                    painterResource(R.drawable.ic_question_symbol), size = 40.dp, showOutcome = false)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(uiContext.getString(R.string.ui_question_for_you), style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold, color = scheme.tertiary)
@@ -179,12 +161,23 @@ private fun QuestionCardBody(question: QuestionRequest, onAnswer: (String) -> Un
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             ChoiceMark(checked, question.multiSelect, !submitted)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(option, style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = if (checked) FontWeight.Medium else FontWeight.Normal,
-                                    color = if (checked) scheme.onSecondaryContainer else scheme.onSurface)
-                                if (index in question.recommended) RecommendedBadge()
+                            val recommended = index in question.recommended
+                            val recommendedLabel = stringResource(R.string.question_recommended)
+                            val optionText = buildAnnotatedString {
+                                append(option)
+                                if (recommended) {
+                                    append("  ")
+                                    withStyle(SpanStyle(color = scheme.onSurfaceVariant, fontWeight = FontWeight.Medium)) {
+                                        append("(")
+                                        append(recommendedLabel)
+                                        append(")")
+                                    }
+                                }
                             }
+                            Text(optionText, style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (checked) FontWeight.Medium else FontWeight.Normal,
+                                color = if (checked) scheme.onSecondaryContainer else scheme.onSurface,
+                                modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -222,18 +215,6 @@ private fun QuestionCardBody(question: QuestionRequest, onAnswer: (String) -> Un
                 }
             }
 
-            if (autoContinueAt != null && !submitted) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.background(scheme.surfaceContainerHighest, HarnessRoundedShape).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                    Icon(Icons.Outlined.Schedule, null, Modifier.size(16.dp), tint = scheme.onSurfaceVariant)
-                    Text(
-                        stringResource(R.string.question_auto_continue, QuestionAutoContinue.remaining(autoContinueAt, now)),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = scheme.onSurfaceVariant,
-                    )
-                }
-            }
-
             Button(
                 onClick = { if (answer.isNotBlank() && !submitted) { submitted = true; onAnswer(answer) } },
                 enabled = answer.isNotBlank() && !submitted,
@@ -244,6 +225,20 @@ private fun QuestionCardBody(question: QuestionRequest, onAnswer: (String) -> Un
                     style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.width(8.dp))
                 Icon(if (submitted) Icons.Filled.Check else Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(20.dp))
+            }
+
+            if (autoContinueAt != null && !submitted) {
+                val remaining = QuestionAutoContinue.remaining(autoContinueAt, now)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Text(
+                        remaining,
+                        modifier = Modifier.semantics {
+                            contentDescription = uiContext.getString(R.string.question_auto_continue, remaining)
+                        },
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

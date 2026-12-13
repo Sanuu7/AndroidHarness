@@ -101,7 +101,7 @@ Since the previous edition (September 2026) the app grew a separate Chat section
 
 - [Theme Palettes and Harness Canvas](64-theme-palettes-and-canvas.md)
 - [Motion, Glass, and Haptics](65-motion-glass-and-haptics.md)
-- [Learn, Tips, and What's New](66-learn-tips-and-whats-new.md)
+- [What's New](66-whats-new.md)
 - [Localization](67-localization.md)
 
 ### Data, Security and Operations

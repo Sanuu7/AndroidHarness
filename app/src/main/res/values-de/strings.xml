@@ -1002,7 +1002,6 @@
     <string name="auto_compact_status">Dieser Chat komprimiert automatisch bei etwa %1$s Kontext-Tokens. Ändere das mit /autocompact 350K oder nutze /autocompact default, um den Einstellungen zu folgen.</string>
     <string name="auto_compact_saved">Dieser Chat komprimiert automatisch bei etwa %1$s Kontext-Tokens und arbeitet dann weiter. Platz für die Antwort bleibt reserviert.</string>
     <string name="auto_compact_reset">Folgt dem Standard: automatisch komprimieren bei etwa %1$s Kontext-Tokens.</string>
-    <string name="tip_auto_compact">Nutze /autocompact 350K, um den Kontext bei 350.000 Tokens automatisch zusammenzufassen und diesen Chat fortzusetzen. Akzeptiert auch 258K oder 1M. /autocompact default folgt Einstellungen → Programmieren → Agent-Verhalten.</string>
     <string name="harness_free_quota_title">Das kostenlose Harness-Kontingent ist aufgebraucht</string>
     <string name="harness_free_quota_body">Das kostenlose Kontingent wird von deinem Netzwerk geteilt und erneuert sich stündlich. Warte auf die Zurücksetzung oder wechsle den Anbieter, um fortzufahren.</string>
     <string name="harness_free_rate_title">Kostenlose Harness-Modelle sind vorübergehend eingeschränkt</string>

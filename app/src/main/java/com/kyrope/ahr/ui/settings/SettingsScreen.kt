@@ -194,9 +194,8 @@ fun SettingsScreen(
     onRunSetup: () -> Unit = {},
     onOpenSkills: () -> Unit = {},
     onOpenProviders: () -> Unit = {},
-    onOpenLearnDestination: (com.kyrope.ahr.ui.learn.LearnDestination) -> Unit = {},
 ) = SettingsExpressiveTheme {
-    SettingsScreenContent(container, onBack, onOpenStats, onRunSetup, onOpenSkills, onOpenProviders, onOpenLearnDestination)
+    SettingsScreenContent(container, onBack, onOpenStats, onRunSetup, onOpenSkills, onOpenProviders)
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
@@ -208,7 +207,6 @@ private fun SettingsScreenContent(
     onRunSetup: () -> Unit,
     onOpenSkills: () -> Unit,
     onOpenProviders: () -> Unit,
-    onOpenLearnDestination: (com.kyrope.ahr.ui.learn.LearnDestination) -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
@@ -247,12 +245,6 @@ private fun SettingsScreenContent(
 
     var pageName by rememberSaveable { mutableStateOf<String?>(null) }
     var pageHistory by rememberSaveable { mutableStateOf(listOf<String>()) }
-    var learnLessonId by rememberSaveable { mutableStateOf<String?>(null) }
-    var learnLessonHistory by rememberSaveable { mutableStateOf(listOf<String>()) }
-    var learnQuery by rememberSaveable { mutableStateOf("") }
-    var learnCategory by rememberSaveable { mutableStateOf<String?>(null) }
-    var learnSavedOnly by rememberSaveable { mutableStateOf(false) }
-    val learnState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     val desktop = com.kyrope.ahr.ui.LocalDesktopLayout.current
     val page = pageName?.let { name -> SettingsPage.entries.firstOrNull { it.name == name } }
         ?: if (desktop) SettingsPage.APPEARANCE else null
@@ -277,10 +269,6 @@ private fun SettingsScreenContent(
     fun goBack() {
         when {
             customSection != null -> customPath = customPath.dropLast(1)
-            page == SettingsPage.LEARN && learnLessonId != null -> {
-                learnLessonId = learnLessonHistory.lastOrNull()
-                learnLessonHistory = learnLessonHistory.dropLast(1)
-            }
             pageHistory.isNotEmpty() -> { pageName = pageHistory.last(); pageHistory = pageHistory.dropLast(1); highlight = null }
             customReturn.isNotEmpty() -> { customPath = customReturn; customReturn = emptyList(); if (!desktop) pageName = null }
             desktop -> onBack()
@@ -312,7 +300,7 @@ private fun SettingsScreenContent(
             else -> {
                 customPath = emptyList(); customReturn = emptyList()
                 val current = pageName
-                if (desktop && page != SettingsPage.LEARN && !(page == SettingsPage.CODING && destination in settingsCodingPages)) pageHistory = emptyList()
+                if (desktop && !(page == SettingsPage.CODING && destination in settingsCodingPages)) pageHistory = emptyList()
                 else if (current != null && current != destination.name) pageHistory = pageHistory + current
                 pageName = destination.name
             }
@@ -438,7 +426,7 @@ private fun SettingsScreenContent(
             )
         } else {
             key(page) {
-                val lazyPage = page == SettingsPage.LEARN || page == SettingsPage.LOCAL_MODELS || page == SettingsPage.CONFIGURATION || page == SettingsPage.PLUGINS
+                val lazyPage = page == SettingsPage.LOCAL_MODELS || page == SettingsPage.CONFIGURATION || page == SettingsPage.PLUGINS
                 val pageScroll = rememberScrollState()
                 val scroller = remember(pageScroll) { SettingsScroller(pageScroll) }
                 val reveal = remember(highlight) { settingsRevealFor(highlight) }
@@ -446,22 +434,11 @@ private fun SettingsScreenContent(
                     Column(
                         modifier = (if (lazyPage) Modifier.motionBlur() else Modifier.motionBlur(pageScroll)).then(if (desktop) Modifier.widthIn(max = 880.dp) else Modifier)
                             .fillMaxSize().then(if (lazyPage) Modifier else Modifier.onGloballyPositioned { scroller.viewport = it }.verticalScroll(pageScroll))
-                            .then(if (page == SettingsPage.LEARN) Modifier else Modifier.padding(horizontal = 16.dp, vertical = 16.dp)),
+                            .then(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        if (page != SettingsPage.LEARN && page != SettingsPage.LOCAL_MODELS && page != SettingsPage.CONFIGURATION && page != SettingsPage.PLUGINS && page != SettingsPage.AGENT && page != SettingsPage.TELEGRAM && page != SettingsPage.STORAGE && page != SettingsPage.ENVIRONMENT) SettingsPageIntro(page)
+                        if (page != SettingsPage.LOCAL_MODELS && page != SettingsPage.CONFIGURATION && page != SettingsPage.PLUGINS && page != SettingsPage.AGENT && page != SettingsPage.TELEGRAM && page != SettingsPage.STORAGE && page != SettingsPage.ENVIRONMENT) SettingsPageIntro(page)
                     when (page) {
-                        SettingsPage.LEARN -> learnState.SaveableStateProvider("guide") { com.kyrope.ahr.ui.learn.LearnSection(
-                            lessonId = learnLessonId, query = learnQuery, category = learnCategory, savedOnly = learnSavedOnly,
-                            onQueryChange = { learnQuery = it }, onCategoryChange = { learnCategory = it },
-                            onSavedOnlyChange = { learnSavedOnly = it },
-                            onLesson = { id ->
-                                if (id == null) learnLessonHistory = emptyList()
-                                else learnLessonId?.takeIf { it != id }?.let { learnLessonHistory = learnLessonHistory + it }
-                                learnLessonId = id
-                            },
-                            onOpenSettings = { openPage(it) }, onOpenDestination = onOpenLearnDestination,
-                        ) }
                         SettingsPage.LANGUAGE -> LanguageSection()
                         SettingsPage.ASSISTANT -> AssistantSetupSection(
                             voiceFirst = settings.assistantVoiceFirst,
@@ -599,7 +576,7 @@ private fun SettingsScreenContent(
                         SettingsPage.ABOUT -> AboutSection(container)
                         SettingsPage.SKILLS, SettingsPage.USAGE, SettingsPage.SETUP -> Unit
                     }
-                        if (page != SettingsPage.LEARN && page != SettingsPage.LOCAL_MODELS) Spacer(Modifier.height(16.dp))
+                        if (page != SettingsPage.LOCAL_MODELS) Spacer(Modifier.height(16.dp))
                     }
                 }
             }
@@ -2072,7 +2049,6 @@ private fun AgentSection(
         onLiveUpdates = { scope.launch { container.settings.setLiveUpdatesEnabled(it) } },
         showLiveUpdates = false,
         onSteeringMode = { scope.launch { container.settings.setSteeringMode(it) } },
-        onRunTips = { scope.launch { container.settings.setRunTipsEnabled(it) } },
         onAutoContinueQuestions = { scope.launch { container.settings.setAutoContinueQuestions(it) } },
         onAgentSettingsAccess = { scope.launch { container.settings.setAgentSettingsAccess(it) } },
         onStallTimeout = { scope.launch { container.settings.setStreamStallTimeoutSeconds(it) } },

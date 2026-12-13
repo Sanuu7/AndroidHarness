@@ -217,13 +217,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         anchor = R.string.settings_anchor_steering,
     ),
     SettingsSearchEntry(
-        R.string.tips_setting_title,
-        R.string.tips_search_desc,
-        SettingsPage.AGENT,
-        "tips hints suggestions help hide turn off disable onboarding learn features",
-        anchor = R.string.tips_setting_title,
-    ),
-    SettingsSearchEntry(
         R.string.auto_continue_title,
         R.string.auto_continue_search_desc,
         SettingsPage.AGENT,

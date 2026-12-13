@@ -32,7 +32,6 @@
     <string name="as_access_allowed_desc">"परिवर्तन पूर्ववत कार्ड के साथ तुरंत लागू होते हैं। ऐप लॉक जैसे संवेदनशील लोग अभी भी पूछते हैं।"</string>
     <string name="as_picker_detail">"Chat या Code में किसी सेटिंग को चालू या बंद करने, स्लाइडर को स्थानांतरित करने या रंग पैलेट बनाने के लिए कहें। संवेदनशील सेटिंग्स हमेशा पहले पूछती हैं, और API कुंजियाँ पहुंच से बाहर रहती हैं।"</string>
     <string name="as_search_desc">"Chat या Code में पूछकर सेटिंग्स बदलें"</string>
-    <string name="tip_ask_settings" formatted="false">"मुझसे कोई सेटिंग बदलने के लिए कहें, जैसे \"रम्बल को 70% पर सेट करें\" या \"एक चैती पैलेट बनाएं\"। पूर्ववत करने के साथ एक कार्ड दिखाता है कि क्या बदल गया है।"</string>
     <plurals name="as_changes_count">
         <item quantity="one">"%1$d परिवर्तन"</item>
         <item quantity="other">"%1$d परिवर्तन"</item>

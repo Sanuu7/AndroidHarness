@@ -1032,7 +1032,6 @@
     <string name="auto_compact_status">此对话将在约 %1$s 个上下文 Token 时自动压缩。使用 /autocompact 350K 修改，或使用 /autocompact default 跟随设置。</string>
     <string name="auto_compact_saved">此对话将在约 %1$s 个上下文 Token 时自动压缩后继续。已预留回复空间。</string>
     <string name="auto_compact_reset">跟随默认值：在约 %1$s 个上下文 Token 时自动压缩。</string>
-    <string name="tip_auto_compact">使用 /autocompact 350K 可在 350,000 个 Token 时自动总结上下文并继续此对话。也接受 258K 或 1M。/autocompact default 跟随设置 → 编程 → 代理行为。</string>
     <string name="harness_free_quota_title">Harness 免费额度已用完</string>
     <string name="harness_free_quota_body">免费额度由你的网络共享，并按小时重置。请等待重置，或切换提供商以继续。</string>
     <string name="harness_free_rate_title">Harness 免费模型暂时受限</string>

@@ -32,7 +32,6 @@
     <string name="as_access_allowed_desc">"更改會立即生效，並顯示可撤消的卡片。應用鎖等敏感設定仍會詢問。"</string>
     <string name="as_picker_detail">"在 Chat 或 Code 中提出，即可開關設定、調整滑塊或建立調色盤。敏感設定總會先詢問，API 金鑰始終無法訪問。"</string>
     <string name="as_search_desc">"在 Chat 或 Code 中提出即可更改設定"</string>
-    <string name="tip_ask_settings" formatted="false">"可以讓我更改設定，比如“把振動調到 70%”或“做一個青色調色盤”。卡片會顯示改了什麼，並可撤消。"</string>
     <plurals name="as_changes_count">
         <item quantity="other">"%1$d 項更改"</item>
     </plurals>

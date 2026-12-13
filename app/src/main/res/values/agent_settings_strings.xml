@@ -34,7 +34,6 @@
     <string name="as_access_allowed_desc">Changes apply right away with an Undo card. Sensitive ones, like the app lock, still ask.</string>
     <string name="as_picker_detail">Ask in Chat or Code to turn a setting on or off, move a slider or make a color palette. Sensitive settings always ask first, and API keys stay out of reach.</string>
     <string name="as_search_desc">Change settings by asking in Chat or Code</string>
-    <string name="tip_ask_settings" formatted="false">Ask me to change a setting, like “set rumble to 70%” or “make a teal palette”. A card shows what changed, with Undo.</string>
     <plurals name="as_changes_count">
         <item quantity="one">%1$d change</item>
         <item quantity="other">%1$d changes</item>

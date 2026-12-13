@@ -32,7 +32,6 @@
     <string name="as_access_allowed_desc">වෙනස්කම් වහාම යෙදෙන අතර අහෝසි කිරීමේ කාඩ්පතක් පෙන්වයි. යෙදුම් අගුල වැනි සංවේදී ඒවා තවමත් අසයි.</string>
     <string name="as_picker_detail">සැකසුමක් සක්‍රිය හෝ අක්‍රිය කිරීමට, ස්ලයිඩරයක් චලනය කිරීමට හෝ වර්ණ තලයක් සෑදීමට Chat හෝ Code තුළ ඉල්ලන්න. සංවේදී සැකසුම් සෑම විටම පළමුව අසන අතර API යතුරු ළඟා විය නොහැක.</string>
     <string name="as_search_desc">Chat හෝ Code තුළ ඉල්ලා සැකසුම් වෙනස් කරන්න</string>
-    <string name="tip_ask_settings" formatted="false">සැකසුමක් වෙනස් කරන්න මගෙන් ඉල්ලන්න, උදාහරණයක් ලෙස “කම්පනය 70% කරන්න” හෝ “ටීල් වර්ණ තලයක් හදන්න”. වෙනස් වූ දේ අහෝසි කිරීමේ විකල්පය සමඟ කාඩ්පතක පෙන්වයි.</string>
     <plurals name="as_changes_count">
         <item quantity="one">වෙනස්කම් %1$d</item>
         <item quantity="other">වෙනස්කම් %1$d</item>

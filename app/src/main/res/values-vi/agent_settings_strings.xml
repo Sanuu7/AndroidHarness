@@ -32,7 +32,6 @@
     <string name="as_access_allowed_desc">"Các thay đổi được áp dụng ngay lập tức với thẻ Hoàn tác. Những thứ nhạy cảm như khóa ứng dụng vẫn hỏi."</string>
     <string name="as_picker_detail">"Yêu cầu Chat hoặc Code bật hoặc tắt cài đặt, di chuyển thanh trượt hoặc tạo bảng màu. Cài đặt nhạy cảm luôn hỏi trước và API khóa nằm ngoài tầm với."</string>
     <string name="as_search_desc">"Thay đổi cài đặt bằng cách hỏi trong Chat hoặc Code"</string>
-    <string name="tip_ask_settings" formatted="false">"Yêu cầu tôi thay đổi cài đặt, chẳng hạn như “đặt rumble thành 70%” hoặc “tạo bảng màu xanh mòng két”. Một thẻ hiển thị những gì đã thay đổi, với tính năng Hoàn tác."</string>
     <plurals name="as_changes_count">
         <item quantity="other">"%1$d thay đổi"</item>
     </plurals>

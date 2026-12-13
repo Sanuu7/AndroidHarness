@@ -6,8 +6,8 @@ The app ships English as the default resource set plus 21 translated resource di
 
 ## Module Responsibilities
 
-- **Base resources**: `res/values` holds 39 XML files, 37 of which declare strings. Together they declare 4,411 string keys and 25 plural resources. `strings.xml` is the largest file, with 1,009 strings, and feature files such as `learn_strings.xml`, `tips_strings.xml`, `whats_new_strings.xml`, and `chat_rumble_strings.xml` keep the rest grouped by area.
-- **Translations**: 21 `values-*` directories mirror the same 37 string files. Each contains 4,406 translated string keys and 25 plural resources. The five key difference is intentional and covered below.
+- **Base resources**: `res/values` holds 51 XML files, 49 of which declare strings. Together they declare 5,427 string keys and 68 plural resources. `ui_strings.xml` is the largest file, with 1,846 strings, and feature files such as `whats_new_strings.xml` and `chat_rumble_strings.xml` keep the rest grouped by area.
+- **Translations**: 21 `values-*` directories mirror the same 49 string files. Each contains 5,422 translated string keys and 68 plural resources. The five-key difference is intentional and covered below.
 - **Picker**: `LanguageSection` renders 23 radio rows: System default plus 22 language tags. It stores the selection through `AppCompatDelegate.setApplicationLocales`.
 - **Tag normalization**: `canonicalAppLanguageTags` rewrites Tagalog to Filipino. `selectedAppLanguageTag` maps a current `Locale` back to the nearest picker tag.
 - **Locale declaration**: `res/xml/locales_config.xml` lists English first and then the 21 translations. `AndroidManifest.xml` attaches it with `android:localeConfig` and sets `android:supportsRtl="true"`.
@@ -59,9 +59,9 @@ flowchart TD
 - **`locales_config.xml`**: 22 locale entries, English first: `en`, `zh-CN`, `zh-Hant`, `ru`, `ar`, `fa`, `pt-BR`, `de`, `es`, `ja`, `id`, `si`, `vi`, `tr`, `ms`, `th`, `fr`, `hi`, `ko`, `ta`, `bn`, `fil`.
 - **`canonicalAppLanguageTags`**: splits a comma-separated tag list and rewrites any locale whose language is `tl` to `fil`, preserving the rest of the locale through `Locale.Builder`.
 - **`selectedAppLanguageTag`**: maps `zh` by script first (`Hant` to `zh-Hant`, `Hans` to `zh-CN`), then by country (`TW`, `HK`, `MO` to `zh-Hant`, otherwise `zh-CN`). It maps all `pt` to `pt-BR`, `id` and `in` to `id`, `fil` and `tl` to `fil`, and the remaining supported languages to themselves. Anything else maps to `en`.
-- **Default strings**: 4,411 keys across 37 files. Five keys are non-translatable: `app_name` (`AndroidHarness`), `rumble_percent` (`%1$d%%`), `rumble_spacing_ms` (`%1$d ms`), `settings_language_english` (`English`), and `settings_language_chinese` (`简体中文`). That is why each locale has 4,406 rather than 4,411 keys.
+- **Default strings**: 5,427 keys across 49 files. Five keys are non-translatable: `app_name` (`AndroidHarness`), `rumble_percent` (`%1$d%%`), `rumble_spacing_ms` (`%1$d ms`), `settings_language_english` (`English`), and `settings_language_chinese` (`简体中文`). That is why each locale has 5,422 rather than 5,427 keys.
 - **Language labels**: labels such as `settings_language_russian` through `settings_language_filipino` are endonyms (`Русский`, `日本語`, `Filipino`) repeated in each locale's strings file, so the picker always shows each language in its own script. English and Simplified Chinese are non-translatable endonyms as well.
-- **Plural resources**: 25 in the base set. Examples include `storage_items`, `ui_model_count`, `settings_accounts_models_available`, `harness_free_retry_seconds`, and `harness_free_retry_minutes`. Consumers use `pluralStringResource` or `Resources.getQuantityString` with the actual count as the quantity.
+- **Plural resources**: 68 in the base set. Examples include `storage_items`, `ui_model_count`, `settings_accounts_models_available`, `harness_free_retry_seconds`, and `harness_free_retry_minutes`. Consumers use `pluralStringResource` or `Resources.getQuantityString` with the actual count as the quantity.
 - **`LocaleCommand`**: writes `bin/locale` when no real locale binary is installed, and refreshes an older AndroidHarness stub. The script supports no arguments, `-a`, `-m`, `charmap`, `-k charmap`, and `--help`, reports `C`, `C.UTF-8`, `en_US.UTF-8`, and `POSIX`, and rejects other charmap values. It does not generate locale data or translate UI.
 
 ## Boundary Conditions
@@ -85,21 +85,17 @@ flowchart TD
 - **Add a plural**: declare it in the base resource file with at least `one` and `other`, then add the categories each translation needs. Use `pluralStringResource` or `getQuantityString` with a real count.
 - **Keep technical text LTR**: wrap the composable in `LeftToRightContent`. This is the shared helper for code, diffs, terminals, and inline technical cards.
 - **Offer another translation channel**: the POEditor URL is a single constant in `LanguageSection`. Replace it to point at a different project.
-- **Translate bundled content**: the Learn guide is an asset, not a resource. Each supported language ships as `assets/learn/guide-<locale>.json`; `loadLearnGuide` in `LearnGuideAssets.kt` maps the active app locale to that file and falls back to `guide.json` when it is missing or malformed.
 
 ## What Stays English
 
 - **Model and provider names**: catalog model ids, provider names, and model display names come from provider data and are not translated.
 - **Tool descriptions and agent prompts**: tool definitions and the system prompts, including the main `You are AndroidHarness...` prompt, are written in English. `FEATURES.md` documents this explicitly.
 - **Shell output and logs**: terminal output, command results, and logcat lines are shown verbatim.
-- **Untranslated lesson fallback**: `assets/learn/guide.json` remains the English source. Lessons only appear in English when the app language has no bundled guide variant.
 - **Technical units and identifiers**: `app_name`, `rumble_percent`, `rumble_spacing_ms`, language endonyms for English and Simplified Chinese, package names, file names, URLs, and code snippets.
 - **What's New items**: the `wn_*` strings are translated, but the underlying release summary is curated in English and has no separate localized source.
 
 ## Known gaps
 
-- The bundled Learn guide variants are machine-translated from `guide.json`. Add lessons to the English source first and regenerate the variants so the topic ids, actions, and links stay aligned.
-- Guide locale matching uses language plus script/country for Chinese and Portuguese; other regional variants of a supported language share one guide.
 - `LocaleCommand` can look like a localization feature but is only a compatibility stub for the bundled Linux toolchain. It reports a fixed locale set and never installs locale data.
 - There is no automated check that every locale has the same key set. The current 5-key gap is intentional because those keys are non-translatable, but a future untranslated key would fall back silently.
 - The picker has no search or grouping. It is a flat list of 23 rows, and the contribution link is the only path for adding a language.
@@ -109,8 +105,6 @@ Sources: [app/src/main/java/com/kyrope/ahr/ui/settings/LanguageSection.kt](../ap
 ## Source files
 
 - `app/src/main/res/values/strings.xml`
-- `app/src/main/res/values/learn_strings.xml`
-- `app/src/main/res/values/tips_strings.xml`
 - `app/src/main/res/values/whats_new_strings.xml`
 - `app/src/main/res/values/chat_rumble_strings.xml`
 - `app/src/main/res/values/ui_strings.xml`
@@ -125,6 +119,3 @@ Sources: [app/src/main/java/com/kyrope/ahr/ui/settings/LanguageSection.kt](../ap
 - `app/src/main/java/com/kyrope/ahr/ui/theme/HarnessGlassSwitch.kt`
 - `app/src/main/java/com/kyrope/ahr/ui/AppNav.kt`
 - `app/src/main/java/com/kyrope/ahr/data/env/LocaleCommand.kt`
-- `app/src/main/assets/learn/guide.json`
-- `app/src/main/assets/learn/guide-*.json`
-- `app/src/main/java/com/kyrope/ahr/ui/learn/LearnGuideAssets.kt`

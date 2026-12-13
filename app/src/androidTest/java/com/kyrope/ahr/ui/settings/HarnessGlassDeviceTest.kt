@@ -62,7 +62,7 @@ class HarnessGlassDeviceTest {
     private val repository get() = (context.applicationContext as HarnessApp).container.settings
 
     @org.junit.Before fun requiresAvailableGlassFeature() {
-        // These are opt-in experiment tests; LearnGuideDeviceTest verifies the hidden/off state.
+        // These are opt-in experiment tests for the glass setting.
         assumeTrue(com.kyrope.ahr.data.FeatureAvailability.HARNESS_GLASS)
     }
 

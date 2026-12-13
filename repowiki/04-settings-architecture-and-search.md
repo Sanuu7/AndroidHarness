@@ -45,7 +45,7 @@ flowchart TD
 
 ## Page Model
 
-`SettingsPage` has 38 values covering Learn, Language, Chat Options, Memory, Coding, Rumble, GitHub, Connected Accounts, 9Router, Models, Subagent, Local Models, Plugins, Configuration, Agent, Chat, Code Intelligence, Caveman, Voice, Live Mode, Skills, Appearance, Privacy, Search, MCP, Telegram, Workspace, Background, Storage, Environment, Troubleshooting, Sync, FTP Server, Backup, Usage, Updates, Setup, and About.
+`SettingsPage` has 37 values covering Language, Chat Options, Memory, Coding, Rumble, GitHub, Connected Accounts, 9Router, Models, Subagent, Local Models, Plugins, Configuration, Agent, Chat, Code Intelligence, Caveman, Voice, Live Mode, Skills, Appearance, Privacy, Search, MCP, Telegram, Workspace, Background, Storage, Environment, Troubleshooting, Sync, FTP Server, Backup, Usage, Updates, Setup, and About.
 
 Two lists decide where pages appear:
 
@@ -103,7 +103,7 @@ A control inside a nested section lists every enclosing section title in `within
 4. It computes `viewport.localPositionOf(anchor).y`, subtracts a 72 dp margin, clamps to the scroll range, and calls `animateScrollTo`.
 5. If no scroller viewport is available, it falls back to `BringIntoViewRequester`.
 
-`SettingsScroller` wraps the page `ScrollState` and the viewport coordinates. Lazy pages (Learn, Local Models, Configuration, Plugins) do not provide a scroller, so their anchors use `bringIntoView`.
+`SettingsScroller` wraps the page `ScrollState` and the viewport coordinates. Lazy pages (Local Models, Configuration, Plugins) do not provide a scroller, so their anchors use `bringIntoView`.
 
 Deep links reuse the same path. `AppNav` collects `container.pendingSettingsScroll` and navigates to `settings`. `SettingsScreen` maps the string through `settingsDeepLink` and `settingsDeepLinkAnchor`, pushes the previous page onto `pageHistory`, sets `pageName`, and sets `highlight`. Forms like `page:APPEARANCE:123` carry a page plus an anchor resource id in memory only.
 
@@ -138,7 +138,7 @@ The catalog uses this for Glass (`minSdk` S and TIRAMISU), Live Updates (`BAKLAV
 
 ## Boundary Conditions
 
-- **Back order**: `goBack` unwinds a Learn lesson first, then page history, then the desktop page, then the phone page, then the search query, then the route. `BackHandler` is enabled only when a page or query exists.
+- **Back order**: `goBack` unwinds the page history, then the desktop page, then the phone page, then the search query, then the route. `BackHandler` is enabled only when a page or query exists.
 - **Desktop history**: opening a page from the desktop navigation clears `pageHistory` unless the user is moving within the Coding hub, so the desktop never builds a long fake stack.
 - **Highlight lifetime**: 2600 ms. A second search result resets it.
 - **Nested disclosures**: `settingsRevealFor` uses the first entry with that anchor and its `within` list. A section nested deeper than the listed titles will not open.

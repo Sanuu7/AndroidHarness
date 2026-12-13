@@ -96,7 +96,6 @@ internal fun AgentBehaviorSection(
     onLiveUpdates: (Boolean) -> Unit,
     showLiveUpdates: Boolean = true,
     onSteeringMode: (SteeringMode) -> Unit = {},
-    onRunTips: (Boolean) -> Unit = {},
     onAutoContinueQuestions: (Boolean) -> Unit = {},
     onAutoCompact: (Int) -> Unit = {},
     /** Blank restores the built-in resume prompt. */
@@ -217,21 +216,6 @@ internal fun AgentBehaviorSection(
                     description = settings.steeringMode.description(),
                     onClick = { pickerName = BehaviorPicker.STEERING.name },
                 )
-            }
-            BehaviorDivider()
-            SettingsAnchor(R.string.tips_setting_title) {
-                Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Switch) { onRunTips(!settings.runTipsEnabled) }.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(stringResource(R.string.tips_setting_title), style = MaterialTheme.typography.titleSmall)
-                        Text(stringResource(R.string.tips_setting_desc), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(checked = settings.runTipsEnabled, onCheckedChange = null)
-                }
             }
         }
         BehaviorGroup(stringResource(R.string.questions_group), Icons.Rounded.ChatBubbleOutline) {

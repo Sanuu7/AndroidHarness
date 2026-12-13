@@ -32,7 +32,6 @@
     <string name="as_access_allowed_desc">As alterações valem na hora, com um cartão para desfazer. As sensíveis, como o bloqueio do app, ainda perguntam.</string>
     <string name="as_picker_detail">Peça no Chat ou no Code para ativar ou desativar uma configuração, mover um controle deslizante ou criar uma paleta de cores. Configurações sensíveis sempre perguntam antes, e as chaves de API ficam fora de alcance.</string>
     <string name="as_search_desc">Altere configurações pedindo no Chat ou no Code</string>
-    <string name="tip_ask_settings" formatted="false">Peça para eu alterar uma configuração, como “deixe a vibração em 70%” ou “crie uma paleta verde-azulada”. Um cartão mostra o que mudou, com Desfazer.</string>
     <plurals name="as_changes_count">
         <item quantity="one">%1$d alteração</item>
         <item quantity="other">%1$d alterações</item>

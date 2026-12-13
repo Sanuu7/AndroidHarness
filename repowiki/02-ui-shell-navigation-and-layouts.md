@@ -115,7 +115,7 @@ The sidebar's Projects view lists `WorkProjectEntity` rows from `WorkspaceManage
 - `BackHandler` in `AppNav` closes the open drawer first.
 - `ProjectNavigationSidebar` has its own `BackHandler` that clears a multi-select.
 - `ChatWorkspaceScreen` handles Back for the entity tool panel and file preview before the navigation graph sees it.
-- `SettingsScreen` handles Back through `goBack`, which unwinds the Learn lesson, the page history, the desktop page, the page itself, then the search query.
+- `SettingsScreen` handles Back through `goBack`, which unwinds the page history, the desktop page, the page itself, then the search query.
 - The manifest enables `android:enableOnBackInvokedCallback="true"` and `singleTask` launch mode, so notification deep links reuse the same Activity and arrive in `onNewIntent`.
 
 ## Keyboard Shortcuts

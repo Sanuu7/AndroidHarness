@@ -32,7 +32,6 @@
     <string name="as_access_allowed_desc">تُطبَّق التغييرات فورًا مع بطاقة للتراجع. أما الحساسة مثل قفل التطبيق فتسأل دائمًا.</string>
     <string name="as_picker_detail">اطلب في Chat أو Code تشغيل إعداد أو إيقافه، أو تحريك شريط تمرير، أو إنشاء لوحة ألوان. الإعدادات الحساسة تسأل أولًا دائمًا، ومفاتيح API تبقى بعيدة المنال.</string>
     <string name="as_search_desc">غيّر الإعدادات بطلب ذلك في Chat أو Code</string>
-    <string name="tip_ask_settings" formatted="false">اطلب مني تغيير إعداد، مثل «اضبط الاهتزاز على 70%» أو «أنشئ لوحة ألوان فيروزية». تعرض بطاقة ما تغيّر مع زر التراجع.</string>
     <plurals name="as_changes_count">
         <item quantity="zero">%1$d تغيير</item>
         <item quantity="one">تغيير واحد (%1$d)</item>

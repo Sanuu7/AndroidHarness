@@ -61,8 +61,8 @@ internal fun SettingsHome(
     val index = remember(context) { settingsSearchIndex(context) }
     val results = remember(query, index) { index.search(query) }
     val sections = remember(query, customSections) { customSections.filter { it.name.contains(query.trim(), ignoreCase = true) } }
-    val groups = remember(results, query) {
-        settingsDisplayGroups(results.filterNot { query.isBlank() && it.page == SettingsPage.LEARN }).entries.toList()
+    val groups = remember(results) {
+        settingsDisplayGroups(results).entries.toList()
     }
     LazyColumn(
         modifier.motionBlur(state),
@@ -70,9 +70,6 @@ internal fun SettingsHome(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        if (query.isBlank()) item(key = "learn") {
-            com.kyrope.ahr.ui.learn.LearnEntryCard(onClick = { onOpen(SettingsPage.LEARN, null) }, modifier = Modifier.settingsEntrance(0))
-        }
         item(key = "search") {
             OutlinedTextField(
                 value = query,
@@ -176,9 +173,6 @@ internal fun DesktopSettingsNavigation(
     val results = remember(query, index) { index.search(query) }
     Surface(modifier, color = scheme.surfaceContainerLow, contentColor = scheme.onSurface) {
         Column(Modifier.fillMaxSize().semantics { contentDescription = context.getString(R.string.settings_search_categories) }) {
-            com.kyrope.ahr.ui.learn.LearnEntryCard(
-                onClick = { onOpen(SettingsPage.LEARN, null) }, compact = true, modifier = Modifier.padding(12.dp),
-            )
             OutlinedTextField(query, onQueryChange, singleLine = true,
                 placeholder = { Text(stringResource(R.string.settings_search_placeholder), style = MaterialTheme.typography.bodySmall) },
                 leadingIcon = { Icon(Icons.Rounded.Search, null, Modifier.size(18.dp)) },
@@ -207,7 +201,7 @@ internal fun DesktopSettingsNavigation(
                 }
                 if (results.isEmpty() && sections.isEmpty()) item { Text(stringResource(R.string.settings_search_empty_title), Modifier.padding(12.dp),
                     style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant) }
-                settingsDisplayGroups(results.filterNot { query.isBlank() && it.page == SettingsPage.LEARN }).forEach { (group, entries) ->
+                settingsDisplayGroups(results).forEach { (group, entries) ->
                     if (entries.size > 1) item(key = "group:$group") {
                         Text(stringResource(group), Modifier.padding(start = 12.dp, top = 16.dp, bottom = 6.dp).semantics { heading() },
                             style = MaterialTheme.typography.labelMediumEmphasized, color = scheme.primary)
@@ -275,7 +269,6 @@ internal fun SettingsPanel(modifier: Modifier = Modifier, content: @Composable C
 }
 
 internal fun settingsIcon(page: SettingsPage): ImageVector = when (page) {
-    SettingsPage.LEARN -> Icons.Rounded.AutoStories
     SettingsPage.ASSISTANT -> Icons.Rounded.TouchApp
     SettingsPage.LANGUAGE -> Icons.Rounded.Translate
     SettingsPage.CHAT_OPTIONS -> Icons.Rounded.ChatBubbleOutline

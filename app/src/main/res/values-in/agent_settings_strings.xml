@@ -32,7 +32,6 @@
     <string name="as_access_allowed_desc">Perubahan langsung berlaku dengan kartu Urungkan. Yang sensitif, seperti kunci aplikasi, tetap bertanya.</string>
     <string name="as_picker_detail">Minta di Chat atau Code untuk menyalakan atau mematikan pengaturan, menggeser slider, atau membuat palet warna. Pengaturan sensitif selalu bertanya dulu, dan kunci API tetap tidak terjangkau.</string>
     <string name="as_search_desc">Ubah pengaturan dengan meminta di Chat atau Code</string>
-    <string name="tip_ask_settings" formatted="false">Minta saya mengubah pengaturan, misalnya “atur getaran ke 70%” atau “buat palet teal”. Sebuah kartu menunjukkan perubahannya, dengan Urungkan.</string>
     <plurals name="as_changes_count">
         <item quantity="other">%1$d perubahan</item>
     </plurals>
