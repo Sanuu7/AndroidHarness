@@ -214,6 +214,8 @@ class AppContainer(val appContext: Context) {
     val workspace = WorkspaceManager(appContext, db.dao(), sshConnections)
     val agentKnowledge = com.kyrope.ahr.data.AgentKnowledgeStore(appContext)
     val sessions = SessionRepository(db, images, workspace)
+    /** Files that belong to one chat: the user's uploads and the rolling context buffer. */
+    val chatFiles = com.kyrope.ahr.workspace.ChatFiles(workspace) { id -> sessions.session(id)?.title ?: "Chat workspace" }
     val memory = com.kyrope.ahr.data.MemoryRepository(db, settings)
     val chatModels = com.kyrope.ahr.data.ChatModelRepository(settings, providers, sessions)
     suspend fun startChatAgent(profile: com.kyrope.ahr.data.ChatAgentProfile): String {
@@ -450,6 +452,7 @@ class AppContainer(val appContext: Context) {
         deviceAccess = deviceAccess,
         universalMemory = memory,
         chatOnlyTools = listOf(com.kyrope.ahr.tools.ReadChatTextTool(sessions::messages),
+            com.kyrope.ahr.tools.ChatFileTool(chatFiles),
             com.kyrope.ahr.tools.ReadScreenTool(),
             com.kyrope.ahr.tools.ViewChatImageTool(images),
             com.kyrope.ahr.tools.BrowserReadTool(browser),
@@ -466,6 +469,7 @@ class AppContainer(val appContext: Context) {
         remindersEnabled = { settings.settings.first().chatRemindersEnabled },
         imageText = imageText,
         imageTextEnabled = { settings.settings.first().readImageText },
+        chatFiles = chatFiles,
     )
     val runManager = com.kyrope.ahr.agent.RunManager(
         context = appContext,

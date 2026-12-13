@@ -1629,7 +1629,11 @@ class ChatViewModel(
     }
 
     private fun deleteWorkspaceCopy(path: String) {
-        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { chatWorkspace().resolve(path).delete() } }
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val sid = sessionId ?: return@launch
+            val fs = runCatching { c.chatFiles.fs(sid) }.getOrNull() ?: return@launch
+            runCatching { fs.resolve(path).delete() }
+        }
     }
 
     fun attachmentBlockReason(): String? {
@@ -1701,11 +1705,22 @@ class ChatViewModel(
                         } else null
                     if (!active()) return@launch
                     if (extracted != null) {
+                        // The text rides in the message; the original also lands in the chat's
+                        // uploads folder so the model can read the whole file later.
+                        val uploadPath = try {
+                            writeAttachmentToWorkspace(resolver, uri, name, id, target).first
+                        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                        catch (_: Exception) { null }
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
                             if (active()) {
                                 val sizeLabel = FileAttachments.humanBytes(size ?: extracted.length.toLong()) +
                                     (pdfExtract?.let { ", " + if (it.pageCount == 1) "1 page" else c.appContext.getString(R.string.ui_pages, it.pageCount.toString()) } ?: "")
-                                addFileAttachment(FileAttachment(name, mime, sizeLabel, extracted, null), target)
+                                addFileAttachment(FileAttachment(name, mime, sizeLabel, extracted, uploadPath), target)
+                            } else uploadPath?.let { path ->
+                                viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                    val sid = sessionId ?: return@launch
+                                    runCatching { c.chatFiles.fs(sid)?.resolve(path)?.delete() }
+                                }
                             }
                         }
                     } else if (pdf) {
@@ -1749,7 +1764,9 @@ class ChatViewModel(
         if (index < pendingFileAttachments.size) pendingFileAttachments.removeAt(index)
         removed.workspacePath?.let { path ->
             viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching { chatWorkspace().resolve(path).delete() }
+                val sid = sessionId ?: return@launch
+                val fs = runCatching { c.chatFiles.fs(sid) }.getOrNull() ?: return@launch
+                runCatching { fs.resolve(path).delete() }
             }
         }
         _state.update { it.copy(fileAttachments = it.fileAttachments.toMutableList().apply { removeAt(index) }) }
@@ -1806,7 +1823,11 @@ class ChatViewModel(
         return "$name.$ext"
     }
 
-    /** Streams [uri] into .harness/attachments and returns its workspace-relative path and size. */
+    /**
+     * Streams [uri] into this chat's own `uploads` folder and returns its path
+     * and size. The folder belongs to the chat, not to a linked workspace, so it
+     * survives the whole conversation and disappears with the chat.
+     */
     private suspend fun writeAttachmentToWorkspace(
         resolver: android.content.ContentResolver,
         uri: Uri,
@@ -1814,12 +1835,10 @@ class ChatViewModel(
         importId: String,
         target: AttachTarget,
     ): Pair<String, Long> {
-        val fs = chatWorkspace()
-        val dir = fs.resolve(".harness/attachments")
+        val fs = c.chatFiles.fs(ensureSession()) ?: error(c.appContext.getString(R.string.chat_attachment_failed))
+        val dir = fs.resolve(com.kyrope.ahr.workspace.ChatFiles.UPLOADS)
         dir.mkdirs()
-        val safe = name.replace(Regex("[^A-Za-z0-9._\\- ()]"), "_").take(80).ifBlank { "file" }
-        val stamp = java.text.SimpleDateFormat("MMdd-HHmmss", java.util.Locale.US).format(java.util.Date())
-        val unique = "$stamp-${importId.take(8)}-$safe"
+        val unique = com.kyrope.ahr.workspace.ChatFiles.uniqueName(name, importId)
         val node = dir.createFile(unique)
         try {
             // Stream straight to disk so attachment size is bounded only by free storage, never by heap.
@@ -1834,7 +1853,7 @@ class ChatViewModel(
                     override fun read(): Int = super.read().also { if (it >= 0) copied++ }
                 })
             }
-            return ".harness/attachments/$unique" to copied
+            return "${com.kyrope.ahr.workspace.ChatFiles.UPLOADS}/$unique" to copied
         } catch (e: Exception) { runCatching { node.delete() }; throw e }
     }
 
@@ -1849,10 +1868,17 @@ class ChatViewModel(
             throw AttachmentProblem(AttachmentImportStatus.FAILED,
                 c.appContext.getString(R.string.chat_attachment_failed))
         }
+        // The video itself joins the chat's uploads folder; the frames below are what the model sees.
+        val uploadPath = try {
+            writeAttachmentToWorkspace(c.appContext.contentResolver, uri, name, importId, target).first
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { null }
         val refs = frames.mapIndexed { index, frame ->
             try {
                 val caption = "${name.take(120)} · frame ${index + 1}/${frames.size} @ ${VideoFrames.timecode(frame.timeMs)}"
-                c.images.saveFrame(frame.bitmap, caption)
+                val saved = c.images.saveFrame(frame.bitmap, caption)
+                // The first frame points at the video in the chat's uploads folder.
+                if (index == 0 && uploadPath != null) saved.copy(workspacePath = uploadPath) else saved
             } finally {
                 frame.bitmap.recycle()
             }

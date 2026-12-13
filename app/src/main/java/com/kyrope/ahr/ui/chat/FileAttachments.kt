@@ -2,10 +2,11 @@ package com.kyrope.ahr.ui.chat
 
 /**
  * Composer file attachments. Text-like files ride inline in the message as
- * fenced blocks the model reads directly; everything else is copied into the
- * workspace (under .harness/attachments/) so the agent's shell tools can
- * inspect it. The same object folds those blocks back into compact chips for
- * display, so a user bubble never renders a wall of raw file content.
+ * fenced blocks the model reads directly; every file is also copied into this
+ * chat's own uploads folder, where it stays for the whole conversation and
+ * disappears with the chat. The same object folds those blocks back into
+ * compact chips for display, so a user bubble never renders a wall of raw file
+ * content.
  */
 object FileAttachments {
 
@@ -32,10 +33,10 @@ object FileAttachments {
             append("```")
         }
 
-    /** One-line note for a binary attachment copied into the workspace. */
+    /** One-line note for a binary attachment copied into the chat's uploads folder. */
     fun workspaceNote(name: String, mime: String, sizeLabel: String, path: String): String =
-        "${header(name, mime, sizeLabel)} saved into the workspace at $path; " +
-            "inspect it with shell tools (file, unzip, python) as needed."
+        "${header(name, mime, sizeLabel)} saved in this chat's uploads folder at $path; " +
+            "read it with the read_chat_file tool whenever you need the file."
 
     /** Appends every attachment as model-readable blocks after the user's text. */
     fun buildMessageSuffix(files: List<FileAttachment>): String = files.joinToString("\n\n", transform = ::block)

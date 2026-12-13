@@ -10,13 +10,13 @@ import org.junit.Test
 class ImageWorkspaceNotesTest {
 
     private val saved = ImageRef("img-1.jpg", "image/jpeg", caption = "proof.png",
-        workspacePath = ".harness/attachments/1125-1432-ab12cd34-proof.png")
+        workspacePath = "uploads/1125-1432-ab12cd34-proof.png")
 
     @Test
     fun userImageWithWorkspaceCopyGetsItsPathAfterTheText() {
         val out = ImageWorkspaceNotes.annotate(listOf(ChatMessage(Role.USER, "check this", images = listOf(saved)))).single()
         assertTrue(out.text.startsWith("check this\n\n"))
-        assertTrue(out.text.contains(".harness/attachments/1125-1432-ab12cd34-proof.png"))
+        assertTrue(out.text.contains("uploads/1125-1432-ab12cd34-proof.png"))
         assertTrue(out.text.contains("proof.png"))
     }
 

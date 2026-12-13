@@ -23,7 +23,7 @@ class FileAttachmentsTest {
 
     @Test
     fun `binary notes become chips without the raw path line`() {
-        val note = FileAttachments.workspaceNote("report.pdf", "application/pdf", "3.4 MB", ".harness/attachments/report.pdf")
+        val note = FileAttachments.workspaceNote("report.pdf", "application/pdf", "3.4 MB", "uploads/report.pdf")
         val (visible, chips) = FileAttachments.splitForDisplay("check this\n\n$note")
         assertEquals(1, chips.size)
         assertEquals("report.pdf", chips[0].name)
@@ -34,14 +34,14 @@ class FileAttachmentsTest {
     fun `message suffix carries inline content and workspace paths`() {
         val files = listOf(
             FileAttachment("a.txt", "text/plain", "1 KB", "hello world", null),
-            FileAttachment("b.zip", "application/zip", "5 MB", null, ".harness/attachments/b.zip"),
+            FileAttachment("b.zip", "application/zip", "5 MB", null, "uploads/b.zip"),
         )
         val suffix = FileAttachments.buildMessageSuffix(files)
         assertTrue(suffix.contains("[Attached file: a.txt (text/plain, 1 KB)]"))
         assertTrue(suffix.contains("```"))
         assertTrue(suffix.contains("hello world"))
-        assertTrue(suffix.contains(".harness/attachments/b.zip"))
-        assertTrue(suffix.contains("[Attached file: b.zip (application/zip, 5 MB)] saved into the workspace"))
+        assertTrue(suffix.contains("uploads/b.zip"))
+        assertTrue(suffix.contains("[Attached file: b.zip (application/zip, 5 MB)] saved in this chat's uploads folder"))
     }
 
     @Test

@@ -341,6 +341,17 @@ class WorkspaceManager(
     /** The chat's private workspace if it has one. */
     suspend fun ownedWorkspaceFor(sessionId: String): ProjectEntity? = dao.projectsOwnedBy(sessionId).firstOrNull()
 
+    /**
+     * The chat's own private workspace, created when it does not exist yet.
+     * It is independent of the workspaces the chat links, so a chat's own
+     * files live here and are removed with the chat.
+     */
+    suspend fun ownedFsForSession(sessionId: String, title: String): WorkspaceFs {
+        ensureForSession(sessionId, title)
+        val project = ownedWorkspaceFor(sessionId) ?: error("This chat's private workspace is unavailable.")
+        return fsFor(project)
+    }
+
     // endregion
 
     suspend fun projectChats(projectId: String) = dao.projectSessions(projectId)

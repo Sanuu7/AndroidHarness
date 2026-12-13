@@ -10,7 +10,7 @@ import org.junit.Test
 
 class MessageEditDraftTest {
     private val inline = FileAttachments.inlineBlock("App.kt", "text/plain", "2 KB", "fun main() {}\n", "kotlin")
-    private val note = FileAttachments.workspaceNote("report.pdf", "application/pdf", "3.4 MB", ".harness/attachments/report.pdf")
+    private val note = FileAttachments.workspaceNote("report.pdf", "application/pdf", "3.4 MB", "uploads/report.pdf")
 
     private fun draftOf(text: String, images: List<ImageRef> = emptyList()): MessageEditDraft {
         val (visible, files) = FileAttachments.splitForEdit(text)

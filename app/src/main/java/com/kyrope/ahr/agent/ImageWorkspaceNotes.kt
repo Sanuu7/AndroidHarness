@@ -4,14 +4,14 @@ import com.kyrope.ahr.core.ChatMessage
 import com.kyrope.ahr.core.Role
 
 /**
- * Tells the model where Code mode put the full-size copy of each attached image, so it can run
- * tesseract, python or a skill on the file without asking the user to save it first. The note
- * rides only in the model's copy of the message; the chat bubble never shows it.
+ * Tells the model where the full-size copy of each attached image is kept, so it can
+ * read or process the file without asking the user to save it first. The note rides
+ * only in the model's copy of the message; the chat bubble never shows it.
  */
 object ImageWorkspaceNotes {
 
     fun note(name: String, path: String): String =
-        "[Attached image $name saved into the workspace at $path; open that file with shell tools (tesseract, python) when you need to read or process it.]"
+        "[Attached image $name saved in this chat's uploads folder at $path; read that file with the read_chat_file tool when you need the full-size copy.]"
 
     fun annotate(messages: List<ChatMessage>): List<ChatMessage> = messages.map { m ->
         if (m.role != Role.USER) return@map m

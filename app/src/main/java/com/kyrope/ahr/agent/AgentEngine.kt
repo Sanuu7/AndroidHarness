@@ -309,6 +309,8 @@ class AgentEngine(
     private val imageText: com.kyrope.ahr.data.ImageText? = null,
     /** The "Read text from images" switch in Settings. */
     private val imageTextEnabled: suspend () -> Boolean = { false },
+    /** The chat's own files: the uploads the user attached and the rolling context buffer. */
+    private val chatFiles: com.kyrope.ahr.workspace.ChatFiles? = null,
     private val resolveConfiguration: suspend (WorkspaceFs) -> com.kyrope.ahr.config.HarnessConfig = { com.kyrope.ahr.config.HarnessConfigLoader().load(it) },
     private val pluginHooks: com.kyrope.ahr.config.PluginHooks? = null,
     /** Remembers a provider|model whose server delivered a whole file write in one chunk. */
@@ -442,13 +444,19 @@ class AgentEngine(
         // A run rebuilds the prompt for every request; a memory counts as used once per user message, not per request.
         var countedMemoryQuery: String? = null
         fun countMemoryUse(): Boolean = (memoryQuery != countedMemoryQuery).also { countedMemoryQuery = memoryQuery }
+        /** Set after older messages moved into the chat's context.md; the model is told about it. */
+        var contextBufferNote = ""
         suspend fun runSystemPrompt(fullAccess: Boolean): String {
-            if (!agentContextEnabled) return AhrAppPrompt.BASE
+            // The chat's own files and the rolling context buffer are part of every request,
+            // also for models that run without the full agent context.
+            val chatFilesText = "\n\n" + ChatContextBuffer.FILES_SECTION +
+                (if (contextBufferNote.isBlank()) "" else "\n\n" + contextBufferNote)
+            if (!agentContextEnabled) return AhrAppPrompt.BASE + chatFilesText
             val base = AhrAppPrompt.BASE + "\n\n" + systemPrompt(workspace, mode, fullAccess = fullAccess, repoMapEnabled = repoMapEnabled, sessionId = sessionId, memoryQuery = memoryQuery, memoryAllowed = conversation.personalizationEnabled,
                 memoryChars = memoryChars(), countMemoryUse = countMemoryUse()) { memories ->
                 suppliedMemories = memories.map { com.kyrope.ahr.core.SuppliedMemory(it.id, it.text) }
             }
-            return base + chatExtrasText(searchDepth, customSearchCount, conversation, chatImageFrequency, chatInstructions) +
+            return base + chatExtrasText(searchDepth, customSearchCount, conversation, chatImageFrequency, chatInstructions) + chatFilesText +
                 (if (pinnedInstructions.isBlank()) "" else "\n\nPinned user instructions:\n$pinnedInstructions") + startNotes
         }
         var systemPrompt = runSystemPrompt(false)
@@ -556,21 +564,25 @@ class AgentEngine(
                 }
 
             // replySettings equals nextReplySettings here: the check above copied it over when they differed.
-            val round = roundRequest(runRegistry, conversation, visionAvailable, runContext, projectConfig, effectiveMode,
+            suspend fun buildRound() = roundRequest(runRegistry, conversation, visionAvailable, runContext, projectConfig, effectiveMode,
                 replySettings, agentContextEnabled, mode, execWorkspace, sandboxOff, sessionId, workspace, config, options,
                 turnImages, working, systemPrompt, roundsWithoutTodoUpdate, fileBlocksDeclined)
+            var round = buildRound()
             var roundRegistry = round.registry
             var tools = round.tools
             var requestSystemPrompt = round.systemPrompt
             val bufferKey = round.bufferKey
             val textWrites = round.textWrites
+            // Plugin and run instructions appended to this request; a rebuilt round keeps them.
+            var promptExtras = ""
             if (agentContextEnabled) {
                 val before = if (hooksActive) hook(com.kyrope.ahr.config.HookEvents.PROMPT, kotlinx.serialization.json.buildJsonObject {
                     put("agent", runContext.agent); put("iteration", iterations)
                 }) else com.kyrope.ahr.config.HookResult()
                 earlyNotices.forEach { emit(AgentEvent.Notice(it)) }; earlyNotices.clear()
-                requestSystemPrompt += runContext.drainInstructions().let { if (it.isBlank()) "" else "\n\n$it" } +
+                promptExtras = runContext.drainInstructions().let { if (it.isBlank()) "" else "\n\n$it" } +
                     before.instructions.let { if (it.isBlank()) "" else "\n\n$it" }
+                requestSystemPrompt += promptExtras
             }
             runContext.stopRequested.get()?.let { reason ->
                 emit(AgentEvent.Notice("A plugin hook stopped the run: $reason"))
@@ -578,8 +590,44 @@ class AgentEngine(
                 break
             }
             // Auto-compact before the request grows past the context budget.
-            val estimate = estimateContext(working, requestSystemPrompt, tools, withBreakdown = true)
+            var estimate = estimateContext(working, requestSystemPrompt, tools, withBreakdown = true)
             emit(AgentEvent.EstimatedContext(estimate))
+            // Rolling context buffer: the live conversation stays inside 80% of the model's
+            // window. Older messages move into the chat's own context.md instead of being
+            // lost, and the model is told they are still readable there.
+            if (chatFiles != null && sessionId != null) {
+                val liveLimit = ChatContextBuffer.liveLimit(budget.limit)
+                if (estimate.total >= liveLimit) {
+                    val store = ChatContextStore(chatFiles)
+                    val state = store.state(sessionId)
+                    val flushed = ChatContextBuffer.flushedIds(state, history)
+                    val historyIds = history.mapNotNull { it.id }.toSet()
+                    // The oldest messages leave the live window. Messages that already sit in
+                    // context.md leave it too, without being written a second time.
+                    val trim = ChatContextBuffer.trim(working, historyIds, flushed, liveLimit, estimate.total)
+                    val dropped = trim.dropped
+                    val moved = trim.moved
+                    if (dropped.isNotEmpty()) {
+                        if (moved.isNotEmpty()) store.flush(sessionId, moved, state)
+                        val droppedIds = dropped.mapNotNull { it.id }.toSet()
+                        val iterator = working.iterator()
+                        while (iterator.hasNext()) {
+                            val message = iterator.next()
+                            if (message.id != null && message.id in droppedIds) iterator.remove()
+                        }
+                        if (moved.isNotEmpty()) {
+                            contextBufferNote = ChatContextBuffer.note(moved.size)
+                            systemPrompt = runSystemPrompt(sandboxOff)
+                            round = buildRound()
+                            roundRegistry = round.registry
+                            tools = round.tools
+                            requestSystemPrompt = round.systemPrompt + promptExtras
+                        }
+                        estimate = estimateContext(working, requestSystemPrompt, tools, withBreakdown = true)
+                        emit(AgentEvent.EstimatedContext(estimate))
+                    }
+                }
+            }
             val autoCompactSetting = autoCompactTokens()
             val compactThreshold = budget.recovery.scaled(AutoCompaction.threshold(autoCompactSetting, budget.limit, requestOptions.maxOutputTokens))
             val needsCompaction = budget.recovery.forceCompaction || estimate.total >= compactThreshold
