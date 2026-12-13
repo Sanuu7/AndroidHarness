@@ -151,7 +151,7 @@ internal fun ChatActivity(
     if (!showActivity) ChatTurnIntro(started = modelStarted || !live, onFinished = { introDone = true }) else
     ChatActivityRow(title, if (live && showToolPhase) (active ?: lastCall?.call?.takeIf { completedPhase })?.name else null, live, entries.isNotEmpty(), followLatest = live, autoExpand = autoExpand,
         writing = live && writing && active == null, thinking = true,
-        footer = if (showThinkingMetrics) ({ ThinkingMetricsLabel(messages, streamingThinking, thinkingTiming,
+        trailing = if (showThinkingMetrics) ({ ThinkingMetricsLabel(messages, streamingThinking, thinkingTiming,
             reasoningTokens, live, turnStartedAt, streamId) }) else null) {
         rows.forEachIndexed { index, row ->
             val spacing = spacingBefore(rows, index)
@@ -416,8 +416,8 @@ private fun ChatActivityRow(
     writing: Boolean = false,
     /** The turn's thinking: an orb in the header, and a rail down the body instead of a card. */
     thinking: Boolean = false,
-    /** Content shown after the disclosure body, such as the reasoning token count. */
-    footer: (@Composable () -> Unit)? = null,
+    /** Content shown beside the thinking label, such as the reasoning token count. */
+    trailing: (@Composable () -> Unit)? = null,
     compactPreview: Boolean = false,
     inlineDetails: (@Composable () -> Unit)? = null,
     details: LazyListScope.() -> Unit,
@@ -539,6 +539,7 @@ private fun ChatActivityRow(
                 }, label = "Chat activity phase", modifier = Modifier.weight(1f, fill = false)) { label ->
                     ChatShimmerText(label, live && motion, style = MaterialTheme.typography.bodyLarge)
                 }
+                trailing?.let { Spacer(Modifier.width(8.dp)); it() }
                 Spacer(Modifier.width(4.dp))
                 if (expandable) Icon(if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
                     stringResource(if (expanded) R.string.ui_collapse else R.string.ui_expand), Modifier.size(20.dp), tint = scheme.onSurfaceVariant)
@@ -620,12 +621,6 @@ private fun ChatActivityRow(
                     }
                 }
             }
-        }
-        footer?.let { content ->
-            Box(
-                Modifier.fillMaxWidth().padding(start = 30.dp, top = 3.dp, bottom = 2.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) { content() }
         }
         if (readerOpen) ActivityReader(title, onDismiss = { readerOpen = false }, content = details)
     }

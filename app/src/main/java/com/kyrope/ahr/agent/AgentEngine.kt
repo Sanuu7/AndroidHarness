@@ -854,7 +854,7 @@ class AgentEngine(
             // Anthropic an empty content array (a 400) and teaches the model
             // that silence was acceptable. Instead, nudge it once to actually
             // answer; if it still won't, end with a visible reason.
-            val nudge = nudgeFor(failure != null, text, thinking, calls.isEmpty(), scopedSearch?.budget(),
+            val nudge = nudgeFor(failure != null, text, thinking, reasoningTokens, calls.isEmpty(), scopedSearch?.budget(),
                 alwaysImages, firstChatAnswer, answerNudges, researchNudges, imageNudges)
             when (nudge) {
                 Nudge.ANSWER -> {
@@ -1094,6 +1094,7 @@ class AgentEngine(
         failed: Boolean,
         text: CharSequence,
         thinking: CharSequence,
+        reasoningTokens: Int?,
         noCalls: Boolean,
         research: com.kyrope.ahr.tools.SearchSourceBudget?,
         alwaysImages: Boolean,
@@ -1103,8 +1104,10 @@ class AgentEngine(
         imageNudges: Int,
     ): Nudge {
         if (failed || !noCalls) return Nudge.NONE
-        // Reasoning with no answer and no calls: ask once for the actual answer.
-        if (text.isBlank()) return if (thinking.isNotBlank() && answerNudges < MAX_ANSWER_NUDGES) Nudge.ANSWER else Nudge.NONE
+        // Reasoning with no answer and no calls: ask once for the actual answer. Some
+        // free models expose only encrypted or counted reasoning, so tokens count too.
+        if (text.isBlank()) return if ((thinking.isNotBlank() || (reasoningTokens ?: 0) > 0) &&
+            answerNudges < MAX_ANSWER_NUDGES) Nudge.ANSWER else Nudge.NONE
         // Research levels require real page reads, not just search snippets.
         // Ask again with the shortfall named instead of committing an answer
         // that never opened a source.

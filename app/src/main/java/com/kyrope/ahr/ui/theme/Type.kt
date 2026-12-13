@@ -9,10 +9,16 @@ import androidx.compose.ui.unit.sp
 import com.kyrope.ahr.R
 
 /**
- * Conduit uses the platform sans face and a compact Material scale. Keeping the same family
- * and metrics across Android versions also keeps controls, labels and chat text on one grid.
+ * Space Grotesk, bundled locally so the app looks the same on every device. The static
+ * cuts cover the weights the Material scale asks for, including the emphasized roles.
  */
-val HarnessSans = FontFamily.SansSerif
+val HarnessSans = FontFamily(
+    Font(R.font.space_grotesk_light, FontWeight.Light),
+    Font(R.font.space_grotesk_regular, FontWeight.Normal),
+    Font(R.font.space_grotesk_medium, FontWeight.Medium),
+    Font(R.font.space_grotesk_semibold, FontWeight.SemiBold),
+    Font(R.font.space_grotesk_bold, FontWeight.Bold),
+)
 
 /** Noto Sans Mono remains the dedicated face for code, paths, diffs and numbers. */
 val HarnessMono = FontFamily(Font(R.font.noto_sans_mono_variable))
