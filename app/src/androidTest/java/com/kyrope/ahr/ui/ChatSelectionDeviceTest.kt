@@ -56,7 +56,7 @@ class ChatSelectionDeviceTest {
                             Box(Modifier.width(280.dp).then(if (compact.value) Modifier.height(360.dp) else Modifier.fillMaxHeight()).safeDrawingPadding()) {
                                 ProjectNavigationSidebar(emptyList(), chats, null, emptySet(), emptySet(), "", {},
                                     emptyList(), false, {}, activity = { null },
-                                    onChat = {}, onMessage = {}, onChatActions = {}, onAction = { _, _ -> },
+                                    onNewChat = {}, onChat = {}, onMessage = {}, onChatActions = {}, onAction = { _, _ -> },
                                     onBuild = {}, onTerminal = {}, onAutomation = {}, onProviders = {}, onSettings = {},
                                     workspaceLabel = "Workspaces", workspaceSummary = "", onWorkspaces = {}, onCollapse = {}, currentRoute = null,
                                     selectedChats = selection, onSelectedChatsChange = { selection = it },

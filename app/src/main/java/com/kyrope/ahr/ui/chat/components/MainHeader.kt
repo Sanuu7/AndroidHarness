@@ -612,36 +612,6 @@ private fun SearchDepthControl(
     }
 }
 
-private fun searchDepthShort(depth: com.kyrope.ahr.data.SearchDepth): Int = when (depth) {
-    com.kyrope.ahr.data.SearchDepth.OFF -> R.string.ui_search_depth_off_short
-    com.kyrope.ahr.data.SearchDepth.INSTANT -> R.string.ui_search_depth_instant_short
-    com.kyrope.ahr.data.SearchDepth.DEEP -> R.string.ui_search_depth_deep_short
-    com.kyrope.ahr.data.SearchDepth.AUTO -> R.string.ui_search_depth_auto_short
-    com.kyrope.ahr.data.SearchDepth.DEEP_RESEARCH -> R.string.ui_search_depth_research_short
-    com.kyrope.ahr.data.SearchDepth.MAX_RESEARCH -> R.string.ui_search_depth_max_short
-    com.kyrope.ahr.data.SearchDepth.CUSTOM -> R.string.ui_custom
-}
-
-private fun searchDepthLabel(depth: com.kyrope.ahr.data.SearchDepth): Int = when (depth) {
-    com.kyrope.ahr.data.SearchDepth.OFF -> R.string.ui_search_depth_off
-    com.kyrope.ahr.data.SearchDepth.INSTANT -> R.string.ui_search_depth_instant
-    com.kyrope.ahr.data.SearchDepth.DEEP -> R.string.ui_search_depth_deep
-    com.kyrope.ahr.data.SearchDepth.AUTO -> R.string.ui_search_depth_auto
-    com.kyrope.ahr.data.SearchDepth.DEEP_RESEARCH -> R.string.ui_search_depth_research
-    com.kyrope.ahr.data.SearchDepth.MAX_RESEARCH -> R.string.ui_search_depth_max
-    com.kyrope.ahr.data.SearchDepth.CUSTOM -> R.string.ui_custom
-}
-
-private fun searchDepthHint(depth: com.kyrope.ahr.data.SearchDepth): Int = when (depth) {
-    com.kyrope.ahr.data.SearchDepth.OFF -> R.string.ui_search_depth_off_hint
-    com.kyrope.ahr.data.SearchDepth.INSTANT -> R.string.ui_search_depth_instant_hint
-    com.kyrope.ahr.data.SearchDepth.DEEP -> R.string.ui_search_depth_deep_hint
-    com.kyrope.ahr.data.SearchDepth.AUTO -> R.string.ui_search_depth_auto_hint
-    com.kyrope.ahr.data.SearchDepth.DEEP_RESEARCH -> R.string.ui_search_depth_research_hint
-    com.kyrope.ahr.data.SearchDepth.MAX_RESEARCH -> R.string.ui_search_depth_max_hint
-    com.kyrope.ahr.data.SearchDepth.CUSTOM -> R.string.ui_custom
-}
-
 @Composable
 internal fun HeaderThinkingControl(
     thinkingLevel: ThinkingLevel,

@@ -3,12 +3,10 @@
     <string name="wp_workspaces">Workspaces</string>
     <string name="wp_switch_title">Switch workspace</string>
     <string name="wp_switch_chat_sub">Select one or more workspaces for this chat. Choose the primary workspace for new files.</string>
-    <string name="wp_switch_default_sub">New chats start in the workspace you pick here.</string>
     <string name="wp_current">Current</string>
     <string name="wp_full_shell">Full shell</string>
     <string name="wp_file_tools">File tools only</string>
     <string name="wp_add_folder">Add folder</string>
-    <string name="wp_add_folder_sub">Add another folder as a workspace and switch to it</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>
     <string name="wp_manage_workspaces_sub">Rename or remove folders, open their repository and tools</string>
     <string name="wp_remove_workspace">Remove workspace %1$s</string>

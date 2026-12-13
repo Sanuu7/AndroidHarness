@@ -45,6 +45,25 @@ class FileAttachmentsTest {
     }
 
     @Test
+    fun `a text file also names its copy in the uploads folder without a second chip`() {
+        val file = FileAttachment("a.txt", "text/plain", "1 KB", "hello world", "uploads/a.txt")
+        val block = FileAttachments.block(file)
+        assertTrue(block.contains("hello world"))
+        assertTrue(block.contains("uploads/a.txt"))
+        // One header only: the bubble folds it into a single chip.
+        assertEquals(1, Regex("^\\[Attached file:", RegexOption.MULTILINE).findAll(block).count())
+        val (visible, chips) = FileAttachments.splitForDisplay(block)
+        assertEquals(1, chips.size)
+        assertEquals("a.txt", chips[0].name)
+        assertEquals("", visible)
+        // The model still receives the note: the file and its copy are both named.
+        assertTrue(block.contains("read_chat_file"))
+        // An edit resends exactly what the model saw, note included.
+        val rejoined = FileAttachments.rejoin(visible, listOf(block))
+        assertTrue(rejoined.contains("read_chat_file"))
+    }
+
+    @Test
     fun `text detection covers code and rejects binaries`() {
         assertTrue(FileAttachments.isTextLike("Main.kt", "application/octet-stream"))
         assertTrue(FileAttachments.isTextLike("data.bin-ish", "text/csv"))

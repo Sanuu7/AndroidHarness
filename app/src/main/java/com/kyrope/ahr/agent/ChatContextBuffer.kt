@@ -46,6 +46,47 @@ internal object ChatContextBuffer {
     data class Trim(val dropped: List<ChatMessage>, val moved: List<ChatMessage>)
 
     /**
+     * One unit of the history that may leave the live window.
+     *
+     * A model request must never keep a tool result whose call is gone, or a
+     * call whose result is gone: the provider rejects both. So a tool call and
+     * its results always leave together, and a message that is still running
+     * never leaves at all.
+     */
+    data class Unit(val messages: List<ChatMessage>, val movable: Boolean)
+
+    /** Splits the history into the units that may leave the live window. */
+    fun units(working: List<ChatMessage>, historyIds: Set<String>): List<Unit> {
+        val out = mutableListOf<Unit>()
+        var index = 0
+        while (index < working.size) {
+            val message = working[index]
+            if (message.role == Role.ASSISTANT && message.toolCalls.isNotEmpty()) {
+                // The call and every result it produced are one unit.
+                val callIds = message.toolCalls.mapTo(mutableSetOf()) { it.id }
+                val group = mutableListOf(message)
+                var next = index + 1
+                while (next < working.size) {
+                    val candidate = working[next]
+                    if (candidate.role != Role.TOOL || candidate.toolCallId !in callIds) break
+                    group += candidate
+                    next++
+                }
+                val persisted = group.all { it.id != null && it.id in historyIds }
+                val hasResult = group.any { it.role == Role.TOOL }
+                // A call whose result is still missing stays; a finished call may go.
+                out += Unit(group, persisted && hasResult)
+                index = next
+            } else {
+                val persisted = message.id != null && message.id in historyIds
+                out += Unit(listOf(message), persisted && movable(message))
+                index++
+            }
+        }
+        return out
+    }
+
+    /**
      * The oldest messages that have to leave the live window so the request fits
      * [liveLimit]. Messages that already sit in context.md leave as well, but are
      * not written a second time.
@@ -61,16 +102,21 @@ internal object ChatContextBuffer {
         var remaining = used
         val dropped = mutableListOf<ChatMessage>()
         val moved = mutableListOf<ChatMessage>()
-        var index = 0
-        while (remaining >= liveLimit && index < keep) {
-            val message = working[index]
-            val id = message.id
-            if (id != null && id in historyIds) {
-                remaining -= messageTokens(message)
-                dropped += message
-                if (id !in flushed && movable(message)) moved += message
+        var position = 0
+        for (unit in units(working, historyIds)) {
+            if (remaining < liveLimit || position >= keep) break
+            // A unit may only leave as a whole, and never past the current turn.
+            val end = position + unit.messages.size
+            if (end > keep) break
+            if (unit.movable) {
+                remaining -= tokens(unit.messages)
+                dropped += unit.messages
+                unit.messages.forEach { message ->
+                    val id = message.id
+                    if (id != null && id !in flushed && movable(message)) moved += message
+                }
             }
-            index++
+            position = end
         }
         return Trim(dropped, moved)
     }

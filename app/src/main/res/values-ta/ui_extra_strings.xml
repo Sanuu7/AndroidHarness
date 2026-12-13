@@ -86,7 +86,6 @@
     <string name="ui_of_5_complete">"5 இல் %1$s முடிந்தது"</string>
     <string name="ui_requests_extra84">"%1$s · %2$s கோரிக்கைகள்"</string>
     <string name="ui_price_unavailable">"விலை கிடைக்கவில்லை"</string>
-    <string name="ui_new_chat_in">"%1$s இல் புதிய அரட்டை"</string>
     <string name="ui_chats_extra87">"%1$s அரட்டைகள்"</string>
     <string name="ui_choose_project">"திட்டத்தை தேர்வு செய்யவும்"</string>
     <string name="ui_added_suffix">"சேர்க்கப்பட்டது"</string>

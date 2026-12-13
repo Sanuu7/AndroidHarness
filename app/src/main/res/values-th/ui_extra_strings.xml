@@ -86,7 +86,6 @@
     <string name="ui_of_5_complete">"%1$s จาก 5 เสร็จสมบูรณ์"</string>
     <string name="ui_requests_extra84">"คำร้องขอ %1$s · %2$s"</string>
     <string name="ui_price_unavailable">"ราคาไม่พร้อมใช้งาน"</string>
-    <string name="ui_new_chat_in">"แชทใหม่ใน %1$s"</string>
     <string name="ui_chats_extra87">"แชท %1$s"</string>
     <string name="ui_choose_project">"เลือกโครงการ"</string>
     <string name="ui_added_suffix">"เพิ่ม"</string>

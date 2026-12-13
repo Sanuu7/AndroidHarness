@@ -86,7 +86,6 @@
     <string name="ui_of_5_complete">"%1$s از ۵ تکمیل شد"</string>
     <string name="ui_requests_extra84">"%1$s · %2$s درخواست"</string>
     <string name="ui_price_unavailable">"قیمت نامشخص است"</string>
-    <string name="ui_new_chat_in">"گفتگوی جدید در %1$s"</string>
     <string name="ui_chats_extra87">"%1$s گفتگو"</string>
     <string name="ui_choose_project">"انتخاب پروژه"</string>
     <string name="ui_added_suffix">"افزوده شد"</string>

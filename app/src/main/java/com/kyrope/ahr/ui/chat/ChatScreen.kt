@@ -1875,8 +1875,9 @@ private fun ChatScreenContent(
                             // The prose the model wrote for the user, drawn as an ordinary reply.
                             fun chatProseItem(itemKey: String, text: String, streaming: Boolean = false) {
                                 indexedItem(key = "chat-$itemKey-prose", contentType = ChatListContentType.AssistantText) {
+                                    val shown = rememberPacedText(text, live = streaming)
                                     com.kyrope.ahr.ui.chat.components.AssistantText(
-                                        text = com.kyrope.ahr.core.response.ChatRichResponse.normalize(text),
+                                        text = com.kyrope.ahr.core.response.ChatRichResponse.normalize(shown),
                                         streaming = streaming,
                                         onOpenUrl = { url -> webPreviewUrl = url; showWebPreview = true })
                                 }
@@ -2080,15 +2081,15 @@ private fun ChatScreenContent(
                                 if (renderedChatActivities.add("$activityKey-$roundKey")) {
                                     val roundEntries = com.kyrope.ahr.core.ChatActivityPresentation
                                         .roundEntries(conversationTurn, state.runningCalls)[roundKey].orEmpty()
-                                    com.kyrope.ahr.core.ChatActivityPresentation.roundBlocks(roundEntries).forEach { block ->
+                                    com.kyrope.ahr.core.ChatActivityPresentation.roundBlocks(roundEntries).forEachIndexed { index, block ->
                                         when (block) {
                                             is com.kyrope.ahr.core.ChatActivityPresentation.Block.Prose ->
-                                                chatProseItem("$activityKey-$roundKey-${block.key}", block.text)
+                                                chatProseItem("$roundKey-$index", block.text)
                                             is com.kyrope.ahr.core.ChatActivityPresentation.Block.Activity ->
                                                 // A saved round is history; the work still in flight
                                                 // belongs to the live block below.
                                                 chatActivityItem(activityKey, conversationTurn, false, chatStreamCommitted,
-                                                    entries = block.entries, blockKey = "$roundKey-${block.key}")
+                                                    entries = block.entries, blockKey = "$roundKey-$index")
                                         }
                                     }
                                 }
@@ -2268,13 +2269,15 @@ private fun ChatScreenContent(
                         val liveEntries = com.kyrope.ahr.core.ChatActivityPresentation.timeline(
                             emptyList(), state.runningCalls, state.streamingThinking.orEmpty(),
                             state.streamingMessageId ?: "live", "", state.streamingSegments)
-                        com.kyrope.ahr.core.ChatActivityPresentation.roundBlocks(liveEntries).forEach { block ->
+                        val liveBlocks = com.kyrope.ahr.core.ChatActivityPresentation.roundBlocks(liveEntries)
+                        liveBlocks.forEachIndexed { index, block ->
                             when (block) {
                                 is com.kyrope.ahr.core.ChatActivityPresentation.Block.Prose ->
-                                    chatProseItem("live-${block.key}", block.text)
+                                    // One key per round, so the streamed words grow in place.
+                                    chatProseItem("live-$index", block.text, streaming = true)
                                 is com.kyrope.ahr.core.ChatActivityPresentation.Block.Activity ->
                                     chatActivityItem(state.currentTurnId, liveTurn, running = true, committed = streamAlreadyCommitted,
-                                        entries = block.entries, blockKey = "live-${block.key}")
+                                        entries = block.entries, blockKey = "live-$index")
                             }
                         }
                     }

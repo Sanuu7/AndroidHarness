@@ -86,7 +86,6 @@
     <string name="ui_of_5_complete">"%1$s sur 5 complet"</string>
     <string name="ui_requests_extra84">"%1$s · Demandes %2$s"</string>
     <string name="ui_price_unavailable">"Prix indisponible"</string>
-    <string name="ui_new_chat_in">"Nouveau chat dans %1$s"</string>
     <string name="ui_chats_extra87">"Discussions sur %1$s"</string>
     <string name="ui_choose_project">"Choisir un projet"</string>
     <string name="ui_added_suffix">"ajouté"</string>

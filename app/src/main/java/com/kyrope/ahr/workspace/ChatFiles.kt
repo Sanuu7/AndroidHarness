@@ -22,15 +22,26 @@ class ChatFiles(
     /** One file in the chat's own space. */
     data class Upload(val path: String, val sizeBytes: Long)
 
-    /** The chat's private workspace file system, created on first use. Null when it cannot be created. */
+    /**
+     * The chat's private workspace file system, if it already exists.
+     *
+     * Reading never creates anything: a chat that has no files of its own
+     * simply has no private space yet.
+     */
     suspend fun fs(sessionId: String): WorkspaceFs? = try {
+        workspace.ownedWorkspaceFor(sessionId)?.let { workspace.fsFor(it) }
+    } catch (e: CancellationException) { throw e }
+    catch (_: Exception) { null }
+
+    /** The chat's private workspace file system, created when it does not exist yet. */
+    suspend fun ensureFs(sessionId: String): WorkspaceFs? = try {
         workspace.ownedFsForSession(sessionId, titleOf(sessionId))
     } catch (e: CancellationException) { throw e }
     catch (_: Exception) { null }
 
     /** The uploads folder of a chat, created when it does not exist yet. */
     suspend fun uploadsDir(sessionId: String): FsNode? {
-        val fs = fs(sessionId) ?: return null
+        val fs = ensureFs(sessionId) ?: return null
         val dir = fs.resolve(UPLOADS)
         runCatching { dir.mkdirs() }
         return dir
@@ -64,7 +75,7 @@ class ChatFiles(
 
     /** Appends to the rolling context buffer file. */
     suspend fun appendContext(sessionId: String, text: String) {
-        val fs = fs(sessionId) ?: return
+        val fs = ensureFs(sessionId) ?: return
         val node = runCatching { fs.resolve(CONTEXT_FILE) }.getOrNull() ?: return
         val existing = if (node.exists && node.isFile) runCatching { node.readText() }.getOrDefault("") else ""
         runCatching { node.writeText(existing + text) }
@@ -80,7 +91,7 @@ class ChatFiles(
 
     /** Writes a small state file in the chat's own space, used by the context buffer. */
     suspend fun writeState(sessionId: String, name: String, content: String) {
-        val fs = fs(sessionId) ?: return
+        val fs = ensureFs(sessionId) ?: return
         val node = runCatching { fs.resolve("$STATE_DIR/$name") }.getOrNull() ?: return
         runCatching {
             fs.resolve(STATE_DIR).mkdirs()

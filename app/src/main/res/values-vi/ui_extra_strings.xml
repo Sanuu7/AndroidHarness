@@ -86,7 +86,6 @@
     <string name="ui_of_5_complete">"%1$s trong số 5 đã hoàn thành"</string>
     <string name="ui_requests_extra84">"Yêu cầu %1$s · %2$s"</string>
     <string name="ui_price_unavailable">"Không có giá"</string>
-    <string name="ui_new_chat_in">"Chat mới trong %1$s"</string>
     <string name="ui_chats_extra87">"Trò chuyện %1$s"</string>
     <string name="ui_choose_project">"Chọn dự án"</string>
     <string name="ui_added_suffix">"đã thêm"</string>

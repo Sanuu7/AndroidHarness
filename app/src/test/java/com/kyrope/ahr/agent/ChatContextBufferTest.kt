@@ -68,6 +68,30 @@ class ChatContextBufferTest {
         assertEquals(listOf("a"), trim.dropped.map { it.id })
     }
 
+    @Test fun aToolCallAndItsResultLeaveTheWindowTogether() {
+        val call = ChatMessage(role = Role.ASSISTANT, toolCalls = listOf(
+            com.kyrope.ahr.core.ToolCallData("call-1", "web_search", "{}")), id = "a")
+        val result = ChatMessage(role = Role.TOOL, text = "results", toolCallId = "call-1", id = "b")
+        val working = listOf(call, result, user("c", "one"), user("d", "two"))
+        val ids = setOf("a", "b", "c", "d")
+        val trim = ChatContextBuffer.trim(working, ids, emptySet(), 1, 10_000)
+        // The call cannot leave without its result, so both go; the older user
+        // message goes with them and only the newest turn stays.
+        assertEquals(listOf("a", "b", "c"), trim.dropped.map { it.id })
+        // The tool traffic itself is not copied into context.md.
+        assertTrue(trim.moved.none { it.role == Role.TOOL })
+    }
+
+    @Test fun aToolCallWithoutItsResultStaysInTheWindow() {
+        val call = ChatMessage(role = Role.ASSISTANT, toolCalls = listOf(
+            com.kyrope.ahr.core.ToolCallData("call-1", "web_search", "{}")), id = "a")
+        val working = listOf(call, user("b", "one"), user("c", "two"))
+        val trim = ChatContextBuffer.trim(working, setOf("a", "b", "c"), emptySet(), 1, 10_000)
+        // The result has not arrived yet; dropping the call would break the request.
+        assertTrue(trim.dropped.none { it.id == "a" })
+        assertEquals(listOf("b"), trim.dropped.map { it.id })
+    }
+
     @Test fun theFilesSectionExplainsUploadsAndTheContextBuffer() {
         assertTrue(ChatContextBuffer.FILES_SECTION.contains("uploads/"))
         assertTrue(ChatContextBuffer.FILES_SECTION.contains("context.md"))

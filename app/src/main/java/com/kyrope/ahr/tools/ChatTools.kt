@@ -108,7 +108,7 @@ class ChatFileTool(private val files: com.kyrope.ahr.workspace.ChatFiles) : Tool
         }
         if (!com.kyrope.ahr.workspace.ChatFiles.isReadable(path))
             throw ToolFailure("Only `uploads/...` files and `context.md` can be read from a chat.")
-        val fs = files.fs(sid) ?: return ToolResult(true, "This chat has no private file space yet.")
+        val fs = files.fs(sid) ?: return ToolResult(true, "This chat has no files of its own yet.")
         val node = runCatching { fs.resolve(path) }.getOrNull()
             ?: throw ToolFailure("That path is not inside this chat: $path")
         if (!node.exists) return ToolResult(true, "That file is not in this chat: $path")

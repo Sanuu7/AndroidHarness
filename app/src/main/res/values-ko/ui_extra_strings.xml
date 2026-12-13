@@ -86,7 +86,6 @@
     <string name="ui_of_5_complete">"%1$s 5개 완료"</string>
     <string name="ui_requests_extra84">"%1$s · %2$s 요청"</string>
     <string name="ui_price_unavailable">"가격 확인 불가"</string>
-    <string name="ui_new_chat_in">"%1$s의 새로운 채팅"</string>
     <string name="ui_chats_extra87">"%1$s 채팅"</string>
     <string name="ui_choose_project">"프로젝트 선택"</string>
     <string name="ui_added_suffix">"추가됨"</string>

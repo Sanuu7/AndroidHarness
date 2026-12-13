@@ -127,7 +127,10 @@ internal object ChatActivityPresentation {
         val prose = entries.filterIsInstance<Entry.Commentary>()
         val work = entries.filter { it !is Entry.Commentary }
         return buildList {
-            prose.forEach { add(Block.Prose(it.key, it.text)) }
+            // One round speaks once: its words are one block, and the work follows.
+            if (prose.isNotEmpty()) {
+                add(Block.Prose(prose.first().key, prose.joinToString("\n\n") { it.text }))
+            }
             if (work.isNotEmpty()) add(Block.Activity("activity-${work.first().key}", work))
         }
     }

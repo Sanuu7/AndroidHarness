@@ -102,7 +102,7 @@ internal fun ProjectNavigationSidebar(
     pinned: Set<String>, archived: Set<String>, query: String, onQueryChange: (String) -> Unit,
     messageHits: List<MessageHit>, fuzzy: Boolean, onFuzzyChange: () -> Unit,
     activity: @Composable (SessionEntity) -> SidebarActivity?,
-    onChat: (String) -> Unit, onMessage: (MessageHit) -> Unit,
+    onNewChat: () -> Unit, onChat: (String) -> Unit, onMessage: (MessageHit) -> Unit,
     onChatActions: (SessionEntity) -> Unit, onAction: (SessionEntity, SidebarChatAction) -> Unit,
     onBuild: () -> Unit, onTerminal: () -> Unit, onAutomation: () -> Unit, onProviders: () -> Unit, onSettings: () -> Unit,
     workspaceLabel: String, workspaceSummary: String, onWorkspaces: () -> Unit,
@@ -263,6 +263,16 @@ internal fun ProjectNavigationSidebar(
                         }
                         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
                             Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
+                    }
+                    // A fresh conversation, in the place the drawer has always offered it.
+                    Button(onClick = onNewChat,
+                        colors = if (glass) ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                            contentColor = scheme.onPrimaryContainer) else ButtonDefaults.buttonColors(containerColor = scheme.primaryContainer,
+                            contentColor = scheme.onPrimaryContainer), shape = HarnessRoundedShape,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).heightIn(min = 56.dp)
+                            .then(if (glass) Modifier.harnessGlass(scheme.primaryContainer, HarnessRoundedShape) else Modifier)) {
+                        Icon(Icons.Outlined.EditNote, null, Modifier.size(21.dp)); Spacer(Modifier.width(10.dp))
+                        Text(uiContext.getString(R.string.settings_telegram_new_chat), style = MaterialTheme.typography.titleSmall)
                     }
                     }
                     if (!selecting || !short) {

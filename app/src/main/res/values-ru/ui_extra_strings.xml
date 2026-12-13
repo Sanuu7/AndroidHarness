@@ -86,7 +86,6 @@
     <string name="ui_of_5_complete">"Выполнено %1$s из 5"</string>
     <string name="ui_requests_extra84">"%1$s · Запросы: %2$s"</string>
     <string name="ui_price_unavailable">"Стоимость недоступна"</string>
-    <string name="ui_new_chat_in">"Новый чат в %1$s"</string>
     <string name="ui_chats_extra87">"Чаты: %1$s"</string>
     <string name="ui_choose_project">"Выберите проект"</string>
     <string name="ui_added_suffix">"добавлено"</string>

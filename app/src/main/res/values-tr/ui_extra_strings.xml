@@ -86,7 +86,6 @@
     <string name="ui_of_5_complete">"%1$s/5 tamamlandı"</string>
     <string name="ui_requests_extra84">"%1$s · %2$s istekleri"</string>
     <string name="ui_price_unavailable">"Fiyat mevcut değil"</string>
-    <string name="ui_new_chat_in">"%1$s\'de yeni sohbet"</string>
     <string name="ui_chats_extra87">"%1$s sohbetler"</string>
     <string name="ui_choose_project">"Proje seç"</string>
     <string name="ui_added_suffix">"eklendi"</string>

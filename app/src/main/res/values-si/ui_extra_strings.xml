@@ -86,7 +86,6 @@
     <string name="ui_of_5_complete">"%1$s කතන්දර 5 සම්පූර්ණ"</string>
     <string name="ui_requests_extra84">"%1$s · %2$s ඉල්ලීම්"</string>
     <string name="ui_price_unavailable">"මිල ලබා ගත නොහැක"</string>
-    <string name="ui_new_chat_in">"නව චැට් in %1$s"</string>
     <string name="ui_chats_extra87">"%1$s චැට්"</string>
     <string name="ui_choose_project">"ව්‍යාපෘතිය තෝරන්න"</string>
     <string name="ui_added_suffix">"අමතන්න"</string>

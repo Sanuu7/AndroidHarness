@@ -1835,7 +1835,7 @@ class ChatViewModel(
         importId: String,
         target: AttachTarget,
     ): Pair<String, Long> {
-        val fs = c.chatFiles.fs(ensureSession()) ?: error(c.appContext.getString(R.string.chat_attachment_failed))
+        val fs = c.chatFiles.ensureFs(ensureSession()) ?: error(c.appContext.getString(R.string.chat_attachment_failed))
         val dir = fs.resolve(com.kyrope.ahr.workspace.ChatFiles.UPLOADS)
         dir.mkdirs()
         val unique = com.kyrope.ahr.workspace.ChatFiles.uniqueName(name, importId)

@@ -441,6 +441,7 @@ fun AppNav(container: AppContainer) {
                     sidebarActivity(true, session.pendingPlan, live)
                 } else sidebarActivity(false, session.pendingPlan)
             },
+            onNewChat = { navigateFromSidebar { openChat(null) } },
             onChat = { sid -> navigateFromSidebar { openChat(sid) } },
             onMessage = { hit -> navigateFromSidebar { openChat(hit.sessionId, hit.messageId) } },
             onChatActions = { actionsSession = it }, onAction = ::sidebarAction,
