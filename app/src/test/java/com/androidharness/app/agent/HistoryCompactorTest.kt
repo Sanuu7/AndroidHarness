@@ -105,4 +105,25 @@ class HistoryCompactorTest {
         HistoryCompactor.summarize(p, config, "key", history, 32000, "sid", event = { e, cfg -> if (e is StreamEvent.Usage) usageModels += cfg.model })
         assertTrue(configs.drop(1).all { it == switched }); assertTrue(usageModels.all { it == switched.model })
     }
+
+    @Test fun `a summary cut by the reply budget splits the input and retries`() = runBlocking {
+        val inputs = mutableListOf<String>()
+        val result = compact(provider { messages ->
+            val text = messages.single().text
+            inputs += text
+            if (text.length > 4_000) flowOf(StreamEvent.TextDelta("partial"), StreamEvent.Done("length"))
+            else flowOf(StreamEvent.TextDelta("summary"), StreamEvent.Done("stop"))
+        }, history = listOf(ChatMessage(role = Role.USER, text = "goal " + "x".repeat(12_000))))
+        assertTrue(result.isNotEmpty())
+        assertTrue(inputs.count { it.length > 4_000 } >= 2)
+        assertTrue(inputs.any { it.length <= 4_000 })
+    }
+
+    @Test fun `a chunk too small to split still reports the cut summary`() = runBlocking {
+        val e = runCatching {
+            compact(provider { flowOf(StreamEvent.TextDelta("partial"), StreamEvent.Done("length")) },
+                history = listOf(ChatMessage(role = Role.USER, text = "x".repeat(1_000))))
+        }.exceptionOrNull()
+        assertTrue(e?.message.orEmpty().contains("incomplete summary (length)"))
+    }
 }
