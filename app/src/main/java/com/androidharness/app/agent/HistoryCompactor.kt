@@ -15,9 +15,11 @@ internal object HistoryCompactor {
     /**
      * Reply budget for one summary. Thinking models served by some local
      * engines reason even with thinking off, and that reasoning comes out of
-     * the same budget, so a small cap ends the summary with "length".
+     * the same budget, so a small cap ends the summary with "length". Dense
+     * transcripts also need room for the preserved paths and outcomes, so the
+     * cap is twice what a sparse summary takes.
      */
-    const val MAX_SUMMARY_TOKENS = 4_096
+    const val MAX_SUMMARY_TOKENS = 8_192
 
     /** Longest summary text accepted; a longer one is not condensing anything. */
     const val MAX_SUMMARY_CHARS = 16_000
