@@ -10,7 +10,12 @@ import kotlin.coroutines.coroutineContext
 
 /** A bounded transcript, rather than a replay of tool calls from other providers. */
 internal object HistoryCompactor {
-    const val MAX_INPUT_CHARS = 24_000
+    /**
+     * Transcript characters sent in one summary request. Larger chunks mean fewer
+     * requests (and merge rounds) on a long chat; the context limit still bounds
+     * this from below when it is smaller than the cap.
+     */
+    const val MAX_INPUT_CHARS = 64_000
 
     /**
      * Reply budget for one summary. Thinking models served by some local
@@ -22,7 +27,7 @@ internal object HistoryCompactor {
     const val MAX_SUMMARY_TOKENS = 8_192
 
     /** Longest summary text accepted; a longer one is not condensing anything. */
-    const val MAX_SUMMARY_CHARS = 16_000
+    const val MAX_SUMMARY_CHARS = 24_000
 
     /** A chunk this small is not split again when its reply budget runs out. */
     private const val MIN_SPLIT_CHARS = 1_024
