@@ -72,4 +72,35 @@ class PromptImproverTest {
         assertTrue(structured.contains("list"))
         assertEquals(3, setOf(balanced, shorter, structured).size)
     }
+
+    @Test
+    fun aLabelThePersonWroteIsKept() {
+        assertEquals("Prompt: write a haiku about rain.",
+            PromptImprover.clean("Prompt: write a haiku about rain.", draft = "prompt: write haiku about rain pls"))
+    }
+
+    @Test
+    fun anEchoedLabelIsStillRemoved() {
+        assertEquals("Fix the login crash.",
+            PromptImprover.clean("Improved prompt: Fix the login crash.", draft = "pls fix login crash"))
+    }
+
+    @Test
+    fun aLongDraftGetsRoomForAFullRewrite() = kotlinx.coroutines.runBlocking {
+        var asked = 0
+        val provider = object : com.androidharness.app.llm.LlmProvider {
+            override fun streamChat(config: com.androidharness.app.llm.ProviderConfig, apiKey: String, systemPrompt: String,
+                messages: List<com.androidharness.app.core.ChatMessage>, tools: List<com.androidharness.app.llm.ToolSchema>,
+                options: com.androidharness.app.llm.RequestOptions) = kotlinx.coroutines.flow.flow {
+                asked = options.maxOutputTokens
+                emit(com.androidharness.app.llm.StreamEvent.TextDelta("Done."))
+                emit(com.androidharness.app.llm.StreamEvent.Done("stop"))
+            }
+        }
+        val config = com.androidharness.app.llm.ProviderConfig("fixture", "Fixture",
+            com.androidharness.app.llm.ProviderType.OPENAI_COMPAT, "https://example.invalid", "fixture")
+        PromptImprover.improve(provider, config, "key", "x".repeat(PromptImprover.MAX_INPUT_CHARS))
+        // 6,000 characters of Hindi or Chinese can take well over 1,500 tokens to say again.
+        assertTrue("reply limit was $asked", asked >= 4_000)
+    }
 }

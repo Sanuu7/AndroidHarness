@@ -22,7 +22,7 @@ object PromptImprover {
     /** Above this the request is refused instead of truncating what the user wrote. */
     const val MAX_INPUT_CHARS = 6_000
 
-    private const val MAX_OUTPUT_TOKENS = 1_500
+    private const val MAX_OUTPUT_TOKENS = 4_000
 
     internal val PROMPT = """
         You are a prompt editor. You receive one message a person typed into a chat with an AI agent, and you return the version they would have written after thinking for thirty seconds. You never answer the message.
@@ -136,18 +136,19 @@ object PromptImprover {
         check(finishReason?.lowercase() !in listOf("length", "max_tokens", "content_filter", "tool_calls", "tool_use")) {
             "The rewrite was cut off. Make the prompt shorter or pick another model."
         }
-        val result = clean(text.toString())
+        val result = clean(text.toString(), draft)
         check(result.isNotEmpty()) { "The model returned nothing. Try again." }
         result
     }
 
     /** Drops a code fence, quotes or an echoed label a model may wrap around the whole prompt. */
-    internal fun clean(raw: String): String {
+    internal fun clean(raw: String, draft: String = ""): String {
         var out = raw.trim()
         val fence = Regex("^```[\\w-]*\\n([\\s\\S]*?)\\n?```$")
         fence.find(out)?.let { out = it.groupValues[1].trim() }
         val label = Regex("^(rewrite|rewritten prompt|improved prompt|better prompt|prompt|改写|重写|优化|提示词)\\s*[:：]\\s*", RegexOption.IGNORE_CASE)
-        label.find(out)?.let { out = out.substring(it.range.last + 1).trim() }
+        // A label the person wrote themselves is part of their prompt, not an echo.
+        if (label.find(draft.trim()) == null) label.find(out)?.let { out = out.substring(it.range.last + 1).trim() }
         val quoted = out.length > 3 && (out.first() == '"' || out.first() == '“') && (out.last() == '"' || out.last() == '”')
         if (quoted) out = out.substring(1, out.length - 1).trim()
         return out

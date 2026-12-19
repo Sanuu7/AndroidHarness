@@ -82,7 +82,7 @@ object OpenAiAudioClient {
             .get()
             .build()
         try {
-            execute(client, request).use { response ->
+            executeUse(client, request) { response ->
                 if (response.isSuccessful) Result.success(Unit)
                 else Result.failure(
                     apiError(response.body?.string().orEmpty(), response.code, "Voice")
@@ -105,7 +105,7 @@ object OpenAiAudioClient {
                 .get()
                 .build()
             try {
-                execute(httpClient, request).use { response ->
+                executeUse(httpClient, request) { response ->
                     val body = response.body?.string().orEmpty()
                     if (!response.isSuccessful) {
                         Result.failure(apiError(body, response.code, "Voice"))
@@ -145,7 +145,7 @@ object OpenAiAudioClient {
             .post(builder.build())
             .build()
         try {
-            execute(client, request).use { response ->
+            executeUse(client, request) { response ->
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
                     Result.failure(safeError(apiError(body, response.code, "Transcription"), apiKey))
@@ -248,7 +248,7 @@ object OpenAiAudioClient {
             .post(payload.toRequestBody(jsonMedia))
             .build()
         return try {
-            execute(httpClient, request).use { response ->
+            executeUse(httpClient, request) { response ->
                 if (!response.isSuccessful) {
                     Result.failure(safeError(apiError(response.body?.string().orEmpty(), response.code, provider.name), apiKey))
                 } else {
@@ -337,36 +337,39 @@ object OpenAiAudioClient {
     }
 
     /**
-     * Runs [request] and returns the response, cancelling the HTTP call if the
-     * caller is cancelled. The response body is read after this returns, and a
-     * blocking body read does not notice coroutine cancellation on its own, so
-     * the call is also cancelled when the surrounding job ends: otherwise a
-     * stopped transcription keeps its socket open until the server gives up.
+     * Runs [request], hands the response to [block] and closes it. A blocking body
+     * read does not notice coroutine cancellation on its own, so the call is also
+     * cancelled if the surrounding job is cancelled meanwhile; otherwise a stopped
+     * transcription keeps its socket open until the server gives up. The hook is
+     * removed afterwards, so a long-lived job does not keep every finished request
+     * (and its recorded audio) in memory.
      */
-    private suspend fun execute(client: OkHttpClient, request: Request): Response {
+    private suspend inline fun <T> executeUse(client: OkHttpClient, request: Request, block: (Response) -> T): T {
         val call = client.newCall(request)
         val cancelWithJob = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]?.invokeOnCompletion { cause ->
             if (cause is CancellationException) runCatching { call.cancel() }
         }
-        return try {
-            suspendCancellableCoroutine { continuation ->
-                continuation.invokeOnCancellation { runCatching { call.cancel() } }
-                call.enqueue(object : Callback {
-                    override fun onFailure(call: Call, e: IOException) {
-                        if (continuation.isActive) continuation.resumeWithException(e)
-                    }
-
-                    override fun onResponse(call: Call, response: Response) {
-                        if (continuation.isActive) continuation.resume(response)
-                        else response.close()
-                    }
-                })
-            }
-        } catch (e: Throwable) {
+        try {
+            return execute(call).use(block)
+        } finally {
             cancelWithJob?.dispose()
-            throw e
         }
     }
+
+    private suspend fun execute(call: Call): Response =
+        suspendCancellableCoroutine { continuation ->
+            continuation.invokeOnCancellation { runCatching { call.cancel() } }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    if (continuation.isActive) continuation.resumeWithException(e)
+                }
+
+                override fun onResponse(call: Call, response: Response) {
+                    if (continuation.isActive) continuation.resume(response)
+                    else response.close()
+                }
+            })
+        }
 
     /**
      * Orpheus streams WAV and leaves the RIFF/data sizes at 0xFFFFFFFF. Android's
