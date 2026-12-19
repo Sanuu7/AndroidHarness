@@ -22,20 +22,46 @@ class HarnessAssistantSessionService : VoiceInteractionSessionService() {
  * Picks the phone's real speech recognizer. Choosing AndroidHarness as the assistant can make
  * Android route recognition to [HarnessRecognitionService], which only declines, so the app's
  * own voice input asks another installed recognizer instead (Google's first).
+ *
+ * A phone with no recognizer at all (GrapheneOS and other AOSP builds ship none) resolves to
+ * null instead of falling back to the placeholder, so callers can say what is missing rather
+ * than bind to a service that answers every request with an error.
  */
 internal object SpeechRecognizers {
-    fun create(context: Context): SpeechRecognizer {
-        val default = runCatching {
+    /** A recognition service as the manifest declares it, kept free of Android types for tests. */
+    data class Service(val packageName: String, val className: String)
+
+    /** The service to bind to, or null when this phone has no recognizer besides our placeholder. */
+    fun resolve(context: Context): ComponentName? {
+        val installed = runCatching {
+            context.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0)
+                .mapNotNull { it.serviceInfo }
+                .map { Service(it.packageName, it.name) }
+        }.getOrDefault(emptyList())
+        val configured = runCatching {
             android.provider.Settings.Secure.getString(context.contentResolver, "voice_recognition_service")
         }.getOrNull()?.let(ComponentName::unflattenFromString)
-        if (default == null || default.packageName != context.packageName) return SpeechRecognizer.createSpeechRecognizer(context)
-        val other = context.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0)
-            .mapNotNull { it.serviceInfo }
-            .filter { it.packageName != context.packageName }
-            .sortedByDescending { it.packageName.startsWith("com.google.") }
-            .firstOrNull()
-            ?: return SpeechRecognizer.createSpeechRecognizer(context)
-        return SpeechRecognizer.createSpeechRecognizer(context, ComponentName(other.packageName, other.name))
+        return choose(installed, configured?.let { Service(it.packageName, it.className) }, context.packageName)
+            ?.let { ComponentName(it.packageName, it.className) }
+    }
+
+    /** True when the phone has a recognizer of its own, so voice input can work at all. */
+    fun isAvailable(context: Context): Boolean = resolve(context) != null
+
+    /** A recognizer bound to the phone's own service, or null when there is none. */
+    fun create(context: Context): SpeechRecognizer? =
+        resolve(context)?.let { SpeechRecognizer.createSpeechRecognizer(context, it) }
+
+    /**
+     * The phone's saved choice when it is installed and is not our placeholder, otherwise any
+     * installed recognizer, preferring Google's. Null when nothing is installed.
+     */
+    fun choose(installed: List<Service>, configured: Service?, ownPackage: String): Service? {
+        val usable = installed.filter { it.packageName != ownPackage }
+        if (usable.isEmpty()) return null
+        return usable.firstOrNull { it == configured }
+            ?: usable.firstOrNull { it.packageName.startsWith("com.google.") }
+            ?: usable.first()
     }
 }
 

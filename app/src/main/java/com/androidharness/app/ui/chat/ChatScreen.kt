@@ -1536,6 +1536,8 @@ private fun ChatScreenContent(
     LaunchedEffect(voiceController.errorMessage) {
         voiceController.errorMessage?.let {
             Toast.makeText(toastContext, it, Toast.LENGTH_SHORT).show()
+            // Clear it so the same problem is reported again on the next tap.
+            voiceController.consumeError()
         }
     }
 

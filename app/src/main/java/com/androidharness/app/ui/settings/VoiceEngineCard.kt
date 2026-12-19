@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -98,10 +99,12 @@ internal class VoiceEngineState(
     val onPhone: Boolean,
     /** True when the provider needs no key or one is saved. */
     val keyReady: Boolean,
+    /** False when "this phone" was picked but the phone has no speech recognizer installed. */
+    val systemAvailable: Boolean = true,
 ) {
     val readiness: VoiceReadiness
         get() = when {
-            onPhone -> VoiceReadiness.READY
+            onPhone -> if (systemAvailable) VoiceReadiness.READY else VoiceReadiness.MISSING
             provider == null -> VoiceReadiness.MISSING
             !keyReady -> VoiceReadiness.NEEDS_KEY
             else -> VoiceReadiness.READY
@@ -163,7 +166,13 @@ internal fun VoiceListeningCard(
             }
             when {
                 engine.onPhone -> item {
-                    VoiceNote(Icons.Rounded.Lock, stringResource(R.string.settings_voice_engine_phone_hear))
+                    // GrapheneOS and bare AOSP builds have no speech recognizer, so promising
+                    // that the phone's own engine works would send people in circles.
+                    if (engine.systemAvailable) {
+                        VoiceNote(Icons.Rounded.Lock, stringResource(R.string.settings_voice_engine_phone_hear))
+                    } else {
+                        VoiceNote(Icons.Rounded.Warning, stringResource(R.string.settings_voice_system_missing_body))
+                    }
                 }
                 provider == null -> item {
                     VoiceNote(Icons.Rounded.Key, stringResource(R.string.settings_voice_status_missing_body))

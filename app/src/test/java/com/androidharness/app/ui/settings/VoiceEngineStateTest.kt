@@ -12,6 +12,13 @@ class VoiceEngineStateTest {
         assertEquals(VoiceReadiness.READY, VoiceEngineState(provider = null, onPhone = true, keyReady = true).readiness)
     }
 
+    @Test fun `the phone is missing when it has no recognizer`() {
+        assertEquals(
+            VoiceReadiness.MISSING,
+            VoiceEngineState(provider = null, onPhone = true, keyReady = true, systemAvailable = false).readiness,
+        )
+    }
+
     @Test fun `a provider that was removed is missing`() {
         assertEquals(VoiceReadiness.MISSING, VoiceEngineState(provider = null, onPhone = false, keyReady = false).readiness)
     }
