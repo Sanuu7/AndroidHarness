@@ -1,5 +1,6 @@
 package com.androidharness.app.tools.mcp
 
+import kotlinx.coroutines.joinAll
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -30,6 +31,17 @@ object McpReconnectPolicy {
     private val mapSerializer = MapSerializer(String.serializer(), McpStoredStatus.serializer())
 
     const val FAILURE_COOLDOWN_MS = 30_000L
+
+    /** How long a message waits for servers that were already connecting when it started. */
+    const val CONNECT_GRACE_MS = 3_000L
+
+    /**
+     * Waits up to [graceMs] for connects already under way, so tools that are a moment
+     * away (app just opened, server just enabled) still reach the message. Returns
+     * whether they all finished; a slow or dead server never holds a message longer.
+     */
+    suspend fun awaitInFlight(jobs: Collection<kotlinx.coroutines.Job>, graceMs: Long = CONNECT_GRACE_MS): Boolean =
+        jobs.isEmpty() || kotlinx.coroutines.withTimeoutOrNull(graceMs) { jobs.joinAll(); true } == true
 
     /** Enabled, previously-connected servers to reconnect at startup. */
     fun candidates(

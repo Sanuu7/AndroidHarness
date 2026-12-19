@@ -9,6 +9,9 @@ import com.androidharness.app.tools.Tool
 import com.androidharness.app.tools.ToolFailure
 import com.androidharness.app.workspace.WorkspaceFs
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
@@ -93,8 +96,10 @@ class McpManager(
     private fun lockFor(name: String): Mutex =
         synchronized(connectLocks) { connectLocks.getOrPut(name) { Mutex() } }
 
-    /** Tracks servers currently running a background connect so nudges never pile up. */
-    private val connectingInFlight = ConcurrentHashMap.newKeySet<String>()
+    /** Background connects under way, one per server, so nudges never pile up and a message can wait briefly. */
+    private val connectingInFlight = ConcurrentHashMap<String, Job>()
+    /** Connects a message already waited on, so one slow attempt delays at most one message. */
+    private val graceSpent = ConcurrentHashMap.newKeySet<Job>()
     /** Timestamp of each server's last failed connect attempt, for background backoff. */
     private val lastFailedAt = ConcurrentHashMap<String, Long>()
 
@@ -102,7 +107,7 @@ class McpManager(
 
     companion object {
         /** Tight handshake ceiling for remote HTTP/SSE MCP servers so down endpoints fail fast. */
-        internal const val REMOTE_HANDSHAKE_TIMEOUT_MS = 5_000L
+        internal const val REMOTE_HANDSHAKE_TIMEOUT_MS = 10_000L
     }
 
     /** "Connected at least once" markers, kept so a restart can reconnect. */
@@ -468,6 +473,9 @@ class McpManager(
             val remote: com.androidharness.app.workspace.SshFs?,
         )
         val lazyServers = mutableListOf<LazyServer>()
+        // Global servers that were already connecting when this message started (app launch,
+        // resume, just enabled). Worth a short wait; a server that failed recently is never here.
+        val connecting = mutableListOf<Pair<McpServerConfig, Job>>()
         for (original in configs) {
             val remote = (workspace as? com.androidharness.app.workspace.SshFs)?.takeUnless { original.isRemote || original.deviceLocal }
             val isProject = ws.any { it.name == original.name }
@@ -484,7 +492,11 @@ class McpManager(
                         McpToolAdapter(original.name, info, conn) { onConnectionLost(original.name) }
                     }
                 } else {
-                    // Not live: omit from this turn immediately (0ms wait) and nudge a background reconnect.
+                    connectingInFlight[original.name]
+                        ?.takeIf { original.isRemote || linuxEnv.state.value is EnvState.Ready }
+                        ?.takeIf { graceSpent.add(it) }
+                        ?.let { connecting += original to it }
+                    // Otherwise not live: leave it out of this message and nudge a background reconnect.
                     connectInBackground(original, force = false)
                 }
             } else {
@@ -495,6 +507,15 @@ class McpManager(
                     }
                 } else {
                     lazyServers += LazyServer(original, config, if (original.deviceLocal) context.filesDir else cwd, remote)
+                }
+            }
+        }
+        if (connecting.isNotEmpty()) {
+            McpReconnectPolicy.awaitInFlight(connecting.map { it.second })
+            for ((original, _) in connecting) {
+                val conn = liveConnection(original.name) ?: continue
+                tools += conn.tools.map { info ->
+                    McpToolAdapter(original.name, info, conn) { onConnectionLost(original.name) }
                 }
             }
         }
@@ -558,8 +579,7 @@ class McpManager(
                 force = force,
             )
         ) return
-        if (!connectingInFlight.add(config.name)) return
-        scope.launch {
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 if (!config.isRemote) {
                     linuxEnv.state.first { it is EnvState.Ready }
@@ -568,9 +588,15 @@ class McpManager(
                 if (current == null || !current.enabled) return@launch
                 connectionFor(current, context.filesDir)
             } finally {
-                connectingInFlight.remove(config.name)
+                connectingInFlight.remove(config.name, coroutineContext.job)
+                graceSpent.remove(coroutineContext.job)
             }
         }
+        if (connectingInFlight.putIfAbsent(config.name, job) != null) {
+            job.cancel()
+            return
+        }
+        job.start()
     }
 
     /**
