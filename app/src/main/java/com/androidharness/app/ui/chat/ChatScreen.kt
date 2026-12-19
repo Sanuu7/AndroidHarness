@@ -1495,7 +1495,7 @@ private fun ChatScreenContent(
                         voiceController.startGroqRecording(locked = pendingLockedRecord, autoSilenceTimeoutMs = silenceMs) {
                             val base = composerText
                             // Silence fired in controller: transcribe then auto-send if still enabled.
-                            voiceController.stopAndTranscribeGroq(model = state.groqWhisperModel) { transcribed ->
+                            voiceController.stopAndTranscribeGroq(model = state.groqWhisperModel, providerId = state.voiceEngine) { transcribed ->
                                 if (transcribed.isBlank() || isPunctuationOnly(transcribed)) {
                                     setComposerText(base)
                                 } else if (state.voiceAutoSend && !state.busy && !autoSendSuppressed) {
@@ -3098,6 +3098,7 @@ private fun ChatScreenContent(
                     onStopAndTranscribeGroq = {
                         voiceController.stopAndTranscribeGroq(
                             model = state.groqWhisperModel,
+                            providerId = state.voiceEngine,
                         ) { transcribed ->
                             if (transcribed.isBlank() || isPunctuationOnly(transcribed)) {
                                 setComposerText(composerText)
