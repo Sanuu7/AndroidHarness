@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"Magbasa ng naka-save na visual"</string>
     <string name="chat_zooming_image">"Tinitingnang mabuti ang larawan"</string>
     <string name="chat_zoomed_image">"Tinitigan ng mabuti ang imahe"</string>
+    <string name="chat_reading_image_text">"Binabasa ang teksto sa larawan"</string>
+    <string name="chat_read_image_text">"Nabasa ang teksto sa larawan"</string>
     <string name="chat_reading_text">"Binabasa ang iyong teksto"</string>
     <string name="chat_read_text">"Basahin ang iyong teksto"</string>
     <string name="chat_preparing_code_option">"Paghahanda ng opsyon na Code"</string>

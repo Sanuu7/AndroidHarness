@@ -55,6 +55,12 @@ class ImageText(private val store: ImageStore) {
         text
     }
 
+    /** The text in an encoded image file, or null when it cannot be decoded or read. */
+    suspend fun readBytes(bytes: ByteArray): String? {
+        val bitmap = withContext(Dispatchers.IO) { decode(bytes) } ?: return null
+        return try { lock.withLock { read(bitmap) } } finally { bitmap.recycle() }
+    }
+
     /** Reads every image in [messages] and hands back a lookup by image name. */
     suspend fun forMessages(messages: List<ChatMessage>): (ImageRef) -> String? {
         val found = HashMap<String, String>()
@@ -65,13 +71,24 @@ class ImageText(private val store: ImageStore) {
     private fun cacheFile(name: String): File? =
         if (name == File(name).name) File(File(store.imagesDir, "text"), "$name.txt") else null
 
+    private fun decode(bytes: ByteArray): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sampleFor(bounds) })
+    }
+
+    private fun sampleFor(bounds: BitmapFactory.Options): Int {
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_EDGE) sample *= 2
+        return sample
+    }
+
     private fun decode(file: File): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_EDGE) sample *= 2
-        return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+        return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sampleFor(bounds) })
     }
 
     companion object {

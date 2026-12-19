@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"একটি সংরক্ষিত ভিজ্যুয়াল পড়ুন"</string>
     <string name="chat_zooming_image">"ছবিটি ঘনিষ্ঠভাবে দেখছেন"</string>
     <string name="chat_zoomed_image">"ছবিটা ঘনিষ্ঠভাবে দেখল"</string>
+    <string name="chat_reading_image_text">"ছবির লেখা পড়ছে"</string>
+    <string name="chat_read_image_text">"ছবির লেখা পড়া হয়েছে"</string>
     <string name="chat_reading_text">"আপনার লেখা পড়া"</string>
     <string name="chat_read_text">"আপনার লেখা পড়ুন"</string>
     <string name="chat_preparing_code_option">"একটি Code বিকল্প প্রস্তুত করা হচ্ছে"</string>

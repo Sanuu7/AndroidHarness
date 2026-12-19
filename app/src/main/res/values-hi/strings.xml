@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"सहेजा गया दृश्य पढ़ें"</string>
     <string name="chat_zooming_image">"छवि को ध्यान से देख रहे हैं"</string>
     <string name="chat_zoomed_image">"छवि को ध्यान से देखा"</string>
+    <string name="chat_reading_image_text">"छवि में पाठ पढ़ रहा हूँ"</string>
+    <string name="chat_read_image_text">"छवि में पाठ पढ़ा"</string>
     <string name="chat_reading_text">"आपका पाठ पढ़ रहा हूँ"</string>
     <string name="chat_read_text">"अपना पाठ पढ़ें"</string>
     <string name="chat_preparing_code_option">"एक Code विकल्प तैयार किया जा रहा है"</string>

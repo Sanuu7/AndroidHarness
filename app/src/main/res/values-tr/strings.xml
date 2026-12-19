@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"Kaydedilmiş bir görseli okuma"</string>
     <string name="chat_zooming_image">"Resme yakından bakınca"</string>
     <string name="chat_zoomed_image">"Resme yakından baktım"</string>
+    <string name="chat_reading_image_text">"Görseldeki metin okunuyor"</string>
+    <string name="chat_read_image_text">"Görseldeki metin okundu"</string>
     <string name="chat_reading_text">"Metninizi okuma"</string>
     <string name="chat_read_text">"Metninizi okuyun"</string>
     <string name="chat_preparing_code_option">"Code seçeneği hazırlama"</string>

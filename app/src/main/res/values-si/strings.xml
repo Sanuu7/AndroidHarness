@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"සුරක්ෂිත වීඩියෝව කියවන්න"</string>
     <string name="chat_zooming_image">"රූපය විශාල කර පරීක්ෂා කරමින්"</string>
     <string name="chat_zoomed_image">"රූපය විශාල කර පරීක්ෂා කළා"</string>
+    <string name="chat_reading_image_text">"රූපයේ ඇති පෙළ කියවමින්"</string>
+    <string name="chat_read_image_text">"රූපයේ ඇති පෙළ කියවන ලදි"</string>
     <string name="chat_reading_text">"ඔබේ පෙළ කියවමින්"</string>
     <string name="chat_read_text">"ඔබේ පෙළ කියවීය"</string>
     <string name="chat_preparing_code_option">"කේත විකල්පයක් සූදානම් කිරීම"</string>

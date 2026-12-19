@@ -430,12 +430,13 @@ class AgentEngine(
             (chatOnlyTools.firstOrNull { it.name == "browser_read" } as? com.androidharness.app.tools.BrowserReadTool)
                 ?.forBudget(scopedSearch?.budget())
         } else null
-        val imageCapable = (if (conversation.isChat) options.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.imageInput else null)
+        // The provider's catalog knows best in both modes; the name heuristic only fills in when it is silent.
+        val imageCapable = options.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.imageInput
             ?: com.androidharness.app.llm.visionCapable(config.model)
         val chatHistory = if (agentContextEnabled) history else com.androidharness.app.local.LocalChatCodec.plainChatMessages(history)
         // Resolve first; delivery status is reconciled with the actual request bytes below.
         val resolvedHistory = chatHistory.map { it.withImagesResolved() }
-            .let { if (conversation.isChat) it else ImageWorkspaceNotes.annotate(it) }
+            .let { if (conversation.isChat) it else ImageWorkspaceNotes.annotate(it, modelSeesImages = imageCapable) }
         val working = (if (conversation.isChat && imageCapable)
             ChatImageContext.attach(resolvedHistory, resolve = imageStore::resolve, load = imageStore::remoteImage) else resolvedHistory).toMutableList()
         // If active model is known to be text-only, strip image data upfront
@@ -925,8 +926,8 @@ class AgentEngine(
         turnImages: com.androidharness.app.tools.ChatImageTurnInventory,
         researchTools: List<com.androidharness.app.tools.Tool>,
         messages: () -> List<ChatMessage>,
-    ): ToolRegistry = (if (conversation.isChat) registry.withExtra(chatOnlyTools + com.androidharness.app.tools.chatAgentTools(conversation.agent) + researchTools +
-        if (imageCapable) listOf(com.androidharness.app.tools.ChatImageZoomTool(imageStore, messages).forInventory(turnImages::sources), com.androidharness.app.tools.ViewChatImageTool(imageStore, messages).forInventory(turnImages::sources)) else emptyList()) else registry.withExtra(chatOnlyTools.filter { it.name in recallToolNames } + extraTools + (if (projectConfig.references.isEmpty()) emptyList() else listOf(com.androidharness.app.config.ConfigReferenceReadTool(projectConfig))) +
+    ): ToolRegistry = ocrTools(turnImages, messages).let { ocr -> (if (conversation.isChat) registry.withExtra(chatOnlyTools + com.androidharness.app.tools.chatAgentTools(conversation.agent) + researchTools + ocr +
+        if (imageCapable) listOf(com.androidharness.app.tools.ChatImageZoomTool(imageStore, messages).forInventory(turnImages::sources), com.androidharness.app.tools.ViewChatImageTool(imageStore, messages).forInventory(turnImages::sources)) else emptyList()) else registry.withExtra(chatOnlyTools.filter { it.name in recallToolNames } + extraTools + ocr + (if (projectConfig.references.isEmpty()) emptyList() else listOf(com.androidharness.app.config.ConfigReferenceReadTool(projectConfig))) +
         (if (projectConfig.languageServers.isEmpty()) emptyList() else listOf(com.androidharness.app.tools.LanguageServerTool(projectConfig.languageServers) { linuxEnv.shellProcessBuilder(it) })) +
         if (subagentRuns == null) emptyList() else com.androidharness.app.tools.subagentControlTools(subagentRuns, sessionId)))
         .restrictedTo(conversation.allowedTools)
@@ -934,7 +935,13 @@ class AgentEngine(
         .let { if (memoryOn) it else it.without(memoryToolNames) }
         .let { if (conversation.personalizationEnabled) it else it.without(recallToolNames) }
         .let { if (conversation.isChat && !imageCapable) it.without(setOf("view_chat_image", "zoom_chat_image")) else it }
-        .let { if (conversation.isChat && remindersEnabled()) it else it.without(com.androidharness.app.tools.ReminderTools.names) }
+        .let { if (conversation.isChat && remindersEnabled()) it else it.without(com.androidharness.app.tools.ReminderTools.names) } }
+
+    /** On-device OCR for any image in the run, offered whatever the catalog says about vision: catalogs are often silent or wrong. */
+    private fun ocrTools(turnImages: com.androidharness.app.tools.ChatImageTurnInventory, messages: () -> List<ChatMessage>): List<com.androidharness.app.tools.Tool> =
+        listOfNotNull(imageText?.let { reader ->
+            com.androidharness.app.tools.ViewImageOcrTool(reader::of, reader::readBytes, messages).forInventory(turnImages::sources)
+        })
 
     /** Background subagent results join the conversation between model requests, persisted before acknowledging. */
     private suspend fun deliverSubagentResults(
