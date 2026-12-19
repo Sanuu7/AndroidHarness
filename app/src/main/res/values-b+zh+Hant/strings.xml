@@ -775,6 +775,8 @@
     <string name="chat_read_artifact">"已讀取儲存的內容"</string>
     <string name="chat_zooming_image">"正在仔細檢視圖片"</string>
     <string name="chat_zoomed_image">"已仔細檢視圖片"</string>
+    <string name="chat_reading_image_text">"正在讀取圖片中的文字"</string>
+    <string name="chat_read_image_text">"已讀取圖片中的文字"</string>
     <string name="chat_reading_text">"正在閱讀你的文字"</string>
     <string name="chat_read_text">"已閱讀你的文字"</string>
     <string name="chat_preparing_code_option">"正在準備程式碼選項"</string>

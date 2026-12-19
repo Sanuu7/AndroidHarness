@@ -788,6 +788,8 @@
     <string name="chat_read_artifact">"Lire un visuel enregistré"</string>
     <string name="chat_zooming_image">"En regardant attentivement l\'image"</string>
     <string name="chat_zoomed_image">"J\'ai regardé attentivement l\'image"</string>
+    <string name="chat_reading_image_text">"Lecture du texte de l\'image"</string>
+    <string name="chat_read_image_text">"Texte de l\'image lu"</string>
     <string name="chat_reading_text">"Lire votre texte"</string>
     <string name="chat_read_text">"Lisez votre texte"</string>
     <string name="chat_preparing_code_option">"Préparation d\'une option Code"</string>

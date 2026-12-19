@@ -806,6 +806,8 @@
     <string name="chat_read_artifact">已读取保存的内容</string>
     <string name="chat_zooming_image">正在仔细查看图片</string>
     <string name="chat_zoomed_image">已仔细查看图片</string>
+    <string name="chat_reading_image_text">正在读取图片中的文字</string>
+    <string name="chat_read_image_text">已读取图片中的文字</string>
     <string name="chat_reading_text">正在阅读你的文本</string>
     <string name="chat_read_text">已阅读你的文本</string>
     <string name="chat_preparing_code_option">正在准备代码选项</string>

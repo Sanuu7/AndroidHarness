@@ -786,6 +786,8 @@
     <string name="chat_read_artifact">"Đọc hình ảnh đã lưu"</string>
     <string name="chat_zooming_image">"Nhìn kỹ vào hình ảnh"</string>
     <string name="chat_zoomed_image">"Nhìn kỹ vào hình ảnh"</string>
+    <string name="chat_reading_image_text">"Đang đọc văn bản trong hình ảnh"</string>
+    <string name="chat_read_image_text">"Đã đọc văn bản trong hình ảnh"</string>
     <string name="chat_reading_text">"Đọc văn bản của bạn"</string>
     <string name="chat_read_text">"Đọc văn bản của bạn"</string>
     <string name="chat_preparing_code_option">"Đang chuẩn bị tùy chọn Code"</string>
