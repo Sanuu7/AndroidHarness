@@ -16,6 +16,12 @@ package com.androidharness.app.tools
  *  - NODE_EXTRA_CA_CERTS: node
  *  - JAVAX_NET_SSL_TRUSTSTORE: java/jdk tools expecting a JKS keystore,
  *    provisioned separately by EnvStatusTool/bootstrap when a JDK exists
+ *
+ * The anchors a user installs (Settings > Security > Install a certificate)
+ * are appended to the same file. The app trusts them at the platform level
+ * through res/xml/network_security_config.xml (#169), and the shell tier reads
+ * only this bundle, so without the merge `curl` and `git` keep failing on a
+ * private CA that the app itself already accepts.
  */
 object NetTls {
 
@@ -35,64 +41,82 @@ object NetTls {
     const val OPENSSL_CONF_RELATIVE_PATH = "etc/tls/openssl.cnf"
 
     /**
-     * Copies the bundled asset into the prefix when missing or stale.
-     * Idempotent; safe to call from any thread before shell launches.
+     * Copies the bundled asset plus the user's own CA certificates into the
+     * prefix when the result changed. Idempotent; safe to call from any thread
+     * before shell launches. A certificate installed after this point shows up
+     * in the shell tier on the next app start.
      */
     fun ensureInstalled(prefixDir: java.io.File, context: android.content.Context) {
-        ensureInstalled(prefixDir) { context.assets.open(ASSET_PATH) }
+        ensureInstalled(
+            prefixDir,
+            openAsset = { context.assets.open(ASSET_PATH) },
+            userCertificates = { userCertificatesPem() },
+        )
     }
 
     /**
-     * Core implementation with an injectable asset opener so JVM unit tests
-     * can run it without an Android device.
+     * Core implementation with injectable asset opener so JVM unit tests
+     * can run it without an Android device. No user certificates are merged.
      */
     fun ensureInstalled(prefixDir: java.io.File, openAsset: () -> java.io.InputStream) {
+        ensureInstalled(prefixDir, openAsset, userCertificates = { "" })
+    }
+
+    fun ensureInstalled(
+        prefixDir: java.io.File,
+        openAsset: () -> java.io.InputStream,
+        userCertificates: () -> String,
+    ) {
         val target = java.io.File(prefixDir, BUNDLE_RELATIVE_PATH)
         try {
-            val expected = checksum(
-                openAsset().use { input ->
-                    // Hash first without keeping bytes around for large bundles
-                    val md = java.security.MessageDigest.getInstance("SHA-256")
-                    val buf = ByteArray(64 * 1024)
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        md.update(buf, 0, n)
-                    }
-                    md.digest()
-                },
-            )
-            if (target.isFile && target.length() > 0 && checksumOf(target) == expected) return
+            val asset = openAsset().use { it.readBytes() }
+            // A certificate store that refuses to open must not cost the base
+            // bundle: only the user anchors are skipped.
+            val user = runCatching { userCertificates() }.getOrDefault("")
+                .trim().takeIf { it.isNotEmpty() }
+            // The asset already ends with a newline; keep one blank line
+            // between the Mozilla block and the user's own anchors.
+            val expected = if (user == null) asset else asset + "\n$user\n".toByteArray()
+            if (target.isFile && target.length() == expected.size.toLong() &&
+                checksumOf(target) == checksum(expected)
+            ) return
 
             target.parentFile?.mkdirs()
-            openAsset().use { input ->
-                java.io.FileOutputStream(target).use { out -> input.copyTo(out) }
-            }
+            target.writeBytes(expected)
         } catch (_: Exception) {
             // No asset or unwritable prefix: leave whatever exists in place;
             // callers still export the vars and the system store may work.
         }
     }
 
-    private fun checksumOf(f: java.io.File): String = try {
-        checksum(
-            f.inputStream().use { input ->
-                val md = java.security.MessageDigest.getInstance("SHA-256")
-                val buf = ByteArray(64 * 1024)
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    md.update(buf, 0, n)
-                }
-                md.digest()
-            },
-        )
+    /**
+     * PEM of every CA certificate the user installed on this device, or an
+     * empty string when there are none (or the platform denies the store).
+     * Aliases are sorted so the bundle is byte-stable between starts.
+     */
+    fun userCertificatesPem(): String = try {
+        val store = java.security.KeyStore.getInstance("AndroidCAStore").apply { load(null, null) }
+        store.aliases().toList()
+            .filter { it.startsWith("user:") }
+            .sorted()
+            .mapNotNull { store.getCertificate(it) as? java.security.cert.X509Certificate }
+            .joinToString("") { pem(it) }
     } catch (_: Exception) {
         ""
     }
 
-    private fun checksum(digest: ByteArray): String =
-        digest.joinToString("") { "%02x".format(it) }
+    private fun pem(cert: java.security.cert.X509Certificate): String =
+        java.util.Base64.getMimeEncoder(64, "\n".toByteArray()).encodeToString(cert.encoded)
+            .let { "-----BEGIN CERTIFICATE-----\n$it\n-----END CERTIFICATE-----\n" }
+
+    private fun checksumOf(f: java.io.File): String = try {
+        checksum(f.readBytes())
+    } catch (_: Exception) {
+        ""
+    }
+
+    private fun checksum(bytes: ByteArray): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     /**
      * Standard TLS variables pointing at [bundlePath]. Exported by every

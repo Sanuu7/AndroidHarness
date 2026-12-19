@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trust anchors for every app connection: providers, model lists, GitHub,
+     voice and updates. Apps targeting Android 7+ ignore the CA certificates a
+     user installs in Settings > Security > Encryption & credentials by default,
+     which breaks on-premise providers behind a private CA (#169). Listing
+     "user" here makes those certificates count again, without root or a rebuild.
+
+     Cleartext stays permitted because local model servers and 9router usually
+     answer over plain http://. Once a network security config is present,
+     android:usesCleartextTraffic is ignored, so the permission has to live here. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -9,8 +9,14 @@ import com.androidharness.app.tools.Tool
 import com.androidharness.app.tools.ToolFailure
 import com.androidharness.app.workspace.WorkspaceFs
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -90,7 +96,19 @@ class McpManager(
     private fun lockFor(name: String): Mutex =
         synchronized(connectLocks) { connectLocks.getOrPut(name) { Mutex() } }
 
+    /** Background connects under way, one per server, so nudges never pile up and a message can wait briefly. */
+    private val connectingInFlight = ConcurrentHashMap<String, Job>()
+    /** Connects a message already waited on, so one slow attempt delays at most one message. */
+    private val graceSpent = ConcurrentHashMap.newKeySet<Job>()
+    /** Timestamp of each server's last failed connect attempt, for background backoff. */
+    private val lastFailedAt = ConcurrentHashMap<String, Long>()
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    companion object {
+        /** Tight handshake ceiling for remote HTTP/SSE MCP servers so down endpoints fail fast. */
+        internal const val REMOTE_HANDSHAKE_TIMEOUT_MS = 10_000L
+    }
 
     /** "Connected at least once" markers, kept so a restart can reconnect. */
     private val statusFile = File(context.filesDir, "mcp-status.json")
@@ -211,23 +229,53 @@ class McpManager(
         }
     }
 
-    suspend fun addServer(config: McpServerConfig) =
+    suspend fun addServer(config: McpServerConfig) {
         persist(_servers.value.filterNot { it.name == config.name } + config)
+        lastFailedAt.remove(config.name)
+        if (config.enabled) connectInBackground(config, force = true)
+    }
 
     suspend fun removeServer(name: String) {
         disconnect(name)
+        lastFailedAt.remove(name)
         keys.removeMcpOAuthState(name)
         persist(_servers.value.filterNot { it.name == name })
         storedStatuses = storedStatuses - name
         runCatching { statusFile.writeText(McpReconnectPolicy.serializeStored(storedStatuses)) }
     }
 
-    suspend fun setServerEnabled(name: String, enabled: Boolean) =
+    suspend fun setServerEnabled(name: String, enabled: Boolean) {
         persist(_servers.value.map { if (it.name == name) it.copy(enabled = enabled) else it })
+        if (enabled) {
+            lastFailedAt.remove(name)
+            _servers.value.firstOrNull { it.name == name }?.let { connectInBackground(it, force = true) }
+        }
+    }
 
     fun disconnect(name: String) {
         synchronized(connections) { connections.remove(name) }?.close()
         _statuses.update { it - name }
+    }
+
+    private fun onConnectionLost(name: String) {
+        synchronized(connections) { connections.remove(name) }?.close()
+        lastFailedAt[name] = System.currentTimeMillis()
+        _statuses.update { it + (name to McpServerStatus("failed", error = "Connection lost")) }
+    }
+
+    /** Returns the cached connection if alive, otherwise evicts any dead instance without blocking. */
+    private fun liveConnection(name: String): McpConnection? {
+        val stale = synchronized(connections) {
+            val existing = connections[name] ?: return null
+            if (existing.isAlive) return existing
+            connections.remove(name)
+        }
+        stale?.close()
+        _statuses.update { current ->
+            if (current[name]?.state == "connected") current + (name to McpServerStatus("failed", error = "Connection lost"))
+            else current
+        }
+        return null
     }
 
     fun disconnectAll() {
@@ -416,6 +464,18 @@ class McpManager(
         if (configs.isEmpty()) return tools
 
         val cwd = workspace.shellRoot ?: context.filesDir
+        // Workspace-scoped and SSH-forwarded servers connect lazily on first use in parallel;
+        // global app-side servers are maintained in the background so prompts never wait on them.
+        data class LazyServer(
+            val original: McpServerConfig,
+            val config: McpServerConfig,
+            val dir: File,
+            val remote: com.androidharness.app.workspace.SshFs?,
+        )
+        val lazyServers = mutableListOf<LazyServer>()
+        // Global servers that were already connecting when this message started (app launch,
+        // resume, just enabled). Worth a short wait; a server that failed recently is never here.
+        val connecting = mutableListOf<Pair<McpServerConfig, Job>>()
         for (original in configs) {
             val remote = (workspace as? com.androidharness.app.workspace.SshFs)?.takeUnless { original.isRemote || original.deviceLocal }
             val isProject = ws.any { it.name == original.name }
@@ -424,15 +484,58 @@ class McpManager(
             val identity = if (!isProject && remote == null) original.name else workspaceConnectionName(workspace, original)
             val config = original.copy(name = identity)
             if (isProject && leaseId != null) retainWorkspaceTool(leaseId, config.name)
-            val conn = connectionFor(config, if (original.deviceLocal) context.filesDir else cwd, remote) ?: continue
-            tools += conn.tools.map { info ->
-                McpToolAdapter(original.name, info, conn) { disconnect(config.name) }
+
+            if (!isProject && remote == null) {
+                val conn = liveConnection(original.name)
+                if (conn != null) {
+                    tools += conn.tools.map { info ->
+                        McpToolAdapter(original.name, info, conn) { onConnectionLost(original.name) }
+                    }
+                } else {
+                    connectingInFlight[original.name]
+                        ?.takeIf { original.isRemote || linuxEnv.state.value is EnvState.Ready }
+                        ?.takeIf { graceSpent.add(it) }
+                        ?.let { connecting += original to it }
+                    // Otherwise not live: leave it out of this message and nudge a background reconnect.
+                    connectInBackground(original, force = false)
+                }
+            } else {
+                val existing = liveConnection(config.name)
+                if (existing != null) {
+                    tools += existing.tools.map { info ->
+                        McpToolAdapter(original.name, info, existing) { disconnect(config.name) }
+                    }
+                } else {
+                    lazyServers += LazyServer(original, config, if (original.deviceLocal) context.filesDir else cwd, remote)
+                }
+            }
+        }
+        if (connecting.isNotEmpty()) {
+            McpReconnectPolicy.awaitInFlight(connecting.map { it.second })
+            for ((original, _) in connecting) {
+                val conn = liveConnection(original.name) ?: continue
+                tools += conn.tools.map { info ->
+                    McpToolAdapter(original.name, info, conn) { onConnectionLost(original.name) }
+                }
+            }
+        }
+        if (lazyServers.isNotEmpty()) {
+            val connected = coroutineScope {
+                lazyServers.map { target ->
+                    async { target to connectionFor(target.config, target.dir, target.remote) }
+                }.awaitAll()
+            }
+            for ((target, conn) in connected) {
+                if (conn == null) continue
+                tools += conn.tools.map { info ->
+                    McpToolAdapter(target.original.name, info, conn) { disconnect(target.config.name) }
+                }
             }
         }
         return tools
     }
 
-    /** Live connection if healthy; otherwise up to two fresh connect attempts. */
+    /** Live connection if healthy; otherwise fresh connect (single attempt for remote/SSH, one cold-start retry for local stdio). */
     private suspend fun connectionFor(config: McpServerConfig, cwd: File, remote: com.androidharness.app.workspace.SshFs? = null): McpConnection? =
         lockFor(config.name).withLock {
             synchronized(connections) { connections[config.name] }?.let { existing ->
@@ -444,14 +547,57 @@ class McpManager(
                 synchronized(connections) { connections[config.name] = connected }
                 return@withLock connected
             }
-            if (remote != null) return@withLock null
-            // One retry: server binaries sometimes crash once on a cold start.
+            if (config.isRemote || remote != null) return@withLock null
+            // One retry: local stdio server binaries sometimes crash once on a cold start.
             tryConnect(config, cwd)?.let { connected ->
                 synchronized(connections) { connections[config.name] = connected }
                 return@withLock connected
             }
             null
         }
+
+    /**
+     * Non-blocking background reconnect pass for enabled global servers. Safe to
+     * call on app resume; respects per-server failure cooldown and skips servers
+     * already connected, connecting, or awaiting OAuth.
+     */
+    fun reconnectBackground() {
+        _servers.value.filter { it.enabled }.forEach { config ->
+            connectInBackground(config, force = false)
+        }
+    }
+
+    private fun connectInBackground(config: McpServerConfig, force: Boolean) {
+        val alive = synchronized(connections) { connections[config.name]?.isAlive == true }
+        val statusState = _statuses.value[config.name]?.state
+        if (!McpReconnectPolicy.shouldAttemptBackgroundConnect(
+                enabled = config.enabled,
+                isAlive = alive,
+                statusState = statusState,
+                lastFailedAtMs = lastFailedAt[config.name],
+                nowMs = System.currentTimeMillis(),
+                force = force,
+            )
+        ) return
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                if (!config.isRemote) {
+                    linuxEnv.state.first { it is EnvState.Ready }
+                }
+                val current = _servers.value.firstOrNull { it.name == config.name }
+                if (current == null || !current.enabled) return@launch
+                connectionFor(current, context.filesDir)
+            } finally {
+                connectingInFlight.remove(config.name, coroutineContext.job)
+                graceSpent.remove(coroutineContext.job)
+            }
+        }
+        if (connectingInFlight.putIfAbsent(config.name, job) != null) {
+            job.cancel()
+            return
+        }
+        job.start()
+    }
 
     /**
      * Records that this server connected successfully, but only for app-side
@@ -474,17 +620,7 @@ class McpManager(
      */
     private fun autoReconnect() {
         val candidates = McpReconnectPolicy.candidates(_servers.value, storedStatuses)
-        if (candidates.isEmpty()) return
-        val (remote, stdio) = candidates.partition { it.isRemote }
-        remote.forEach { config ->
-            scope.launch { connectionFor(config, context.filesDir) }
-        }
-        if (stdio.isNotEmpty()) {
-            scope.launch {
-                linuxEnv.state.first { it is EnvState.Ready }
-                stdio.forEach { config -> connectionFor(config, context.filesDir) }
-            }
-        }
+        candidates.forEach { config -> connectInBackground(config, force = true) }
     }
 
     private suspend fun tryConnect(config: McpServerConfig, cwd: File, remote: com.androidharness.app.workspace.SshFs? = null): McpConnection? {
@@ -503,10 +639,12 @@ class McpManager(
                 }
             },
             authHeader = { authHeaderFor(config.name) },
+            handshakeTimeoutMs = if (config.isRemote) REMOTE_HANDSHAKE_TIMEOUT_MS else 15_000L,
             httpClient = httpClient,
         )
         try {
             conn.connect(cwd)
+            lastFailedAt.remove(config.name)
             _statuses.update {
                 it + (config.name to McpServerStatus("connected", toolCount = conn.tools.size))
             }
@@ -514,6 +652,7 @@ class McpManager(
             return conn
         } catch (e: McpAuthRequiredException) {
             conn.close()
+            lastFailedAt.remove(config.name)
             recordAuth(config.name, e)
             return null
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -521,6 +660,7 @@ class McpManager(
             throw e
         } catch (e: Exception) {
             conn.close()
+            lastFailedAt[config.name] = System.currentTimeMillis()
             _statuses.update {
                 it + (config.name to McpServerStatus("failed", error = e.message ?: "unknown error"))
             }
@@ -569,38 +709,52 @@ class McpManager(
     }
 
     /**
-     * Fresh connection for the Test-connection button (never cached). Records
-     * the same statuses a real connect would, so a Test that hits a 401
-     * surfaces the Authenticate button without needing a run first.
+     * Fresh connection for the Test-connection button. If the tested config matches
+     * an enabled global server, the live connection is retained so chat can use it
+     * immediately; otherwise it is closed when the test finishes.
      */
     suspend fun testConnection(config: McpServerConfig): Result<Int> = withContext(Dispatchers.IO) {
+        lastFailedAt.remove(config.name)
         _statuses.update { it + (config.name to McpServerStatus("connecting")) }
         val conn = McpConnection(
             serverName = config.name,
             config = config,
             processFactory = { cwd -> spawnStdio(config, cwd) },
             authHeader = { authHeaderFor(config.name) },
+            handshakeTimeoutMs = if (config.isRemote) REMOTE_HANDSHAKE_TIMEOUT_MS else 15_000L,
             httpClient = httpClient,
         )
+        var retained = false
         try {
             conn.connect(context.filesDir)
+            val toolCount = conn.tools.size
+            if (_servers.value.any { it == config && it.enabled }) {
+                lockFor(config.name).withLock {
+                    if (_servers.value.any { it == config && it.enabled }) {
+                        val previous = synchronized(connections) { connections.put(config.name, conn) }
+                        previous?.close()
+                        retained = true
+                    }
+                }
+            }
             _statuses.update {
-                it + (config.name to McpServerStatus("connected", toolCount = conn.tools.size))
+                it + (config.name to McpServerStatus("connected", toolCount = toolCount))
             }
             // A successful Test counts as "connected before", so this server
             // starts reconnecting on future launches too.
-            recordConnected(config.name, conn.tools.size)
-            Result.success(conn.tools.size)
+            recordConnected(config.name, toolCount)
+            Result.success(toolCount)
         } catch (e: McpAuthRequiredException) {
             recordAuth(config.name, e)
             Result.failure(e)
         } catch (e: Exception) {
+            lastFailedAt[config.name] = System.currentTimeMillis()
             _statuses.update {
                 it + (config.name to McpServerStatus("failed", error = e.message ?: "unknown error"))
             }
             Result.failure(e)
         } finally {
-            conn.close()
+            if (!retained) conn.close()
         }
     }
 

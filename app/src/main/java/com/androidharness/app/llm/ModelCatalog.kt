@@ -113,7 +113,7 @@ object ModelCatalog {
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Result.Failed(e.message ?: "Connection failed")
+                Result.Failed(ProviderTls.failureMessage(e, "Connection failed"))
             }
         }
 

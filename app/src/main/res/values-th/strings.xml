@@ -786,6 +786,8 @@
     <string name="chat_read_artifact">"อ่านภาพที่บันทึกไว้"</string>
     <string name="chat_zooming_image">"มองภาพอย่างใกล้ชิด"</string>
     <string name="chat_zoomed_image">"มองภาพอย่างใกล้ชิด"</string>
+    <string name="chat_reading_image_text">"กำลังอ่านข้อความในภาพ"</string>
+    <string name="chat_read_image_text">"อ่านข้อความในภาพแล้ว"</string>
     <string name="chat_reading_text">"กำลังอ่านข้อความของคุณ"</string>
     <string name="chat_read_text">"อ่านข้อความของคุณ"</string>
     <string name="chat_preparing_code_option">"กำลังเตรียมอ็อพชัน Code"</string>
@@ -1138,6 +1140,10 @@
     <string name="stall_timeout_save_resume">"บันทึกและทำต่อ"</string>
     <string name="stream_writes_title">"สตรีมการเขียนไฟล์เป็นข้อความ"</string>
     <string name="stream_writes_desc">"เซิร์ฟเวอร์บางแห่ง รวมถึงโมเดล NVIDIA หลายตัว จะส่งการเขียนไฟล์ก็ต่อเมื่อเสร็จแล้ว สำหรับโมเดลเหล่านั้น เอเจนต์จะเขียนไฟล์ลงในคำตอบ เพื่อให้คุณดูการเขียนได้"</string>
+    <string name="defer_tools_title">"โหลดเครื่องมือเมื่อจำเป็น"</string>
+    <string name="defer_tools_desc">"ส่งเฉพาะเครื่องมือหลักไปกับทุกข้อความ และระบุเครื่องมืออื่นแค่ชื่อ AI จะโหลดเครื่องมือเมื่อต้องใช้ครั้งแรก ช่วยประหยัดหลายพันโทเค็นต่อข้อความ ปิดตัวเลือกนี้หากโมเดลบอกซ้ำๆ ว่าทำบางอย่างไม่ได้ทั้งที่ควรทำได้"</string>
+    <string name="components_on_demand_title">"โหลดรูปแบบคำตอบเมื่อจำเป็น"</string>
+    <string name="components_on_demand_desc">"ไม่ใส่รายละเอียดของรูปแบบคำตอบที่ใช้ไม่บ่อย เช่น แผนภูมิ แกลเลอรี และการ์ดโปรไฟล์ ไว้ในทุกข้อความ AI จะเปิดดูรูปแบบนั้นเมื่อใช้ครั้งแรก"</string>
     <string name="stream_writes_detected">"โมเดลที่ตรวจพบจนถึงตอนนี้: %1$d"</string>
     <string name="stall_timeout_never">"ไม่เลย"</string>
     <string name="harness_free_wait_resume">"รอแล้วทำต่อ"</string>

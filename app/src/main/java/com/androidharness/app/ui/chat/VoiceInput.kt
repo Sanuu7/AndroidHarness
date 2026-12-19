@@ -20,6 +20,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.androidharness.app.AppContainer
+import com.androidharness.app.R
+import com.androidharness.app.assistant.SpeechRecognizers
 import com.androidharness.app.data.AppSettings
 import com.androidharness.app.data.audio.VoicePresets
 import com.androidharness.app.data.audio.GroqWhisperClient
@@ -102,15 +104,21 @@ class VoiceInputController(
     private var groqLastPeak = 0
     private var groqSilenceFired = false
 
+    /** Whether this phone has a recognizer of its own; AndroidHarness only adds a placeholder. */
     val isNativeAvailable: Boolean
-        get() = SpeechRecognizer.isRecognitionAvailable(context)
+        get() = SpeechRecognizers.isAvailable(context)
 
     // -----------------------------------------------------------------------
     // Native Inbuilt SpeechRecognizer
     // -----------------------------------------------------------------------
 
     fun startNativeListening(onResult: (text: String, isFinal: Boolean) -> Unit, silenceTimeoutMs: Long? = null) {
-        if (!isNativeAvailable) return
+        // GrapheneOS and bare AOSP builds ship no recognition service. Saying so is the
+        // difference between a button that looks broken and one that explains itself.
+        if (!isNativeAvailable) {
+            errorMessage = context.getString(R.string.voice_error_no_recognizer)
+            return
+        }
         stopNativeListening()
         errorMessage = null
         nativeHasSpoken = false
@@ -139,7 +147,11 @@ class VoiceInputController(
         }
 
         try {
-            val sr = com.androidharness.app.assistant.SpeechRecognizers.create(context)
+            val sr = SpeechRecognizers.create(context)
+                ?: run {
+                    errorMessage = context.getString(R.string.voice_error_no_recognizer)
+                    return
+                }
             recognizer = sr
             sr.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) {
@@ -164,8 +176,12 @@ class VoiceInputController(
                 }
 
                 override fun onError(error: Int) {
+                    // ERROR_CLIENT is also how a bind failure surfaces: the phone had no
+                    // recognizer to reach after all, so report it like the early return above.
+                    val unbound = error == SpeechRecognizer.ERROR_CLIENT && !isNativeAvailable
                     isListeningInbuilt = false
                     cleanupNative()
+                    if (unbound) errorMessage = context.getString(R.string.voice_error_no_recognizer)
                 }
 
                 override fun onResults(results: Bundle?) {
@@ -346,8 +362,9 @@ class VoiceInputController(
 
     fun stopAndTranscribeGroq(
         model: String,
+        providerId: String? = null,
         onTranscription: (text: String) -> Unit,
-    ) = stopAndTranscribe(model, onTranscription = onTranscription)
+    ) = stopAndTranscribe(model, providerId, onTranscription = onTranscription)
 
     /**
      * Stops the recorder and sends the clip to the configured speech-to-text
@@ -404,9 +421,12 @@ class VoiceInputController(
                     return@launch
                 }
                 val selection = container.settings.settings.first().voiceSelections[provider.id]
-                val chosenModel = model.ifBlank {
-                    selection?.sttModel?.ifBlank { null } ?: provider.sttModel
-                }
+                // The model argument is the legacy Groq-era setting, so the
+                // per-provider model picked in Settings wins; the legacy value
+                // only applies to the Groq provider itself.
+                val chosenModel = selection?.sttModel?.ifBlank { null }
+                    ?: model.takeIf { provider.id == VoicePresets.GROQ }?.ifBlank { null }
+                    ?: provider.sttModel
                 val injected = transcribe
                 val result = if (injected != null) {
                     injected(file, apiKey, chosenModel)
@@ -455,6 +475,11 @@ class VoiceInputController(
     fun releaseAll() {
         stopNativeListening()
         cancelGroqRecording()
+    }
+
+    /** Clears a shown error so tapping the microphone again reports it again. */
+    fun consumeError() {
+        errorMessage = null
     }
 }
 

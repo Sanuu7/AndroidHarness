@@ -500,6 +500,8 @@
     <string name="settings_voice_engine_phone">This phone</string>
     <string name="settings_voice_engine_phone_lower">this phone</string>
     <string name="settings_voice_engine_phone_hear">Uses the speech recognizer built into Android. It works offline and your audio stays on this phone.</string>
+    <string name="settings_voice_system_missing_body">මෙම දුරකථනයට කථන හඳුනාගැනීමේ සේවාවක් නැත. එකක් ස්ථාපනය කරන්න, නැතහොත් පහතින් හඬ සපයන්නෙකු තෝරන්න.</string>
+    <string name="voice_error_no_recognizer">මෙම දුරකථනයේ කථන හඳුනාගැනීමක් නැත. සැකසීම් → හඬ සහ කථනය තුළ හඬ සපයන්නෙකු තෝරන්න.</string>
     <string name="settings_voice_engine_phone_speak">Uses the text-to-speech voice installed on this phone. It works offline.</string>
     <string name="settings_voice_chip_add">Add</string>
     <string name="settings_voice_pill_ready">Ready</string>

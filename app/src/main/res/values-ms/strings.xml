@@ -786,6 +786,8 @@
     <string name="chat_read_artifact">"Baca visual yang disimpan"</string>
     <string name="chat_zooming_image">"Melihat dengan teliti pada imej"</string>
     <string name="chat_zoomed_image">"Dipandang dengan teliti pada gambar tersebut"</string>
+    <string name="chat_reading_image_text">"Membaca teks dalam imej"</string>
+    <string name="chat_read_image_text">"Teks dalam imej dibaca"</string>
     <string name="chat_reading_text">"Membaca teks anda"</string>
     <string name="chat_read_text">"Baca teks anda"</string>
     <string name="chat_preparing_code_option">"Menyediakan pilihan Code"</string>
@@ -1138,6 +1140,10 @@
     <string name="stall_timeout_save_resume">"Simpan dan sambung"</string>
     <string name="stream_writes_title">"Strim tulisan fail sebagai teks"</string>
     <string name="stream_writes_desc">"Sesetengah pelayan, termasuk beberapa model NVIDIA, hanya menghantar tulisan fail selepas ia siap. Untuk model itu, ejen menulis fail ke dalam balasan supaya anda boleh melihatnya ditulis."</string>
+    <string name="defer_tools_title">"Muatkan alat apabila diperlukan"</string>
+    <string name="defer_tools_desc">"Hantar alat utama sahaja dengan setiap mesej dan senaraikan selebihnya mengikut nama. AI memuatkan alat kali pertama ia memerlukannya, jadi beberapa ribu token dijimatkan bagi setiap mesej. Matikan ini jika model terus berkata ia tidak boleh melakukan sesuatu yang sepatutnya boleh."</string>
+    <string name="components_on_demand_title">"Muatkan susun atur jawapan apabila diperlukan"</string>
+    <string name="components_on_demand_desc">"Butiran susun atur jawapan yang jarang digunakan, seperti carta, galeri dan kad profil, tidak dihantar dengan setiap mesej. AI menyemaknya kali pertama ia menggunakan susun atur itu."</string>
     <string name="stream_writes_detected">"Model dikesan setakat ini: %1$d"</string>
     <string name="stall_timeout_never">"Tidak pernah"</string>
     <string name="harness_free_wait_resume">"Tunggu dan teruskan"</string>

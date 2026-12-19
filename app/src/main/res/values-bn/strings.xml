@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"একটি সংরক্ষিত ভিজ্যুয়াল পড়ুন"</string>
     <string name="chat_zooming_image">"ছবিটি ঘনিষ্ঠভাবে দেখছেন"</string>
     <string name="chat_zoomed_image">"ছবিটা ঘনিষ্ঠভাবে দেখল"</string>
+    <string name="chat_reading_image_text">"ছবির লেখা পড়ছে"</string>
+    <string name="chat_read_image_text">"ছবির লেখা পড়া হয়েছে"</string>
     <string name="chat_reading_text">"আপনার লেখা পড়া"</string>
     <string name="chat_read_text">"আপনার লেখা পড়ুন"</string>
     <string name="chat_preparing_code_option">"একটি Code বিকল্প প্রস্তুত করা হচ্ছে"</string>
@@ -1142,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"সংরক্ষণ করে চালু করুন"</string>
     <string name="stream_writes_title">"ফাইল লেখা টেক্সট হিসেবে স্ট্রিম করুন"</string>
     <string name="stream_writes_desc">"কিছু সার্ভার, যার মধ্যে কয়েকটি NVIDIA মডেল আছে, ফাইল লেখা শেষ হলেই পাঠায়। সেই মডেলগুলোর জন্য এজেন্ট ফাইলটি নিজের উত্তরের ভেতরে লেখে, যাতে আপনি এটি লেখা হতে দেখতে পারেন।"</string>
+    <string name="defer_tools_title">"প্রয়োজন হলে টুল লোড করুন"</string>
+    <string name="defer_tools_desc">"প্রতিটি বার্তার সাথে শুধু মূল টুলগুলো পাঠান এবং বাকিগুলো নাম দিয়ে তালিকায় রাখুন। AI কোনো টুল প্রথমবার দরকার হলে সেটি লোড করে, এতে প্রতি বার্তায় কয়েক হাজার টোকেন বাঁচে। কোনো মডেল যদি বারবার বলে যে সে এমন কিছু করতে পারে না যা তার পারা উচিত, তাহলে এটি বন্ধ করুন।"</string>
+    <string name="components_on_demand_title">"প্রয়োজন হলে উত্তরের লেআউট লোড করুন"</string>
+    <string name="components_on_demand_desc">"চার্ট, গ্যালারি ও প্রোফাইল কার্ডের মতো কম ব্যবহৃত উত্তরের লেআউটের বিস্তারিত প্রতিটি বার্তায় পাঠাবেন না। AI প্রথমবার কোনো লেআউট ব্যবহার করার সময় সেটি দেখে নেয়।"</string>
     <string name="stream_writes_detected">"এখন পর্যন্ত শনাক্ত করা মডেল: %1$d"</string>
     <string name="stall_timeout_never">"কখনও না"</string>
     <string name="harness_free_wait_resume">"অপেক্ষা করুন ও চালিয়ে যান"</string>

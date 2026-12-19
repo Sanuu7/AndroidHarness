@@ -502,6 +502,8 @@
     <string name="settings_voice_engine_phone">This phone</string>
     <string name="settings_voice_engine_phone_lower">this phone</string>
     <string name="settings_voice_engine_phone_hear">Uses the speech recognizer built into Android. It works offline and your audio stays on this phone.</string>
+    <string name="settings_voice_system_missing_body">Ce téléphone n\'a pas de service de reconnaissance vocale. Installez-en un ou choisissez un fournisseur de voix ci-dessous.</string>
+    <string name="voice_error_no_recognizer">Aucun service de reconnaissance vocale sur ce téléphone. Choisissez un fournisseur de voix dans Paramètres → Voix et parole.</string>
     <string name="settings_voice_engine_phone_speak">Uses the text-to-speech voice installed on this phone. It works offline.</string>
     <string name="settings_voice_chip_add">Add</string>
     <string name="settings_voice_pill_ready">Ready</string>
