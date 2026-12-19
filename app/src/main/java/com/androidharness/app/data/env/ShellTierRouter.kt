@@ -212,9 +212,12 @@ class ShellTierRouter(
                 note = "[note: Shizuku's privileged runner was unavailable, so this ran as the app user: expect permission errors on this directory]",
             )
         }
-        val note = if (!toolchain) {
-            "[note: privileged shell running /system/bin/sh only: install the Linux environment in Settings → Terminal for bash/git/python/node here]"
-        } else null
+        val note = when {
+            toolchain -> null
+            linuxEnv.isReady && shizuku.deployFailure != null ->
+                "[note: privileged shell running /system/bin/sh only: the shell-user copy of the Linux environment does not start (${shizuku.deployFailure}). bash/git/python/node still work as the app user]"
+            else -> "[note: privileged shell running /system/bin/sh only: install the Linux environment in Settings → Terminal for bash/git/python/node here]"
+        }
         return ShellRunResult(r.exitCode, r.timedOut, r.output, r.stderr, ExecutionTier.PRIVILEGED, note)
     }
 

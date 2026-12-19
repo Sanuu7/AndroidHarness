@@ -18,19 +18,6 @@ import java.util.concurrent.TimeUnit
 class HarnessUserService() : IHarnessService.Stub() {
 
 
-    /**
-     * Exports for the wrapper that runs a command: the deployed prefix paths
-     * come from the request environment, because this service runs inside
-     * Shizuku's process and cannot tell which build sent the command. The
-     * legacy shared directory is only a fallback for clients that predate
-     * per-build copies.
-     */
-    private fun ldPathExport(): String =
-        "export LD_LIBRARY_PATH=\"\${LD_LIBRARY_PATH:+\$LD_LIBRARY_PATH:}\${HARNESS_TMP_LIB:-${LinuxEnvironmentManager.LEGACY_TMP_PREFIX}/lib}\""
-
-    private fun binPathExport(): String =
-        "export PATH=\"\${HARNESS_TMP_BIN:-${LinuxEnvironmentManager.LEGACY_TMP_PREFIX}/bin}:\$PATH\""
-
     @Keep
     constructor(context: Context?) : this()
 
@@ -85,7 +72,7 @@ class HarnessUserService() : IHarnessService.Stub() {
                     "/system/bin/setsid",
                     shBin,
                     "-c",
-                    ldPathExport() + "; exec \"\$@\"",
+                    ToolchainPathExports.ld() + "; exec \"\$@\"",
                     "sh",
                     *cmd,
                 )
@@ -381,7 +368,7 @@ class HarnessUserService() : IHarnessService.Stub() {
                     "/system/bin/setsid",
                     shBin,
                     "-c",
-                    ldPathExport() + "; " + binPathExport() + "; exec \"\$@\"",
+                    ToolchainPathExports.ld() + "; " + ToolchainPathExports.bin() + "; exec \"\$@\"",
                     "sh",
                     *cmd,
                 )
@@ -523,4 +510,21 @@ class HarnessUserService() : IHarnessService.Stub() {
         /** Marks where captured stdout ends and stderr begins in exec() results. */
         const val STDERR_SEPARATOR = "<<<HARNESS_STDERR>>>"
     }
+}
+
+/**
+ * Exports for the wrapper that runs a privileged command. The deployed prefix
+ * paths come from the request environment, because the service runs inside
+ * Shizuku's process and cannot tell which build sent the command. A request
+ * without them is a system-tools script (the UID probe, the deploy, the auth
+ * sync): it must get the stock PATH, or a broken deployed copy shadows
+ * /system/bin and takes `id`, `mkdir` and `tar` down with it (#189).
+ */
+internal object ToolchainPathExports {
+    fun ld(): String =
+        "if [ -n \"\${HARNESS_TMP_LIB:-}\" ]; then " +
+            "export LD_LIBRARY_PATH=\"\${LD_LIBRARY_PATH:+\$LD_LIBRARY_PATH:}\$HARNESS_TMP_LIB\"; fi"
+
+    fun bin(): String =
+        "if [ -n \"\${HARNESS_TMP_BIN:-}\" ]; then export PATH=\"\$HARNESS_TMP_BIN:\$PATH\"; fi"
 }

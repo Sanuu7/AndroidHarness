@@ -2005,9 +2005,6 @@ class LinuxEnvironmentManager(
          * build makes the copy provably ours.
          */
         fun deployedBaseFor(packageName: String): String = "$TMP_ROOT/$packageName"
-
-        /** Where builds deployed before they were namespaced left their copy. */
-        const val LEGACY_TMP_PREFIX = "$TMP_ROOT/linux"
     }
 }
 
