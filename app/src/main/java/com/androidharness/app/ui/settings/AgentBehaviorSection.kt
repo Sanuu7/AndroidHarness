@@ -104,6 +104,8 @@ internal fun AgentBehaviorSection(
     onAgentSettingsAccess: (AgentSettingsAccess) -> Unit = {},
     onStallTimeout: (Int) -> Unit = {},
     onStreamFileWrites: (Boolean) -> Unit = {},
+    onDeferTools: (Boolean) -> Unit = {},
+    onComponentsOnDemand: (Boolean) -> Unit = {},
     /**
      * Test/preview override for the device-owner check guarding full access.
      * Production callers leave this null so the real biometric/PIN prompt runs.
@@ -196,6 +198,36 @@ internal fun AgentBehaviorSection(
                             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     }
                     Switch(checked = settings.streamFileWritesAsText, onCheckedChange = null)
+                }
+            }
+            BehaviorDivider()
+            SettingsAnchor(R.string.defer_tools_title) {
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.Switch) { onDeferTools(!settings.deferTools) }.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.defer_tools_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.defer_tools_desc), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = settings.deferTools, onCheckedChange = null)
+                }
+            }
+            BehaviorDivider()
+            SettingsAnchor(R.string.components_on_demand_title) {
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.Switch) { onComponentsOnDemand(!settings.componentsOnDemand) }.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.components_on_demand_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.components_on_demand_desc), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = settings.componentsOnDemand, onCheckedChange = null)
                 }
             }
         }

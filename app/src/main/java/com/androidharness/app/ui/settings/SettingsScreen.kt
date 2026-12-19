@@ -2077,6 +2077,8 @@ private fun AgentSection(
         onAgentSettingsAccess = { scope.launch { container.settings.setAgentSettingsAccess(it) } },
         onStallTimeout = { scope.launch { container.settings.setStreamStallTimeoutSeconds(it) } },
         onStreamFileWrites = { scope.launch { container.settings.setStreamFileWritesAsText(it) } },
+        onDeferTools = { scope.launch { container.settings.setDeferTools(it) } },
+        onComponentsOnDemand = { scope.launch { container.settings.setComponentsOnDemand(it) } },
     )
     if (showAgentsDialog) {
         AgentsInstructionsDialog(container, onDismiss = { showAgentsDialog = false })

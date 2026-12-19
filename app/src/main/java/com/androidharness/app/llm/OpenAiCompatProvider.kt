@@ -155,6 +155,14 @@ class OpenAiCompatProvider(
                 thinking.effort?.takeUnless { it == "none" && thinking.spec.toggleField != null }
                     ?.let { put("reasoning_effort", it) }
             }
+            // Compaction asks for no thinking so reasoning cannot eat the summary's
+            // reply budget. A bare-local server resolves to an Automatic spec with no
+            // dial of its own; its Qwen-style chat templates take the switch as a
+            // template kwarg, which servers and gateways pass through untouched.
+            if (options.forceThinkingOff && thinking.spec.style == com.androidharness.app.agent.ThinkingSpecs.Style.AUTOMATIC &&
+                thinking.customConfig == null && isLocalHost(config.baseUrl)) {
+                putJsonObject("chat_template_kwargs") { put("enable_thinking", false) }
+            }
             // Pins all requests of one session to the same cache shard where
             // the endpoint supports it; gated by host so strict OpenAI-compat
             // servers that reject unknown fields keep working.
