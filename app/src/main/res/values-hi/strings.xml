@@ -1144,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"सहेजें और फिर शुरू करें"</string>
     <string name="stream_writes_title">"फ़ाइल लेखन टेक्स्ट के रूप में स्ट्रीम करें"</string>
     <string name="stream_writes_desc">"कुछ सर्वर, जिनमें कई NVIDIA मॉडल शामिल हैं, फ़ाइल लेखन तभी भेजते हैं जब वह पूरा हो जाता है। उन मॉडलों के लिए एजेंट फ़ाइल को अपने उत्तर में लिखता है, जिससे आप उसे लिखते हुए देख सकते हैं।"</string>
+    <string name="defer_tools_title">"ज़रूरत पड़ने पर टूल लोड करें"</string>
+    <string name="defer_tools_desc">"हर संदेश के साथ सिर्फ़ मुख्य टूल भेजें और बाकी को नाम से सूची में रखें। AI किसी टूल को पहली बार ज़रूरत पड़ने पर लोड करता है, जिससे हर संदेश में कई हज़ार टोकन बचते हैं। अगर कोई मॉडल बार-बार कहे कि वह ऐसा काम नहीं कर सकता जो उसे कर पाना चाहिए, तो इसे बंद करें।"</string>
+    <string name="components_on_demand_title">"ज़रूरत पड़ने पर उत्तर लेआउट लोड करें"</string>
+    <string name="components_on_demand_desc">"चार्ट, गैलरी और प्रोफ़ाइल कार्ड जैसे कम इस्तेमाल होने वाले उत्तर लेआउट का विवरण हर संदेश में न भेजें। AI किसी लेआउट को पहली बार इस्तेमाल करते समय उसे देख लेता है।"</string>
     <string name="stream_writes_detected">"अब तक पहचाने गए मॉडल: %1$d"</string>
     <string name="stall_timeout_never">"कभी नहीं"</string>
     <string name="harness_free_wait_resume">"प्रतीक्षा करें और जारी रखें"</string>

@@ -1140,6 +1140,10 @@
     <string name="stall_timeout_save_resume">"Simpan lalu lanjutkan"</string>
     <string name="stream_writes_title">"Streaming penulisan file sebagai teks"</string>
     <string name="stream_writes_desc">"Beberapa server, termasuk beberapa model NVIDIA, hanya mengirim penulisan file setelah selesai. Untuk model tersebut, agen menulis file ke dalam balasannya agar Anda bisa melihatnya ditulis."</string>
+    <string name="defer_tools_title">"Muat alat saat dibutuhkan"</string>
+    <string name="defer_tools_desc">"Kirim hanya alat utama di setiap pesan dan sebutkan sisanya berdasarkan nama. AI memuat alat saat pertama kali membutuhkannya, sehingga menghemat beberapa ribu token per pesan. Matikan ini jika model terus mengatakan tidak bisa melakukan sesuatu yang seharusnya bisa."</string>
+    <string name="components_on_demand_title">"Muat tata letak jawaban saat dibutuhkan"</string>
+    <string name="components_on_demand_desc">"Detail tata letak jawaban yang jarang dipakai, seperti grafik, galeri, dan kartu profil, tidak disertakan di setiap pesan. AI mencarinya saat pertama kali memakai tata letak itu."</string>
     <string name="stream_writes_detected">"Model yang terdeteksi sejauh ini: %1$d"</string>
     <string name="stall_timeout_never">"Tidak pernah"</string>
     <string name="harness_free_wait_resume">"Tunggu dan lanjutkan"</string>

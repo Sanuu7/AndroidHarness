@@ -1160,6 +1160,10 @@
     <string name="stall_timeout_save_resume">"احفظ واستأنف"</string>
     <string name="stream_writes_title">"بث كتابة الملفات كنص"</string>
     <string name="stream_writes_desc">"بعض الخوادم، ومنها عدة نماذج NVIDIA، لا ترسل استدعاء كتابة الملف إلا بعد اكتماله. مع تلك النماذج يكتب الوكيل الملف داخل رده لترى كيف يُكتب."</string>
+    <string name="defer_tools_title">"تحميل الأدوات عند الحاجة"</string>
+    <string name="defer_tools_desc">"أرسل الأدوات الأساسية فقط مع كل رسالة واذكر البقية بأسمائها. يحمّل الذكاء الاصطناعي الأداة عندما يحتاجها أول مرة، وهذا يوفر عدة آلاف من الرموز في كل رسالة. أوقف هذا الخيار إذا ظل نموذج يقول إنه لا يستطيع فعل شيء يُفترض أن يستطيعه."</string>
+    <string name="components_on_demand_title">"تحميل تخطيطات الإجابة عند الحاجة"</string>
+    <string name="components_on_demand_desc">"أبقِ تفاصيل تخطيطات الإجابة الأقل استخدامًا، مثل المخططات والمعارض وبطاقات الملفات الشخصية، خارج كل رسالة. يبحث الذكاء الاصطناعي عن التخطيط أول مرة يستخدمه."</string>
     <string name="stream_writes_detected">"النماذج المكتشفة حتى الآن: %1$d"</string>
     <string name="stall_timeout_never">"أبدًا"</string>
     <string name="harness_free_wait_resume">"انتظر ثم تابع"</string>

@@ -1144,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"ذخیره و ادامه"</string>
     <string name="stream_writes_title">"نوشتن فایل را به‌صورت متن جریان بده"</string>
     <string name="stream_writes_desc">"برخی سرورها، از جمله چند مدل NVIDIA، فراخوان نوشتن فایل را فقط پس از پایان آن می‌فرستند. برای این مدل‌ها عامل فایل را داخل پاسخ می‌نویسد تا نوشته شدنش را ببینید."</string>
+    <string name="defer_tools_title">"بارگذاری ابزارها هنگام نیاز"</string>
+    <string name="defer_tools_desc">"با هر پیام فقط ابزارهای اصلی را بفرست و بقیه را فقط با نام فهرست کن. هوش مصنوعی هر ابزار را اولین باری که لازمش دارد بارگذاری می‌کند و این کار در هر پیام چند هزار توکن صرفه‌جویی می‌کند. اگر مدلی مدام می‌گوید کاری را نمی‌تواند انجام دهد که باید بتواند، این گزینه را خاموش کن."</string>
+    <string name="components_on_demand_title">"بارگذاری چیدمان‌های پاسخ هنگام نیاز"</string>
+    <string name="components_on_demand_desc">"جزئیات چیدمان‌های کم‌کاربردتر پاسخ، مثل نمودارها، گالری‌ها و کارت‌های نمایه، با هر پیام فرستاده نمی‌شود. هوش مصنوعی اولین باری که از یک چیدمان استفاده می‌کند آن را جست‌وجو می‌کند."</string>
     <string name="stream_writes_detected">"مدل‌های شناسایی‌شده تاکنون: %1$d"</string>
     <string name="stall_timeout_never">"هرگز"</string>
     <string name="harness_free_wait_resume">"منتظر بمان و ادامه بده"</string>

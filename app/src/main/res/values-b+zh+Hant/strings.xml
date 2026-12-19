@@ -1140,6 +1140,10 @@
     <string name="stall_timeout_save_resume">"儲存並繼續"</string>
     <string name="stream_writes_title">"將檔案寫入以文字串流顯示"</string>
     <string name="stream_writes_desc">"有些伺服器（包括多個 NVIDIA 模型）只會在整個檔案寫入完成後才傳送。對這些模型，代理會把檔案寫進回覆裡，讓你能看到它逐步寫出。"</string>
+    <string name="defer_tools_title">"需要時才載入工具"</string>
+    <string name="defer_tools_desc">"每則訊息只傳送主要工具，其餘只列出名稱。AI 第一次需要某個工具時才會載入，每則訊息可省下數千個 token。如果某個模型一直說它做不到應該能做的事，請關閉此選項。"</string>
+    <string name="components_on_demand_title">"需要時才載入回覆版面"</string>
+    <string name="components_on_demand_desc">"圖表、圖庫和個人資料卡等較少用的回覆版面，細節不會隨每則訊息傳送。AI 第一次使用某個版面時才會查詢。"</string>
     <string name="stream_writes_detected">"目前已偵測到的模型：%1$d 個"</string>
     <string name="stall_timeout_never">"永不"</string>
     <string name="harness_free_wait_resume">"等待並繼續"</string>

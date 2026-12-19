@@ -1171,6 +1171,10 @@
     <string name="stall_timeout_save_resume">保存并恢复</string>
     <string name="stream_writes_title">将文件写入以文本流式显示</string>
     <string name="stream_writes_desc">有些服务器（包括多个 NVIDIA 模型）只在整个文件写入完成后才发送。对这些模型，智能体会把文件写进回复里，这样你可以看到它逐步写出。</string>
+    <string name="defer_tools_title">需要时再加载工具</string>
+    <string name="defer_tools_desc">每条消息只发送主要工具，其余只列出名称。AI 第一次需要某个工具时才加载它，每条消息可节省几千个 token。如果某个模型一直说它做不到本该能做的事，请关闭此选项。</string>
+    <string name="components_on_demand_title">需要时再加载回答版式</string>
+    <string name="components_on_demand_desc">图表、图库和个人资料卡等不常用回答版式的细节不会随每条消息发送。AI 第一次使用某个版式时才会查阅。</string>
     <string name="stream_writes_detected">目前已检测到的模型：%1$d 个</string>
     <string name="stall_timeout_never">永不</string>
     <string name="harness_free_wait_resume">"等待并继续"</string>

@@ -1140,6 +1140,10 @@
     <string name="stall_timeout_save_resume">"저장하고 재개"</string>
     <string name="stream_writes_title">"파일 쓰기를 텍스트로 스트리밍"</string>
     <string name="stream_writes_desc">"일부 서버(여러 NVIDIA 모델 포함)는 파일 쓰기가 끝난 뒤에야 전송합니다. 그런 모델에서는 에이전트가 파일을 응답 안에 작성하므로 작성되는 모습을 볼 수 있습니다."</string>
+    <string name="defer_tools_title">"필요할 때 도구 불러오기"</string>
+    <string name="defer_tools_desc">"메시지마다 주요 도구만 보내고 나머지는 이름만 나열합니다. AI는 도구가 처음 필요할 때 불러오므로 메시지당 수천 토큰을 아낄 수 있습니다. 모델이 할 수 있어야 하는 일을 계속 못 한다고 하면 이 옵션을 끄세요."</string>
+    <string name="components_on_demand_title">"필요할 때 답변 레이아웃 불러오기"</string>
+    <string name="components_on_demand_desc">"차트, 갤러리, 프로필 카드처럼 잘 쓰지 않는 답변 레이아웃의 세부 내용을 매 메시지에 넣지 않습니다. AI는 레이아웃을 처음 사용할 때 찾아봅니다."</string>
     <string name="stream_writes_detected">"지금까지 감지된 모델: %1$d개"</string>
     <string name="stall_timeout_never">"안 함"</string>
     <string name="harness_free_wait_resume">"기다린 뒤 계속"</string>

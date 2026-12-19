@@ -1140,6 +1140,10 @@
     <string name="stall_timeout_save_resume">"保存して再開"</string>
     <string name="stream_writes_title">"ファイル書き込みをテキストとして流す"</string>
     <string name="stream_writes_desc">"一部のサーバー（複数の NVIDIA モデルを含む）は、ファイル書き込みが完了してからでないと送信しません。そのようなモデルでは、エージェントが応答内にファイルを書くので、書かれていく様子を見られます。"</string>
+    <string name="defer_tools_title">"必要なときにツールを読み込む"</string>
+    <string name="defer_tools_desc">"各メッセージでは主要なツールだけを送り、それ以外は名前だけを一覧にします。AI は初めて必要になったときにツールを読み込むので、1 メッセージあたり数千トークンを節約できます。モデルが本来できるはずのことを「できない」と言い続ける場合はオフにしてください。"</string>
+    <string name="components_on_demand_title">"必要なときに回答レイアウトを読み込む"</string>
+    <string name="components_on_demand_desc">"グラフ、ギャラリー、プロフィールカードなど、あまり使わない回答レイアウトの詳細を毎回のメッセージに含めません。AI は初めて使うときにそのレイアウトを調べます。"</string>
     <string name="stream_writes_detected">"これまでに検出されたモデル: %1$d"</string>
     <string name="stall_timeout_never">"なし"</string>
     <string name="harness_free_wait_resume">"待って再開"</string>

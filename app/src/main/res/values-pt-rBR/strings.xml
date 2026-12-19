@@ -1144,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"Salvar e retomar"</string>
     <string name="stream_writes_title">"Transmitir gravações de arquivo como texto"</string>
     <string name="stream_writes_desc">"Alguns servidores, incluindo vários modelos NVIDIA, só enviam uma gravação de arquivo quando ela termina. Nesses modelos o agente escreve o arquivo dentro da resposta para você ver enquanto é escrito."</string>
+    <string name="defer_tools_title">"Carregar ferramentas quando necessário"</string>
+    <string name="defer_tools_desc">"Envie só as ferramentas principais em cada mensagem e liste as outras pelo nome. A IA carrega uma ferramenta na primeira vez que precisa dela, o que economiza vários milhares de tokens por mensagem. Desative se um modelo continuar dizendo que não consegue fazer algo que deveria conseguir."</string>
+    <string name="components_on_demand_title">"Carregar layouts de resposta quando necessário"</string>
+    <string name="components_on_demand_desc">"Os detalhes de layouts de resposta menos usados, como gráficos, galerias e cartões de perfil, ficam fora de cada mensagem. A IA consulta um layout na primeira vez que o usa."</string>
     <string name="stream_writes_detected">"Modelos detectados até agora: %1$d"</string>
     <string name="stall_timeout_never">"Nunca"</string>
     <string name="harness_free_wait_resume">"Esperar e continuar"</string>

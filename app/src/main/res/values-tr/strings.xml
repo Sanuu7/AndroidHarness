@@ -1144,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"Kaydet ve devam et"</string>
     <string name="stream_writes_title">"Dosya yazımlarını metin olarak akıt"</string>
     <string name="stream_writes_desc">"Bazı sunucular, birkaç NVIDIA modeli dahil, dosya yazımını ancak tamamlandığında gönderir. Bu modellerde ajan dosyayı yanıtının içine yazar, böylece yazılışını izleyebilirsin."</string>
+    <string name="defer_tools_title">"Araçları gerektiğinde yükle"</string>
+    <string name="defer_tools_desc">"Her mesajla yalnızca ana araçları gönder, diğerlerini sadece adıyla listele. Yapay zekâ bir aracı ilk kez gerektiğinde yükler, bu da mesaj başına birkaç bin token tasarruf sağlar. Bir model yapabilmesi gereken bir şeyi yapamadığını söyleyip duruyorsa bunu kapat."</string>
+    <string name="components_on_demand_title">"Yanıt düzenlerini gerektiğinde yükle"</string>
+    <string name="components_on_demand_desc">"Grafik, galeri ve profil kartı gibi daha az kullanılan yanıt düzenlerinin ayrıntıları her mesajla gönderilmez. Yapay zekâ bir düzeni ilk kez kullanırken ona bakar."</string>
     <string name="stream_writes_detected">"Şu ana dek algılanan modeller: %1$d"</string>
     <string name="stall_timeout_never">"Asla"</string>
     <string name="harness_free_wait_resume">"Bekle ve devam et"</string>

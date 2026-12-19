@@ -1144,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"සුරකින්න සහ කරගෙන යන්න"</string>
     <string name="stream_writes_title">"ගොනු ලිවීම් පෙළ ලෙස ප්‍රවාහ කරන්න"</string>
     <string name="stream_writes_desc">"සමහර සේවාදායක, NVIDIA ආකෘති කිහිපයක් ඇතුළුව, ගොනු ලිවීමක් අවසන් වූ පසුව පමණක් යවයි. එම ආකෘති සඳහා නියෝජිතයා ගොනුව පිළිතුර තුළම ලියයි, එවිට එය ලියැවෙන ආකාරය ඔබට දැකිය හැක."</string>
+    <string name="defer_tools_title">"අවශ්‍ය විට මෙවලම් පූරණය කරන්න"</string>
+    <string name="defer_tools_desc">"සෑම පණිවිඩයක් සමඟම ප්‍රධාන මෙවලම් පමණක් යවා අනෙක්වා නමින් පමණක් ලැයිස්තුගත කරන්න. AI එක මෙවලමක් මුල් වරට අවශ්‍ය වූ විට එය පූරණය කරයි, එමගින් පණිවිඩයකට ටෝකන දහස් ගණනක් ඉතිරි වේ. ආකෘතියක් තමාට කළ හැකි විය යුතු දෙයක් කළ නොහැකි බව දිගටම කියයි නම් මෙය අක්‍රිය කරන්න."</string>
+    <string name="components_on_demand_title">"අවශ්‍ය විට පිළිතුරු පිරිසැලසුම් පූරණය කරන්න"</string>
+    <string name="components_on_demand_desc">"ප්‍රස්ථාර, ගැලරි සහ පැතිකඩ කාඩ්පත් වැනි අඩුවෙන් භාවිත වන පිළිතුරු පිරිසැලසුම්වල විස්තර සෑම පණිවිඩයක් සමඟම නොයවන්න. AI එක පිරිසැලසුමක් මුල් වරට භාවිත කරන විට එය සොයා බලයි."</string>
     <string name="stream_writes_detected">"මේ වනතුරු හඳුනාගත් ආකෘති: %1$d"</string>
     <string name="stall_timeout_never">"කිසිදා නැත"</string>
     <string name="harness_free_wait_resume">"රැඳී සිට යළි අරඹන්න"</string>
