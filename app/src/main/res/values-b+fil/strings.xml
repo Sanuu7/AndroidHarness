@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"Magbasa ng naka-save na visual"</string>
     <string name="chat_zooming_image">"Tinitingnang mabuti ang larawan"</string>
     <string name="chat_zoomed_image">"Tinitigan ng mabuti ang imahe"</string>
+    <string name="chat_reading_image_text">"Binabasa ang teksto sa larawan"</string>
+    <string name="chat_read_image_text">"Nabasa ang teksto sa larawan"</string>
     <string name="chat_reading_text">"Binabasa ang iyong teksto"</string>
     <string name="chat_read_text">"Basahin ang iyong teksto"</string>
     <string name="chat_preparing_code_option">"Paghahanda ng opsyon na Code"</string>
@@ -1142,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"I-save at ituloy"</string>
     <string name="stream_writes_title">"I-stream ang pagsulat ng file bilang teksto"</string>
     <string name="stream_writes_desc">"Ang ilang server, kabilang ang ilang NVIDIA na modelo, ay nagpapadala ng pagsulat ng file kapag tapos na ito. Sa mga modelong iyon, isinusulat ng agent ang file sa loob ng sagot nito para makita mo itong isinusulat."</string>
+    <string name="defer_tools_title">"I-load ang mga tool kapag kailangan"</string>
+    <string name="defer_tools_desc">"Ipadala lang ang mga pangunahing tool sa bawat mensahe at ilista ang iba ayon sa pangalan. Ilo-load ng AI ang isang tool sa unang beses na kailangan nito, kaya nakakatipid ito ng ilang libong token bawat mensahe. I-off ito kung paulit-ulit na sinasabi ng isang modelo na hindi nito magagawa ang isang bagay na dapat ay kaya nito."</string>
+    <string name="components_on_demand_title">"I-load ang mga layout ng sagot kapag kailangan"</string>
+    <string name="components_on_demand_desc">"Huwag isama sa bawat mensahe ang detalye ng mga bihirang layout ng sagot, gaya ng mga chart, gallery at profile card. Titingnan ito ng AI sa unang beses na gagamitin nito."</string>
     <string name="stream_writes_detected">"Mga modelong natukoy hanggang ngayon: %1$d"</string>
     <string name="stall_timeout_never">"Huwag kailanman"</string>
     <string name="harness_free_wait_resume">"Maghintay at magpatuloy"</string>

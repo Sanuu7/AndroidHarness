@@ -659,6 +659,7 @@ private fun activityLabel(name: String, running: Boolean): String = stringResour
     "read_screen" -> if (running) R.string.assistant_reading_screen else R.string.assistant_read_screen
     "view_chat_image" -> if (running) R.string.chat_viewing_image else R.string.chat_viewed_image
     "zoom_chat_image" -> if (running) R.string.chat_zooming_image else R.string.chat_zoomed_image
+    "view_image_ocr" -> if (running) R.string.chat_reading_image_text else R.string.chat_read_image_text
     "remember" -> if (running) R.string.chat_saving_memory else R.string.chat_memory_saved
     "recall" -> if (running) R.string.chat_searching_memory else R.string.chat_searched_memory
     "read_tool_output" -> if (running) R.string.chat_reading_results else R.string.chat_read_results

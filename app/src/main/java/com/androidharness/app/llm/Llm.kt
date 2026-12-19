@@ -89,6 +89,12 @@ data class RequestOptions(
     val modelCatalogs: Map<String, List<ModelEntry>> = emptyMap(),
     val customReasoning: Map<String, com.androidharness.app.agent.CustomReasoningConfig> = emptyMap(),
     val customThinkingLevels: Map<String, String> = emptyMap(),
+    /**
+     * Compaction only: send an explicit thinking-off dial even when the model's
+     * spec has none, so a local engine cannot spend the summary's reply budget
+     * on reasoning the caller asked to skip.
+     */
+    val forceThinkingOff: Boolean = false,
 ) {
     fun resolveThinking(config: ProviderConfig, entry: ModelEntry? = null) =
         com.androidharness.app.agent.CustomReasoning.resolve(config, thinking, maxOutputTokens,

@@ -778,6 +778,8 @@
     <string name="chat_read_artifact">"Визуальный материал прочитан"</string>
     <string name="chat_zooming_image">Рассматриваю изображение подробнее</string>
     <string name="chat_zoomed_image">Изображение рассмотрено подробнее</string>
+    <string name="chat_reading_image_text">Чтение текста на изображении</string>
+    <string name="chat_read_image_text">Текст на изображении прочитан</string>
     <string name="chat_reading_text">"Чтение вашего текста"</string>
     <string name="chat_read_text">"Ваш текст прочитан"</string>
     <string name="chat_preparing_code_option">"Подготовка перехода к коду"</string>
@@ -1150,6 +1152,10 @@
     <string name="stall_timeout_save_resume">"Сохранить и продолжить"</string>
     <string name="stream_writes_title">"Передавать запись файлов как текст"</string>
     <string name="stream_writes_desc">"Некоторые серверы, включая ряд моделей NVIDIA, отправляют вызов записи файла только после его завершения. Для таких моделей агент пишет файл прямо в ответе, чтобы вы видели, как он создаётся."</string>
+    <string name="defer_tools_title">"Загружать инструменты по мере надобности"</string>
+    <string name="defer_tools_desc">"С каждым сообщением отправляются только основные инструменты, остальные перечислены по названиям. ИИ загружает инструмент, когда он впервые понадобится, и это экономит несколько тысяч токенов на каждом сообщении. Выключите, если модель продолжает говорить, что не может сделать то, что должна уметь."</string>
+    <string name="components_on_demand_title">"Загружать макеты ответов по мере надобности"</string>
+    <string name="components_on_demand_desc">"Подробности редких макетов ответов, например графиков, галерей и карточек профиля, не отправляются с каждым сообщением. ИИ смотрит макет, когда впервые его использует."</string>
     <string name="stream_writes_detected">"Обнаружено моделей: %1$d"</string>
     <string name="stall_timeout_never">"Никогда"</string>
     <string name="harness_free_wait_resume">"Подождать и продолжить"</string>

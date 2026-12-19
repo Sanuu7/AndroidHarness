@@ -50,6 +50,69 @@ class HistoryCompactorTest {
         assertEquals(listOf(2_048), budgets)
     }
 
+    @Test fun `a server that rejects the thinking dial gets one plain retry`() = runBlocking {
+        val attempts = mutableListOf<Boolean>()
+        var first = true
+        val p = object : LlmProvider {
+            override fun streamChat(config: ProviderConfig, apiKey: String, systemPrompt: String,
+                messages: List<ChatMessage>, tools: List<ToolSchema>, options: RequestOptions): Flow<StreamEvent> {
+                attempts += options.forceThinkingOff
+                if (first) { first = false; return flowOf(StreamEvent.Failure("bad request", code = 400)) }
+                return flowOf(StreamEvent.TextDelta("Keep goal"), StreamEvent.Done("stop"))
+            }
+        }
+        HistoryCompactor.summarize(p, config, "key", history.take(1).map { it.copy(text = "goal") }, 262_144, "sid")
+        assertEquals(listOf(true, false), attempts)
+    }
+
+    @Test fun `a failure the dial did not cause is not retried around`() {
+        var calls = 0
+        val p = object : LlmProvider {
+            override fun streamChat(config: ProviderConfig, apiKey: String, systemPrompt: String,
+                messages: List<ChatMessage>, tools: List<ToolSchema>, options: RequestOptions): Flow<StreamEvent> {
+                calls += 1
+                return flowOf(StreamEvent.Failure("unauthorized", code = 401))
+            }
+        }
+        assertThrows(Exception::class.java) {
+            runBlocking { HistoryCompactor.summarize(p, config, "key", history.take(1).map { it.copy(text = "goal") }, 262_144, "sid") }
+        }
+        assertEquals(1, calls)
+    }
+
+    @Test fun `a rejected thinking dial is dropped for the rest of the chat`() = runBlocking {
+        val attempts = mutableListOf<Boolean>()
+        val p = object : LlmProvider {
+            override fun streamChat(config: ProviderConfig, apiKey: String, systemPrompt: String,
+                messages: List<ChatMessage>, tools: List<ToolSchema>, options: RequestOptions): Flow<StreamEvent> {
+                attempts += options.forceThinkingOff
+                if (options.forceThinkingOff) return flowOf(StreamEvent.Failure("unknown field chat_template_kwargs", code = 400))
+                return flowOf(StreamEvent.TextDelta("Keep goal"), StreamEvent.Done("stop"))
+            }
+        }
+        HistoryCompactor.summarize(p, config, "key", history, 32_000, "sid")
+        assertTrue(attempts.size > 3)
+        assertEquals(listOf(true, false), attempts.take(2))
+        assertTrue(attempts.drop(1).none { it })
+    }
+
+    @Test fun `a remote 400 is not retried because the dial never went there`() = runBlocking {
+        var calls = 0
+        val p = object : LlmProvider {
+            override fun streamChat(config: ProviderConfig, apiKey: String, systemPrompt: String,
+                messages: List<ChatMessage>, tools: List<ToolSchema>, options: RequestOptions): Flow<StreamEvent> {
+                calls += 1
+                return flowOf(StreamEvent.Failure("context length exceeded", code = 400))
+            }
+        }
+        val remote = config.copy(baseUrl = "https://api.example.com/v1")
+        val e = runCatching {
+            HistoryCompactor.summarize(p, remote, "key", history.take(1).map { it.copy(text = "goal") }, 262_144, "sid")
+        }.exceptionOrNull()
+        assertTrue(e?.message.orEmpty().contains("HTTP 400"))
+        assertEquals(1, calls)
+    }
+
     @Test fun `chunking never drops oversized text or arguments`() {
         val transcript = HistoryCompactor.transcriptChunks(history, 99).toList()
         assertTrue(transcript.all { it.length <= 99 })
@@ -104,5 +167,26 @@ class HistoryCompactorTest {
         val usageModels = mutableListOf<String>()
         HistoryCompactor.summarize(p, config, "key", history, 32000, "sid", event = { e, cfg -> if (e is StreamEvent.Usage) usageModels += cfg.model })
         assertTrue(configs.drop(1).all { it == switched }); assertTrue(usageModels.all { it == switched.model })
+    }
+
+    @Test fun `a summary cut by the reply budget splits the input and retries`() = runBlocking {
+        val inputs = mutableListOf<String>()
+        val result = compact(provider { messages ->
+            val text = messages.single().text
+            inputs += text
+            if (text.length > 4_000) flowOf(StreamEvent.TextDelta("partial"), StreamEvent.Done("length"))
+            else flowOf(StreamEvent.TextDelta("summary"), StreamEvent.Done("stop"))
+        }, history = listOf(ChatMessage(role = Role.USER, text = "goal " + "x".repeat(12_000))))
+        assertTrue(result.isNotEmpty())
+        assertTrue(inputs.count { it.length > 4_000 } >= 2)
+        assertTrue(inputs.any { it.length <= 4_000 })
+    }
+
+    @Test fun `a chunk too small to split still reports the cut summary`() = runBlocking {
+        val e = runCatching {
+            compact(provider { flowOf(StreamEvent.TextDelta("partial"), StreamEvent.Done("length")) },
+                history = listOf(ChatMessage(role = Role.USER, text = "x".repeat(1_000))))
+        }.exceptionOrNull()
+        assertTrue(e?.message.orEmpty().contains("incomplete summary (length)"))
     }
 }

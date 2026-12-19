@@ -58,6 +58,24 @@ class RetryPolicyTest {
     }
 
     @Test
+    fun `certificate verdicts are not retried`() {
+        // #169: retrying an untrusted or mismatched certificate cannot help;
+        // the user has to fix the trust anchor or the base URL.
+        val untrusted = javax.net.ssl.SSLHandshakeException(
+            "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found.",
+        )
+        assertFalse(RetryPolicy.isRetryable(untrusted, untrusted.message))
+        assertFalse(
+            RetryPolicy.isRetryable(
+                null,
+                "SSL handshake failed: Hostname api.example.com not verified:\n    certificate: CN=other",
+            ),
+        )
+        // Plain network failures still retry.
+        assertTrue(RetryPolicy.isRetryable(IOException("Connection reset by peer"), null))
+    }
+
+    @Test
     fun `transient in-stream messages are retryable`() {
         assertTrue(RetryPolicy.isRetryable(null, "The server is overloaded"))
         assertTrue(RetryPolicy.isRetryable(null, "Rate limit exceeded"))

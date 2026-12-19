@@ -788,6 +788,8 @@
     <string name="chat_read_artifact">"Lire un visuel enregistré"</string>
     <string name="chat_zooming_image">"En regardant attentivement l\'image"</string>
     <string name="chat_zoomed_image">"J\'ai regardé attentivement l\'image"</string>
+    <string name="chat_reading_image_text">"Lecture du texte de l\'image"</string>
+    <string name="chat_read_image_text">"Texte de l\'image lu"</string>
     <string name="chat_reading_text">"Lire votre texte"</string>
     <string name="chat_read_text">"Lisez votre texte"</string>
     <string name="chat_preparing_code_option">"Préparation d\'une option Code"</string>
@@ -1146,6 +1148,10 @@
     <string name="stall_timeout_save_resume">"Enregistrer et reprendre"</string>
     <string name="stream_writes_title">"Diffuser les écritures de fichiers en texte"</string>
     <string name="stream_writes_desc">"Certains serveurs, dont plusieurs modèles NVIDIA, n'envoient l'écriture d'un fichier qu'une fois terminée. Pour ces modèles, l'agent écrit le fichier dans sa réponse afin que vous puissiez le voir s'écrire."</string>
+    <string name="defer_tools_title">"Charger les outils au besoin"</string>
+    <string name="defer_tools_desc">"N\'envoyer que les outils principaux avec chaque message et citer les autres par leur nom. L\'IA charge un outil la première fois qu\'elle en a besoin, ce qui économise plusieurs milliers de tokens par message. Désactivez cette option si un modèle répète qu\'il ne peut pas faire quelque chose qu\'il devrait savoir faire."</string>
+    <string name="components_on_demand_title">"Charger les mises en page de réponse au besoin"</string>
+    <string name="components_on_demand_desc">"Ne pas inclure dans chaque message le détail des mises en page de réponse plus rares, comme les graphiques, les galeries et les cartes de profil. L\'IA consulte une mise en page la première fois qu\'elle l\'utilise."</string>
     <string name="stream_writes_detected">"Modèles détectés jusqu'ici : %1$d"</string>
     <string name="stall_timeout_never">"Jamais"</string>
     <string name="harness_free_wait_resume">"Attendre et reprendre"</string>

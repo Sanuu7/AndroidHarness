@@ -430,12 +430,13 @@ class AgentEngine(
             (chatOnlyTools.firstOrNull { it.name == "browser_read" } as? com.androidharness.app.tools.BrowserReadTool)
                 ?.forBudget(scopedSearch?.budget())
         } else null
-        val imageCapable = (if (conversation.isChat) options.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.imageInput else null)
+        // The provider's catalog knows best in both modes; the name heuristic only fills in when it is silent.
+        val imageCapable = options.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.imageInput
             ?: com.androidharness.app.llm.visionCapable(config.model)
         val chatHistory = if (agentContextEnabled) history else com.androidharness.app.local.LocalChatCodec.plainChatMessages(history)
         // Resolve first; delivery status is reconciled with the actual request bytes below.
         val resolvedHistory = chatHistory.map { it.withImagesResolved() }
-            .let { if (conversation.isChat) it else ImageWorkspaceNotes.annotate(it) }
+            .let { if (conversation.isChat) it else ImageWorkspaceNotes.annotate(it, modelSeesImages = imageCapable) }
         val working = (if (conversation.isChat && imageCapable)
             ChatImageContext.attach(resolvedHistory, resolve = imageStore::resolve, load = imageStore::remoteImage) else resolvedHistory).toMutableList()
         // If active model is known to be text-only, strip image data upfront
@@ -925,8 +926,8 @@ class AgentEngine(
         turnImages: com.androidharness.app.tools.ChatImageTurnInventory,
         researchTools: List<com.androidharness.app.tools.Tool>,
         messages: () -> List<ChatMessage>,
-    ): ToolRegistry = (if (conversation.isChat) registry.withExtra(chatOnlyTools + com.androidharness.app.tools.chatAgentTools(conversation.agent) + researchTools +
-        if (imageCapable) listOf(com.androidharness.app.tools.ChatImageZoomTool(imageStore, messages).forInventory(turnImages::sources), com.androidharness.app.tools.ViewChatImageTool(imageStore, messages).forInventory(turnImages::sources)) else emptyList()) else registry.withExtra(chatOnlyTools.filter { it.name in recallToolNames } + extraTools + (if (projectConfig.references.isEmpty()) emptyList() else listOf(com.androidharness.app.config.ConfigReferenceReadTool(projectConfig))) +
+    ): ToolRegistry = ocrTools(turnImages, messages).let { ocr -> (if (conversation.isChat) registry.withExtra(chatOnlyTools + com.androidharness.app.tools.chatAgentTools(conversation.agent) + researchTools + ocr +
+        if (imageCapable) listOf(com.androidharness.app.tools.ChatImageZoomTool(imageStore, messages).forInventory(turnImages::sources), com.androidharness.app.tools.ViewChatImageTool(imageStore, messages).forInventory(turnImages::sources)) else emptyList()) else registry.withExtra(chatOnlyTools.filter { it.name in recallToolNames } + extraTools + ocr + (if (projectConfig.references.isEmpty()) emptyList() else listOf(com.androidharness.app.config.ConfigReferenceReadTool(projectConfig))) +
         (if (projectConfig.languageServers.isEmpty()) emptyList() else listOf(com.androidharness.app.tools.LanguageServerTool(projectConfig.languageServers) { linuxEnv.shellProcessBuilder(it) })) +
         if (subagentRuns == null) emptyList() else com.androidharness.app.tools.subagentControlTools(subagentRuns, sessionId)))
         .restrictedTo(conversation.allowedTools)
@@ -934,7 +935,13 @@ class AgentEngine(
         .let { if (memoryOn) it else it.without(memoryToolNames) }
         .let { if (conversation.personalizationEnabled) it else it.without(recallToolNames) }
         .let { if (conversation.isChat && !imageCapable) it.without(setOf("view_chat_image", "zoom_chat_image")) else it }
-        .let { if (conversation.isChat && remindersEnabled()) it else it.without(com.androidharness.app.tools.ReminderTools.names) }
+        .let { if (conversation.isChat && remindersEnabled()) it else it.without(com.androidharness.app.tools.ReminderTools.names) } }
+
+    /** On-device OCR for any image in the run, offered whatever the catalog says about vision: catalogs are often silent or wrong. */
+    private fun ocrTools(turnImages: com.androidharness.app.tools.ChatImageTurnInventory, messages: () -> List<ChatMessage>): List<com.androidharness.app.tools.Tool> =
+        listOfNotNull(imageText?.let { reader ->
+            com.androidharness.app.tools.ViewImageOcrTool(reader::of, reader::readBytes, messages).forInventory(turnImages::sources)
+        })
 
     /** Background subagent results join the conversation between model requests, persisted before acknowledging. */
     private suspend fun deliverSubagentResults(
@@ -995,19 +1002,30 @@ class AgentEngine(
             runRegistry.without(setOf("view_chat_image", "zoom_chat_image")) else runRegistry)
             .filter { !runContext.denies(it) && com.androidharness.app.config.ConfigToolPolicy.permission(projectConfig, it, effectiveMode) != "deny" }, settings)
         val searchConfiguration = (roundRegistry.get("web_search") as? com.androidharness.app.tools.WebSearchTool)?.configurationNote()
-        val tools = if (!agentContextEnabled) emptyList() else roundRegistry.schemas(
+        val allTools = if (!agentContextEnabled) emptyList() else roundRegistry.schemas(
             readOnlyOnly = mode == AgentMode.PLAN,
             context = ToolContext(execWorkspace, sandboxOff, sessionId, configuration = projectConfig, skills = runContext.skills),
         )
+        // Rare tools wait behind tool_search; the full registry still runs a deferred tool the model calls directly.
+        val split = if (settings.deferTools) DeferredTools.split(allTools, working, conversation.isChat) else null
+        val deferred = split?.deferred.orEmpty()
+        val tools = split?.attached ?: allTools
+        val requestRegistry = if (deferred.isEmpty()) roundRegistry
+            else roundRegistry.withExtra(listOf(com.androidharness.app.tools.ToolSearchTool(deferred)))
         val environment = if (agentContextEnabled)
             runtimeEnvironment(workspace, sessionId, mode, effectiveMode, tools, conversation.isChat) +
+                DeferredTools.index(deferred) +
                 modelIdentity(config, options.modelCatalogs) +
                 searchConfiguration?.let { "\n## Current web research configuration\n$it\n" }.orEmpty() else ""
+        // Rarer component shapes come from visual_guide, so the compact catalog needs that tool attached.
+        val basePrompt = if (settings.componentsOnDemand && tools.any { it.name == "visual_guide" })
+            systemPrompt.replace(com.androidharness.app.core.response.RichResponse.INSTRUCTIONS,
+                com.androidharness.app.core.response.RichResponse.COMPACT_INSTRUCTIONS) else systemPrompt
         turnImages.update(working)
         val imageInventory = if (conversation.isChat && visionAvailable)
             com.androidharness.app.tools.ChatImageInventory.promptSources(turnImages.sources(), imageStore::metadata) else ""
-        var requestSystemPrompt = if (!agentContextEnabled) "" else if (conversation.isChat) systemPrompt + environment + imageInventory else com.androidharness.app.caveman.CavemanPolicy.apply(
-            systemPrompt + environment + TodoPrompt.format(
+        var requestSystemPrompt = if (!agentContextEnabled) "" else if (conversation.isChat) basePrompt + environment + imageInventory else com.androidharness.app.caveman.CavemanPolicy.apply(
+            basePrompt + environment + TodoPrompt.format(
                 todoStore?.takeIf { !conversation.isChat && it.owner.value == sessionId }?.todos?.value.orEmpty(),
                 roundsWithoutTodoUpdate,
             ).let { if (it.isBlank()) "" else "\n\n$it" },
@@ -1022,7 +1040,7 @@ class AgentEngine(
             (bufferKey in settings.bufferedToolCallModels || TextFileWrites.buffersToolCalls(config.baseUrl)) &&
             tools.any { it.name == "write_file" }
         if (textWrites) requestSystemPrompt += TextFileWrites.prompt()
-        return RoundRequest(roundRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
+        return RoundRequest(requestRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
     }
 
     /** Where a research turn spends its time: one line per model round. */

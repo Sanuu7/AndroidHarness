@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"Gespeicherte Visualisierung gelesen"</string>
     <string name="chat_zooming_image">Bild wird genauer betrachtet</string>
     <string name="chat_zoomed_image">Bild genauer betrachtet</string>
+    <string name="chat_reading_image_text">Text im Bild wird gelesen</string>
+    <string name="chat_read_image_text">Text im Bild gelesen</string>
     <string name="chat_reading_text">"Lese deinen Text"</string>
     <string name="chat_read_text">"Deinen Text gelesen"</string>
     <string name="chat_preparing_code_option">"Code-Option wird vorbereitet"</string>
@@ -1142,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"Speichern und fortsetzen"</string>
     <string name="stream_writes_title">"Dateischreibvorgänge als Text streamen"</string>
     <string name="stream_writes_desc">"Manche Server, darunter mehrere NVIDIA-Modelle, senden einen Dateischreibvorgang erst, wenn er fertig ist. Bei diesen Modellen schreibt der Agent die Datei stattdessen in seine Antwort, damit du beim Schreiben zusehen kannst."</string>
+    <string name="defer_tools_title">"Tools bei Bedarf laden"</string>
+    <string name="defer_tools_desc">"Mit jeder Nachricht nur die wichtigsten Tools senden und die übrigen nur mit Namen auflisten. Die KI lädt ein Tool, sobald sie es zum ersten Mal braucht. Das spart mehrere tausend Tokens pro Nachricht. Schalte das aus, wenn ein Modell immer wieder sagt, dass es etwas nicht kann, was es können sollte."</string>
+    <string name="components_on_demand_title">"Antwortlayouts bei Bedarf laden"</string>
+    <string name="components_on_demand_desc">"Die Details seltener Antwortlayouts wie Diagramme, Galerien und Profilkarten nicht mit jeder Nachricht senden. Die KI schlägt ein Layout nach, wenn sie es zum ersten Mal verwendet."</string>
     <string name="stream_writes_detected">"Bisher erkannte Modelle: %1$d"</string>
     <string name="stall_timeout_never">"Nie"</string>
     <string name="harness_free_wait_resume">"Warten und fortsetzen"</string>
