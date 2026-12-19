@@ -418,4 +418,34 @@ Table selection: use a native or Markdown table when the user requests one or wh
 Chart selection: use charts only when quantitative data has a meaningful trend, distribution, or relationship that a visual helps explain, or the user explicitly requests a chart. Use supplied, verified, or transparently computed values; never invent scores, rankings, percentages, or measurements to turn a qualitative answer into a chart. Label illustrative values and assumptions clearly. A comparison alone is not a reason for a chart.
 Apply these rules to nested components and Markdown too. Reassess each turn; an earlier table or chart is not a reason to generate another. Do not repeat the same information as prose, a table, and a chart. Follow the user's requested format and personal instructions over these presentation defaults.
 """
+
+    /** Components whose JSON shape the compact catalog leaves to visual_guide; the common ones stay inline. */
+    private val ON_DEMAND_SHAPES = setOf(
+        "metrics", "chart", "choices", "details", "link", "tabs", "gallery", "profile", "calculator", "evidence", "diff", "writing",
+    )
+    private val SHAPE_LINE = Regex("^\\{\"type\":\"(\\w+)\"")
+    private val ON_DEMAND_NOTE = "More native components: metrics, choices, details, link, tabs, gallery, profile, chart, calculator, " +
+        "evidence, diff and writing. Their JSON shapes are not shown here: before the first one of a kind in a conversation, call " +
+        "visual_guide with modules [\"components\"] and follow the exact shape it returns. The usage rules in this section still apply to them."
+
+    /** Every component shape in [INSTRUCTIONS], for visual_guide's components module. */
+    val COMPONENT_CATALOG: String by lazy {
+        INSTRUCTIONS.lines().filter { SHAPE_LINE.containsMatchIn(it) }.joinToString("\n")
+    }
+
+    /**
+     * [INSTRUCTIONS] with the rarer component shapes replaced by one line that points at
+     * visual_guide. Every rule stays; only example JSON moves out of the always-sent prompt.
+     */
+    val COMPACT_INSTRUCTIONS: String by lazy {
+        var noted = false
+        INSTRUCTIONS.lines().mapNotNull { line ->
+            val type = SHAPE_LINE.find(line)?.groupValues?.get(1)
+            when {
+                type !in ON_DEMAND_SHAPES -> line
+                noted -> null
+                else -> { noted = true; ON_DEMAND_NOTE }
+            }
+        }.joinToString("\n")
+    }
 }

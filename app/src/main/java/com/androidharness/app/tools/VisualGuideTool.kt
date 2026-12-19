@@ -18,6 +18,7 @@ internal object VisualGuide {
         "interactive" to INTERACTIVE,
         "mockup" to MOCKUP,
         "art" to ART,
+        COMPONENTS to COMPONENTS_GUIDE,
     )
 
     fun read(requested: List<String>): String {
@@ -25,9 +26,16 @@ internal object VisualGuide {
         val unknown = names.filterNot { it in modules }
         if (unknown.isNotEmpty()) throw ToolFailure("Unknown module: ${unknown.joinToString()}. Use ${modules.keys.joinToString()}.")
         // basics always comes first: every module builds on its fence, tokens and kit.
-        val chosen = (listOf("basics") + names).distinct()
+        // Native components need no drawing kit, so a components-only request skips basics.
+        val chosen = (if (names.isNotEmpty() && names.all { it == COMPONENTS }) names else listOf("basics") + names).distinct()
         return chosen.joinToString("\n\n") { "## ${it.replaceFirstChar(Char::uppercase)}\n${modules.getValue(it).trim()}" }
     }
+
+    const val COMPONENTS = "components"
+    private val COMPONENTS_GUIDE get() =
+        "Exact JSON shapes of the native harness-ui components. Put each object in its own complete ```harness-ui fence, " +
+            "replace the example values with real content, and keep every rule from the system prompt.\n" +
+            com.androidharness.app.core.response.RichResponse.COMPONENT_CATALOG
 
     private const val BASICS = """
 FENCES. Write the markup directly; never wrap it in JSON.
@@ -124,13 +132,14 @@ Use harness-svg (or harness-html with canvas for generative or animated pieces) 
 class VisualGuideTool : Tool {
     override val name = "visual_guide"
     override val description =
-        "Load detailed design rules before drawing a custom visual in a reply (harness-html or harness-svg fence). " +
-            "Call it once per conversation before your first custom visual of a kind; it is not needed for native harness-ui " +
-            "components or plain Markdown. Modules: diagram (flows, architecture, timelines), chart (custom data visualisation), " +
-            "interactive (explorable widgets, calculators, simulations, quizzes), mockup (UI screens), art (illustration, generative). " +
-            "The basics (fences, theme tokens, hx-* design kit, harness JS helper) are always included."
+        "Load detailed design rules before drawing a custom visual in a reply (harness-html or harness-svg fence), or the exact " +
+            "JSON of native harness-ui components whose shape the system prompt does not show. Call it once per conversation before " +
+            "your first visual or component of a kind; plain Markdown never needs it. Modules: components (native component JSON " +
+            "shapes), diagram (flows, architecture, timelines), chart (custom data visualisation), interactive (explorable widgets, " +
+            "calculators, simulations, quizzes), mockup (UI screens), art (illustration, generative). Custom visual modules also " +
+            "include the basics (fences, theme tokens, hx-* design kit, harness JS helper)."
     override val parametersSchema = Schema.obj(
-        mapOf("modules" to Schema.array(Schema.string("diagram, chart, interactive, mockup or art"),
+        mapOf("modules" to Schema.array(Schema.string("components, diagram, chart, interactive, mockup or art"),
             "The modules that fit the visual you are about to make. Pick all that apply.")),
         required = listOf("modules"),
     )

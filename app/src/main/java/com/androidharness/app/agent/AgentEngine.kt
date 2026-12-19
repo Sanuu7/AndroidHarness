@@ -1002,19 +1002,30 @@ class AgentEngine(
             runRegistry.without(setOf("view_chat_image", "zoom_chat_image")) else runRegistry)
             .filter { !runContext.denies(it) && com.androidharness.app.config.ConfigToolPolicy.permission(projectConfig, it, effectiveMode) != "deny" }, settings)
         val searchConfiguration = (roundRegistry.get("web_search") as? com.androidharness.app.tools.WebSearchTool)?.configurationNote()
-        val tools = if (!agentContextEnabled) emptyList() else roundRegistry.schemas(
+        val allTools = if (!agentContextEnabled) emptyList() else roundRegistry.schemas(
             readOnlyOnly = mode == AgentMode.PLAN,
             context = ToolContext(execWorkspace, sandboxOff, sessionId, configuration = projectConfig, skills = runContext.skills),
         )
+        // Rare tools wait behind tool_search; the full registry still runs a deferred tool the model calls directly.
+        val split = if (settings.deferTools) DeferredTools.split(allTools, working, conversation.isChat) else null
+        val deferred = split?.deferred.orEmpty()
+        val tools = split?.attached ?: allTools
+        val requestRegistry = if (deferred.isEmpty()) roundRegistry
+            else roundRegistry.withExtra(listOf(com.androidharness.app.tools.ToolSearchTool(deferred)))
         val environment = if (agentContextEnabled)
             runtimeEnvironment(workspace, sessionId, mode, effectiveMode, tools, conversation.isChat) +
+                DeferredTools.index(deferred) +
                 modelIdentity(config, options.modelCatalogs) +
                 searchConfiguration?.let { "\n## Current web research configuration\n$it\n" }.orEmpty() else ""
+        // Rarer component shapes come from visual_guide, so the compact catalog needs that tool attached.
+        val basePrompt = if (settings.componentsOnDemand && tools.any { it.name == "visual_guide" })
+            systemPrompt.replace(com.androidharness.app.core.response.RichResponse.INSTRUCTIONS,
+                com.androidharness.app.core.response.RichResponse.COMPACT_INSTRUCTIONS) else systemPrompt
         turnImages.update(working)
         val imageInventory = if (conversation.isChat && visionAvailable)
             com.androidharness.app.tools.ChatImageInventory.promptSources(turnImages.sources(), imageStore::metadata) else ""
-        var requestSystemPrompt = if (!agentContextEnabled) "" else if (conversation.isChat) systemPrompt + environment + imageInventory else com.androidharness.app.caveman.CavemanPolicy.apply(
-            systemPrompt + environment + TodoPrompt.format(
+        var requestSystemPrompt = if (!agentContextEnabled) "" else if (conversation.isChat) basePrompt + environment + imageInventory else com.androidharness.app.caveman.CavemanPolicy.apply(
+            basePrompt + environment + TodoPrompt.format(
                 todoStore?.takeIf { !conversation.isChat && it.owner.value == sessionId }?.todos?.value.orEmpty(),
                 roundsWithoutTodoUpdate,
             ).let { if (it.isBlank()) "" else "\n\n$it" },
@@ -1029,7 +1040,7 @@ class AgentEngine(
             (bufferKey in settings.bufferedToolCallModels || TextFileWrites.buffersToolCalls(config.baseUrl)) &&
             tools.any { it.name == "write_file" }
         if (textWrites) requestSystemPrompt += TextFileWrites.prompt()
-        return RoundRequest(roundRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
+        return RoundRequest(requestRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
     }
 
     /** Where a research turn spends its time: one line per model round. */

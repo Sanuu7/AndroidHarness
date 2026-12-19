@@ -94,6 +94,60 @@ class HarnessEnvironmentDeviceTest {
         } finally { c.deviceAccess.store.setMode(savedMode); root.deleteRecursively() }
     }
 
+    @Test fun rareToolsLoadOnDemandAndStayAttached() = runBlocking {
+        val root = File(c.appContext.cacheDir, "deferred-${System.nanoTime()}").apply { mkdirs() }
+        val requests = mutableListOf<Request>()
+        val ran = mutableListOf<String>()
+        fun counted(name: String) = tool(name, action = { ran += name })
+        val registry = ToolRegistry(listOf(tool("read_file"), tool("grep"), counted("read_logcat"), counted("alarm_set"),
+            tool("github_api"), counted("mcp__fixture__direct")))
+        val fixture = provider(requests) { round -> when (round) {
+            1 -> listOf(StreamEvent.ToolCallReady(ToolCallData("s", "tool_search", "{\"query\":\"select:read_logcat\"}")), StreamEvent.Done("tool_calls"))
+            2 -> listOf(StreamEvent.ToolCallReady(ToolCallData("l", "read_logcat", "{}")), StreamEvent.Done("tool_calls"))
+            3 -> listOf(StreamEvent.ToolCallReady(ToolCallData("d", "mcp__fixture__direct", "{}")), StreamEvent.Done("tool_calls"))
+            else -> listOf(StreamEvent.TextDelta("Done"), StreamEvent.Done("stop"))
+        } }
+        try {
+            run(engine(fixture, registry), FileFs(root))
+            assertEquals(4, requests.size)
+            assertEquals(setOf("grep", "read_file", "tool_search"), requests[0].names)
+            assertTrue(requests[0].prompt.contains("## Deferred tools"))
+            assertTrue(requests[0].prompt.contains("- read_logcat: Environment fixture"))
+            assertTrue(requests[1].names.contains("read_logcat"))
+            assertFalse(requests[1].names.contains("alarm_set"))
+            // A deferred tool called without loading still runs, then stays attached.
+            assertFalse(requests[2].names.contains("mcp__fixture__direct"))
+            assertTrue(requests[3].names.containsAll(setOf("read_logcat", "mcp__fixture__direct")))
+            assertEquals(listOf("read_logcat", "mcp__fixture__direct"), ran)
+            // Switched off, every tool goes out in full again.
+            requests.clear()
+            run(engine(provider(requests), registry, settings = AppSettings(deferTools = false)), FileFs(root))
+            assertEquals(setOf("read_file", "grep", "read_logcat", "github_api", "mcp__fixture__direct"), requests.single().names)
+            assertFalse(requests.single().prompt.contains("## Deferred tools"))
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun rareComponentShapesComeFromTheGuideWhenItIsAttached() = runBlocking {
+        val root = File(c.appContext.cacheDir, "components-${System.nanoTime()}").apply { mkdirs() }
+        val requests = mutableListOf<Request>()
+        val profile = "{\"type\":\"profile\""
+        try {
+            run(engine(provider(requests), ToolRegistry(listOf(tool("read_file"), VisualGuideTool()))), FileFs(root))
+            assertFalse(requests.last().prompt.contains(profile))
+            assertTrue(requests.last().prompt.contains("{\"type\":\"callout\""))
+            assertTrue(requests.last().prompt.contains("visual_guide with modules [\"components\"]"))
+            run(engine(provider(requests), ToolRegistry(listOf(tool("read_file"), VisualGuideTool())),
+                settings = AppSettings(componentsOnDemand = false)), FileFs(root))
+            assertTrue(requests.last().prompt.contains(profile))
+            // Without the guide there is nowhere to look a shape up, so the full catalog stays.
+            run(engine(provider(requests), ToolRegistry(listOf(tool("read_file")))), FileFs(root))
+            assertTrue(requests.last().prompt.contains(profile))
+            val guide = VisualGuideTool().execute(buildJsonObject { put("modules", JsonArray(listOf(JsonPrimitive("components")))) },
+                ToolContext(FileFs(root)))
+            assertTrue(guide.ok); assertTrue(guide.output.contains(profile))
+        } finally { root.deleteRecursively() }
+    }
+
     @Test fun chatOnlyReceivesItsConversationToolsAndNeverCodeEnvironmentPaths() = runBlocking {
         val root = File(c.appContext.cacheDir, "chat-environment-${System.nanoTime()}").apply { mkdirs() }
         val requests = mutableListOf<Request>()

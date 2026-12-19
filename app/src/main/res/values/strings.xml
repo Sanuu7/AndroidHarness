@@ -1381,5 +1381,9 @@
     <string name="stall_timeout_save_resume">Save and resume</string>
     <string name="stream_writes_title">Stream file writes as text</string>
     <string name="stream_writes_desc">Some servers, including several NVIDIA models, only send a file write once it is finished. For those models the agent writes the file into its reply instead, so you can watch it being written.</string>
+    <string name="defer_tools_title">Load tools when needed</string>
+    <string name="defer_tools_desc">Send only the main tools with each message and list the rest by name. The AI loads a tool the first time it needs it, which saves several thousand tokens per message. Turn this off if a model keeps saying it cannot do something it should.</string>
+    <string name="components_on_demand_title">Load answer layouts when needed</string>
+    <string name="components_on_demand_desc">Keep the details of rarer answer layouts, like charts, galleries and profile cards, out of every message. The AI looks one up the first time it uses it.</string>
     <string name="stream_writes_detected">Models detected so far: %1$d</string>
 </resources>
