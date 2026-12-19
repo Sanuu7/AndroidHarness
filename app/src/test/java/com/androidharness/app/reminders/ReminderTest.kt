@@ -164,4 +164,14 @@ class ClockAlarmToolsTest {
         assertTrue(timerTool.execute(buildJsonObject { put("minutes", JsonPrimitive(5)) }, ctx).ok)
         assertEquals(listOf("wait", "alarm:7:0", "wait", "alarm:7:15", "wait", "timer:300"), clock.events)
     }
+
+    @Test fun launchWaitNeverExceedsTheSpacing() {
+        val gap = ClockAlarms.MIN_LAUNCH_SPACING_MS
+        assertEquals(0L, ClockAlarms.launchWaitMs(0L, 5_000L))
+        assertEquals(gap, ClockAlarms.launchWaitMs(5_000L, 5_000L))
+        assertEquals(gap - 300L, ClockAlarms.launchWaitMs(5_000L, 5_300L))
+        assertEquals(0L, ClockAlarms.launchWaitMs(5_000L, 5_000L + gap + 1L))
+        // A clock that reads earlier than the last launch must not stall the next alarm.
+        assertEquals(gap, ClockAlarms.launchWaitMs(5_000L + 3_600_000L, 5_000L))
+    }
 }

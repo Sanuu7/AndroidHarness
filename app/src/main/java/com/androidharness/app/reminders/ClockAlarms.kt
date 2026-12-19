@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.provider.AlarmClock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -31,22 +32,25 @@ interface ClockBackend {
  * owns the alarm afterwards, so it cannot be listed or removed from here.
  */
 class ClockAlarms(private val context: Context) : ClockBackend {
-    internal var clockNowMs: () -> Long = { System.currentTimeMillis() }
+    // Time since boot, which a user or network time change cannot move.
+    internal var clockNowMs: () -> Long = { SystemClock.elapsedRealtime() }
     private val launchMutex = Mutex()
     @Volatile private var lastLaunchAtMs: Long = 0L
 
     companion object {
         /** Minimum gap between back-to-back Clock intents so HandleApiCalls doesn't drop the 2nd one. */
         internal const val MIN_LAUNCH_SPACING_MS = 850L
+
+        /** How long to wait before the next Clock intent; never more than the spacing itself. */
+        internal fun launchWaitMs(lastLaunchAtMs: Long, nowMs: Long): Long =
+            if (lastLaunchAtMs <= 0L) 0L
+            else (MIN_LAUNCH_SPACING_MS - (nowMs - lastLaunchAtMs)).coerceIn(0L, MIN_LAUNCH_SPACING_MS)
     }
 
     override suspend fun awaitLaunchWindow() {
         launchMutex.withLock {
-            val prev = lastLaunchAtMs
-            if (prev > 0L) {
-                val remaining = MIN_LAUNCH_SPACING_MS - (clockNowMs() - prev)
-                if (remaining > 0L) delay(remaining)
-            }
+            val wait = launchWaitMs(lastLaunchAtMs, clockNowMs())
+            if (wait > 0L) delay(wait)
         }
     }
     override fun clockAvailable(): Boolean =
