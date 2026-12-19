@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">Améliorer le prompt</string>
+    <string name="prompt_improve_title">Améliorer le prompt</string>
+    <string name="prompt_improve_busy">Réécriture de votre prompt…</string>
+    <string name="prompt_improve_note">Même intention, formulation plus claire. Rien n\'est envoyé avant que vous l\'utilisiez.</string>
+    <string name="prompt_improve_result">Prompt amélioré</string>
+    <string name="prompt_improve_accept">Utiliser la version améliorée</string>
+    <string name="prompt_improve_reject">Garder la mienne</string>
+    <string name="prompt_improve_retry">Réessayer</string>
+    <string name="prompt_improve_failed">La réécriture a échoué.</string>
+    <string name="prompt_improve_error">La réécriture a échoué. Réessayez.</string>
+    <string name="prompt_improve_slash">Les commandes ne sont pas réécrites. Saisissez d\'abord un prompt.</string>
+    <string name="prompt_improve_too_long">Ce prompt est trop long pour être amélioré. Raccourcissez-le d\'abord.</string>
+    <string name="prompt_improve_no_model">Choisissez un modèle avant d\'améliorer le prompt.</string>
+    <string name="prompt_improve_no_key">Ajoutez la clé API de ce fournisseur avant d\'améliorer un prompt.</string>
+    <string name="settings_page_prompt_improve_title">Améliorer le prompt</string>
+    <string name="settings_page_prompt_improve_desc">Réécrivez un brouillon plus clairement avant de l\'envoyer, avec son propre modèle et son style.</string>
+    <string name="settings_anchor_prompt_improve_model">Modèle de réécriture</string>
+    <string name="settings_anchor_prompt_improve_options">Options d\'amélioration</string>
+    <string name="prompt_improve_settings_choose_model">Choisir le modèle de réécriture</string>
+    <string name="prompt_improve_settings_model_hint">Par défaut, le modèle de cette conversation. Un modèle plus petit rend chaque réécriture moins coûteuse.</string>
+    <string name="prompt_improve_use_chat_model">Utiliser le modèle du chat</string>
+    <string name="prompt_improve_show_title">Afficher le bouton dans le champ de message</string>
+    <string name="prompt_improve_show_desc">Touchez-le pour réécrire votre texte. La feuille affiche le résultat ; rien n\'est envoyé avant que vous l\'utilisiez.</string>
+    <string name="prompt_improve_style_title">Style de réécriture</string>
+    <string name="prompt_improve_style_balanced">Équilibré</string>
+    <string name="prompt_improve_style_balanced_desc">Environ la même longueur, juste plus clair.</string>
+    <string name="prompt_improve_style_shorter">Plus court</string>
+    <string name="prompt_improve_style_shorter_desc">Retirer les répétitions et le remplissage, garder chaque exigence.</string>
+    <string name="prompt_improve_style_structured">Structuré</string>
+    <string name="prompt_improve_style_structured_desc">Une courte phrase d\'introduction, puis une liste compacte si la demande a plusieurs parties.</string>
+    <string name="prompt_improve_style_note">Chaque style garde votre intention, votre langue, le code, les chemins et les nombres, et n\'ajoute jamais d\'exigence.</string>
+    <string name="settings_anchor_prompt_improve_custom">Instructions personnalisées</string>
+    <string name="prompt_improve_custom_desc">Ajoutées après les règles intégrées, pour le ton, le format ou la formulation que la réécriture doit privilégier.</string>
+    <string name="prompt_improve_custom_empty">Instructions intégrées utilisées</string>
+    <string name="prompt_improve_custom_replace">Remplacer les instructions intégrées</string>
+    <string name="prompt_improve_custom_replace_desc">Activé, votre texte constitue toute l\'instruction ; les règles, exemples et style intégrés sont ignorés.</string>
+    <string name="prompt_improve_custom_edit">Modifier les instructions personnalisées</string>
+    <string name="prompt_improve_custom_hint">Par exemple : anglais britannique, moins de 80 mots, préférer les puces.</string>
+    <string name="prompt_improve_custom_clear">Vider</string>
+</resources>

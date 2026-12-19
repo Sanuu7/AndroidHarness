@@ -122,6 +122,13 @@ internal enum class SettingsPage(
         "approval full access iterations tools agents.md memory stall stalled timeout stream no data received slow nvidia live file writes",
         onHome = false,
     ),
+    PROMPT_IMPROVE(
+        R.string.settings_page_prompt_improve_title,
+        R.string.settings_page_prompt_improve_desc,
+        R.string.settings_group_coding,
+        "prompt improve rewrite enhance clearer model style shorter structured composer button",
+        onHome = false,
+    ),
     CHAT(
         R.string.settings_page_chat_title,
         R.string.settings_page_chat_desc,
@@ -319,7 +326,7 @@ internal fun settingsDisplayGroups(entries: List<SettingsSearchEntry>) =
 
 /** The Coding hub, in the order and groups it shows them. */
 internal val settingsCodingGroups = listOf(
-    R.string.settings_coding_workflow to listOf(SettingsPage.AGENT, SettingsPage.SUBAGENT, SettingsPage.CHAT, SettingsPage.CONFIGURATION),
+    R.string.settings_coding_workflow to listOf(SettingsPage.AGENT, SettingsPage.PROMPT_IMPROVE, SettingsPage.SUBAGENT, SettingsPage.CHAT, SettingsPage.CONFIGURATION),
     R.string.settings_coding_intelligence to listOf(SettingsPage.SKILLS, SettingsPage.PLUGINS, SettingsPage.CODE_INTELLIGENCE, SettingsPage.CAVEMAN),
     R.string.settings_coding_execution to listOf(SettingsPage.WORKSPACE, SettingsPage.ENVIRONMENT),
 )

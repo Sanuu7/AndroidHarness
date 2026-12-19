@@ -92,6 +92,7 @@ import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
@@ -204,6 +205,8 @@ internal fun MessageComposer(
     onAskAside: (() -> Unit)? = null,
     /** Opens hands-free Live Mode; null while the experiment is switched off. */
     onLiveMode: (() -> Unit)? = null,
+    /** Rewrites the typed draft for review; null hides the button beside the field. */
+    onImprovePrompt: (() -> Unit)? = null,
     /** When true, send `onSilenceDetected` to auto-transcribe an idle locked recording. */
     autoSendEnabled: Boolean = false,
     /** Silence before auto-send in milliseconds (1000..5000, 100ms steps). */
@@ -490,6 +493,13 @@ internal fun MessageComposer(
                             }
                         },
                     )
+                    if (onImprovePrompt != null && value.text.isNotBlank() && !busy &&
+                        !value.text.trimStart().startsWith("/")) {
+                        ImprovePromptButton(
+                            modifier = Modifier.align(Alignment.Bottom).padding(bottom = 2.dp),
+                            onClick = onImprovePrompt,
+                        )
+                    }
                 }
                 Box(
                     modifier = Modifier
@@ -723,6 +733,32 @@ internal fun MessageComposer(
                 RoundedCornerShape(if (isGroqActive) 24.dp else 14.dp))) { recorderContent() }
     }
 
+}
+
+/**
+ * Small tap target at the end of the field: rewrites the draft for review.
+ * It never sends or edits by itself; the preview decides.
+ */
+@Composable
+private fun ImprovePromptButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val uiContext = androidx.compose.ui.platform.LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    Box(
+        modifier = modifier
+            .padding(start = 2.dp)
+            .size(36.dp)
+            .clip(CircleShape)
+            .clickable {
+                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                onClick()
+            }
+            .semantics { contentDescription = uiContext.getString(R.string.prompt_improve_action) }
+            .testTag("composer-improve-prompt"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Outlined.AutoAwesome, contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+    }
 }
 
 /** Tonal twin of the queue button; the answer opens in the /btw sheet and never joins the chat. */

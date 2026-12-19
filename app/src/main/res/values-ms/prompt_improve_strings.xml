@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">Tingkatkan prompt</string>
+    <string name="prompt_improve_title">Tingkatkan prompt</string>
+    <string name="prompt_improve_busy">Menulis semula prompt anda…</string>
+    <string name="prompt_improve_note">Niat sama, ayat lebih jelas. Tiada apa dihantar sehingga anda menggunakannya.</string>
+    <string name="prompt_improve_result">Prompt yang dipertingkat</string>
+    <string name="prompt_improve_accept">Guna versi dipertingkat</string>
+    <string name="prompt_improve_reject">Kekalkan milik saya</string>
+    <string name="prompt_improve_retry">Cuba lagi</string>
+    <string name="prompt_improve_failed">Penulisan semula gagal.</string>
+    <string name="prompt_improve_error">Penulisan semula gagal. Cuba lagi.</string>
+    <string name="prompt_improve_slash">Perintah tidak ditulis semula. Taip prompt dahulu.</string>
+    <string name="prompt_improve_too_long">Prompt ini terlalu panjang untuk dipertingkat. Pendekkan dahulu.</string>
+    <string name="prompt_improve_no_model">Pilih model sebelum meningkatkan prompt.</string>
+    <string name="prompt_improve_no_key">Tambah kunci API penyedia ini sebelum meningkatkan prompt.</string>
+    <string name="settings_page_prompt_improve_title">Tingkatkan prompt</string>
+    <string name="settings_page_prompt_improve_desc">Tulis semula draf dengan lebih jelas sebelum dihantar, dengan model dan gaya tersendiri.</string>
+    <string name="settings_anchor_prompt_improve_model">Model penulisan semula</string>
+    <string name="settings_anchor_prompt_improve_options">Pilihan peningkatan</string>
+    <string name="prompt_improve_settings_choose_model">Pilih model penulisan semula</string>
+    <string name="prompt_improve_settings_model_hint">Lalai ialah model chat ini. Model lebih kecil menjadikan setiap penulisan semula murah.</string>
+    <string name="prompt_improve_use_chat_model">Guna model chat</string>
+    <string name="prompt_improve_show_title">Tunjukkan butang dalam medan mesej</string>
+    <string name="prompt_improve_show_desc">Ketik untuk menulis semula teks anda. Helaian menunjukkan hasilnya, dan tiada apa dihantar sehingga anda menggunakannya.</string>
+    <string name="prompt_improve_style_title">Gaya penulisan semula</string>
+    <string name="prompt_improve_style_balanced">Seimbang</string>
+    <string name="prompt_improve_style_balanced_desc">Panjang hampir sama, hanya lebih jelas.</string>
+    <string name="prompt_improve_style_shorter">Lebih pendek</string>
+    <string name="prompt_improve_style_shorter_desc">Buang pengulangan dan isian, kekalkan setiap keperluan.</string>
+    <string name="prompt_improve_style_structured">Berstruktur</string>
+    <string name="prompt_improve_style_structured_desc">Satu baris pembuka, kemudian senarai padat jika permintaan ada beberapa bahagian.</string>
+    <string name="prompt_improve_style_note">Setiap gaya mengekalkan niat, bahasa, kod, laluan dan nombor anda, dan tidak menambah keperluan.</string>
+    <string name="settings_anchor_prompt_improve_custom">Arahan tersuai</string>
+    <string name="prompt_improve_custom_desc">Ditambah selepas peraturan terbina, untuk nada, format atau pilihan kata yang patut diutamakan oleh penulisan semula.</string>
+    <string name="prompt_improve_custom_empty">Menggunakan arahan terbina</string>
+    <string name="prompt_improve_custom_replace">Ganti arahan terbina</string>
+    <string name="prompt_improve_custom_replace_desc">Hidup, teks anda ialah seluruh arahan; peraturan, contoh dan gaya terbina diabaikan.</string>
+    <string name="prompt_improve_custom_edit">Edit arahan tersuai</string>
+    <string name="prompt_improve_custom_hint">Contoh: guna bahasa Inggeris British, bawah 80 patah perkataan, utamakan titik.</string>
+    <string name="prompt_improve_custom_clear">Kosongkan</string>
+</resources>

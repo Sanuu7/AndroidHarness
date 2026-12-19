@@ -572,6 +572,34 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         "live mode pause silence wait delay cut off"),
 
     // Coding
+    SettingsSearchEntry(
+        R.string.settings_anchor_prompt_improve_model,
+        R.string.prompt_improve_settings_model_hint,
+        SettingsPage.PROMPT_IMPROVE,
+        "prompt improve rewrite enhance model provider choose smaller cheaper",
+        anchor = R.string.settings_anchor_prompt_improve_model,
+    ),
+    SettingsSearchEntry(
+        R.string.prompt_improve_show_title,
+        R.string.prompt_improve_show_desc,
+        SettingsPage.PROMPT_IMPROVE,
+        "prompt improve show hide button composer field enable disable turn off",
+        anchor = R.string.settings_anchor_prompt_improve_options,
+    ),
+    SettingsSearchEntry(
+        R.string.prompt_improve_style_title,
+        R.string.prompt_improve_style_note,
+        SettingsPage.PROMPT_IMPROVE,
+        "prompt improve style balanced shorter structured rewrite shape length list",
+        anchor = R.string.settings_anchor_prompt_improve_options,
+    ),
+    SettingsSearchEntry(
+        R.string.settings_anchor_prompt_improve_custom,
+        R.string.prompt_improve_custom_desc,
+        SettingsPage.PROMPT_IMPROVE,
+        "prompt improve custom instructions override replace tone format words bullets english",
+        anchor = R.string.settings_anchor_prompt_improve_custom,
+    ),
     control(SettingsPage.SUBAGENT, R.string.subagents_allow_background, R.string.subagents_background_description,
         "subagent sub-agent background delegate parallel"),
     control(SettingsPage.SUBAGENT, R.string.subagents_notify_completion, R.string.subagents_notify_description,

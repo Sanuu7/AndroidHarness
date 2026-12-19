@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">بهبود پرامپت</string>
+    <string name="prompt_improve_title">بهبود پرامپت</string>
+    <string name="prompt_improve_busy">در حال بازنویسی پرامپت…</string>
+    <string name="prompt_improve_note">همان قصد، بیان روشن‌تر. تا استفاده نکنید چیزی فرستاده نمی‌شود.</string>
+    <string name="prompt_improve_result">پرامپت بهبودیافته</string>
+    <string name="prompt_improve_accept">استفاده از نسخه بهبودیافته</string>
+    <string name="prompt_improve_reject">حفظ متن من</string>
+    <string name="prompt_improve_retry">تلاش دوباره</string>
+    <string name="prompt_improve_failed">بازنویسی ناموفق بود.</string>
+    <string name="prompt_improve_error">بازنویسی ناموفق بود. دوباره تلاش کنید.</string>
+    <string name="prompt_improve_slash">دستورها بازنویسی نمی‌شوند. ابتدا یک پرامپت بنویسید.</string>
+    <string name="prompt_improve_too_long">این پرامپت برای بهبود خیلی بلند است. ابتدا کوتاهش کنید.</string>
+    <string name="prompt_improve_no_model">پیش از بهبود پرامپت یک مدل انتخاب کنید.</string>
+    <string name="prompt_improve_no_key">پیش از بهبود پرامپت، کلید API این ارائه‌دهنده را اضافه کنید.</string>
+    <string name="settings_page_prompt_improve_title">بهبود پرامپت</string>
+    <string name="settings_page_prompt_improve_desc">پیش از ارسال، پیش‌نویس را با مدل و سبک اختصاصی به پرامپتی روشن‌تر بازنویسی کنید.</string>
+    <string name="settings_anchor_prompt_improve_model">مدل بازنویسی</string>
+    <string name="settings_anchor_prompt_improve_options">گزینه‌های بهبود</string>
+    <string name="prompt_improve_settings_choose_model">انتخاب مدل بازنویسی</string>
+    <string name="prompt_improve_settings_model_hint">به‌طور پیش‌فرض مدل همین گفتگو است. مدل کوچک‌تر هر بازنویسی را ارزان می‌کند.</string>
+    <string name="prompt_improve_use_chat_model">استفاده از مدل گفتگو</string>
+    <string name="prompt_improve_show_title">نمایش دکمه در کادر پیام</string>
+    <string name="prompt_improve_show_desc">برای بازنویسی متن تایپ‌شده بزنید. برگه نتیجه را نشان می‌دهد و تا استفاده نکنید چیزی فرستاده نمی‌شود.</string>
+    <string name="prompt_improve_style_title">سبک بازنویسی</string>
+    <string name="prompt_improve_style_balanced">متعادل</string>
+    <string name="prompt_improve_style_balanced_desc">تقریباً همان طول، فقط روشن‌تر.</string>
+    <string name="prompt_improve_style_shorter">کوتاه‌تر</string>
+    <string name="prompt_improve_style_shorter_desc">تکرار و حاشیه را حذف کنید و هر نیاز را نگه دارید.</string>
+    <string name="prompt_improve_style_structured">ساختاریافته</string>
+    <string name="prompt_improve_style_structured_desc">یک خط مقدمه کوتاه، سپس فهرستی فشرده اگر درخواست چند بخش دارد.</string>
+    <string name="prompt_improve_style_note">هر سبک قصد، زبان، کد، مسیرها و اعداد شما را نگه می‌دارد و هرگز نیاز جدیدی اضافه نمی‌کند.</string>
+    <string name="settings_anchor_prompt_improve_custom">دستورهای سفارشی</string>
+    <string name="prompt_improve_custom_desc">پس از قواعد داخلی اضافه می‌شوند تا لحن، قالب یا عبارتی که بازنویسی باید ترجیح دهد را مشخص کنند.</string>
+    <string name="prompt_improve_custom_empty">از دستورهای داخلی استفاده می‌شود</string>
+    <string name="prompt_improve_custom_replace">جایگزینی دستورهای داخلی</string>
+    <string name="prompt_improve_custom_replace_desc">روشن: متن شما کل دستور است و قواعد، مثال‌ها و سبک داخلی نادیده گرفته می‌شوند.</string>
+    <string name="prompt_improve_custom_edit">ویرایش دستورهای سفارشی</string>
+    <string name="prompt_improve_custom_hint">مثال: انگلیسی بریتانیایی، کمتر از ۸۰ واژه، ترجیح فهرست.</string>
+    <string name="prompt_improve_custom_clear">پاک کردن</string>
+</resources>

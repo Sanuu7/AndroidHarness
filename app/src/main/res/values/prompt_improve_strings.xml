@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">Improve prompt</string>
+    <string name="prompt_improve_title">Improve prompt</string>
+    <string name="prompt_improve_busy">Rewriting your prompt…</string>
+    <string name="prompt_improve_note">Same intent, clearer wording. Nothing is sent until you use it.</string>
+    <string name="prompt_improve_result">Improved prompt</string>
+    <string name="prompt_improve_accept">Use improved</string>
+    <string name="prompt_improve_reject">Keep mine</string>
+    <string name="prompt_improve_retry">Try again</string>
+    <string name="prompt_improve_failed">The rewrite failed.</string>
+    <string name="prompt_improve_error">The rewrite failed. Try again.</string>
+    <string name="prompt_improve_slash">Commands are not rewritten. Type a prompt first.</string>
+    <string name="prompt_improve_too_long">This prompt is too long to improve. Shorten it first.</string>
+    <string name="prompt_improve_no_model">Choose a model before improving the prompt.</string>
+    <string name="prompt_improve_no_key">Add this provider\'s API key before improving a prompt.</string>
+    <string name="settings_page_prompt_improve_title">Improve prompt</string>
+    <string name="settings_page_prompt_improve_desc">Rewrite a draft into a clearer prompt before you send it, with a model and style of its own.</string>
+    <string name="settings_anchor_prompt_improve_model">Rewrite model</string>
+    <string name="settings_anchor_prompt_improve_options">Improve prompt options</string>
+    <string name="prompt_improve_settings_choose_model">Choose the model used for rewriting</string>
+    <string name="prompt_improve_settings_model_hint">Defaults to this chat\'s model. A smaller model keeps each rewrite cheap.</string>
+    <string name="prompt_improve_use_chat_model">Use chat model</string>
+    <string name="prompt_improve_show_title">Show the button in the message field</string>
+    <string name="prompt_improve_show_desc">Tap it to rewrite what you typed. The sheet shows the result, and nothing is sent until you use it.</string>
+    <string name="prompt_improve_style_title">Rewrite style</string>
+    <string name="prompt_improve_style_balanced">Balanced</string>
+    <string name="prompt_improve_style_balanced_desc">About the same length, just clearer wording.</string>
+    <string name="prompt_improve_style_shorter">Shorter</string>
+    <string name="prompt_improve_style_shorter_desc">Drop repetition and filler, keep every requirement.</string>
+    <string name="prompt_improve_style_structured">Structured</string>
+    <string name="prompt_improve_style_structured_desc">A short lead line, then a compact list when the ask has several parts.</string>
+    <string name="prompt_improve_style_note">Every style keeps your intent, language, code, paths and numbers, and never adds requirements.</string>
+    <string name="settings_anchor_prompt_improve_custom">Custom instructions</string>
+    <string name="prompt_improve_custom_desc">Added after the built-in rules, for tone, format or wording the rewrite should prefer.</string>
+    <string name="prompt_improve_custom_empty">Using the built-in instructions</string>
+    <string name="prompt_improve_custom_replace">Replace the built-in instructions</string>
+    <string name="prompt_improve_custom_replace_desc">On, your text is the whole instruction; the built-in rules, examples and style are ignored.</string>
+    <string name="prompt_improve_custom_edit">Edit custom instructions</string>
+    <string name="prompt_improve_custom_hint">For example: use British English, keep it under 80 words, prefer bullet points.</string>
+    <string name="prompt_improve_custom_clear">Clear</string>
+</resources>

@@ -227,6 +227,8 @@ data class ChatUiState(
     val installingEnvironment: com.androidharness.app.agent.EnvironmentRequest? = null,
     val shizukuState: com.androidharness.app.data.env.ShizukuState =
         com.androidharness.app.data.env.ShizukuState.NOT_INSTALLED,
+    /** Open "improve prompt" preview; null while its sheet is closed. */
+    val promptImprovement: PromptImprovementUi? = null,
 ) {
     val activeProvider: ProviderConfig?
         get() = when {
@@ -418,6 +420,8 @@ class ChatViewModel(
 
     private var heldStream: HeldStream? = null
     private var compactionJob: kotlinx.coroutines.Job? = null
+    private var improveJob: kotlinx.coroutines.Job? = null
+    private var improveGeneration = 0
 
     /** The open /btw sheet; held apart from [state] so its token stream redraws only the sheet. */
     private val _sideThread = MutableStateFlow<SideThreadUi?>(null)
@@ -2572,6 +2576,99 @@ class ChatViewModel(
             if (config.draftText == text) return@launch
             runCatching { c.sessions.saveConversation(sid, config.copy(draftText = text)) }
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Prompt improvement
+    // ------------------------------------------------------------------
+
+    /**
+     * Rewrites [draft] into a clearer prompt for review. The composer keeps its
+     * text until the user accepts, so a rewrite that drifts costs one glance.
+     */
+    fun improvePrompt(draft: String) {
+        val text = draft.trim()
+        if (text.isEmpty()) return
+        if (text.startsWith("/")) {
+            _state.update { it.copy(error = c.appContext.getString(R.string.prompt_improve_slash)) }
+            return
+        }
+        if (text.length > com.androidharness.app.agent.PromptImprover.MAX_INPUT_CHARS) {
+            _state.update { it.copy(promptImprovement = PromptImprovementUi(
+                original = draft, error = c.appContext.getString(R.string.prompt_improve_too_long))) }
+            return
+        }
+        val generation = ++improveGeneration
+        val sid = sessionId
+        improveJob?.cancel()
+        _state.update { it.copy(promptImprovement = PromptImprovementUi(original = draft, busy = true)) }
+        improveJob = viewModelScope.launch {
+            try {
+                val settings = c.settings.settings.first()
+                if (!settings.promptImproveEnabled) {
+                    if (generation == improveGeneration) _state.update { it.copy(promptImprovement = null) }
+                    return@launch
+                }
+                val provider = providerForPromptImprovement(_state.value, settings)
+                    ?: error(c.appContext.getString(R.string.prompt_improve_no_model))
+                val key = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    if (provider.id == com.androidharness.app.llm.HarnessProvider.ID) c.providers.harnessApiKey()
+                    else provider.effectiveApiKey(c.providers.apiKey(provider.id))
+                }
+                check(key.isNotBlank() || com.androidharness.app.local.LocalModelCatalog.isLocal(provider.id)) {
+                    c.appContext.getString(R.string.prompt_improve_no_key)
+                }
+                val improved = com.androidharness.app.agent.PromptImprover.improve(
+                    c.routedProvider(), provider, key, text, settings.promptImproveStyle,
+                    settings.promptImproveInstructions, settings.promptImproveReplaceInstructions)
+                if (generation != improveGeneration) return@launch
+                if (sessionId != sid) { _state.update { it.copy(promptImprovement = null) }; return@launch }
+                _state.update { s ->
+                    s.copy(promptImprovement = s.promptImprovement?.copy(improved = improved, busy = false, error = null))
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (generation != improveGeneration) return@launch
+                if (sessionId != sid) { _state.update { it.copy(promptImprovement = null) }; return@launch }
+                _state.update { s ->
+                    s.copy(promptImprovement = s.promptImprovement?.copy(busy = false,
+                        error = e.message ?: c.appContext.getString(R.string.prompt_improve_error)))
+                }
+            }
+        }
+    }
+
+    /** The configured provider and model, else the chat's own; null when none is usable. */
+    private fun providerForPromptImprovement(
+        state: ChatUiState,
+        settings: com.androidharness.app.data.AppSettings,
+    ): com.androidharness.app.llm.ProviderConfig? {
+        val chat = state.activeProvider?.let { it.copy(model = state.effectiveModel ?: it.model) }
+        val configured = settings.promptImproveProviderId?.let { id -> state.providers.firstOrNull { it.id == id } }
+        return configured?.copy(model = settings.promptImproveModel?.takeIf { it.isNotBlank() } ?: configured.model)
+            ?: chat
+    }
+
+    /** Retries the open rewrite on the same draft. */
+    fun retryPromptImprovement() {
+        _state.value.promptImprovement?.let { improvePrompt(it.original) }
+    }
+
+    /** Hands the accepted rewrite to the composer and closes the sheet. */
+    fun acceptPromptImprovement(): String? {
+        val preview = _state.value.promptImprovement ?: return null
+        if (!preview.ready) return null
+        improveGeneration++
+        improveJob?.cancel()
+        _state.update { it.copy(promptImprovement = null) }
+        return preview.improved
+    }
+
+    fun dismissPromptImprovement() {
+        improveGeneration++
+        improveJob?.cancel()
+        _state.update { it.copy(promptImprovement = null) }
     }
 
     /** Find-in-conversation hits, oldest first, for the in-chat search bar. */

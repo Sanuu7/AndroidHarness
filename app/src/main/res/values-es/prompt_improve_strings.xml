@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">Mejorar el prompt</string>
+    <string name="prompt_improve_title">Mejorar el prompt</string>
+    <string name="prompt_improve_busy">Reescribiendo tu prompt…</string>
+    <string name="prompt_improve_note">Misma intención, redacción más clara. No se envía nada hasta que lo uses.</string>
+    <string name="prompt_improve_result">Prompt mejorado</string>
+    <string name="prompt_improve_accept">Usar la mejora</string>
+    <string name="prompt_improve_reject">Conservar el mío</string>
+    <string name="prompt_improve_retry">Reintentar</string>
+    <string name="prompt_improve_failed">La reescritura falló.</string>
+    <string name="prompt_improve_error">La reescritura falló. Reinténtalo.</string>
+    <string name="prompt_improve_slash">Los comandos no se reescriben. Escribe primero un prompt.</string>
+    <string name="prompt_improve_too_long">Este prompt es demasiado largo para mejorarlo. Acórtalo primero.</string>
+    <string name="prompt_improve_no_model">Elige un modelo antes de mejorar el prompt.</string>
+    <string name="prompt_improve_no_key">Añade la clave API de este proveedor antes de mejorar un prompt.</string>
+    <string name="settings_page_prompt_improve_title">Mejorar el prompt</string>
+    <string name="settings_page_prompt_improve_desc">Reescribe un borrador para que sea más claro antes de enviarlo, con su propio modelo y estilo.</string>
+    <string name="settings_anchor_prompt_improve_model">Modelo de reescritura</string>
+    <string name="settings_anchor_prompt_improve_options">Opciones de mejora</string>
+    <string name="prompt_improve_settings_choose_model">Elegir el modelo de reescritura</string>
+    <string name="prompt_improve_settings_model_hint">Por defecto usa el modelo de este chat. Un modelo más pequeño abarata cada reescritura.</string>
+    <string name="prompt_improve_use_chat_model">Usar el modelo del chat</string>
+    <string name="prompt_improve_show_title">Mostrar el botón en el campo de mensaje</string>
+    <string name="prompt_improve_show_desc">Tócalo para reescribir lo que escribiste. La hoja muestra el resultado y no se envía nada hasta que lo uses.</string>
+    <string name="prompt_improve_style_title">Estilo de reescritura</string>
+    <string name="prompt_improve_style_balanced">Equilibrado</string>
+    <string name="prompt_improve_style_balanced_desc">Casi la misma longitud, solo más claro.</string>
+    <string name="prompt_improve_style_shorter">Más corto</string>
+    <string name="prompt_improve_style_shorter_desc">Quita repeticiones y relleno, conserva cada requisito.</string>
+    <string name="prompt_improve_style_structured">Estructurado</string>
+    <string name="prompt_improve_style_structured_desc">Una línea de introducción y luego una lista compacta si la petición tiene varias partes.</string>
+    <string name="prompt_improve_style_note">Cada estilo conserva tu intención, idioma, código, rutas y números, y nunca añade requisitos.</string>
+    <string name="settings_anchor_prompt_improve_custom">Instrucciones personalizadas</string>
+    <string name="prompt_improve_custom_desc">Se añaden después de las reglas integradas para indicar tono, formato o redacción que debe preferir la reescritura.</string>
+    <string name="prompt_improve_custom_empty">Usando las instrucciones integradas</string>
+    <string name="prompt_improve_custom_replace">Reemplazar las instrucciones integradas</string>
+    <string name="prompt_improve_custom_replace_desc">Activado, tu texto es toda la instrucción; se ignoran las reglas, ejemplos y estilo integrados.</string>
+    <string name="prompt_improve_custom_edit">Editar instrucciones personalizadas</string>
+    <string name="prompt_improve_custom_hint">Por ejemplo: usa inglés británico, no pases de 80 palabras, prefiere viñetas.</string>
+    <string name="prompt_improve_custom_clear">Vaciar</string>
+</resources>

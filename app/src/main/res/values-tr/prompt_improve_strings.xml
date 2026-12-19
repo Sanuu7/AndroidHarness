@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">Promptu iyileştir</string>
+    <string name="prompt_improve_title">Promptu iyileştir</string>
+    <string name="prompt_improve_busy">Promptunuz yeniden yazılıyor…</string>
+    <string name="prompt_improve_note">Aynı niyet, daha net ifade. Kullanana kadar hiçbir şey gönderilmez.</string>
+    <string name="prompt_improve_result">İyileştirilmiş prompt</string>
+    <string name="prompt_improve_accept">İyileştirilmişi kullan</string>
+    <string name="prompt_improve_reject">Benimkini koru</string>
+    <string name="prompt_improve_retry">Tekrar dene</string>
+    <string name="prompt_improve_failed">Yeniden yazma başarısız oldu.</string>
+    <string name="prompt_improve_error">Yeniden yazma başarısız oldu. Tekrar dene.</string>
+    <string name="prompt_improve_slash">Komutlar yeniden yazılmaz. Önce bir prompt yazın.</string>
+    <string name="prompt_improve_too_long">Bu prompt iyileştirmek için çok uzun. Önce kısaltın.</string>
+    <string name="prompt_improve_no_model">Promptu iyileştirmeden önce bir model seçin.</string>
+    <string name="prompt_improve_no_key">Promptu iyileştirmeden önce bu sağlayıcının API anahtarını ekleyin.</string>
+    <string name="settings_page_prompt_improve_title">Promptu iyileştir</string>
+    <string name="settings_page_prompt_improve_desc">Göndermeden önce taslağı kendi modeli ve stiliyle daha net bir prompta dönüştürün.</string>
+    <string name="settings_anchor_prompt_improve_model">Yeniden yazma modeli</string>
+    <string name="settings_anchor_prompt_improve_options">İyileştirme seçenekleri</string>
+    <string name="prompt_improve_settings_choose_model">Yeniden yazma modelini seçin</string>
+    <string name="prompt_improve_settings_model_hint">Varsayılan bu sohbetin modelidir. Daha küçük bir model her yeniden yazmayı ucuzlatır.</string>
+    <string name="prompt_improve_use_chat_model">Sohbet modelini kullan</string>
+    <string name="prompt_improve_show_title">Düğmeyi mesaj alanında göster</string>
+    <string name="prompt_improve_show_desc">Yazdığınızı yeniden yazmak için dokunun. Sayfa sonucu gösterir; kullanana kadar hiçbir şey gönderilmez.</string>
+    <string name="prompt_improve_style_title">Yeniden yazma stili</string>
+    <string name="prompt_improve_style_balanced">Dengeli</string>
+    <string name="prompt_improve_style_balanced_desc">Neredeyse aynı uzunluk, sadece daha net.</string>
+    <string name="prompt_improve_style_shorter">Daha kısa</string>
+    <string name="prompt_improve_style_shorter_desc">Tekrarı ve dolguyu at, her gereksinimi koru.</string>
+    <string name="prompt_improve_style_structured">Yapılandırılmış</string>
+    <string name="prompt_improve_style_structured_desc">Kısa bir giriş satırı, istek birkaç parçadan oluşuyorsa kısa bir liste.</string>
+    <string name="prompt_improve_style_note">Her stil niyetinizi, dilinizi, kodu, yolları ve sayıları korur; asla gereksinim eklemez.</string>
+    <string name="settings_anchor_prompt_improve_custom">Özel talimatlar</string>
+    <string name="prompt_improve_custom_desc">Yerleşik kurallardan sonra eklenir; yeniden yazmanın tercih etmesi gereken ton, biçim veya ifadeyi belirtir.</string>
+    <string name="prompt_improve_custom_empty">Yerleşik talimatlar kullanılıyor</string>
+    <string name="prompt_improve_custom_replace">Yerleşik talimatları değiştir</string>
+    <string name="prompt_improve_custom_replace_desc">Açıkken metniniz talimatın tamamı olur; yerleşik kurallar, örnekler ve stil yok sayılır.</string>
+    <string name="prompt_improve_custom_edit">Özel talimatları düzenle</string>
+    <string name="prompt_improve_custom_hint">Örnek: İngiliz İngilizcesi kullan, 80 kelimeyi geçme, madde işaretlerini tercih et.</string>
+    <string name="prompt_improve_custom_clear">Temizle</string>
+</resources>
