@@ -194,6 +194,7 @@
     <string name="ui_remove_from_favourites">"Remove %1$s from favourites"</string>
     <string name="ui_favourite">"Favourite %1$s"</string>
     <string name="ui_remove_custom_model">"Remove custom model"</string>
+    <string name="ui_remove_model">"Remove model"</string>
     <string name="ui_thinking_unconfirmed">"Thinking unconfirmed"</string>
     <string name="ui_tools">"Tools"</string>
     <string name="ui_images">"Images"</string>
@@ -437,12 +438,16 @@
     <string name="ui_last_completed_request">"Last completed request: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"Cache-hit cost this turn"</string>
     <string name="ui_input_cost_this_turn">"Input cost this turn"</string>
+    <string name="ui_turn_input_tokens">"%1$s input tokens"</string>
+    <string name="ui_total_input_tokens">"Total input tokens"</string>
     <string name="ui_of_input_tokens_served_from_cache">"%1$s of %2$s input tokens served from cache"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"Estimated cached reads only, excluding output and cache writes."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"Estimated uncached input and cache writes, excluding output."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s requests did not report cache usage; excluded from the rate."</string>
     <string name="ui_cache_miss">"Cache miss"</string>
     <string name="ui_request">"Request %1$s"</string>
+    <string name="ui_request_input_tokens">"Request %1$s · %2$s input"</string>
+    <string name="ui_request_cached_tokens">"%1$s cached"</string>
     <string name="ui_unavailable">"Unavailable"</string>
     <string name="ui_file_changes">"File changes"</string>
     <string name="ui_before_this_turn_current_file">"Before this turn → current file"</string>

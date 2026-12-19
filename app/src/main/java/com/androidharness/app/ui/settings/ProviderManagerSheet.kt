@@ -69,6 +69,8 @@ fun ProviderManagerSheet(
     addProviderInitially: Boolean = false,
     onControls: ((ProviderConfig) -> Unit)? = null,
     onGlobalProxy: (() -> Unit)? = null,
+    onRename: suspend (String, String) -> Unit = { _, _ -> },
+    onRemoveModel: suspend (String, String) -> Unit = { _, _ -> },
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -80,12 +82,14 @@ fun ProviderManagerSheet(
     val visibility by ModelVisibility.get(LocalContext.current).state.collectAsStateWithLifecycle()
     val selection = rememberProviderSelection()
     var manageModelsFor by rememberSaveable { mutableStateOf<String?>(null) }
+    var renaming by remember { mutableStateOf<ProviderConfig?>(null) }
     val visible = providers.filter { (it.enabled || showDisabled || query.isNotBlank() || selection.selecting && it.id in selection.ids) &&
         ProviderModelSearch.providerMatches(it, catalogs[it.id].orEmpty(), query) }
     val visibleIds = visible.map { it.id }
 
     if (manageModelsFor != null) {
-        ModelVisibilitySheet(providers, catalogs, manageModelsFor, onDismiss = { manageModelsFor = null }, onRefreshCatalog = onRefreshCatalog)
+        ModelVisibilitySheet(providers, catalogs, manageModelsFor, onDismiss = { manageModelsFor = null }, onRefreshCatalog = onRefreshCatalog,
+            onRemoveModel = { providerId, model -> scope.launch { onRemoveModel(providerId, model) } })
         return
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState,
@@ -134,6 +138,7 @@ fun ProviderManagerSheet(
                                 onControls = if (com.androidharness.app.local.LocalModelCatalog.isLocal(provider.id)) null else onControls?.let { controls -> { controls(provider) } },
                                 onDelete = { selection.requestDelete(listOf(provider.id)) },
                                 onBrowseModels = { manageModelsFor = provider.id },
+                                onRename = { renaming = provider },
                                 catalogSize = ProviderModelSearch.models(provider, catalogs[provider.id].orEmpty()).size,
                                 selectedModelCount = ProviderModelSearch.models(provider, catalogs[provider.id].orEmpty())
                                     .count { visibility.includes(provider.id, it.id) },
@@ -183,5 +188,8 @@ fun ProviderManagerSheet(
                 )
             }
         }
+    }
+    renaming?.let { target ->
+        ProviderRenameDialog(target, onDismiss = { renaming = null }, onRename = { name -> onRename(target.id, name) })
     }
 }

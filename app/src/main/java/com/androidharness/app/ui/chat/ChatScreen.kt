@@ -923,6 +923,8 @@ private fun ChatScreenContent(
             addProviderInitially = addProviderInitially,
             activeProviderId = state.selectedProviderIdFor(target) ?: state.activeProviderId,
             apiKeys = viewModel::providerApiKeys,
+            onRename = { id, name -> viewModel.container.providers.rename(id, name) },
+            onRemoveModel = { id, model -> viewModel.container.providers.removeModel(id, model) },
             onDismiss = { activeProviderManagerTarget = null },
             onSetActive = { providerId ->
                 viewModel.selectProviderForTarget(target, providerId)

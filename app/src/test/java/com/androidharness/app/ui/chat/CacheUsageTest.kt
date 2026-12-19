@@ -62,9 +62,21 @@ class CacheUsageTest {
         assertEquals("Cache hit · 8%", result.label)
     }
 
+    @Test fun `each request exposes input and optional cached tokens`() {
+        val known = RequestTokenCounts.of(row(1200, 800))
+        assertEquals(1200L, known.input)
+        assertEquals(800L, known.cached)
+        assertEquals("1,200", formatExactTokens(known.input))
+
+        val unreported = RequestTokenCounts.of(row(1200, 800, reported = false))
+        assertEquals(1200L, unreported.input)
+        assertNull(unreported.cached)
+    }
+
     @Test fun `missing usage is not a miss or part of the denominator`() {
         val result = cacheUsageSummary(listOf(row(100, 80), row(900, 0, reported = false)))
         assertEquals(80.0, result.rate!!, 0.00001)
+        assertEquals(1_000L, result.totalInput)
         assertEquals(0, result.misses)
         assertEquals(1, result.unknown)
         assertTrue(result.label.contains("partial"))

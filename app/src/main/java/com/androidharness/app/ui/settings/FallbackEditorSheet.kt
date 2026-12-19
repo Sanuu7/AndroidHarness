@@ -85,6 +85,8 @@ fun FallbackEditorSheet(
 
     if (managing) {
         ProviderManagerSheet(providers, browseProviderId, container.providers::apiKeys,
+            onRename = container.providers::rename,
+            onRemoveModel = container.providers::removeModel,
             onDismiss = { managing = false; picking = true },
             onSetActive = { id -> browseProviderId = id; managing = false; picking = true },
             onDelete = { id -> container.providers.delete(id) },
@@ -125,6 +127,7 @@ fun FallbackEditorSheet(
                 }
             },
             onManageProviders = { picking = false; managing = true },
+            onDeleteCustomModel = { id, model -> scope.launch { container.providers.removeModel(id, model) } },
             searchAllProvidersInitially = browseProviderId == null,
             browseProviderId = browseProviderId,
             onEnableProvider = { id -> scope.launch { container.providers.setEnabled(id, true) } },

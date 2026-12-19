@@ -41,6 +41,7 @@ fun ModelVisibilitySheet(
     providers: List<ProviderConfig>, catalogs: Map<String, List<ModelEntry>>, initialProviderId: String?,
     onDismiss: () -> Unit, visibility: ModelVisibility = ModelVisibility.get(LocalContext.current),
     onRefreshCatalog: suspend (String) -> String? = { null },
+    onRemoveModel: (String, String) -> Unit = { _, _ -> },
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val saved by visibility.state.collectAsStateWithLifecycle()
@@ -53,6 +54,10 @@ fun ModelVisibilitySheet(
     var refreshing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val provider = providers.firstOrNull { it.id == providerId } ?: providers.firstOrNull()
+    val removableProvider = provider?.takeIf {
+        !com.androidharness.app.chatgpt.ChatGptProtocol.isProvider(it.id) &&
+            !com.androidharness.app.local.LocalModelCatalog.isLocal(it.id)
+    }
     val available = provider?.let { ProviderModelSearch.models(it, catalogs[it.id].orEmpty()) }.orEmpty()
     val selected = provider?.let { p ->
         draftIds.indexOf(p.id).takeIf { it >= 0 }?.let { draftValues[it].toSet() }
@@ -119,6 +124,12 @@ fun ModelVisibilitySheet(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         ModelReasoningIcon(entry, provider?.type)
+                        removableProvider?.let { owner ->
+                            IconButton(onClick = {
+                                update(selected - entry.id)
+                                onRemoveModel(owner.id, entry.id)
+                            }) { Icon(Icons.Rounded.Close, uiContext.getString(R.string.ui_remove_model), Modifier.size(18.dp)) }
+                        }
                     }
                 }
                 if (results.isEmpty()) item { Text(stringResource(R.string.settings_models_visibility_empty), modifier = Modifier.padding(vertical = 24.dp)) }

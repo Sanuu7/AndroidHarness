@@ -7,6 +7,7 @@ import com.androidharness.app.caveman.CavemanIntensity
 import com.androidharness.app.data.AppSettings
 import com.androidharness.app.data.ChatStartMode
 import com.androidharness.app.data.CodeStartMode
+import com.androidharness.app.data.ConversationConfig
 import com.androidharness.app.data.CustomSettingsSections
 import com.androidharness.app.data.CustomThemePalette
 import com.androidharness.app.data.ImageFrequency
@@ -246,7 +247,7 @@ internal object AgentSettingsCatalog {
             "Let Code find and read past Chat conversations when the user asks about them.",
             R.string.code_search_chat_chats, "history past conversations search chat chats cross share recall",
             sensitive = true, read = { it.codeSearchChatChats.toString() }, write = { r, v -> r.setCodeSearchChatChats(bool(v)) }),
-        AgentSetting("chat_instructions", R.string.chat_global_instructions, SettingsPage.CHAT_OPTIONS, SettingKind.Text(4_000),
+        AgentSetting("chat_instructions", R.string.chat_global_instructions, SettingsPage.CHAT_OPTIONS, SettingKind.Text(ConversationConfig.MAX_INSTRUCTIONS_CHARS),
             "Custom instructions added to every Chat conversation.", R.string.chat_global_instructions, "custom instructions persona system prompt",
             sensitive = true, read = { it.chatInstructions }, write = { r, v -> r.setChatInstructions(v) }),
         AgentSetting("search_depth", R.string.ui_search_depth, SettingsPage.CHAT_OPTIONS, enumChoice(SearchDepth.entries.toTypedArray(),

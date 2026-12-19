@@ -470,6 +470,7 @@ internal fun ChatAgentEditor(container: AppContainer, initial: ChatAgentProfile,
         onDeleteCustomModel = { id, model -> scope.launch { container.providers.removeCustomModel(id, model) } })
     if (manageProviders) com.androidharness.app.ui.settings.ProviderManagerSheet(
         providers = providers, activeProviderId = profile.model?.providerId, apiKeys = container.providers::apiKeys,
+        onRename = container.providers::rename, onRemoveModel = container.providers::removeModel,
         onDismiss = { manageProviders = false; pickModel = true },
         onSetActive = { id -> providers.firstOrNull { it.id == id }?.let { profile = profile.copy(model = ChatModelChoice(id, it.model)) } },
         onDelete = { container.providers.delete(it) }, onEnabledChange = { id, enabled -> container.providers.setEnabled(id, enabled) },

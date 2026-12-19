@@ -216,6 +216,42 @@ class SkillStore(
         return parsed
     }
 
+    /** Imports a skill file and its linked support files as one atomic user-skill copy. */
+    fun importUser(content: String, files: Map<String, ByteArray> = emptyMap()): ParsedSkill {
+        val parsed = SkillParser.validateUserContent(content)
+        require(userDir.mkdirs() || userDir.isDirectory) { "Could not create the skills folder." }
+        val dir = File(userDir, parsed.name)
+        val staging = File(userDir, ".import-${parsed.name}-${System.nanoTime()}")
+        require(staging.mkdirs()) { "Could not create a temporary skill folder." }
+        try {
+            File(staging, "SKILL.md").writeText(parsed.raw)
+            files.forEach { (rawPath, bytes) ->
+                val relative = rawPath.replace('\\', '/').trimStart('/')
+                val parts = relative.split('/')
+                require(parts.size >= 2 && parts.first() in SUPPORT_DIRS &&
+                    parts.all { it.isNotBlank() && it != "." && it != ".." }) {
+                    "Unsupported skill file: $rawPath"
+                }
+                val target = File(staging, relative).canonicalFile
+                require(target.toPath().startsWith(staging.canonicalFile.toPath())) {
+                    "Unsupported skill file: $rawPath"
+                }
+                val parent = target.parentFile
+                require(parent == null || parent.isDirectory || parent.mkdirs()) { "Could not create ${parts.dropLast(1).joinToString("/")}." }
+                target.writeBytes(bytes)
+            }
+            if (dir.exists() && !dir.deleteRecursively()) error("Could not replace the existing skill ${parsed.name}.")
+            if (!staging.renameTo(dir)) {
+                staging.copyRecursively(dir, overwrite = true)
+                staging.deleteRecursively()
+            }
+        } catch (e: Exception) {
+            staging.deleteRecursively()
+            throw e
+        }
+        return parsed
+    }
+
     fun deleteUser(name: String): Boolean {
         val dir = File(userDir, name)
         if (!dir.exists()) return false

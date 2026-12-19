@@ -1151,6 +1151,8 @@ private fun AutomationEditorDialog(
             providers = providers,
             activeProviderId = effectiveProviderId,
             apiKeys = container.providers::apiKeys,
+            onRename = container.providers::rename,
+            onRemoveModel = container.providers::removeModel,
             onDismiss = { showProviderManager = false },
             onSetActive = { providerId ->
                 selectedProviderId = providerId

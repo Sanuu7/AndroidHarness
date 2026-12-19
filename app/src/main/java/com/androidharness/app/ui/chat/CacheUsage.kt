@@ -43,6 +43,8 @@ internal data class CacheUsageSummary(
     val hits: Int,
     val misses: Int,
     val unknown: Int,
+    /** Every request's prompt size, including rows whose provider did not report cache usage. */
+    val totalInput: Long,
 ) {
     val rate: Double? get() = if (input > 0) cached * 100.0 / input else null
     val label: String get() = when {
@@ -66,6 +68,15 @@ internal fun validCacheUsage(row: UsageEventEntity): Boolean = row.cacheReported
     row.inputTokens > 0 && row.cachedTokens in 0..row.inputTokens &&
     row.cacheWriteTokens in 0..(row.inputTokens - row.cachedTokens)
 
+internal data class RequestTokenCounts(val input: Long, val cached: Long?) {
+    companion object {
+        fun of(row: UsageEventEntity): RequestTokenCounts =
+            RequestTokenCounts(row.inputTokens.coerceAtLeast(0), if (validCacheUsage(row)) row.cachedTokens else null)
+    }
+}
+
+internal fun formatExactTokens(tokens: Long): String = String.format(Locale.US, "%,d", tokens.coerceAtLeast(0))
+
 internal fun cacheUsageSummary(rows: List<UsageEventEntity>): CacheUsageSummary {
     val known = rows.filter(::validCacheUsage)
     return CacheUsageSummary(
@@ -74,6 +85,7 @@ internal fun cacheUsageSummary(rows: List<UsageEventEntity>): CacheUsageSummary 
         hits = known.count { it.cachedTokens > 0 },
         misses = known.count { it.cachedTokens <= 0 },
         unknown = rows.size - known.size,
+        totalInput = rows.sumOf { it.inputTokens.coerceAtLeast(0) },
     )
 }
 
@@ -235,8 +247,13 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
                         Text(if (summary.rate == null) "–" else cachePercentage(summary.cached, summary.input) + "%",
                             style = MaterialTheme.typography.headlineMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                             color = if (summary.cached > 0) successColor else scheme.error)
-                        Text(uiContext.getString(R.string.ui_of_input_tokens_served_from_cache, (summary.cached).toString(), (summary.input).toString()),
-                            style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 5.dp))
+                        Column(Modifier.padding(bottom = 5.dp)) {
+                            Text(uiContext.getString(R.string.ui_turn_input_tokens, formatExactTokens(summary.totalInput)),
+                                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                            if (summary.rate != null) Text(uiContext.getString(R.string.ui_of_input_tokens_served_from_cache,
+                                formatExactTokens(summary.cached), formatExactTokens(summary.input)),
+                                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                        }
                     }
                     val meter = remember { Animatable(0f) }
                     val target = ((summary.rate ?: 0.0) / 100.0).toFloat()
@@ -259,7 +276,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
                         style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
                     if (summary.unknown > 0) Text(uiContext.getString(R.string.ui_requests_did_not_report_cache_usage_excluded, (summary.unknown).toString()),
                         style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-                    if (rows.size > 1) rows.forEachIndexed { i, r -> CacheRequestRow(i, r, successColor) }
+                    rows.forEachIndexed { i, r -> CacheRequestRow(i, r, successColor) }
                 }
             }
         }
@@ -287,12 +304,13 @@ private fun CacheRing(progress: () -> Float, color: androidx.compose.ui.graphics
     }
 }
 
-/** One request: a bar of its cached share that grows in, each row arriving a beat after the last. */
+/** One request: exact token counts plus a bar of its cached share, each row arriving a beat after the last. */
 @Composable
 private fun CacheRequestRow(index: Int, row: UsageEventEntity, success: androidx.compose.ui.graphics.Color) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val valid = validCacheUsage(row)
+    val counts = remember(row) { RequestTokenCounts.of(row) }
     val share = if (valid) row.cachedTokens.toFloat() / row.inputTokens.coerceAtLeast(1) else 0f
     val arrive = remember { Animatable(0f) }
     val fill = remember { Animatable(0f) }
@@ -309,10 +327,11 @@ private fun CacheRequestRow(index: Int, row: UsageEventEntity, success: androidx
         translationY = (1f - arrive.value) * 10.dp.toPx()
     }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(uiContext.getString(R.string.ui_request, (index + 1).toString()), style = MaterialTheme.typography.labelSmall,
+            Text(uiContext.getString(R.string.ui_request_input_tokens, (index + 1).toString(), formatExactTokens(counts.input)),
+                style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.weight(1f))
-            Text(
-                if (!valid) uiContext.getString(R.string.ui_unavailable) else "${row.cachedTokens} cached",
+            Text(counts.cached?.let { uiContext.getString(R.string.ui_request_cached_tokens, formatExactTokens(it)) }
+                ?: uiContext.getString(R.string.ui_unavailable),
                 style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant,
             )
         }

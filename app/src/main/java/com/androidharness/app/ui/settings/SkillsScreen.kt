@@ -2,6 +2,8 @@ package com.androidharness.app.ui.settings
 
 import com.androidharness.app.ui.theme.motionBlur
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -50,7 +52,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.androidharness.app.AppContainer
 import com.androidharness.app.R
 import com.androidharness.app.data.AppSettings
+import com.androidharness.app.skills.ImportedSkill
 import com.androidharness.app.skills.SkillDocument
+import com.androidharness.app.skills.SkillImporter
 import com.androidharness.app.skills.SkillMeta
 import com.androidharness.app.skills.SkillParseException
 import com.androidharness.app.skills.SkillParser
@@ -66,7 +70,9 @@ import com.androidharness.app.ui.common.OutlinedButton
 import com.androidharness.app.ui.common.SwipeDismissibleSnackbarHost
 import com.androidharness.app.ui.common.TextButton
 import com.androidharness.app.ui.theme.HarnessMono
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** What the full-screen editor opens with. [note] explains where a save lands when that is not obvious. */
 private data class SkillEditRequest(val title: String, val initial: String, val note: String? = null)
@@ -95,6 +101,8 @@ fun SkillsScreen(
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var editor by remember { mutableStateOf<SkillEditRequest?>(null) }
     var confirmDelete by remember { mutableStateOf<List<String>?>(null) }
+    var importMenu by remember { mutableStateOf(false) }
+    var importing by remember { mutableStateOf(false) }
 
     val names = remember(skills) { skills.map { it.name }.toSet() }
     val chosen = selected.filter { it in names }.toSet()
@@ -134,6 +142,37 @@ fun SkillsScreen(
             SkillSource.PROJECT -> null
         }
     }
+    fun importSkill(loader: () -> ImportedSkill) {
+        if (importing) return
+        importing = true
+        scope.launch {
+            try {
+                val parsed = withContext(Dispatchers.IO) {
+                    val imported = loader()
+                    container.skills.importUser(imported.raw, imported.files)
+                }
+                revision++
+                query = ""
+                status = "all"
+                source = ""
+                detail = parsed.name
+                snackbar.showSnackbar(context.getString(R.string.sk_imported, parsed.name))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                snackbar.showSnackbar(context.getString(R.string.ui_import_failed_1234,
+                    e.message ?: context.getString(R.string.ui_import_failed)))
+            } finally {
+                importing = false
+            }
+        }
+    }
+    val skillFilePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importSkill { SkillImporter.readFile(context, uri) }
+    }
+    val skillFolderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) importSkill { SkillImporter.readFolder(context, uri) }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -150,6 +189,29 @@ fun SkillsScreen(
                     subtitle = stringResource(R.string.sk_summary, enabledCount, skills.size),
                     onBack = onBack,
                     actions = {
+                        Box {
+                            IconButton(onClick = { importMenu = true }, enabled = !importing) {
+                                Icon(Icons.Rounded.FileUpload, stringResource(R.string.sk_import))
+                            }
+                            DropdownMenu(expanded = importMenu, onDismissRequest = { importMenu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.sk_import_file)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Description, null) },
+                                    onClick = {
+                                        importMenu = false
+                                        skillFilePicker.launch(arrayOf("text/*", "application/octet-stream"))
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.sk_import_folder)) },
+                                    leadingIcon = { Icon(Icons.Rounded.FolderOpen, null) },
+                                    onClick = {
+                                        importMenu = false
+                                        skillFolderPicker.launch(null)
+                                    },
+                                )
+                            }
+                        }
                         IconButton(onClick = { selectMode = true }, enabled = skills.isNotEmpty()) {
                             Icon(Icons.Rounded.Checklist, stringResource(R.string.sk_select))
                         }
