@@ -1,5 +1,7 @@
 package com.androidharness.app.tools.mcp
 
+import com.androidharness.app.tools.ToolFailure
+
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -357,6 +359,73 @@ class McpStreamableHttpTest {
             server.stop()
         }
     }
+
+    @Test
+    fun `stalled streamable http endpoint fails within handshakeTimeoutMs`() = runBlocking {
+        val server = TinyHttpServer()
+        server.route("/mcp") { _ ->
+            // Accept the HTTP request and stall instead of replying (simulates hung reverse proxy).
+            while (!server.stopped) Thread.sleep(25)
+        }
+        server.start()
+        try {
+            val conn = McpConnection(
+                serverName = "stalled",
+                config = McpServerConfig(
+                    name = "stalled", type = "http",
+                    url = "http://127.0.0.1:${server.port}/mcp",
+                ),
+                handshakeTimeoutMs = 400,
+            )
+            val startMs = System.currentTimeMillis()
+            try {
+                conn.connect(java.io.File("/tmp"))
+                error("expected connect to time out")
+            } catch (expected: ToolFailure) {
+                val elapsed = System.currentTimeMillis() - startMs
+                assertTrue("Expected fast timeout under 3s, got ${elapsed}ms", elapsed < 3_000)
+                assertTrue(!conn.isAlive)
+            } finally {
+                conn.close()
+            }
+        } finally {
+            server.stop()
+        }
+    }
+
+    @Test
+    fun `unreachable streamable http server marks connection dead on tool call`() = runBlocking {
+        val server = TinyHttpServer()
+        server.route("/mcp") { conn ->
+            val (id, method) = parseRpc(conn.request.body)
+            val payload = cannedResponse(id, method)
+            if (payload == null) conn.respond(202)
+            else conn.respond(200, payload.toByteArray(), "application/json")
+        }
+        server.start()
+        val conn = McpConnection(
+            serverName = "flaky",
+            config = McpServerConfig(
+                name = "flaky", type = "http",
+                url = "http://127.0.0.1:${server.port}/mcp",
+            ),
+            handshakeTimeoutMs = 2_000,
+        )
+        try {
+            conn.connect(java.io.File("/tmp"))
+            assertTrue(conn.isAlive)
+            server.stop()
+            try {
+                conn.callTool("echo", buildJsonObject { }, timeoutMs = 1_500)
+                error("expected callTool to fail after server stopped")
+            } catch (_: ToolFailure) {
+                assertTrue("Connection should flip to DEAD on transport failure", !conn.isAlive)
+            }
+        } finally {
+            conn.close()
+            server.stop()
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -405,6 +474,91 @@ class McpSseLegacyTest {
                 val (text, isError) = conn.callTool("echo", buildJsonObject { })
                 assertEquals("pong", text)
                 assertTrue(!isError)
+            } finally {
+                conn.close()
+            }
+        } finally {
+            server.stop()
+        }
+    }
+
+    @Test
+    fun `stalled legacy sse endpoint fails within handshakeTimeoutMs`() = runBlocking {
+        val server = TinyHttpServer()
+        server.route("/sse") { _ ->
+            // Accept TCP/request and never send HTTP headers.
+            while (!server.stopped) Thread.sleep(25)
+        }
+        server.start()
+        try {
+            val conn = McpConnection(
+                serverName = "stalled-sse",
+                config = McpServerConfig(
+                    name = "stalled-sse", type = "sse",
+                    url = "http://127.0.0.1:${server.port}/sse",
+                ),
+                handshakeTimeoutMs = 400,
+            )
+            val startMs = System.currentTimeMillis()
+            try {
+                conn.connect(java.io.File("/tmp"))
+                error("expected SSE connect to time out")
+            } catch (_: ToolFailure) {
+                val elapsed = System.currentTimeMillis() - startMs
+                assertTrue("Expected fast timeout under 3s, got ${elapsed}ms", elapsed < 3_000)
+                assertTrue(!conn.isAlive)
+            } finally {
+                conn.close()
+            }
+        } finally {
+            server.stop()
+        }
+    }
+
+    @Test
+    fun `dropping legacy sse stream marks connection dead`() = runBlocking {
+        val server = TinyHttpServer()
+        val sseStream = AtomicReference<StreamOut?>(null)
+        val dropStream = java.util.concurrent.CountDownLatch(1)
+        server.route("/sse") { conn ->
+            val st = conn.openStream("text/event-stream")
+            sseStream.set(st)
+            st.write("event: endpoint\ndata: /message\n\n")
+            st.flush()
+            dropStream.await(5, java.util.concurrent.TimeUnit.SECONDS)
+        }
+        server.route("/message") { conn ->
+            val (id, method) = parseRpc(conn.request.body)
+            val payload = cannedResponse(id, method)
+            if (payload != null) {
+                sseStream.get()?.let {
+                    synchronized(it) {
+                        it.write("data: $payload\n\n")
+                        it.flush()
+                    }
+                }
+            }
+            conn.respond(202)
+        }
+        server.start()
+        try {
+            val conn = McpConnection(
+                serverName = "dropping-sse",
+                config = McpServerConfig(
+                    name = "dropping-sse", type = "sse",
+                    url = "http://127.0.0.1:${server.port}/sse",
+                ),
+                handshakeTimeoutMs = 2_000,
+            )
+            try {
+                conn.connect(java.io.File("/tmp"))
+                assertTrue(conn.isAlive)
+                dropStream.countDown()
+                val deadline = System.currentTimeMillis() + 2_000
+                while (conn.isAlive && System.currentTimeMillis() < deadline) {
+                    Thread.sleep(20)
+                }
+                assertTrue("SSE drop should mark connection dead", !conn.isAlive)
             } finally {
                 conn.close()
             }

@@ -97,10 +97,15 @@ class McpConnection(
                 for (line in t.incoming) handleLine(line)
             } catch (_: Exception) {
                 // Cancelled.
+            } finally {
+                if (_state.value != ConnectionState.DEAD) {
+                    _state.value = ConnectionState.DEAD
+                }
+                failAllPending(ToolFailure("MCP server '$serverName' disconnected"))
             }
         }
         try {
-            t.start(cwd)
+            withTimeout(handshakeTimeoutMs) { t.start(cwd, handshakeTimeoutMs) }
             rpc(
                 "initialize",
                 buildJsonObject {
@@ -116,7 +121,7 @@ class McpConnection(
                 },
                 handshakeTimeoutMs,
             )
-            notify("notifications/initialized")
+            notify("notifications/initialized", handshakeTimeoutMs)
             val listed = rpc("tools/list", buildJsonObject {}, handshakeTimeoutMs)
             tools = parseTools(listed["result"])
             _state.value = ConnectionState.READY
@@ -130,6 +135,12 @@ class McpConnection(
                     "${handshakeTimeoutMs}ms. Check its stderr log and that the command is a " +
                     "working MCP server.",
             )
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            close()
+            throw e
+        } catch (e: McpTransportUnreachableException) {
+            close()
+            throw ToolFailure(e.message ?: "MCP server '$serverName' is unreachable")
         } catch (e: ToolFailure) {
             close()
             throw e
@@ -173,10 +184,18 @@ class McpConnection(
         transport?.close()
         transport = null
         stdio = null
+        failAllPending(ToolFailure("MCP server '$serverName' closed"))
         scope.cancel()
     }
 
     // --- protocol internals ---------------------------------------------------
+
+    private fun failAllPending(error: Throwable) {
+        val entries = pending.entries.toList()
+        for ((id, deferred) in entries) {
+            if (pending.remove(id, deferred)) deferred.completeExceptionally(error)
+        }
+    }
 
     private suspend fun rpc(method: String, params: JsonObject, timeoutMs: Long): JsonObject {
         val t = transport ?: throw ToolFailure("MCP server '$serverName' is not connected")
@@ -190,8 +209,10 @@ class McpConnection(
                 put("method", method)
                 put("params", params)
             }.toString()
-            writeMutex.withLock { t.send(line) }
-            val resp = withTimeout(timeoutMs) { deferred.await() }
+            val resp = withTimeout(timeoutMs) {
+                writeMutex.withLock { t.send(line, timeoutMs) }
+                deferred.await()
+            }
             resp["error"]?.jsonObject?.let { err ->
                 throw ToolFailure(
                     "MCP $method failed: " +
@@ -199,19 +220,33 @@ class McpConnection(
                 )
             }
             return resp
+        } catch (e: McpTransportUnreachableException) {
+            val failure = ToolFailure(e.message ?: "MCP server '$serverName' is unreachable")
+            _state.value = ConnectionState.DEAD
+            failAllPending(failure)
+            throw failure
         } finally {
             pending.remove(id)
         }
     }
 
-    private suspend fun notify(method: String) {
+    private suspend fun notify(method: String, timeoutMs: Long = handshakeTimeoutMs) {
         val t = transport ?: return
         val line = buildJsonObject {
             put("jsonrpc", "2.0")
             put("method", method)
             put("params", buildJsonObject {})
         }.toString()
-        writeMutex.withLock { t.send(line) }
+        try {
+            withTimeout(timeoutMs) {
+                writeMutex.withLock { t.send(line, timeoutMs) }
+            }
+        } catch (e: McpTransportUnreachableException) {
+            val failure = ToolFailure(e.message ?: "MCP server '$serverName' is unreachable")
+            _state.value = ConnectionState.DEAD
+            failAllPending(failure)
+            throw failure
+        }
     }
 
     /** Runs on the connection scope until the transport's incoming channel closes. */
