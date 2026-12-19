@@ -221,7 +221,7 @@ class SkillStore(
         val parsed = SkillParser.validateUserContent(content)
         require(userDir.mkdirs() || userDir.isDirectory) { "Could not create the skills folder." }
         val dir = File(userDir, parsed.name)
-        val staging = File(userDir, ".import-${parsed.name}-${System.nanoTime()}")
+        val staging = File(userDir.parentFile ?: userDir, ".skills-import-${parsed.name}-${System.nanoTime()}")
         require(staging.mkdirs()) { "Could not create a temporary skill folder." }
         try {
             File(staging, "SKILL.md").writeText(parsed.raw)

@@ -224,8 +224,9 @@ class ProviderRepository(
     suspend fun removeCustomModel(providerId: String, modelId: String) = removeModel(providerId, modelId)
 
     /**
-     * Removes a model from the provider's local list, whether it came from the cached
-     * catalog or was added by hand, and hides it from future catalog refreshes.
+     * Removes a model from the provider's local list. A catalog entry is only removed
+     * from the saved snapshot, so refreshing the catalog can bring it back; a custom
+     * model added by hand is removed for good.
      */
     suspend fun removeModel(providerId: String, modelId: String) {
         if (com.androidharness.app.chatgpt.ChatGptProtocol.isProvider(providerId)) return
@@ -265,9 +266,6 @@ class ProviderRepository(
             val target = current().firstOrNull { it.id == providerId } ?: return
             if (target.model != clean) return
         }
-        val visibility = ModelVisibility.get(context)
-        val selected = visibility.state.value.selection(providerId, (remaining + clean).distinct())
-        visibility.save(providerId, selected - clean)
         val configs = current()
         val target = configs.firstOrNull { it.id == providerId } ?: return
         if (target.model != clean) return
