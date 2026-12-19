@@ -1,5 +1,7 @@
 package com.androidharness.app.llm
 
+import java.security.cert.CertificateExpiredException
+import java.security.cert.CertificateNotYetValidException
 import javax.net.ssl.SSLPeerUnverifiedException
 
 /**
@@ -17,8 +19,11 @@ import javax.net.ssl.SSLPeerUnverifiedException
 object ProviderTls {
     enum class Verdict { UNTRUSTED, HOSTNAME, EXPIRED }
 
+    // Every pattern names the certificate: "token expired at" or "key not yet
+    // valid" from a provider is about credentials, not TLS.
     private val EXPIRED = Regex(
-        "certificate (has )?expired|expired at|timestamp check failed|not yet valid",
+        "certificate (has )?expired|certificate (is )?not (yet )?valid|certificate not valid until|" +
+            "timestamp check failed",
         RegexOption.IGNORE_CASE,
     )
 
@@ -43,7 +48,10 @@ object ProviderTls {
         var c = cause
         var depth = 0
         while (c != null && depth++ < 8) {
+            // The server answered, so the handshake already succeeded.
+            if (c is ApiException) return null
             if (c is SSLPeerUnverifiedException) return Verdict.HOSTNAME
+            if (c is CertificateExpiredException || c is CertificateNotYetValidException) return Verdict.EXPIRED
             text(c.message)?.let { return it }
             c = c.cause
         }

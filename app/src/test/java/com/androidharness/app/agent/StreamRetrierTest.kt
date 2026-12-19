@@ -33,6 +33,16 @@ class StreamRetrierTest {
         assertEquals(false, recoverable)
     }
 
+    @Test fun `a server error that mentions an expiry keeps the server's own words`() = runBlocking {
+        val text = "Certificate expired at Wed Jan 01 2025, but this is the gateway's 401 body"
+        val result = StreamRetrier.run(
+            streamFor = { flowOf(StreamEvent.Failure(text, 401)) },
+            onAttemptStart = {}, hasOutput = { false }, handleEvent = {}, retryReason = { it },
+            emitEvent = {}, onTerminalFailure = {},
+        )
+        assertEquals(text, result)
+    }
+
     @Test fun `free model rate limit retries for about a minute and honors the suggested wait`() = runBlocking {
         val notice = com.androidharness.app.llm.HarnessFreeLimit.message(
             com.androidharness.app.llm.HarnessFreeLimit.Notice(com.androidharness.app.llm.HarnessFreeLimit.Kind.TEMPORARY, 9))

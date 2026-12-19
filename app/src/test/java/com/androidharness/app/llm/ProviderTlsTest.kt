@@ -70,4 +70,37 @@ class ProviderTlsTest {
         assertEquals("Connection reset by peer", ProviderTls.failureMessage(e, "Connection failed"))
         assertEquals("Connection failed", ProviderTls.failureMessage(IOException(), "Connection failed"))
     }
+
+    @Test
+    fun `provider messages about expired credentials are not certificate verdicts`() {
+        listOf(
+            "jwt expired at 2026-12-01T10:00:00Z",
+            "Your API key expired at midnight. Create a new key.",
+            "This key is not yet valid for this model",
+            "Session expired at 10:00, please sign in again",
+        ).forEach { text ->
+            assertNull(text, ProviderTls.verdict(null, text))
+            assertNull(text, ProviderTls.explain(IOException(text)))
+        }
+    }
+
+    @Test
+    fun `a server reply is never blamed on the certificate`() {
+        val e = ApiException(401, "Certificate expired at Wed Jan 01 00:00:00 GMT 2025")
+        assertNull(ProviderTls.verdict(e))
+        assertEquals(e.message, ProviderTls.failureMessage(e, "Connection failed"))
+    }
+
+    @Test
+    fun `expired and not yet valid certificates are read from their exception types`() {
+        val expired = SSLHandshakeException("handshake failed").apply {
+            initCause(java.security.cert.CertificateExpiredException())
+        }
+        val early = SSLHandshakeException("handshake failed").apply {
+            initCause(java.security.cert.CertificateNotYetValidException())
+        }
+        assertEquals(ProviderTls.Verdict.EXPIRED, ProviderTls.verdict(expired))
+        assertEquals(ProviderTls.Verdict.EXPIRED, ProviderTls.verdict(early))
+        assertEquals(ProviderTls.Verdict.EXPIRED, ProviderTls.verdict(null, "Certificate not valid until Fri Jan 01 2027"))
+    }
 }

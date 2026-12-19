@@ -263,7 +263,10 @@ internal object StreamRetrier {
                             // Providers that flatten a connection failure into an
                             // in-stream error lose the exception, so a certificate
                             // verdict has to be read back out of the text (#169).
-                            failure = ProviderTls.explain(null, event.message) ?: event.message
+                            // A failure with an HTTP status came from the server, so
+                            // the handshake worked and the text is the server's own.
+                            failure = (if (event.code == null) ProviderTls.explain(null, event.message) else null)
+                                ?: event.message
                             failureCode = event.code
                             failureKind = event.errorCode
                             retryAfterSeconds = event.retryAfterSeconds
