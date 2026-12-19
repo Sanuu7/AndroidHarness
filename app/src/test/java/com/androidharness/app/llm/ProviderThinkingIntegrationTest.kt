@@ -60,6 +60,20 @@ class ProviderThinkingIntegrationTest {
         assertNull(body(ThinkingLevel.OFF)["reasoning_effort"])
     }
 
+    @Test fun `only a bare-local automatic spec gets the explicit thinking-off dial`() {
+        val provider = OpenAiCompatProvider(OkHttpClient(), json)
+        fun body(c: ProviderConfig, opts: RequestOptions) = provider.buildRequestBody(c, "sys", listOf(user), tools, opts)
+        val local = config("qwen4-35b-a3b-macaq-r-q4-k-m", url = "http://127.0.0.1:1236/v1")
+        val dial = body(local, RequestOptions(forceThinkingOff = true))
+        assertEquals(false, dial["chat_template_kwargs"]!!.jsonObject["enable_thinking"]!!.jsonPrimitive.boolean)
+        assertFalse(body(local, RequestOptions()).containsKey("chat_template_kwargs"))
+        // A documented remote family keeps its own dial; the flag must not leak a template kwarg there.
+        assertFalse(body(config("deepseek-v4-flash"), RequestOptions(forceThinkingOff = true))
+            .containsKey("chat_template_kwargs"))
+        assertFalse(body(local.copy(baseUrl = "https://api.example.com/v1"), RequestOptions(forceThinkingOff = true))
+            .containsKey("chat_template_kwargs"))
+    }
+
     @Test fun `DeepSeek tool continuation preserves reasoning and exact reported tokens after save`() = runBlocking {
         val c = config("deepseek-v4-flash")
         val provider = OpenAiCompatProvider(client(

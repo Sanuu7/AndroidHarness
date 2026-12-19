@@ -49,6 +49,9 @@ internal object HistoryCompactor {
         val limit = minOf(MAX_INPUT_CHARS, (maxContextTokens - outputTokens - 1_024) / 3)
         require(limit >= 1_024) { "This model's context is too small to compact this chat. Choose a model with a larger context." }
         var cfg = config
+        // Cleared once a server rejects the thinking-off dial, so the rest of the
+        // chunks skip it instead of each paying a rejected request first.
+        var thinkingDial = true
         suspend fun request(input: String, part: Int, merging: Boolean): String {
             coroutineContext[TaskBudget]?.check()
             progress(if (merging) "Combining summaries · part $part" else "Summarizing chat · part $part")
@@ -57,12 +60,13 @@ internal object HistoryCompactor {
             var done = false
             var failureCode: Int? = null
             val managedFallback = coroutineContext[FallbackRun]?.policy()?.enabled == true
-            val options = RequestOptions(maxOutputTokens = outputTokens, thinking = ThinkingLevel.OFF, cacheKey = sessionId)
+            var requestOptions = RequestOptions(maxOutputTokens = outputTokens, thinking = ThinkingLevel.OFF,
+                cacheKey = sessionId, forceThinkingOff = thinkingDial)
             val stallWindow = if (managedFallback) maxOf(stallTimeoutMs, 600_000) + 10_000 else stallTimeoutMs
-            val failure = StreamRetrier.run(
+            suspend fun runSummary(): String? = StreamRetrier.run(
                 streamFor = {
                     provider.streamChat(cfg, apiKey, PROMPT,
-                        listOf(ChatMessage(role = Role.USER, text = input)), emptyList(), options)
+                        listOf(ChatMessage(role = Role.USER, text = input)), emptyList(), requestOptions)
                         .transform { batch ->
                             fun flatten(e: StreamEvent): List<StreamEvent> = if (e is StreamEvent.Batch) e.events.flatMap(::flatten) else listOf(e)
                             for (e in flatten(batch)) { if (e is StreamEvent.Failure) failureCode = e.code; emit(e) }
@@ -84,10 +88,21 @@ internal object HistoryCompactor {
                 retryReason = { it },
                 emitEvent = { progress("Retrying summary · attempt ${it.attempt}") },
                 stallTimeoutMs = stallWindow,
-                firstOutputTimeoutMs = StreamRetrier.firstOutputWindow(stallWindow, options, cfg),
+                firstOutputTimeoutMs = StreamRetrier.firstOutputWindow(stallWindow, requestOptions, cfg),
                 allowRetries = !managedFallback,
                 retryStalls = !StreamRetrier.selfHosted(cfg),
             )
+            var failure = runSummary()
+            // A strict server that rejects the thinking-off dial as an unknown field
+            // gets one plain retry; without the dial the summary takes its old path.
+            // The dial only goes to local servers, so a remote 400 is not retried.
+            if (failure != null && failureCode in setOf(400, 422) && requestOptions.forceThinkingOff &&
+                OpenAiCompatProvider.isLocalHost(cfg.baseUrl)) {
+                progress("Retrying summary without the thinking dial")
+                thinkingDial = false
+                requestOptions = requestOptions.copy(forceThinkingOff = false)
+                failure = runSummary()
+            }
             if (failure != null) error(listOfNotNull(failureCode?.let { "HTTP $it" }, failure).joinToString(": "))
             check(done) { "The summary stream ended before completion. Retry /compact." }
             val reason = finishReason?.lowercase()
