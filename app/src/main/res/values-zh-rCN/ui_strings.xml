@@ -1841,4 +1841,9 @@
     <string name="lms_field_prompt_threads">"读取速度"</string>
     <string name="lms_field_prompt_threads_help">"读取你的消息时使用的 CPU 核心数。"</string>
     <string name="lms_unit_cores">"核心"</string>
+    <string name="ui_turn_input_tokens">%1$s 个输入 Token</string>
+    <string name="ui_total_input_tokens">总输入 Token</string>
+    <string name="ui_request_input_tokens">请求 %1$s · 输入 %2$s</string>
+    <string name="ui_request_cached_tokens">已缓存 %1$s</string>
+    <string name="ui_remove_model">移除模型</string>
 </resources>

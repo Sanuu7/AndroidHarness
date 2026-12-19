@@ -1347,4 +1347,6 @@
     <string name="goal_set">"Tujuan ditetapkan. Agen terus berjalan sampai pemeriksaan menyatakan selesai, hingga %1$d putaran. Ketuk bilah tujuan di atas kotak pesan untuk mengikutinya."</string>
     <string name="goal_cleared">"Tujuan dihapus."</string>
     <string name="goal_none">"Tidak ada tujuan di obrolan ini. Ketik /goal dan seperti apa selesainya, mis. /goal semua tes lulus."</string>
+    <string name="settings_agent_instructions_import">Impor AGENTS.md dari penyimpanan</string>
+    <string name="settings_agent_instructions_importing">Membaca file…</string>
 </resources>

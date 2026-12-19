@@ -1373,4 +1373,6 @@
     <string name="goal_set">"Objectif défini. L’agent continue jusqu’à ce qu’une vérification dise que c’est fait, sur %1$d tours au plus. Touche la barre d’objectif au-dessus de la zone de message pour le suivre."</string>
     <string name="goal_cleared">"Objectif effacé."</string>
     <string name="goal_none">"Aucun objectif dans ce chat. Écrivez /goal et ce que « terminé » signifie, par ex. /goal tous les tests passent."</string>
+    <string name="settings_agent_instructions_import">Importer AGENTS.md depuis le stockage</string>
+    <string name="settings_agent_instructions_importing">Lecture du fichier…</string>
 </resources>

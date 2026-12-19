@@ -63,4 +63,8 @@
         <item quantity="many">"Supprimer %1$d compétences ?"</item>
         <item quantity="other">"Supprimer %1$d compétences ?"</item>
     </plurals>
+    <string name="sk_import">Importer une compétence</string>
+    <string name="sk_import_file">Importer un fichier Markdown</string>
+    <string name="sk_import_folder">Importer un dossier de compétence</string>
+    <string name="sk_imported">%1$s importée</string>
 </resources>

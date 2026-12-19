@@ -1360,4 +1360,6 @@
     <string name="goal_set">"ඉලක්කය සකසන ලදී. පරීක්ෂාවක් අවසන් යැයි කියන තුරු නියෝජිතයා ඉදිරියට යයි, උපරිම වට %1$d දක්වා. එය නිරීක්ෂණය කිරීමට පණිවිඩ කොටුවට ඉහළින් ඇති ඉලක්ක තීරුව තට්ටු කරන්න."</string>
     <string name="goal_cleared">"ඉලක්කය ඉවත් කරන ලදී."</string>
     <string name="goal_none">"මෙම චැට් එකේ ඉලක්කයක් නැත. /goal සහ අවසන් වීමේ අර්ථය ලියන්න, උදා: /goal සියලු පරීක්ෂණ සමත් වේ."</string>
+    <string name="settings_agent_instructions_import">ගබඩාවෙන් AGENTS.md ආනයනය කරන්න</string>
+    <string name="settings_agent_instructions_importing">ගොනුව කියවමින්…</string>
 </resources>

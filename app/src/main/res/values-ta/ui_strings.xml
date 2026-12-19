@@ -1847,4 +1847,9 @@
     <string name="lms_field_prompt_threads">"படிக்கும் வேகம்"</string>
     <string name="lms_field_prompt_threads_help">"உங்கள் செய்தியைப் படிக்கும்போது பயன்படும் CPU கோர்கள்."</string>
     <string name="lms_unit_cores">"கோர்கள்"</string>
+    <string name="ui_turn_input_tokens">%1$s உள்ளீட்டு டோக்கன்கள்</string>
+    <string name="ui_total_input_tokens">மொத்த உள்ளீட்டு டோக்கன்கள்</string>
+    <string name="ui_request_input_tokens">கோரிக்கை %1$s · உள்ளீடு %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s தற்காலிக சேமிப்பில்</string>
+    <string name="ui_remove_model">மாதிரியை அகற்று</string>
 </resources>

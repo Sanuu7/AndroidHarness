@@ -1360,4 +1360,6 @@
     <string name="goal_set">"Naitakda ang layunin. Magpapatuloy ang agent hanggang may pagsusuring magsabing tapos na, hanggang %1$d turno. I-tap ang bar ng layunin sa itaas ng kahon ng mensahe para sundan ito."</string>
     <string name="goal_cleared">"Naalis ang layunin."</string>
     <string name="goal_none">"Walang layunin sa chat na ito. I-type ang /goal at kung ano ang tapos, hal. /goal pumasa lahat ng test."</string>
+    <string name="settings_agent_instructions_import">I-import ang AGENTS.md mula sa storage</string>
+    <string name="settings_agent_instructions_importing">Binabasa ang file…</string>
 </resources>

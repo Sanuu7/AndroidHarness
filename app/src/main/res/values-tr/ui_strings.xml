@@ -1847,4 +1847,9 @@
     <string name="lms_field_prompt_threads">"Okuma hızı"</string>
     <string name="lms_field_prompt_threads_help">"Mesajını okurken kullanılan CPU çekirdekleri."</string>
     <string name="lms_unit_cores">"çekirdek"</string>
+    <string name="ui_turn_input_tokens">%1$s giriş jetonu</string>
+    <string name="ui_total_input_tokens">Toplam giriş jetonu</string>
+    <string name="ui_request_input_tokens">Talep %1$s · giriş %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s önbellekte</string>
+    <string name="ui_remove_model">Modeli kaldır</string>
 </resources>

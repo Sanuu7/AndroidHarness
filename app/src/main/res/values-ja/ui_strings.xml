@@ -1845,4 +1845,9 @@
     <string name="lms_field_prompt_threads">"読み取り速度"</string>
     <string name="lms_field_prompt_threads_help">"メッセージを読むときに使う CPU コア数。"</string>
     <string name="lms_unit_cores">"コア"</string>
+    <string name="ui_turn_input_tokens">%1$s 入力トークン</string>
+    <string name="ui_total_input_tokens">総入力トークン</string>
+    <string name="ui_request_input_tokens">リクエスト %1$s · 入力 %2$s</string>
+    <string name="ui_request_cached_tokens">キャッシュ %1$s</string>
+    <string name="ui_remove_model">モデルを削除</string>
 </resources>

@@ -1845,4 +1845,9 @@
     <string name="lms_field_prompt_threads">"ความเร็วในการอ่าน"</string>
     <string name="lms_field_prompt_threads_help">"คอร์ CPU ที่ใช้ขณะอ่านข้อความของคุณ"</string>
     <string name="lms_unit_cores">"คอร์"</string>
+    <string name="ui_turn_input_tokens">%1$s โทเค็นอินพุต</string>
+    <string name="ui_total_input_tokens">โทเค็นอินพุตรวม</string>
+    <string name="ui_request_input_tokens">คำขอ %1$s · อินพุต %2$s</string>
+    <string name="ui_request_cached_tokens">แคช %1$s</string>
+    <string name="ui_remove_model">ลบโมเดล</string>
 </resources>

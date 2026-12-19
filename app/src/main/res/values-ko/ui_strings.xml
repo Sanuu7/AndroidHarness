@@ -1845,4 +1845,9 @@
     <string name="lms_field_prompt_threads">"읽기 속도"</string>
     <string name="lms_field_prompt_threads_help">"메시지를 읽을 때 사용하는 CPU 코어 수."</string>
     <string name="lms_unit_cores">"코어"</string>
+    <string name="ui_turn_input_tokens">%1$s 입력 토큰</string>
+    <string name="ui_total_input_tokens">총 입력 토큰</string>
+    <string name="ui_request_input_tokens">요청 %1$s · 입력 %2$s</string>
+    <string name="ui_request_cached_tokens">캐시 %1$s</string>
+    <string name="ui_remove_model">모델 삭제</string>
 </resources>

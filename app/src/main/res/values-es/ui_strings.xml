@@ -1847,4 +1847,9 @@
     <string name="lms_field_prompt_threads">"Velocidad de lectura"</string>
     <string name="lms_field_prompt_threads_help">"Núcleos de CPU al leer tu mensaje."</string>
     <string name="lms_unit_cores">"núcleos"</string>
+    <string name="ui_turn_input_tokens">%1$s tokens de entrada</string>
+    <string name="ui_total_input_tokens">Tokens de entrada totales</string>
+    <string name="ui_request_input_tokens">Solicitud %1$s · entrada %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s en caché</string>
+    <string name="ui_remove_model">Quitar modelo</string>
 </resources>

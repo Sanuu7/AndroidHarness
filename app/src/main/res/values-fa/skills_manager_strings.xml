@@ -58,4 +58,8 @@
         <item quantity="one">حذف %1$d مهارت؟</item>
         <item quantity="other">حذف %1$d مهارت؟</item>
     </plurals>
+    <string name="sk_import">وارد کردن مهارت</string>
+    <string name="sk_import_file">وارد کردن فایل Markdown</string>
+    <string name="sk_import_folder">وارد کردن پوشه مهارت</string>
+    <string name="sk_imported">%1$s وارد شد</string>
 </resources>

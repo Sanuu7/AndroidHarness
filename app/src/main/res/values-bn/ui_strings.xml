@@ -1847,4 +1847,9 @@
     <string name="lms_field_prompt_threads">"পড়ার গতি"</string>
     <string name="lms_field_prompt_threads_help">"আপনার বার্তা পড়ার সময় CPU কোর।"</string>
     <string name="lms_unit_cores">"কোর"</string>
+    <string name="ui_turn_input_tokens">%1$s ইনপুট টোকেন</string>
+    <string name="ui_total_input_tokens">মোট ইনপুট টোকেন</string>
+    <string name="ui_request_input_tokens">অনুরোধ %1$s · ইনপুট %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s ক্যাশে আছে</string>
+    <string name="ui_remove_model">মডেল সরান</string>
 </resources>

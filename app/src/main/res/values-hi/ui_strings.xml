@@ -1847,4 +1847,9 @@
     <string name="lms_field_prompt_threads">"पढ़ने की गति"</string>
     <string name="lms_field_prompt_threads_help">"आपका संदेश पढ़ते समय CPU कोर।"</string>
     <string name="lms_unit_cores">"कोर"</string>
+    <string name="ui_turn_input_tokens">%1$s इनपुट टोकन</string>
+    <string name="ui_total_input_tokens">कुल इनपुट टोकन</string>
+    <string name="ui_request_input_tokens">अनुरोध %1$s · इनपुट %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s कैश में</string>
+    <string name="ui_remove_model">मॉडल हटाएँ</string>
 </resources>

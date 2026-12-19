@@ -53,4 +53,8 @@
     <plurals name="sk_delete_title">
         <item quantity="other">"Padam %1$d kemahiran?"</item>
     </plurals>
+    <string name="sk_import">Import kemahiran</string>
+    <string name="sk_import_file">Import fail Markdown</string>
+    <string name="sk_import_folder">Import folder kemahiran</string>
+    <string name="sk_imported">%1$s diimport</string>
 </resources>

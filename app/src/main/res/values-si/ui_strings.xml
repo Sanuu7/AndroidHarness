@@ -1847,4 +1847,9 @@
     <string name="lms_field_prompt_threads">"කියවීමේ වේගය"</string>
     <string name="lms_field_prompt_threads_help">"ඔබේ පණිවිඩය කියවන විට CPU කෝර."</string>
     <string name="lms_unit_cores">"කෝර"</string>
+    <string name="ui_turn_input_tokens">%1$s ආදාන ටෝකන</string>
+    <string name="ui_total_input_tokens">මුළු ආදාන ටෝකන</string>
+    <string name="ui_request_input_tokens">ඉල්ලීම %1$s · ආදානය %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s cache කළා</string>
+    <string name="ui_remove_model">ආකෘතිය ඉවත් කරන්න</string>
 </resources>

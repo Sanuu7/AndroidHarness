@@ -1847,4 +1847,9 @@
     <string name="lms_field_prompt_threads">"Bilis sa pagbasa"</string>
     <string name="lms_field_prompt_threads_help">"Mga core ng CPU habang binabasa ang mensahe mo."</string>
     <string name="lms_unit_cores">"core"</string>
+    <string name="ui_turn_input_tokens">%1$s input token</string>
+    <string name="ui_total_input_tokens">Kabuuang input token</string>
+    <string name="ui_request_input_tokens">Humiling ng %1$s · input %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s naka-cache</string>
+    <string name="ui_remove_model">Alisin ang modelo</string>
 </resources>

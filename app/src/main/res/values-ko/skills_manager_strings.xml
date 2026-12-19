@@ -53,4 +53,8 @@
     <plurals name="sk_delete_title">
         <item quantity="other">"스킬 %1$d개를 삭제할까요?"</item>
     </plurals>
+    <string name="sk_import">스킬 가져오기</string>
+    <string name="sk_import_file">Markdown 파일 가져오기</string>
+    <string name="sk_import_folder">스킬 폴더 가져오기</string>
+    <string name="sk_imported">%1$s 가져옴</string>
 </resources>

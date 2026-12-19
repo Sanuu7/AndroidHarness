@@ -1851,4 +1851,9 @@
     <string name="lms_field_prompt_threads">"Скорость чтения"</string>
     <string name="lms_field_prompt_threads_help">"Ядра CPU при чтении вашего сообщения."</string>
     <string name="lms_unit_cores">"ядер"</string>
+    <string name="ui_turn_input_tokens">%1$s входных токенов</string>
+    <string name="ui_total_input_tokens">Всего входных токенов</string>
+    <string name="ui_request_input_tokens">Запрос %1$s · вход %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s из кэша</string>
+    <string name="ui_remove_model">Удалить модель</string>
 </resources>

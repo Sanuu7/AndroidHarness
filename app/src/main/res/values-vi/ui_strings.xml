@@ -1845,4 +1845,9 @@
     <string name="lms_field_prompt_threads">"Tốc độ đọc"</string>
     <string name="lms_field_prompt_threads_help">"Số lõi CPU khi đọc tin nhắn của bạn."</string>
     <string name="lms_unit_cores">"lõi"</string>
+    <string name="ui_turn_input_tokens">%1$s token đầu vào</string>
+    <string name="ui_total_input_tokens">Tổng token đầu vào</string>
+    <string name="ui_request_input_tokens">Yêu cầu %1$s · đầu vào %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s trong bộ đệm</string>
+    <string name="ui_remove_model">Xóa mô hình</string>
 </resources>

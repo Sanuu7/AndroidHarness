@@ -1360,4 +1360,6 @@
     <string name="goal_set">"இலக்கு அமைக்கப்பட்டது. ஒரு சரிபார்ப்பு முடிந்தது என்று சொல்லும் வரை முகவர் தொடர்ந்து வேலை செய்யும், %1$d சுற்றுகள் வரை. கண்காணிக்க, செய்திப் பெட்டிக்கு மேலே உள்ள இலக்குப் பட்டையைத் தட்டவும்."</string>
     <string name="goal_cleared">"இலக்கு நீக்கப்பட்டது."</string>
     <string name="goal_none">"இந்த அரட்டையில் இலக்கு இல்லை. /goal எனத் தட்டச்சு செய்து முடிந்ததன் அர்த்தத்தைச் சொல்லுங்கள், எ.கா. /goal எல்லா சோதனைகளும் வெற்றி."</string>
+    <string name="settings_agent_instructions_import">சேமிப்பகத்திலிருந்து AGENTS.md ஐ இறக்குமதி செய்யவும்</string>
+    <string name="settings_agent_instructions_importing">கோப்பு படிக்கப்படுகிறது…</string>
 </resources>

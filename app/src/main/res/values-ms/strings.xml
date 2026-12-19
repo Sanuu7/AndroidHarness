@@ -1347,4 +1347,6 @@
     <string name="goal_set">"Matlamat ditetapkan. Ejen terus berjalan sehingga semakan menyatakan siap, sehingga %1$d pusingan. Ketik bar matlamat di atas kotak mesej untuk mengikutinya."</string>
     <string name="goal_cleared">"Matlamat dikosongkan."</string>
     <string name="goal_none">"Tiada matlamat dalam sembang ini. Taip /goal dan rupa selesainya, cth. /goal semua ujian lulus."</string>
+    <string name="settings_agent_instructions_import">Import AGENTS.md daripada storan</string>
+    <string name="settings_agent_instructions_importing">Membaca fail…</string>
 </resources>

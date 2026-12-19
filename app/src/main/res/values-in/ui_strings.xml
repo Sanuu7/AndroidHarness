@@ -1841,4 +1841,9 @@
     <string name="lms_field_prompt_threads">"Kecepatan membaca"</string>
     <string name="lms_field_prompt_threads_help">"Inti CPU saat membaca pesan Anda."</string>
     <string name="lms_unit_cores">"inti"</string>
+    <string name="ui_turn_input_tokens">%1$s token masukan</string>
+    <string name="ui_total_input_tokens">Total token masukan</string>
+    <string name="ui_request_input_tokens">Permintaan %1$s · masukan %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s di-cache</string>
+    <string name="ui_remove_model">Hapus model</string>
 </resources>
