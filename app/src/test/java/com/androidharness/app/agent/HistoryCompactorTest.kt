@@ -16,7 +16,6 @@ class HistoryCompactorTest {
         override fun streamChat(config: ProviderConfig, apiKey: String, systemPrompt: String,
             messages: List<ChatMessage>, tools: List<ToolSchema>, options: RequestOptions): Flow<StreamEvent> {
             assertTrue(tools.isEmpty()); assertEquals(ThinkingLevel.OFF, options.thinking)
-            assertTrue(options.forceThinkingOff)
             assertEquals(Role.USER, messages.single().role); assertTrue(messages.single().toolCalls.isEmpty())
             assertTrue(messages.single().imageData.isEmpty()); return reply(messages)
         }
@@ -51,7 +50,7 @@ class HistoryCompactorTest {
         assertEquals(listOf(2_048), budgets)
     }
 
-    @Test fun `a server that rejects the thinking dial gets one plain retry`() {
+    @Test fun `a server that rejects the thinking dial gets one plain retry`() = runBlocking {
         val attempts = mutableListOf<Boolean>()
         var first = true
         val p = object : LlmProvider {
@@ -78,6 +77,39 @@ class HistoryCompactorTest {
         assertThrows(Exception::class.java) {
             runBlocking { HistoryCompactor.summarize(p, config, "key", history.take(1).map { it.copy(text = "goal") }, 262_144, "sid") }
         }
+        assertEquals(1, calls)
+    }
+
+    @Test fun `a rejected thinking dial is dropped for the rest of the chat`() = runBlocking {
+        val attempts = mutableListOf<Boolean>()
+        val p = object : LlmProvider {
+            override fun streamChat(config: ProviderConfig, apiKey: String, systemPrompt: String,
+                messages: List<ChatMessage>, tools: List<ToolSchema>, options: RequestOptions): Flow<StreamEvent> {
+                attempts += options.forceThinkingOff
+                if (options.forceThinkingOff) return flowOf(StreamEvent.Failure("unknown field chat_template_kwargs", code = 400))
+                return flowOf(StreamEvent.TextDelta("Keep goal"), StreamEvent.Done("stop"))
+            }
+        }
+        HistoryCompactor.summarize(p, config, "key", history, 32_000, "sid")
+        assertTrue(attempts.size > 3)
+        assertEquals(listOf(true, false), attempts.take(2))
+        assertTrue(attempts.drop(1).none { it })
+    }
+
+    @Test fun `a remote 400 is not retried because the dial never went there`() = runBlocking {
+        var calls = 0
+        val p = object : LlmProvider {
+            override fun streamChat(config: ProviderConfig, apiKey: String, systemPrompt: String,
+                messages: List<ChatMessage>, tools: List<ToolSchema>, options: RequestOptions): Flow<StreamEvent> {
+                calls += 1
+                return flowOf(StreamEvent.Failure("context length exceeded", code = 400))
+            }
+        }
+        val remote = config.copy(baseUrl = "https://api.example.com/v1")
+        val e = runCatching {
+            HistoryCompactor.summarize(p, remote, "key", history.take(1).map { it.copy(text = "goal") }, 262_144, "sid")
+        }.exceptionOrNull()
+        assertTrue(e?.message.orEmpty().contains("HTTP 400"))
         assertEquals(1, calls)
     }
 
