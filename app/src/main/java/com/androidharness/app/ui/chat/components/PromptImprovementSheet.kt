@@ -1,5 +1,22 @@
 package com.androidharness.app.ui.chat.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +30,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,8 +73,7 @@ internal fun PromptImprovementSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.AutoAwesome, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                TwinklingSparkle(twinkling = preview.busy)
                 Text(
                     stringResource(R.string.prompt_improve_title),
                     style = MaterialTheme.typography.titleLarge,
@@ -74,30 +89,38 @@ internal fun PromptImprovementSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            when {
-                preview.busy -> Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                    Text(preview.improved.ifBlank { stringResource(R.string.prompt_improve_busy) },
-                        style = MaterialTheme.typography.bodyLarge)
-                }
+            // The draft sits where the rewrite will land, with a light running around it,
+            // then the rewrite fades and settles into the same spot.
+            val stage = when {
+                preview.busy -> ImproveStage.WORKING
+                preview.error != null -> ImproveStage.FAILED
+                else -> ImproveStage.DONE
+            }
+            AnimatedContent(
+                targetState = stage,
+                transitionSpec = {
+                    (fadeIn(tween(240, delayMillis = 60)) +
+                        scaleIn(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.96f))
+                        .togetherWith(fadeOut(tween(120)))
+                        .using(SizeTransform(clip = false))
+                },
+                label = "improveStage",
+            ) { shown -> when (shown) {
+                ImproveStage.WORKING -> ImprovingDraft(preview.original)
 
-                preview.error != null -> Surface(
+                ImproveStage.FAILED -> Surface(
                     color = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(preview.error, style = MaterialTheme.typography.bodyMedium)
+                        Text(preview.error.orEmpty(), style = MaterialTheme.typography.bodyMedium)
                         TextButton(onClick = onRetry) { Text(stringResource(R.string.prompt_improve_retry)) }
                     }
                 }
 
-                else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ImproveStage.DONE -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         stringResource(R.string.prompt_improve_result),
                         style = MaterialTheme.typography.labelLarge,
@@ -119,7 +142,7 @@ internal fun PromptImprovementSheet(
                         )
                     }
                 }
-            }
+            } }
 
             Row(
                 Modifier.fillMaxWidth(),
@@ -139,4 +162,62 @@ internal fun PromptImprovementSheet(
             }
         }
     }
+}
+
+private enum class ImproveStage { WORKING, FAILED, DONE }
+
+/** The draft being rewritten, dimmed, with the chat's travelling light around it. */
+@Composable
+private fun ImprovingDraft(original: String) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.large
+    val transition = rememberInfiniteTransition(label = "improving")
+    val phase by transition.animateFloat(0f, 1f,
+        infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "improvingLight")
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("prompt-improve-busy")) {
+        ChatShimmerText(stringResource(R.string.prompt_improve_busy), running = true)
+        Surface(
+            color = scheme.surfaceContainerHigh,
+            shape = shape,
+            modifier = Modifier.fillMaxWidth().shimmerOutline(
+                shape = shape,
+                base = scheme.outlineVariant.copy(alpha = .35f),
+                glow = scheme.primary,
+                width = 2.dp,
+                intensity = { 1f },
+                phase = { phase },
+            ),
+        ) {
+            Text(
+                original.trim(),
+                style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Default),
+                color = scheme.onSurfaceVariant.copy(alpha = .7f),
+                maxLines = 10,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(14.dp),
+            )
+        }
+    }
+}
+
+/** The sheet's sparkle; it gently twinkles while the rewrite is on its way. */
+@Composable
+private fun TwinklingSparkle(twinkling: Boolean) {
+    val tint = MaterialTheme.colorScheme.primary
+    val pulse = if (twinkling) {
+        val transition = rememberInfiniteTransition(label = "sparkle")
+        transition.animateFloat(0f, 1f,
+            infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "sparklePulse").value
+    } else 1f
+    Icon(
+        Icons.Outlined.AutoAwesome, contentDescription = null, tint = tint,
+        modifier = Modifier.size(20.dp).graphicsLayer {
+            if (twinkling) {
+                scaleX = .85f + .25f * pulse
+                scaleY = .85f + .25f * pulse
+                rotationZ = -15f + 30f * pulse
+                alpha = .65f + .35f * pulse
+            }
+        },
+    )
 }

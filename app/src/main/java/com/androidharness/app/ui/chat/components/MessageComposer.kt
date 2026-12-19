@@ -117,6 +117,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.geometry.CornerRadius
@@ -235,11 +237,33 @@ internal fun MessageComposer(
     val haptics = LocalHapticFeedback.current
     var focused by remember { mutableStateOf(false) }
     var inputLineCount by remember { mutableIntStateOf(1) }
+    // A draft that wraps moves above the buttons, so a narrow phone keeps more than two
+    // words per line. It moves back only once the text clearly fits beside them again.
+    var stacked by remember { mutableStateOf(false) }
+    var besideButtonsWidth by remember { mutableFloatStateOf(0f) }
     val inputAlignment = if (inputLineCount > 1) Alignment.Bottom else Alignment.CenterVertically
 
     // The field keeps its own TextFieldState (the only kind that can receive pasted
     // images), mirrored to the caller's TextFieldValue in both directions.
     val fieldState = rememberTextFieldState(value.text, value.selection)
+    // The improve button waits until typing pauses and hides again on the next keystroke,
+    // so it never pops up under the thumb mid-sentence. Its slot stays, so text never reflows.
+    // Paused means the text still matches what it was when the last pause ended, so the
+    // very first keystroke hides the button in the same frame instead of after a flash.
+    val liveText = fieldState.text.toString()
+    var settledText by remember { mutableStateOf(liveText) }
+    LaunchedEffect(liveText) {
+        kotlinx.coroutines.delay(IMPROVE_BUTTON_PAUSE_MS)
+        settledText = liveText
+    }
+    val typingPaused = settledText == liveText
+    // Pops in with a little spin and bounce, slips away quickly when typing resumes.
+    val improveShown by animateFloatAsState(
+        if (typingPaused) 1f else 0f,
+        if (typingPaused) androidx.compose.animation.core.spring(dampingRatio = 0.5f,
+            stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow) else tween(120),
+        label = "improveShown",
+    )
     val echo = remember { arrayOf(value) }
     val latestOnValueChange by rememberUpdatedState(onValueChange)
     SideEffect {
@@ -369,14 +393,14 @@ internal fun MessageComposer(
         }
 
     }
-    val field: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+    val field: @Composable () -> Unit = {
         if (isGroqActive) {
-            VoiceRecorderCapsule(groqRecordState, recordingDurationMs, levels, cancelArmed, Modifier.weight(1f))
+            VoiceRecorderCapsule(groqRecordState, recordingDurationMs, levels, cancelArmed, Modifier.fillMaxWidth())
         } else {
             // Floating text pill with soft ring on focus
             Box(
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxWidth()
                     .clip(RoundedCornerShape(26.dp))
                     .background(Color.Transparent),
             ) {
@@ -457,6 +481,9 @@ internal fun MessageComposer(
                         onTextLayout = { getResult ->
                             getResult()?.let { result ->
                                 inputLineCount = result.lineCount
+                                if (!stacked) besideButtonsWidth = result.size.width.toFloat()
+                                stacked = !desktop && if (!stacked) result.lineCount > 1 else
+                                    !(result.lineCount == 1 && result.getLineRight(0) < besideButtonsWidth * 0.85f)
                                 if (result.lineCount > 0) measuredLineHeight =
                                     (result.getLineBottom(0) - result.getLineTop(0)).toDp()
                             }
@@ -493,13 +520,6 @@ internal fun MessageComposer(
                             }
                         },
                     )
-                    if (onImprovePrompt != null && value.text.isNotBlank() && !busy &&
-                        !value.text.trimStart().startsWith("/")) {
-                        ImprovePromptButton(
-                            modifier = Modifier.align(Alignment.Bottom).padding(bottom = 2.dp),
-                            onClick = onImprovePrompt,
-                        )
-                    }
                 }
                 Box(
                     modifier = Modifier
@@ -657,24 +677,41 @@ internal fun MessageComposer(
             animationSpec = expressiveSpatialSpec(), alignment = Alignment.BottomCenter,
         )) {
             if (!isGroqActive) attachments()
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = if (isGroqActive) 64.dp else 0.dp).padding(horizontal = 4.dp,
+            // One layout for both shapes: the field keeps its place in the tree, so focus and
+            // the keyboard survive the switch between one row and text-above-buttons.
+            ComposerInputLayout(
+                stacked = stacked && !isGroqActive && !desktop,
+                bottomAligned = !isGroqActive && inputAlignment == Alignment.Bottom,
+                modifier = Modifier.fillMaxWidth().heightIn(min = if (isGroqActive) 64.dp else 0.dp).padding(horizontal = 4.dp,
                     vertical = if (isGroqActive || focused && !desktop && LocalHarnessGlass.current.mode == HarnessGlassMode.OFF) 8.dp else 4.dp),
-                verticalAlignment = if (isGroqActive) Alignment.CenterVertically else inputAlignment,
             ) {
-                Box(Modifier.width(slotSize), contentAlignment = Alignment.Center) { leading() }
+                Box(Modifier.layoutId(ComposerSlot.LEADING).width(slotSize), contentAlignment = Alignment.Center) { leading() }
                 if (!chatOnly && !isGroqActive) permissionControl?.let { control ->
-                    Box(Modifier.width(48.dp), contentAlignment = Alignment.Center) { control() }
+                    Box(Modifier.layoutId(ComposerSlot.PERMISSION).width(48.dp), contentAlignment = Alignment.Center) { control() }
                 }
-                field()
+                Box(Modifier.layoutId(ComposerSlot.FIELD)) { field() }
+                if (onImprovePrompt != null && !isGroqActive && value.text.isNotBlank() && !busy &&
+                    !value.text.trimStart().startsWith("/")) {
+                    Box(Modifier.layoutId(ComposerSlot.IMPROVE).size(48.dp, actionSize), contentAlignment = Alignment.Center) {
+                        if (improveShown > 0f) ImprovePromptButton(
+                            modifier = Modifier.graphicsLayer {
+                                alpha = improveShown.coerceIn(0f, 1f)
+                                scaleX = .4f + .6f * improveShown
+                                scaleY = .4f + .6f * improveShown
+                                rotationZ = (1f - improveShown) * -90f
+                            },
+                            onClick = { if (typingPaused) onImprovePrompt() },
+                        )
+                    }
+                }
                 // The held mic retains its node and position until release or lock.
-                Box(Modifier.width(voiceSlotWidth.coerceAtLeast(0.dp)), contentAlignment = Alignment.Center) {
+                Box(Modifier.layoutId(ComposerSlot.VOICE).width(voiceSlotWidth.coerceAtLeast(0.dp)), contentAlignment = Alignment.Center) {
                     // Expose a touch target only after the slot has fully reopened.
                     if (!voiceSlot.currentState && !voiceSlot.targetState) {
                         if (showQueueSend && !isGroqActive && onAskAside != null) AskAsideButton(actionSize, onAskAside) else voice()
                     }
                 }
-                Box(Modifier.width(slotSize), contentAlignment = Alignment.Center) {
+                Box(Modifier.layoutId(ComposerSlot.SEND).width(slotSize), contentAlignment = Alignment.Center) {
                     when {
                         isGroqLocked -> trailing()
                         isGroqActive -> Spacer(Modifier.size(actionSize))
@@ -1527,4 +1564,54 @@ private fun formatClipDuration(durationMs: Int): String {
     val min = totalSec / 60
     val sec = totalSec % 60
     return String.format("%02d:%02d", min, sec)
+}
+
+/** How long typing must pause before the improve button appears. */
+private const val IMPROVE_BUTTON_PAUSE_MS = 1_200L
+
+private enum class ComposerSlot { LEADING, PERMISSION, FIELD, IMPROVE, VOICE, SEND }
+
+/**
+ * Places the composer's pieces either in one row (buttons beside the text) or, when
+ * [stacked], with the text across the full width and the buttons in a row below it.
+ * The children never change order, so switching keeps the text field's focus.
+ */
+@Composable
+private fun ComposerInputLayout(
+    stacked: Boolean,
+    bottomAligned: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Layout(content, modifier) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        fun slot(id: ComposerSlot) = measurables.firstOrNull { it.layoutId == id }
+        val start = listOfNotNull(slot(ComposerSlot.LEADING), slot(ComposerSlot.PERMISSION)).map { it.measure(loose) }
+        val end = listOfNotNull(slot(ComposerSlot.IMPROVE), slot(ComposerSlot.VOICE), slot(ComposerSlot.SEND)).map { it.measure(loose) }
+        val width = constraints.maxWidth
+        val startWidth = start.sumOf { it.width }
+        val endWidth = end.sumOf { it.width }
+        val fieldWidth = if (stacked) width else (width - startWidth - endWidth).coerceAtLeast(0)
+        val field = slot(ComposerSlot.FIELD)?.measure(loose.copy(minWidth = fieldWidth, maxWidth = fieldWidth))
+        val buttonsHeight = (start + end).maxOfOrNull { it.height } ?: 0
+        val fieldHeight = field?.height ?: 0
+        val height = (if (stacked) fieldHeight + buttonsHeight else maxOf(fieldHeight, buttonsHeight))
+            .coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(width, height) {
+            if (stacked) {
+                field?.place(0, 0)
+                val rowTop = height - buttonsHeight
+                var x = 0
+                start.forEach { it.place(x, rowTop + (buttonsHeight - it.height) / 2); x += it.width }
+                x = width - endWidth
+                end.forEach { it.place(x, rowTop + (buttonsHeight - it.height) / 2); x += it.width }
+            } else {
+                fun y(h: Int) = if (bottomAligned) height - h else (height - h) / 2
+                var x = 0
+                start.forEach { it.place(x, y(it.height)); x += it.width }
+                field?.let { it.place(x, y(it.height)); x += it.width }
+                end.forEach { it.place(x, y(it.height)); x += it.width }
+            }
+        }
+    }
 }
