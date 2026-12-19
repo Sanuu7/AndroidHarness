@@ -52,7 +52,7 @@ class AndroidSdkInstallTool(
     override val description =
         "Set up everything needed to build Android apps on this phone in one step: OpenJDK, D8, aapt2 and apksigner " +
         "(plus Gradle when gradle=true) from the Linux package repository, and android.jar for an Android API level " +
-        "from Google's SDK repository. Shows one install card and requires explicit user approval. " +
+        "from Google's SDK repository. Shows one install card and asks for approval, except in Full access mode. " +
         "Skips anything already installed. Load the android-build skill for the build steps afterwards."
 
     override val parametersSchema = Schema.obj(

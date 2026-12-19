@@ -1859,9 +1859,10 @@ class AgentEngine(
                 emitEvent(AgentEvent.ApprovalNeeded(request))
                 request.response.await()
             }
+            isPkgInstall && !InstallApproval.required(mode) -> true
             isPkgInstall -> {
-                // Mandatory confirmation: even in FULL_ACCESS or FULL_AUTO mode,
-                // package installation ALWAYS requires explicit user confirmation (Decline or Allow).
+                // Installs download and run outside code, so they ask in every
+                // mode short of Full access, Full auto included (#187).
                 val preview = when {
                     workspace is com.androidharness.app.workspace.SshFs -> "Install requested packages on the SSH host for ${workspace.root}."
                     isSdkInstall -> com.androidharness.app.tools.AndroidSdkInstallTool.preview(call.argumentsJson)
@@ -2930,4 +2931,9 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
         fun isVisionError(error: String): Boolean =
             VISION_ERROR_REGEX.containsMatchIn(error)
     }
+}
+
+/** Whether pkg_install and android_sdk_install stop for approval: in every mode except Full access (#187). */
+internal object InstallApproval {
+    fun required(mode: PermissionMode): Boolean = mode != PermissionMode.FULL_ACCESS
 }
