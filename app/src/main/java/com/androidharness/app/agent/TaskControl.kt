@@ -19,6 +19,8 @@ data class QueuedPrompt(
     val id: String = UUID.randomUUID().toString(),
     val text: String,
     val steering: com.androidharness.app.data.SteeringMode? = null,
+    /** Images attached to the message; sent with the turn this queue item starts. */
+    val images: List<com.androidharness.app.core.ImageRef> = emptyList(),
 )
 
 @Serializable
