@@ -236,9 +236,15 @@ class OpenAiCompatProvider(
                     }
                 }
             }
-            if (tools.isNotEmpty()) {
+            // Zen's free lane answers an instant 429 to payloads whose tools
+            // array is empty or carries no valid bash/read entry; repair it the
+            // way opencode2dsh does, including its tool_choice:"none" guard so
+            // the model never reaches for a stub the app cannot execute.
+            val gated = if (HarnessProvider.isZenFree(config)) HarnessProvider.freeLaneGate(tools) else null
+            val requestTools = gated?.tools ?: tools
+            if (requestTools.isNotEmpty()) {
                 putJsonArray("tools") {
-                    tools.sortedBy { it.name }.forEach { schema ->
+                    requestTools.sortedBy { it.name }.forEach { schema ->
                         add(buildJsonObject {
                             put("type", "function")
                             putJsonObject("function") {
@@ -250,6 +256,7 @@ class OpenAiCompatProvider(
                     }
                 }
             }
+            if (gated?.toolChoiceNone == true) put("tool_choice", "none")
         }
 
         return options.applyReasoningMapping(config, body)

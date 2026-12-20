@@ -57,6 +57,11 @@ object ModelPrices {
 
     fun costFor(model: String, providerKey: String? = null): Cost {
         if (com.androidharness.app.local.LocalModelCatalog.isLocal(model)) return Cost(0.0, 0.0, 0.0, 0.0)
+        // Zen's free lane bills nothing whatever the live catalog says; the
+        // suffix check runs before any catalog or family-table match so
+        // deepseek-v4.1-flash-free cannot inherit paid deepseek-v4.1 rates
+        // through findCost's substring fallback or the table's prefix match.
+        if (model.endsWith("-free", ignoreCase = true)) return Cost(0.0, 0.0, 0.0, 0.0)
         // 1. Check live / cached ModelsDev catalog
         ModelsDev.findCost(providerKey, model)?.let {
             val cr = if (it.input > 0) (it.cacheRead / it.input) else 0.25

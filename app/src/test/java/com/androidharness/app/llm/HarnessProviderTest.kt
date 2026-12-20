@@ -1,5 +1,8 @@
 package com.androidharness.app.llm
 
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -9,6 +12,10 @@ import org.junit.After
 
 class HarnessProviderTest {
     @After fun resetCatalog() { HarnessProvider.restoreModels(HarnessProvider.fallbackModels) }
+
+    /** The lane's session-id shape: 12 hex chars + 14 base62 chars (opencode2dsh ids.ts). */
+    private val canonicalSession = Regex("^ses_[0-9a-f]{12}[0-9A-Za-z]{14}$")
+
     @Test fun stalePicksResetToDefault() {
         assertEquals(HarnessProvider.DEFAULT_MODEL, HarnessProvider.sanitize("ling-3.0-flash-fin-free"))
         assertEquals(HarnessProvider.DEFAULT_MODEL, HarnessProvider.sanitize("big-pickle"))
@@ -69,14 +76,27 @@ class HarnessProviderTest {
             .header("Authorization", "Bearer secret").header("x-api-key", "secret").build())
         assertNull(request.header("Authorization"))
         assertNull(request.header("x-api-key"))
-        assertEquals("AndroidHarness", request.header("User-Agent"))
+        // Zen's free lane gates on the User-Agent spelling; Kilo keeps the app's own.
+        assertEquals(HarnessProvider.ZEN_USER_AGENT, request.header("User-Agent"))
         assertFalse(request.header(HarnessProvider.SESSION_HEADER).isNullOrBlank())
+
+        val kilo = HarnessProvider.anonymous(Request.Builder().url(HarnessProvider.KILO_BASE_URL + "/chat/completions")
+            .header("Authorization", "Bearer secret").build())
+        assertNull(kilo.header("Authorization"))
+        assertEquals("AndroidHarness", kilo.header("User-Agent"))
     }
 
-    @Test fun preservesStableOpenCodeSession() {
-        val request = HarnessProvider.anonymous(Request.Builder().url(HarnessProvider.BASE_URL)
+    @Test fun preservesStableCanonicalSessionsAndReplacesForeignOnes() {
+        val canonical = "ses_0a1b2c3d4e5fAb3Cd4Ef5Gh6Ij"
+        val kept = HarnessProvider.anonymous(Request.Builder().url(HarnessProvider.BASE_URL)
+            .header(HarnessProvider.SESSION_HEADER, canonical).build())
+        assertEquals(canonical, kept.header(HarnessProvider.SESSION_HEADER))
+        // A foreign id (UUID, cache key) fails the lane's shape check and is
+        // replaced with a fresh canonical mint.
+        val minted = HarnessProvider.anonymous(Request.Builder().url(HarnessProvider.BASE_URL)
             .header(HarnessProvider.SESSION_HEADER, "conversation-123").build())
-        assertEquals("conversation-123", request.header(HarnessProvider.SESSION_HEADER))
+        assertNotEquals("conversation-123", minted.header(HarnessProvider.SESSION_HEADER))
+        assertTrue(canonicalSession.matches(minted.header(HarnessProvider.SESSION_HEADER)!!))
     }
 
     @Test fun isOpenCodeMatchesEndpointsAndNames() {
@@ -90,16 +110,40 @@ class HarnessProviderTest {
         assertFalse(HarnessProvider.isOpenCode(ProviderConfig("p3", "OpenRouter", ProviderType.OPENAI_COMPAT, "https://openrouter.ai/api/v1", "auto")))
     }
 
-    @Test fun withSessionInjectsHeaderAndUserAgent() {
-        val builder = Request.Builder().url("https://opencode.ai/zen/v1/chat/completions")
-        val req = HarnessProvider.withSession(builder, "sess-xyz").build()
-        assertEquals("sess-xyz", req.header(HarnessProvider.SESSION_HEADER))
-        assertEquals("AndroidHarness", req.header("User-Agent"))
+    @Test fun withSessionMintsCanonicalSessionsAndSendsDesktopUserAgent() {
+        val canonical = "ses_0a1b2c3d4e5fAb3Cd4Ef5Gh6Ij"
+        val kept = HarnessProvider.withSession(
+            Request.Builder().url("https://opencode.ai/zen/v1/chat/completions"), canonical,
+        ).build()
+        assertEquals(canonical, kept.header(HarnessProvider.SESSION_HEADER))
+        assertEquals(HarnessProvider.ZEN_USER_AGENT, kept.header("User-Agent"))
 
-        val fallbackBuilder = Request.Builder().url("https://opencode.ai/zen/v1/chat/completions")
-        val fallbackReq = HarnessProvider.withSession(fallbackBuilder, null).build()
+        // A foreign session id (cache key, UUID) fails the lane's shape check
+        // and is replaced with a freshly minted canonical one.
+        val minted = HarnessProvider.withSession(
+            Request.Builder().url("https://opencode.ai/zen/v1/chat/completions"), "sess-xyz",
+        ).build()
+        assertNotEquals("sess-xyz", minted.header(HarnessProvider.SESSION_HEADER))
+        assertTrue(canonicalSession.matches(minted.header(HarnessProvider.SESSION_HEADER)!!))
+
+        val fallbackReq = HarnessProvider.withSession(
+            Request.Builder().url("https://opencode.ai/zen/v1/chat/completions"), null,
+        ).build()
         assertFalse(fallbackReq.header(HarnessProvider.SESSION_HEADER).isNullOrBlank())
-        assertEquals("AndroidHarness", fallbackReq.header("User-Agent"))
+        assertEquals(HarnessProvider.ZEN_USER_AGENT, fallbackReq.header("User-Agent"))
+
+        // Kilo keeps the app's own UA.
+        val kilo = HarnessProvider.withSession(
+            Request.Builder().url("https://api.kilo.ai/api/gateway/chat/completions"), null,
+            userAgent = HarnessProvider.USER_AGENT,
+        ).build()
+        assertEquals("AndroidHarness", kilo.header("User-Agent"))
+    }
+
+    @Test fun mintedSessionIdsAreCanonicalAndUnique() {
+        val ids = List(200) { HarnessProvider.mintSessionId() }
+        ids.forEach { assertTrue(it, canonicalSession.matches(it)) }
+        assertEquals(200, ids.toSet().size)
     }
 
     @Test fun withSessionSendsFullIdentityHeaderSet() {
@@ -121,21 +165,104 @@ class HarnessProviderTest {
             RequestOptions(cacheKey = "my-chat-session"),
         )
         assertEquals("Bearer secret-token", req.header("Authorization"))
-        assertEquals("my-chat-session", req.header(HarnessProvider.SESSION_HEADER))
-        assertEquals("AndroidHarness", req.header("User-Agent"))
+        // The saved cache key is not canonical; the lane's shape check replaces it.
+        assertNotEquals("my-chat-session", req.header(HarnessProvider.SESSION_HEADER))
+        assertTrue(canonicalSession.matches(req.header(HarnessProvider.SESSION_HEADER)!!))
+        assertEquals(HarnessProvider.ZEN_USER_AGENT, req.header("User-Agent"))
     }
 
     @Test fun modelCatalogInjectsOpenCodeHeadersWhileKeepingAuth() {
         val customConfig = ProviderConfig("custom-uuid", "OpenCode Go", ProviderType.OPENAI_COMPAT, "https://opencode.ai/zen/v1", "model")
         val req = ModelCatalog.buildRequest(customConfig, "secret-token")
         assertEquals("Bearer secret-token", req.header("Authorization"))
-        assertFalse(req.header(HarnessProvider.SESSION_HEADER).isNullOrBlank())
-        assertEquals("AndroidHarness", req.header("User-Agent"))
+        assertTrue(canonicalSession.matches(req.header(HarnessProvider.SESSION_HEADER)!!))
+        assertEquals(HarnessProvider.ZEN_USER_AGENT, req.header("User-Agent"))
 
         val harnessReq = ModelCatalog.buildRequest(HarnessProvider.config, "ignored")
         assertNull(harnessReq.header("Authorization"))
         assertEquals(HarnessProvider.KILO_BASE_URL + "/models", harnessReq.url.toString())
         assertNull(harnessReq.header(HarnessProvider.SESSION_HEADER))
         assertEquals("AndroidHarness", harnessReq.header("User-Agent"))
+    }
+
+    @Test fun builtInFreeModelShipsAsACustomEntry() {
+        val builtIn = HarnessProvider.builtInCustomModels.single()
+        assertEquals(HarnessProvider.ZEN_FREE_MODEL, builtIn.id)
+        assertEquals(true, builtIn.custom)
+        assertTrue(HarnessProvider.builtInCustomIds.contains(HarnessProvider.ZEN_FREE_MODEL))
+        // Never part of the Kilo pool: a catalog refresh or failure cannot drop it.
+        assertFalse(HarnessProvider.isPooled(HarnessProvider.ZEN_FREE_MODEL))
+        assertNull(HarnessProvider.pool[HarnessProvider.ZEN_FREE_MODEL])
+        assertFalse(HarnessProvider.fallbackModels.any { it.id == HarnessProvider.ZEN_FREE_MODEL })
+        // The repository merge puts the built-in ids into the custom set, so
+        // sanitize — and create()'s availability gate — accept the pick.
+        assertEquals(HarnessProvider.ZEN_FREE_MODEL,
+            HarnessProvider.sanitize(HarnessProvider.ZEN_FREE_MODEL, HarnessProvider.builtInCustomIds))
+        assertEquals(HarnessProvider.DEFAULT_MODEL,
+            HarnessProvider.sanitize("made-up-model", HarnessProvider.builtInCustomIds))
+    }
+
+    @Test fun isZenFreeOnlyMatchesOpencodeFreeLaneModels() {
+        val zen = ProviderConfig("harness", "Harness", ProviderType.OPENAI_COMPAT, "https://opencode.ai/zen/v1", "x-free")
+        val kilo = ProviderConfig("harness", "Harness", ProviderType.OPENAI_COMPAT, HarnessProvider.KILO_BASE_URL, "x-free")
+        assertTrue(HarnessProvider.isZenFree(zen))
+        assertTrue(HarnessProvider.isZenFree(zen.copy(model = "DEEPSEEK-FREE")))
+        assertTrue(HarnessProvider.isZenFree(HarnessProvider.config.copy(model = HarnessProvider.ZEN_FREE_MODEL)))
+        assertFalse(HarnessProvider.isZenFree(kilo))
+        assertFalse(HarnessProvider.isZenFree(zen.copy(model = "deepseek-v4.1-flash")))
+    }
+
+    @Test fun freeLaneGateRepairsToolLists() {
+        val empty = HarnessProvider.freeLaneGate(emptyList())
+        assertNotNull(empty)
+        assertEquals(setOf("bash", "read"), empty!!.tools.map { it.name }.toSet())
+        // Stubs injected into an otherwise tool-less request pin tool_choice to none.
+        assertTrue(empty.toolChoiceNone)
+
+        // An empty-schema shell of a gate name is replaced, not trusted (#78).
+        val shell = ToolSchema("bash", "", buildJsonObject { })
+        val repaired = HarnessProvider.freeLaneGate(listOf(shell))
+        assertNotNull(repaired)
+        assertFalse(repaired!!.toolChoiceNone) // the incoming tools array was not empty
+        assertEquals(setOf("bash", "read"), repaired.tools.map { it.name }.toSet())
+        assertTrue(repaired.tools.all {
+            (it.parametersJson["properties"] as? JsonObject)?.isNotEmpty() == true
+        })
+
+        // A valid read satisfies only read; bash is still injected after it.
+        val validRead = ToolSchema("read", "Read", buildJsonObject {
+            put("type", "object")
+            put("properties", buildJsonObject { put("path", buildJsonObject { put("type", "string") }) })
+        })
+        val partial = HarnessProvider.freeLaneGate(listOf(validRead))
+        assertNotNull(partial)
+        assertEquals(listOf("read", "bash"), partial!!.tools.map { it.name })
+        assertSame(validRead, partial.tools.first())
+        assertFalse(partial.toolChoiceNone)
+
+        // Both gate names valid: the payload already satisfies the lane.
+        assertNull(HarnessProvider.freeLaneGate(HarnessProvider.freeLaneGateTools()))
+
+        // Foreign tools are kept alongside the injected stubs.
+        val foreign = ToolSchema("read_screen", "Screen", buildJsonObject {
+            put("type", "object")
+            put("properties", buildJsonObject { put("which", buildJsonObject { put("type", "string") }) })
+        })
+        val merged = HarnessProvider.freeLaneGate(listOf(foreign))
+        assertNotNull(merged)
+        assertEquals(setOf("read_screen", "bash", "read"), merged!!.tools.map { it.name }.toSet())
+        assertFalse(merged.toolChoiceNone)
+    }
+
+    @Test fun gateToolsCarryRealCliSchemas() {
+        val tools = HarnessProvider.freeLaneGateTools()
+        assertEquals(setOf("bash", "read"), tools.map { it.name }.toSet())
+        assertTrue(tools.all { it.description.isNotBlank() })
+        val bashProps = tools.first { it.name == "bash" }.parametersJson["properties"] as? JsonObject
+        assertNotNull(bashProps)
+        assertTrue(bashProps!!.containsKey("command"))
+        val readProps = tools.first { it.name == "read" }.parametersJson["properties"] as? JsonObject
+        assertNotNull(readProps)
+        assertTrue(readProps!!.containsKey("filePath"))
     }
 }

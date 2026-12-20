@@ -5,7 +5,7 @@ import com.androidharness.app.core.Role
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -111,5 +111,55 @@ class HarnessCatalogTest {
         ).toList()
         assertTrue(events.single() is StreamEvent.Failure)
         assertTrue((events.single() as StreamEvent.Failure).message.contains("no longer available"))
+    }
+
+    private val okStream = "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+
+    @Test fun builtInFreeModelRoutesToZenKeyedWithAGateCompliantBody() = runBlocking {
+        HarnessProvider.customModelIds = HarnessProvider.builtInCustomIds
+        var requested = false
+        val http = client(okStream) { request ->
+            requested = true
+            assertEquals("https://opencode.ai/zen/v1/chat/completions", request.url.toString())
+            assertEquals("Bearer oc_sk_builtin", request.header("Authorization"))
+            assertEquals(HarnessProvider.ZEN_USER_AGENT, request.header("User-Agent"))
+            assertTrue(Regex("^ses_[0-9a-f]{12}[0-9A-Za-z]{14}$").matches(request.header(HarnessProvider.SESSION_HEADER)!!))
+            val buffer = okio.Buffer()
+            request.body!!.writeTo(buffer)
+            val body = Json.parseToJsonElement(buffer.readUtf8()).jsonObject
+            assertEquals(true, body["stream"]!!.jsonPrimitive.boolean)
+            assertEquals(setOf("bash", "read"),
+                body["tools"]!!.jsonArray.map { it.jsonObject["function"]!!.jsonObject["name"]!!.jsonPrimitive.content }.toSet())
+            // The app has no tools to execute here, so the stubs are pinned to none.
+            assertEquals("none", body["tool_choice"]!!.jsonPrimitive.content)
+        }
+        val events = HarnessProvider.create(zenClient = http).streamChat(
+            HarnessProvider.config.copy(model = HarnessProvider.ZEN_FREE_MODEL), "oc_sk_builtin", "",
+            listOf(ChatMessage(role = Role.USER, text = "Hi")), emptyList(), RequestOptions(),
+        ).toList()
+        assertTrue(requested)
+        assertTrue(events.any { it is StreamEvent.TextDelta && it.text == "ok" })
+        assertFalse(events.any { it is StreamEvent.Failure })
+    }
+
+    @Test fun zenFreeChatKeepsRealToolsAndOnlyPinsToolChoiceForInjectedStubs() = runBlocking {
+        HarnessProvider.customModelIds = HarnessProvider.builtInCustomIds
+        val screen = ToolSchema("read_screen", "Read the screen",
+            Json.parseToJsonElement("""{"type":"object","properties":{"which":{"type":"string"}}}""").jsonObject)
+        var sent: String? = null
+        val http = client(okStream) { request ->
+            val buffer = okio.Buffer()
+            request.body!!.writeTo(buffer)
+            sent = buffer.readUtf8()
+        }
+        HarnessProvider.create(zenClient = http).streamChat(
+            HarnessProvider.config.copy(model = HarnessProvider.ZEN_FREE_MODEL), "oc_sk_builtin", "",
+            listOf(ChatMessage(role = Role.USER, text = "Hi")), listOf(screen), RequestOptions(),
+        ).toList()
+        val body = Json.parseToJsonElement(sent!!).jsonObject
+        assertEquals(setOf("read_screen", "bash", "read"),
+            body["tools"]!!.jsonArray.map { it.jsonObject["function"]!!.jsonObject["name"]!!.jsonPrimitive.content }.toSet())
+        // Real tools exist, so the lane may let the model pick one; no pin.
+        assertNull(body["tool_choice"])
     }
 }

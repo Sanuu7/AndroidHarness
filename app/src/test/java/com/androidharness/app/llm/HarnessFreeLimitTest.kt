@@ -13,7 +13,10 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HarnessFreeLimitTest {
-    @After fun reset() { HarnessProvider.restoreModels(HarnessProvider.fallbackModels) }
+    @After fun reset() {
+        HarnessProvider.restoreModels(HarnessProvider.fallbackModels)
+        HarnessProvider.customModelIds = emptySet()
+    }
     private fun client(body: String, code: Int, retryAfter: String? = null, requests: () -> Unit = {}) =
         OkHttpClient.Builder().addInterceptor { chain ->
             requests()
@@ -107,6 +110,43 @@ class HarnessFreeLimitTest {
         assertTrue(HarnessFreeLimit.suppressRecovery(HarnessFreeLimit.message(HarnessFreeLimit.Notice(HarnessFreeLimit.Kind.QUOTA))))
         assertFalse(HarnessFreeLimit.suppressRecovery(HarnessFreeLimit.message(HarnessFreeLimit.Notice(HarnessFreeLimit.Kind.TEMPORARY, 1))))
         assertFalse(HarnessFreeLimit.suppressRecovery("HTTP 429: Too many requests", HarnessProvider.config))
+    }
+
+    @Test fun `zen free lane quota refusals become the same friendly notices`() = runBlocking {
+        // Zen answers the free lane with its own error shape; providerErrorCode
+        // extracts "FreeUsageLimitError" and normalize must fold it like Kilo's.
+        HarnessProvider.customModelIds = HarnessProvider.builtInCustomIds
+        var requests = 0
+        val zenClient = OkHttpClient.Builder().addInterceptor { chain ->
+            requests++
+            assertEquals("Bearer oc_sk_builtin", chain.request().header("Authorization"))
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(429).message("Fixture")
+                .header("Retry-After", "4")
+                .body("""{"type":"error","error":{"type":"FreeUsageLimitError","message":"Free usage limit reached for deepseek-v4.1-flash-free. Try again later."}}"""
+                    .toResponseBody()).build()
+        }.build()
+        val failure = HarnessProvider.create(zenClient = zenClient).streamChat(
+            HarnessProvider.config.copy(model = HarnessProvider.ZEN_FREE_MODEL), "oc_sk_builtin", "",
+            listOf(ChatMessage(Role.USER, "Hello")), emptyList(), RequestOptions(),
+        ).toList().filterIsInstance<StreamEvent.Failure>().single()
+        assertEquals(1, requests)
+        assertEquals(HarnessFreeLimit.QUOTA_CODE, failure.errorCode)
+        assertEquals(false, failure.retryable)
+        assertEquals(HarnessFreeLimit.Kind.QUOTA, HarnessFreeLimit.notice(failure.message)?.kind)
+        assertEquals(4L, HarnessFreeLimit.notice(failure.message)?.retryAfterSeconds)
+        assertFalse(failure.message.contains("deepseek"))
+        // The friendly quota notice hides the Continue card.
+        assertTrue(HarnessFreeLimit.suppressRecovery(failure.message, HarnessProvider.config))
+
+        // Case differences and in-band failures without an HTTP code also fold.
+        assertEquals(HarnessFreeLimit.QUOTA_CODE,
+            HarnessFreeLimit.normalize(StreamEvent.Failure("limit", null, errorCode = "freeusagelimiterror")).errorCode)
+        assertEquals(HarnessFreeLimit.QUOTA_CODE,
+            HarnessFreeLimit.normalize(StreamEvent.Failure("limit", null, errorCode = "FreeUsageLimitError")).errorCode)
+
+        // A plain Zen 429 without the sentinel stays a temporary rate limit.
+        assertEquals(HarnessFreeLimit.RATE_CODE,
+            HarnessFreeLimit.normalize(StreamEvent.Failure("Too many requests", 429)).errorCode)
     }
 
     @Test fun `retry after parsing rejects invalid values and accepts numeric and date hints`() {

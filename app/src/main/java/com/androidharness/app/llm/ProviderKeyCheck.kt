@@ -73,11 +73,34 @@ object ProviderKeyCheck {
         val (url, body) = when (config.type) {
             ProviderType.OPENAI_COMPAT -> {
                 if (authed) builder.header("Authorization", "Bearer $apiKey")
+                // Zen's free lane gates chat requests: canonical session +
+                // opencode User-Agent (withSession below), stream:true and an
+                // agent tools array, or a valid key still gets an instant 429.
+                val zenFree = HarnessProvider.isZenFree(config)
                 "$base/chat/completions" to buildJsonObject {
                     put("model", config.model)
                     put(if (OpenAiCompatProvider.usesMaxCompletionTokens(config.baseUrl, config.model))
                         "max_completion_tokens" else "max_tokens", MAX_OUTPUT_TOKENS)
-                    putJsonArray("messages") { add(userMessage()) }
+                    if (zenFree) put("stream", true)
+                    putJsonArray("messages") {
+                        if (zenFree) add(buildJsonObject {
+                            put("role", "system")
+                            put("content", "You are a helpful assistant.")
+                        })
+                        add(userMessage())
+                    }
+                    if (zenFree) putJsonArray("tools") {
+                        HarnessProvider.freeLaneGateTools().forEach { tool ->
+                            add(buildJsonObject {
+                                put("type", "function")
+                                putJsonObject("function") {
+                                    put("name", tool.name)
+                                    put("description", tool.description)
+                                    put("parameters", tool.parametersJson)
+                                }
+                            })
+                        }
+                    }
                 }
             }
             ProviderType.OPENAI_RESPONSES -> {

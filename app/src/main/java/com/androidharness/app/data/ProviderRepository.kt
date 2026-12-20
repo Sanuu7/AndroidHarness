@@ -46,11 +46,14 @@ class ProviderRepository(
                 json.decodeFromString(ListSerializer(ProviderConfig.serializer()), raw)
             }.getOrDefault(emptyList())
         } ?: emptyList()
-        val harnessCustom = prefs[customModelsKey(HarnessProvider.ID)]?.let { raw ->
+        // Built-in free-lane entries count as custom ids everywhere the saved
+        // custom set is consumed: sanitize, create()'s availability gate and
+        // the picker's delete affordance all read this set.
+        val harnessCustom = (prefs[customModelsKey(HarnessProvider.ID)]?.let { raw ->
             runCatching {
                 json.decodeFromString<List<ModelEntry>>(raw)
             }.getOrDefault(emptyList())
-        }?.map { it.id }?.toSet().orEmpty()
+        }?.map { it.id }?.toSet().orEmpty()) + HarnessProvider.builtInCustomIds
         HarnessProvider.customModelIds = harnessCustom
         accounts.accounts.filter { it.connected && it.models.isNotEmpty() }.map { it.config() } +
             listOf(HarnessProvider.config.copy(model = HarnessProvider.sanitize(saved.firstOrNull { it.id == HarnessProvider.ID }?.model, harnessCustom))) + saved.filterNot { it.id == HarnessProvider.ID || com.androidharness.app.chatgpt.ChatGptProtocol.isProvider(it.id) || com.androidharness.app.local.LocalModelCatalog.isLocal(it.id) || it.baseUrl.startsWith("local://") } + localModels.configs(installed)
@@ -81,7 +84,11 @@ class ProviderRepository(
             }
             .toMap().toMutableMap()
 
-        catalogMap[HarnessProvider.ID] = harnessModels(prefs)
+        // Built-ins ship with the app and ride the Zen free lane, not the Kilo
+        // pool, so a catalog refresh or failure can never remove them. A user
+        // duplicate loses to the built-in (distinctBy keeps the first).
+        catalogMap[HarnessProvider.ID] =
+            (HarnessProvider.builtInCustomModels + harnessModels(prefs)).distinctBy { it.id }
 
         prefs.asMap().asSequence()
             .filter { it.key.name.startsWith(CUSTOM_MODELS_PREFIX) }
@@ -188,7 +195,7 @@ class ProviderRepository(
             return config.copy(headers = headers)
         }
         providers.first() // A background resume can arrive before the UI starts collecting.
-        val custom = customModels(HarnessProvider.ID).map { it.id }.toSet()
+        val custom = customModels(HarnessProvider.ID).map { it.id }.toSet() + HarnessProvider.builtInCustomIds
         return config.copy(model = HarnessProvider.sanitize(config.model, custom))
     }
 
@@ -210,6 +217,8 @@ class ProviderRepository(
     }
 
     suspend fun removeCustomModel(providerId: String, modelId: String) {
+        // Built-ins are not stored, so removing them is a no-op by design.
+        if (providerId == HarnessProvider.ID && modelId in HarnessProvider.builtInCustomIds) return
         context.providerStore.edit { prefs ->
             val key = customModelsKey(providerId)
             val raw = prefs[key]
@@ -274,7 +283,7 @@ class ProviderRepository(
         if (com.androidharness.app.chatgpt.ChatGptProtocol.isProvider(config.id)) return
         if (com.androidharness.app.local.LocalModelCatalog.isLocal(config.id)) return
         if (config.id == HarnessProvider.ID) {
-            val custom = customModels(HarnessProvider.ID).map { it.id }.toSet()
+            val custom = customModels(HarnessProvider.ID).map { it.id }.toSet() + HarnessProvider.builtInCustomIds
             save(current().map { if (it.id == config.id) HarnessProvider.config.copy(model = HarnessProvider.sanitize(config.model, custom)) else it })
             return
         }

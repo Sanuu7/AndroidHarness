@@ -53,6 +53,33 @@ class ProviderKeyCheckTest {
             body(gemini)["generationConfig"]!!.jsonObject["maxOutputTokens"]!!.jsonPrimitive.int)
     }
 
+    @Test fun zenFreeKeyCheckBodySatisfiesTheFreeLaneGate() {
+        val config = ProviderConfig("p", "P", ProviderType.OPENAI_COMPAT,
+            HarnessProvider.BASE_URL, HarnessProvider.ZEN_FREE_MODEL)
+        val request = ProviderKeyCheck.buildRequest(config, "oc_sk_test")
+        assertEquals("https://opencode.ai/zen/v1/chat/completions", request.url.toString())
+        assertEquals("Bearer oc_sk_test", request.header("Authorization"))
+        // The gate rejects non-opencode User-Agents and foreign session ids.
+        assertEquals(HarnessProvider.ZEN_USER_AGENT, request.header("User-Agent"))
+        assertTrue(Regex("^ses_[0-9a-f]{12}[0-9A-Za-z]{14}$")
+            .matches(request.header(HarnessProvider.SESSION_HEADER)!!))
+        val json = body(request)
+        // The free lane only answers streamed requests carrying an agent tools array.
+        assertEquals(true, json["stream"]!!.jsonPrimitive.boolean)
+        val messages = json["messages"]!!.jsonArray
+        assertEquals("system", messages[0].jsonObject["role"]!!.jsonPrimitive.content)
+        assertEquals("user", messages[1].jsonObject["role"]!!.jsonPrimitive.content)
+        assertEquals(setOf("bash", "read"),
+            json["tools"]!!.jsonArray.map { it.jsonObject["function"]!!.jsonObject["name"]!!.jsonPrimitive.content }.toSet())
+
+        // A non-zen endpoint keeps the original tiny non-streaming probe.
+        val plain = ProviderKeyCheck.buildRequest(
+            ProviderConfig("p", "P", ProviderType.OPENAI_COMPAT, "https://example.com/v1", "m1"), "sk-test")
+        assertNull(body(plain)["stream"])
+        assertNull(body(plain)["tools"])
+        assertEquals(1, body(plain)["messages"]!!.jsonArray.size)
+    }
+
     @Test fun customHeadersRideAlong() {
         val config = ProviderConfig("p", "P", ProviderType.OPENAI_COMPAT, "https://example.com/v1", "m1",
             headers = listOf(ProviderHeader("X-Team", "core"), ProviderHeader("X-Off", "1", enabled = false)))

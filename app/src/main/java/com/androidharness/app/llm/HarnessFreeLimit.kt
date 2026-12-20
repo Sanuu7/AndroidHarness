@@ -1,6 +1,6 @@
 package com.androidharness.app.llm
 
-/** Only Harness's anonymous Kilo transport creates these user-facing notices. */
+/** Harness's free transports — the anonymous Kilo pool and Zen's keyed free lane — create these user-facing notices. */
 internal object HarnessFreeLimit {
     const val QUOTA_CODE = "harness_free_quota_exhausted"
     const val RATE_CODE = "harness_free_rate_limited"
@@ -15,6 +15,7 @@ internal object HarnessFreeLimit {
     fun normalize(failure: StreamEvent.Failure): StreamEvent.Failure {
         if (failure.code != null && failure.code != 429) return failure
         val quota = failure.errorCode.equals("PROMOTION_MODEL_LIMIT_REACHED", ignoreCase = true) ||
+            failure.errorCode.equals("FreeUsageLimitError", ignoreCase = true) ||
             failure.errorCode == QUOTA_CODE || quotaText.containsMatchIn(failure.message)
         if (!quota && failure.code != 429) return failure
         val notice = Notice(if (quota) Kind.QUOTA else Kind.TEMPORARY, failure.retryAfterSeconds)

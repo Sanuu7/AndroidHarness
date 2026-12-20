@@ -66,4 +66,42 @@ class ModelPricesDeepSeekTest {
             assertEquals(model, 1.20, cost.output, 0.0001)
         }
     }
+
+    @Test fun freeLaneModelsBillNothingEvenWithPaidCatalogEntries() {
+        // A paid deepseek entry in the live catalog must not leak into the
+        // -free twin through findCost's substring fallback or the static table.
+        ModelsDev.replaceForTesting(ModelsDev.parse("""
+        {
+          "deepseek": {
+            "id": "deepseek", "name": "DeepSeek", "api": "https://api.deepseek.com/v1",
+            "models": {
+              "deepseek-v4.1-flash": {
+                "id": "deepseek-v4.1-flash", "reasoning": true,
+                "cost": {"input": 0.3, "output": 1.2, "cache_read": 0.006, "cache_write": 3.75}
+              }
+            }
+          }
+        }
+        """.trimIndent()).entries)
+        try {
+            listOf("deepseek-v4.1-flash-free", "DEEPSEEK-V4.1-FREE").forEach { model ->
+                val cost = ModelPrices.costFor(model)
+                assertEquals(model, 0.0, cost.input, 0.0001)
+                assertEquals(model, 0.0, cost.output, 0.0001)
+                assertEquals(model, 0.0, cost.cacheRead, 0.0001)
+                assertEquals(model, 0.0, cost.cacheWrite, 0.0001)
+                // An explicit provider key must not bypass the guard either.
+                val keyed = ModelPrices.costFor(model, "deepseek")
+                assertEquals(model, 0.0, keyed.input, 0.0001)
+                assertEquals(model, 0.0, keyed.output, 0.0001)
+                assertEquals(0.0, ModelPrices.estimate(model, 1_000_000, 1_000_000)!!, 0.0001)
+                assertEquals(0.0, ModelPrices.estimateAt(model, 1_000_000, 1_000_000,
+                    atMillis = utc(19, 2))!!, 0.0001)
+            }
+            // The paid twin still bills at catalog rates.
+            assertEquals(0.3, ModelPrices.costFor("deepseek-v4.1-flash", "deepseek").input, 0.0001)
+        } finally {
+            ModelsDev.replaceForTesting(emptyMap())
+        }
+    }
 }

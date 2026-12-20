@@ -325,7 +325,8 @@ fun ModelPickerSheet(
                             onFavourite = { shortcuts.toggle(result.shortcut) },
                             onClick = { focusManager.clearFocus(); pendingProvider = owner.id; pendingModel = entry.id },
                             capabilities = capabilities, current = owner.id == activeProviderId && entry.id == effective,
-                            onDelete = if (entry.custom) ({ onDeleteCustomModel(owner.id, entry.id) }) else null) }
+                            onDelete = if (entry.custom &&
+                                entry.id !in com.androidharness.app.llm.HarnessProvider.builtInCustomIds) ({ onDeleteCustomModel(owner.id, entry.id) }) else null) }
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {

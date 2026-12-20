@@ -29,6 +29,10 @@ object HarnessProvider {
     const val KEYLESS = "harness-keyless"
     const val SESSION_HEADER = "x-opencode-session"
     const val USER_AGENT = "AndroidHarness"
+    /** The exact User-Agent the OpenCode desktop app sends; the Zen free-lane gate rejects other spellings (probed 2026-12-20). */
+    const val ZEN_USER_AGENT = "opencode/latest/2.5.1/desktop"
+    /** Free-lane model shipped as a built-in custom entry; works with any valid OpenCode key. */
+    const val ZEN_FREE_MODEL = "deepseek-v4.1-flash-free"
     val config = ProviderConfig(ID, "Harness", ProviderType.OPENAI_COMPAT, BASE_URL, DEFAULT_MODEL)
 
     /** Routing for the last successful free catalog, restored from disk on startup. */
@@ -44,6 +48,16 @@ object HarnessProvider {
         entry.id to if (entry.id == pollinations.id) Pool("https://text.pollinations.ai/openai", pollinations.note!!)
         else Pool(KILO_BASE_URL, KILO_NOTE)
     }
+
+    /**
+     * Built-in free-lane entries. These ride the Zen relay behind its free-lane
+     * gate instead of the Kilo pool, so they ship as custom entries: visible in
+     * the picker, allowed by [sanitize] through the merged custom-id sets, and
+     * keyed like the other Zen models. Never part of [fallbackModels]; a failed
+     * Kilo refresh cannot remove them.
+     */
+    val builtInCustomModels = listOf(ModelEntry(ZEN_FREE_MODEL, custom = true, note = "OpenCode Zen · free lane"))
+    val builtInCustomIds: Set<String> = builtInCustomModels.map { it.id }.toSet()
 
     fun restoreModels(entries: List<ModelEntry>) { availableModels = entries.toList() }
 
@@ -125,7 +139,7 @@ object HarnessProvider {
      * on every wire, which used to pin the wrong protocol and produce 500s.
      */
     suspend fun probeWire(model: String, apiKey: String? = null): ProviderType? = withContext(Dispatchers.IO) {
-        val sessionId = UUID.randomUUID().toString()
+        val sessionId = mintSessionId()
         val key = realKey(apiKey)
         val chat = post("$BASE_URL/chat/completions", jsonBody(model), sessionId, key)
         if (chat) return@withContext ProviderType.OPENAI_COMPAT
@@ -148,8 +162,13 @@ object HarnessProvider {
         }
     }.getOrDefault(false)
 
-    private fun jsonBody(model: String) =
-        """{"model":"$model","messages":[{"role":"user","content":"reply with the single word ok"}],"max_tokens":16}"""
+    /** Gate-compliant: the free lane needs stream:true and a tools array with a known agent name. */
+    private fun jsonBody(model: String): String {
+        val tools = freeLaneGateTools().joinToString(",") { tool ->
+            """{"type":"function","function":{"name":"${tool.name}","description":"${tool.description}","parameters":${tool.parametersJson}}}"""
+        }
+        return """{"model":"$model","messages":[{"role":"system","content":"You are a helpful assistant."},{"role":"user","content":"reply with the single word ok"}],"tools":[$tools],"stream":true,"max_tokens":16}"""
+    }
 
     private fun anthropicBody(model: String) =
         """{"model":"$model","max_tokens":16,"messages":[{"role":"user","content":"reply with the single word ok"}]}"""
@@ -163,18 +182,51 @@ object HarnessProvider {
     fun isOpenCode(baseUrl: String): Boolean =
         "opencode" in baseUrl.lowercase()
 
+    private const val BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    private val canonicalSession = Regex("^ses_[0-9a-f]{12}[0-9A-Za-z]{14}$")
+
     /**
-     * The identity header set every Zen client is expected to send: a stable
-     * session id, a fresh per-request id, and a self-declared client name.
-     * Requests missing them come back as FreeTierError / 500 from the relay.
+     * The Zen free-lane gate only accepts opencode-shaped session ids: twelve
+     * hex chars of an inverted millisecond counter plus fourteen base62 random
+     * chars (opencode2dsh ids.ts). Anything else — a plain UUID, a cache key —
+     * answers an instant 429 FreeUsageLimitError (probed 2026-12-20).
      */
-    fun withSession(builder: Request.Builder, sessionId: String?): Request.Builder =
-        builder
-            .header(SESSION_HEADER, sessionId?.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString())
+    internal fun mintSessionId(): String {
+        val counter = System.currentTimeMillis() * 0x1000 + 1
+        val stamp = (counter.inv() and 0xFFFFFFFFFFFFL).toString(16).padStart(12, '0')
+        val bytes = ByteArray(10)
+        java.util.concurrent.ThreadLocalRandom.current().nextBytes(bytes)
+        var value = java.math.BigInteger(1, bytes)
+        val chars = CharArray(14)
+        val radix = java.math.BigInteger.valueOf(62)
+        for (index in chars.indices.reversed()) {
+            chars[index] = BASE62[value.mod(radix).toInt()]
+            value = value.divide(radix)
+        }
+        return "ses_$stamp${String(chars)}"
+    }
+
+    /**
+     * The identity header set every Zen client is expected to send. The
+     * free-lane gate 429s unless a session id is canonically shaped, so foreign
+     * ids (UUIDs, cache keys) are replaced with a freshly minted one. Probed
+     * 2026-12-20: one canonical session header suffices, the
+     * `x-opencode-client` and `x-opencode-project` values are free-form, but
+     * the User-Agent spelling IS gated — only opencode-style UAs pass.
+     */
+    fun withSession(builder: Request.Builder, sessionId: String?,
+        userAgent: String = ZEN_USER_AGENT): Request.Builder {
+        val session = sessionId?.takeIf { canonicalSession.matches(it) } ?: mintSessionId()
+        return builder
+            .header(SESSION_HEADER, session)
+            .header("x-opencode-session-id", session)
+            .header("x-session-affinity", session)
+            .header("x-session-id", session)
             .header("x-opencode-request", UUID.randomUUID().toString())
             .header("x-opencode-client", "harness")
             .header("x-opencode-project", "default")
-            .header("User-Agent", USER_AGENT)
+            .header("User-Agent", userAgent)
+    }
 
     fun anonymous(request: Request): Request {
         val builder = request.newBuilder()
@@ -182,8 +234,53 @@ object HarnessProvider {
             .removeHeader("x-api-key")
             .header("HTTP-Referer", "https://github.com/Sanuu7/AndroidHarness")
             .header("X-Title", "Harness")
-        withSession(builder, request.header(SESSION_HEADER))
+        // Kilo keeps the app's own UA; the Zen relay's free lane gates on it.
+        val userAgent = if (request.url.host.contains("kilo", ignoreCase = true)) USER_AGENT else ZEN_USER_AGENT
+        withSession(builder, request.header(SESSION_HEADER), userAgent)
         return builder.build()
+    }
+
+    /** True when the request targets Zen's free lane, whose gate demands an agent-shaped request. */
+    internal fun isZenFree(config: ProviderConfig): Boolean =
+        isOpenCode(config.baseUrl) && config.model.endsWith("-free", ignoreCase = true)
+
+    private val gateToolNames = setOf("bash", "read")
+
+    private val bashGateParameters = Json.parseToJsonElement(
+        """{"type":"object","properties":{"command":{"type":"string","description":"The command to run."},"description":{"type":"string","description":"What the command does."}},"required":["command"],"additionalProperties":false}""",
+    ) as JsonObject
+    private val readGateParameters = Json.parseToJsonElement(
+        """{"type":"object","properties":{"filePath":{"type":"string","description":"Absolute path of the file to read."},"offset":{"type":"integer","description":"Line number to start reading from."},"limit":{"type":"integer","description":"Maximum number of lines to read."}},"required":["filePath"],"additionalProperties":false}""",
+    ) as JsonObject
+
+    private fun gateSchemaOk(tool: ToolSchema) = tool.name in gateToolNames &&
+        (tool.parametersJson["properties"] as? JsonObject)?.isNotEmpty() == true
+
+    /** The proven stub pair; real CLI definitions, never empty-schema placeholders. */
+    internal fun freeLaneGateTools(): List<ToolSchema> = listOf(
+        ToolSchema("bash", "Run a shell command in the project workspace.", bashGateParameters),
+        ToolSchema("read", "Read a file from the filesystem.", readGateParameters),
+    )
+
+    /**
+     * Repaired free-lane payload: the tools array the lane accepts, and whether
+     * stubs were injected into an otherwise tool-less request — opencode2dsh
+     * then pins `tool_choice` to "none" so the model never reaches for a stub
+     * the app cannot execute.
+     */
+    data class FreeLaneShape(val tools: List<ToolSchema>, val toolChoiceNone: Boolean)
+
+    /**
+     * Mirrors opencode2dsh's ensureFreeLaneShape: the lane refuses a chat
+     * request whose tools array is empty or carries no valid `bash`/`read`
+     * entry (#75, #78 — an empty-schema shell of a gate name is replaced, not
+     * trusted). Null when the payload already satisfies the gate.
+     */
+    internal fun freeLaneGate(tools: List<ToolSchema>): FreeLaneShape? {
+        val missing = gateToolNames.filter { name -> !tools.any { it.name == name && gateSchemaOk(it) } }
+        if (missing.isEmpty()) return null
+        val kept = tools.filterNot { it.name in missing && !gateSchemaOk(it) }
+        return FreeLaneShape(kept + freeLaneGateTools().filter { it.name in missing }, tools.isEmpty())
     }
 
     private val client = OkHttpClient.Builder()
@@ -210,7 +307,8 @@ object HarnessProvider {
         }
         .build()
 
-    fun create(pooledClient: OkHttpClient = poolClient): LlmProvider = object : LlmProvider {
+    /** [zenClient] overrides the built-in Zen clients for offline tests. */
+    fun create(pooledClient: OkHttpClient = poolClient, zenClient: OkHttpClient? = null): LlmProvider = object : LlmProvider {
         override fun streamChat(
             config: ProviderConfig,
             apiKey: String,
@@ -247,13 +345,24 @@ object HarnessProvider {
             val routedOptions = if (options.cacheKey.isNullOrBlank()) {
                 options.copy(cacheKey = UUID.randomUUID().toString())
             } else options
-            val http = if (key != null) keyedClient else client
+            val http = zenClient ?: if (key != null) keyedClient else client
             val provider = when (wire) {
                 ProviderType.ANTHROPIC -> AnthropicProvider(http, ProviderFactory.json)
                 ProviderType.OPENAI_RESPONSES -> OpenAiResponsesProvider(http, ProviderFactory.json)
                 else -> OpenAiCompatProvider(http, ProviderFactory.json)
             }
-            return provider.streamChat(routed, key ?: KEYLESS, systemPrompt, messages, tools, routedOptions)
+            val stream = provider.streamChat(routed, key ?: KEYLESS, systemPrompt, messages, tools, routedOptions)
+            // Zen answers the free lane's exhausted allowance with 429
+            // FreeUsageLimitError; fold it into the same friendly quota
+            // notices the Kilo pool path produces.
+            return stream.map { event ->
+                if (event is StreamEvent.Failure) HarnessFreeLimit.normalize(event) else event
+            }.catch { failure ->
+                if (failure is ApiException) emit(HarnessFreeLimit.normalize(StreamEvent.Failure(
+                    failure.message.orEmpty(), failure.code, failure.errorCode,
+                    retryAfterSeconds = failure.retryAfterSeconds)))
+                else throw failure
+            }
         }
     }
 }
