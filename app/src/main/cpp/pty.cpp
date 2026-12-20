@@ -55,11 +55,12 @@ void freeArgv(char **argv) {
     free(argv);
 }
 
-// close_range(2) only exists from Linux 5.9. On older Android releases the
-// seccomp filter kills a process that calls an unknown syscall with SIGSYS
-// (the shell exited with code 159 on Android 8.1) before this code could
-// fall back, so check the kernel version first and use the /proc loop below
-// when close_range is unavailable.
+// close_range(2) only exists from Linux 5.9. On older kernels -- and the
+// Android releases built on them -- the call is an unknown syscall, and the
+// seccomp policy may terminate the process with SIGSYS instead of returning
+// ENOSYS, so the fallback below never runs (the shell exits with 128 + 31 =
+// 159). Check the kernel version first and use the /proc loop when it is
+// missing.
 bool kernelHasCloseRange() {
     struct utsname u{};
     if (uname(&u) != 0) return false;
