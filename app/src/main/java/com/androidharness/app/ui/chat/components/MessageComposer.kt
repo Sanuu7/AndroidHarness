@@ -516,7 +516,18 @@ internal fun MessageComposer(
                                     style = inputTextStyle,
                                     color = if (isInbuiltListening) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                innerTextField()
+                                // The decorator's inner field measures as wide as its widest
+                                // line, so a short or multi-line draft sat as a narrow,
+                                // centred strip and only that strip took taps, selection and
+                                // paste. Stretch it across the field so text always starts at
+                                // the left edge and the whole composer is touchable.
+                                Layout(content = { innerTextField() }, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
+                                    val width = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
+                                    val placeable = measurables.firstOrNull()?.measure(
+                                        constraints.copy(minWidth = width, maxWidth = width),
+                                    )
+                                    layout(width, placeable?.height ?: 0) { placeable?.place(0, 0) }
+                                }
                             }
                         },
                     )

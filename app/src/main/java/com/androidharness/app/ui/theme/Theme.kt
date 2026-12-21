@@ -73,6 +73,21 @@ fun HarnessTheme(
         glassEnabled && com.androidharness.app.data.FeatureAvailability.HARNESS_GLASS,
         liquidGlass, Build.VERSION.SDK_INT), colorScheme.surface, glassTransparency)
 
+    // System bar icon colour follows the app's own theme instead of the phone's
+    // system dark mode that enableEdgeToEdge() detects once at startup. Without
+    // this, a dark app on a light-mode phone drew dark status bar icons on a dark
+    // surface (the battery icon looked like it disappeared) until a chat screen
+    // happened to toggle the flag and then restored the stale value on exit.
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(dark, view) {
+        val window = generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>().firstOrNull()?.window
+        val controller = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
+        controller?.isAppearanceLightStatusBars = !dark
+        controller?.isAppearanceLightNavigationBars = !dark
+        onDispose { }
+    }
+
     CompositionLocalProvider(
         LocalStatusColors provides (if (dark) StatusDark else StatusLight),
         LocalProgressBarStyle provides progressBarStyle,

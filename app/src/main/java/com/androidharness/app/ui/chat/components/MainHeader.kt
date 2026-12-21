@@ -175,12 +175,17 @@ internal fun MainHeader(
                         Icon(painterResource(R.drawable.ic_chat_menu), contentDescription = uiContext.getString(R.string.ui_open_navigation), modifier = Modifier.size(18.dp))
                     }
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                        HeaderModelPicker(pickerLabel, onPickModel, Modifier.weight(1f, fill = false), scopeLabel = modelScopeLabel,
+                        // Both the title and the thinking badge are weighted so a long
+                        // badge ("Thinking") cannot squeeze the title into a one-letter
+                        // column that wraps its subtitle down the screen.
+                        HeaderModelPicker(pickerLabel, onPickModel, Modifier.weight(1.6f, fill = false), scopeLabel = modelScopeLabel,
                             compact = conversation.isChat)
                         if (thinkingResolved?.customConfig != null || thinkingLevels.isNotEmpty() || thinkingResolved?.spec?.style == com.androidharness.app.agent.ThinkingSpecs.Style.AUTOMATIC) {
                             Spacer(Modifier.width(4.dp))
-                            HeaderThinkingControl(thinkingLevel, thinkingLevels, thinkingMenu,
-                                { thinkingMenu = it }, onSetThinking, onPickModel, thinkingResolved, busy, onCustomizeThinking, onSetCustomThinking, onAddThinkingLevel)
+                            Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.CenterStart) {
+                                HeaderThinkingControl(thinkingLevel, thinkingLevels, thinkingMenu,
+                                    { thinkingMenu = it }, onSetThinking, onPickModel, thinkingResolved, busy, onCustomizeThinking, onSetCustomThinking, onAddThinkingLevel)
+                            }
                         }
                     }
 
@@ -506,7 +511,8 @@ private fun HeaderModelPicker(label: String, onPickModel: () -> Unit, modifier: 
             Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface)
-            scopeLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall,
+            scopeLabel?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary) }
         }
         Spacer(Modifier.width(4.dp))

@@ -384,6 +384,9 @@ private fun ChatScreenContent(
         SlashCommands.menuQuery(composerValue.text, composerValue.selection.end)
     }
     var draftRestored by rememberSaveable { mutableStateOf(false) }
+    // Messages that already played their "rose out of the composer" entrance, so a
+    // long prompt scrolled off-screen and back does not fade in a second time.
+    val risenMessages = remember(state.sessionId) { mutableSetOf<String>() }
     LaunchedEffect(state.conversationReady) {
         if (state.conversationReady && !draftRestored) {
             if (composerValue.text.isBlank()) composerValue = TextFieldValue(state.conversation.draftText)
@@ -2120,18 +2123,28 @@ private fun ChatScreenContent(
                                 val userIndex = nextItemIndex
                                 indexedItem(key = "message-$messageKey-user", contentType = ChatListContentType.User) {
                                     // A message the user just sent rises out of the composer instead of appearing in place.
-                                    val justSent = message.turnId == latestUserTurnId &&
+                                    val justSent = messageKey !in risenMessages && message.turnId == latestUserTurnId &&
                                         (message.createdAt == 0L || System.currentTimeMillis() - message.createdAt < 2_000)
                                     val rise = remember(messageKey) { androidx.compose.animation.core.Animatable(if (justSent) 0f else 1f) }
-                                    LaunchedEffect(messageKey) { rise.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.78f, stiffness = 360f)) }
-                                    Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null).graphicsLayer {
-                                        val p = rise.value
-                                        translationY = (1f - p) * 72.dp.toPx()
-                                        scaleX = 0.92f + 0.08f * p
-                                        scaleY = 0.92f + 0.08f * p
-                                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 1f)
-                                        alpha = (0.3f + 0.7f * p).coerceIn(0f, 1f)
-                                    }) {
+                                    LaunchedEffect(messageKey) {
+                                        risenMessages += messageKey
+                                        rise.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.78f, stiffness = 360f))
+                                    }
+                                    // Hold a render layer only while the entrance runs. A pasted
+                                    // long prompt makes a very tall bubble; keeping a layer on it
+                                    // exceeds the GPU layer limit on older phones, where the
+                                    // message then draws faded or blank and refuses long-press copy.
+                                    val rising by remember(messageKey) { derivedStateOf { rise.value < 1f } }
+                                    Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null).then(
+                                        if (rising) Modifier.graphicsLayer {
+                                            val p = rise.value
+                                            translationY = (1f - p) * 72.dp.toPx()
+                                            scaleX = 0.92f + 0.08f * p
+                                            scaleY = 0.92f + 0.08f * p
+                                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 1f)
+                                            alpha = (0.3f + 0.7f * p).coerceIn(0f, 1f)
+                                        } else Modifier,
+                                    )) {
                                         Column(horizontalAlignment = Alignment.End) {
                                             val goalText = remember(message.text) { com.androidharness.app.agent.GoalJudge.kickoffGoal(message.text) }
                                             val (visibleText, fileChips) = FileAttachments.splitForDisplay(
