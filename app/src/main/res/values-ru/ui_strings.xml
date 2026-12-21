@@ -435,7 +435,7 @@
     <string name="ui_last_completed_request">"Последний завершённый запрос: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"Стоимость чтения кэша за этот запрос"</string>
     <string name="ui_input_cost_this_turn">"Стоимость ввода за этот запрос"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"Из кэша получено %1$s входных токенов"</string>
+    <string name="ui_tokens_from_cache">"%1$s из кэша"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"Оценка только чтения кэша, без вывода и записи кэша."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"Оценка ввода вне кэша и записи кэша, без вывода."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"Запросы без данных о кэше (%1$s) не учтены в доле попаданий."</string>
