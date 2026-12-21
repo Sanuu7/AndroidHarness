@@ -251,7 +251,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
                             Text(uiContext.getString(R.string.ui_turn_input_tokens, formatExactTokens(summary.totalInput)),
                                 style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                             if (summary.rate != null) Text(uiContext.getString(R.string.ui_of_input_tokens_served_from_cache,
-                                formatExactTokens(summary.cached), formatExactTokens(summary.input)),
+                                formatExactTokens(summary.cached)),
                                 style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                         }
                     }

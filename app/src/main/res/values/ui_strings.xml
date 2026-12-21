@@ -440,7 +440,7 @@
     <string name="ui_input_cost_this_turn">"Input cost this turn"</string>
     <string name="ui_turn_input_tokens">"%1$s input tokens"</string>
     <string name="ui_total_input_tokens">"Total input tokens"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"%1$s of %2$s input tokens served from cache"</string>
+    <string name="ui_of_input_tokens_served_from_cache">"%1$s served from cache"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"Estimated cached reads only, excluding output and cache writes."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"Estimated uncached input and cache writes, excluding output."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s requests did not report cache usage; excluded from the rate."</string>
