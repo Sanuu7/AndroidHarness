@@ -1343,7 +1343,10 @@ class RunManager(
         if (queue.isEmpty()) return@SteeringInbox emptyList()
         val saved = sessions.messages(sessionId).mapNotNullTo(HashSet()) { it.id }
         val messages = queue.map { prompt ->
-            ChatMessage(role = Role.USER, text = prompt.text, id = Steering.messageId(prompt.id), turnId = turnId).also {
+            // Keep the queued images on the saved message so the chat bubble shows them and
+            // the agent's read-at-next-step turn can still see them.
+            ChatMessage(role = Role.USER, text = prompt.text, id = Steering.messageId(prompt.id), turnId = turnId,
+                images = prompt.images).also {
                 if (it.id !in saved) sessions.addMessage(sessionId, it, turnId)
             }
         }

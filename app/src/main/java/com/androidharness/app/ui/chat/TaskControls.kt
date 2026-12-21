@@ -28,6 +28,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -152,8 +154,18 @@ fun MessageQueueCard(
                     Text(uiContext.getString(R.string.ui_queued_extra69, (queue.size).toString()), style = MaterialTheme.typography.labelLarge)
                     if (readAtNextStep) Text(uiContext.getString(R.string.steering_queue_badge), style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary)
-                    if (!expanded) Text(com.androidharness.app.core.response.UserMessageContent.visibleText(queue.first().text), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!expanded) {
+                        val first = queue.first()
+                        // Show the queued message the way the sent bubble will look: its text,
+                        // then its attached images and files as chips, never the raw inline
+                        // file block hidden inside the message text.
+                        val (previewText, previewFiles) = remember(first.text) {
+                            FileAttachments.splitForDisplay(com.androidharness.app.core.response.UserMessageContent.visibleText(first.text))
+                        }
+                        if (previewText.isNotBlank()) Text(previewText, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        QueuedAttachmentChips(first.images, previewFiles)
+                    }
                 }
                 Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, uiContext.getString(R.string.ui_manage_queue))
             }
@@ -163,9 +175,15 @@ fun MessageQueueCard(
                 queue.forEachIndexed { index, item ->
                     HorizontalDivider()
                     Column(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
-                        Text(com.androidharness.app.core.response.UserMessageContent.visibleText(item.text), maxLines = 3, overflow = TextOverflow.Ellipsis,
+                        val (itemText, itemFiles) = remember(item.text) {
+                            FileAttachments.splitForDisplay(com.androidharness.app.core.response.UserMessageContent.visibleText(item.text))
+                        }
+                        if (itemText.isNotBlank()) Text(itemText, maxLines = 3, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth().clickable { editing = item }.padding(4.dp),
                             style = MaterialTheme.typography.bodySmall)
+                        Box(Modifier.fillMaxWidth().clickable { editing = item }.padding(horizontal = 4.dp)) {
+                            QueuedAttachmentChips(item.images, itemFiles)
+                        }
                         FlowRow(Modifier.fillMaxWidth()) {
                             IconButton(onClick = { onMove(item.id, -1) }, enabled = index > 0) {
                                 Icon(Icons.Default.KeyboardArrowUp, uiContext.getString(R.string.ui_move_message_up))
@@ -183,11 +201,44 @@ fun MessageQueueCard(
         }
     }
     editing?.let { item ->
-        var text by remember(item.id) { mutableStateOf(com.androidharness.app.core.response.UserMessageContent.visibleText(item.text)) }
+        // Keep file blocks out of the editable text, then put them back on save so the
+        // queued message still carries its files (and their chips) when it is sent.
+        val (initialText, blocks) = remember(item.id) {
+            com.androidharness.app.core.response.UserMessageContent.visibleText(item.text).let { visible ->
+                FileAttachments.splitForEdit(visible).let { (text, files) -> text to files.map { it.raw } }
+            }
+        }
+        var text by remember(item.id) { mutableStateOf(initialText) }
         AlertDialog(onDismissRequest = { editing = null }, title = { Text(uiContext.getString(R.string.ui_edit_queued_message)) },
             text = { OutlinedTextField(text, { text = it }, modifier = Modifier.fillMaxWidth(), minLines = 3, maxLines = 8) },
-            confirmButton = { TextButton(onClick = { onEdit(item.id, com.androidharness.app.core.response.UserMessageContent.edit(text, item.text)); editing = null }, enabled = text.isNotBlank()) { Text(uiContext.getString(R.string.settings_action_save)) } },
+            confirmButton = { TextButton(onClick = {
+                onEdit(item.id, com.androidharness.app.core.response.UserMessageContent.edit(FileAttachments.rejoin(text, blocks), item.text))
+                editing = null
+            }, enabled = text.isNotBlank() || blocks.isNotEmpty() || item.images.isNotEmpty()) { Text(uiContext.getString(R.string.settings_action_save)) } },
             dismissButton = { TextButton(onClick = { editing = null }) { Text(uiContext.getString(R.string.settings_action_cancel)) } })
+    }
+}
+
+/** Attached images and files of a queued message, drawn as the chips the sent bubble will show. */
+@Composable
+private fun QueuedAttachmentChips(
+    images: List<com.androidharness.app.core.ImageRef>,
+    files: List<FileAttachments.Block>,
+) {
+    if (images.isEmpty() && files.isEmpty()) return
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.padding(vertical = 3.dp),
+    ) {
+        images.forEach { ref ->
+            com.androidharness.app.ui.chat.components.AttachmentChip(
+                ref.caption ?: ref.name, "", Icons.Outlined.Image)
+        }
+        files.forEach { chip ->
+            com.androidharness.app.ui.chat.components.AttachmentChip(
+                chip.name, chip.sizeLabel, Icons.Outlined.Description)
+        }
     }
 }
 

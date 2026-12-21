@@ -2126,15 +2126,18 @@ private fun ChatScreenContent(
                                     val justSent = messageKey !in risenMessages && message.turnId == latestUserTurnId &&
                                         (message.createdAt == 0L || System.currentTimeMillis() - message.createdAt < 2_000)
                                     val rise = remember(messageKey) { androidx.compose.animation.core.Animatable(if (justSent) 0f else 1f) }
-                                    LaunchedEffect(messageKey) {
-                                        risenMessages += messageKey
-                                        rise.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.78f, stiffness = 360f))
-                                    }
                                     // Hold a render layer only while the entrance runs. A pasted
                                     // long prompt makes a very tall bubble; keeping a layer on it
                                     // exceeds the GPU layer limit on older phones, where the
                                     // message then draws faded or blank and refuses long-press copy.
-                                    val rising by remember(messageKey) { derivedStateOf { rise.value < 1f } }
+                                    var rising by remember(messageKey) { mutableStateOf(justSent) }
+                                    LaunchedEffect(messageKey) {
+                                        risenMessages += messageKey
+                                        if (rising) {
+                                            rise.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.78f, stiffness = 360f))
+                                            rising = false
+                                        }
+                                    }
                                     Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null).then(
                                         if (rising) Modifier.graphicsLayer {
                                             val p = rise.value

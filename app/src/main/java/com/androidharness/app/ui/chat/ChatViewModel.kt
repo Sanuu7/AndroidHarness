@@ -1204,7 +1204,12 @@ class ChatViewModel(
      */
     fun steerQueuedMessage() { _state.value.taskControl.queue.firstOrNull()?.let { sendQueuedNow(it.id) } }
 
-    fun editQueued(id: String, text: String) { sessionId?.let { c.runManager.editQueued(it, id, text) } }
+    fun editQueued(id: String, text: String) {
+        val sid = sessionId ?: return
+        // Clearing the text removes the item from the queue; release the image copies it held.
+        if (text.isBlank()) _state.value.taskControl.queue.firstOrNull { it.id == id }?.images?.forEach { c.images.delete(it.name) }
+        c.runManager.editQueued(sid, id, text)
+    }
     fun moveQueued(id: String, offset: Int) { sessionId?.let { c.runManager.moveQueued(it, id, offset) } }
 
     fun sendQueuedNow(id: String) {
