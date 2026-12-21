@@ -437,7 +437,7 @@
     <string name="ui_last_completed_request">"Dernière demande complétée : %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"Coût d\'accès au cache ce tour-ci"</string>
     <string name="ui_input_cost_this_turn">"Coût des intrants ce tour-ci"</string>
-    <string name="ui_tokens_from_cache">"%1$s depuis le cache"</string>
+    <string name="ui_cache_summary_tokens">"%1$s entrée · %2$s depuis le cache"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"Estimation des lectures mises en cache uniquement, à l\'exclusion des sorties et des écritures dans le cache."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"Estimation des entrées non mises en cache et des écritures dans le cache, à l’exclusion de la sortie."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"Les requêtes %1$s n\'ont pas signalé l\'utilisation du cache ; exclus du tarif."</string>

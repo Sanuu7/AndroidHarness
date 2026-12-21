@@ -435,7 +435,7 @@
     <string name="ui_last_completed_request">"上次完成的請求：%1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"本輪快取命中費用"</string>
     <string name="ui_input_cost_this_turn">"本輪輸入費用"</string>
-    <string name="ui_tokens_from_cache">"%1$s 個來自快取"</string>
+    <string name="ui_cache_summary_tokens">"%1$s 輸入 · %2$s 來自快取"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"僅估算快取讀取，不包含輸出和快取寫入。"</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"估算未快取的輸入和快取寫入，不包含輸出。"</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s 次請求未報告快取用量，未計入命中率。"</string>

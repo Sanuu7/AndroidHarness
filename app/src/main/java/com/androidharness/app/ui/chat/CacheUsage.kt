@@ -248,10 +248,11 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
                             style = MaterialTheme.typography.headlineMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                             color = if (summary.cached > 0) successColor else scheme.error)
                         Column(Modifier.padding(bottom = 5.dp)) {
-                            Text(uiContext.getString(R.string.ui_turn_input_tokens, formatExactTokens(summary.totalInput)),
-                                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-                            if (summary.rate != null) Text(uiContext.getString(R.string.ui_tokens_from_cache,
-                                formatExactTokens(summary.cached)),
+                            // One compact line: total input, then how much came from cache.
+                            Text(
+                                if (summary.rate != null) uiContext.getString(R.string.ui_cache_summary_tokens,
+                                    formatExactTokens(summary.totalInput), formatExactTokens(summary.cached))
+                                else uiContext.getString(R.string.ui_turn_input_tokens, formatExactTokens(summary.totalInput)),
                                 style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                         }
                     }

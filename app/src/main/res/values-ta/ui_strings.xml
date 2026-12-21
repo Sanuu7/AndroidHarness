@@ -437,7 +437,7 @@
     <string name="ui_last_completed_request">"கடைசியாக பூர்த்தி செய்யப்பட்ட கோரிக்கை: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"கேச்-ஹிட் இந்த முறைக்கு செலவாகும்"</string>
     <string name="ui_input_cost_this_turn">"இந்த திருப்பத்திற்கு உள்ளீடு செலவாகும்"</string>
-    <string name="ui_tokens_from_cache">"தற்காலிக சேமிப்பிலிருந்து %1$s"</string>
+    <string name="ui_cache_summary_tokens">"%1$s உள்ளீடு · %2$s தற்காலிக சேமிப்பிலிருந்து"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"அவுட்புட் மற்றும் கேச் ரைட்களைத் தவிர்த்து, தேக்ககப்படுத்தப்பட்ட வாசிப்புகள் மட்டுமே மதிப்பிடப்பட்டுள்ளது."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"கணக்கிடப்பட்ட சேமிக்கப்படாத உள்ளீடு மற்றும் கேச் ரைட்ஸ், வெளியீடு தவிர்த்து."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s கோரிக்கைகள் கேச் பயன்பாட்டைப் புகாரளிக்கவில்லை; விகிதத்தில் இருந்து விலக்கப்பட்டுள்ளது."</string>

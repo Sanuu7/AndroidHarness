@@ -437,7 +437,7 @@
     <string name="ui_last_completed_request">"අවසන් ඉල්ලීම සම්පූර්ණ කිරීම: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"මේ චාරිකාව සඳහා Cache-Hit වියදම්"</string>
     <string name="ui_input_cost_this_turn">"මෙම පරිවර්තනයේ ආදායම වියදම්"</string>
-    <string name="ui_tokens_from_cache">"Cache වලින් %1$s"</string>
+    <string name="ui_cache_summary_tokens">"%1$s ආදාන · %2$s Cache වලින්"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"ප්රතිඵල සහ කේචි ලියුම් හැර අනාවරණය කළ කේචි කියවීම් පමණි."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"ප්රතිඵල හැර අනවශ් ය අතුරු ආදායම් සහ කේෂ් ලිවීමේ අගය."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s අයදුම්පත් කේස් භාවිතය වාර්තා කර නැත; අනුපාතය ඉවත් කර ඇත."</string>

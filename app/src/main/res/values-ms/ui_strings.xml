@@ -437,7 +437,7 @@
     <string name="ui_last_completed_request">"Permintaan terakhir selesai: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"Cache-hit kos giliran ini"</string>
     <string name="ui_input_cost_this_turn">"Kos input giliran ini"</string>
-    <string name="ui_tokens_from_cache">"%1$s daripada cache"</string>
+    <string name="ui_cache_summary_tokens">"%1$s input · %2$s daripada cache"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"Anggaran bacaan cache sahaja, tidak termasuk output dan penulisan cache."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"Anggaran input tanpa cache dan penulisan cache, tidak termasuk output."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"Permintaan %1$s tidak melaporkan penggunaan cache; dikecualikan daripada kadar."</string>

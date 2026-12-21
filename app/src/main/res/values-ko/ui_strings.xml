@@ -437,7 +437,7 @@
     <string name="ui_last_completed_request">"마지막으로 완료된 요청: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"이번 턴의 캐시 적중 비용"</string>
     <string name="ui_input_cost_this_turn">"이번 턴의 입력 비용"</string>
-    <string name="ui_tokens_from_cache">"캐시에서 %1$s개"</string>
+    <string name="ui_cache_summary_tokens">"%1$s 입력 · %2$s 캐시에서"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"출력 및 캐시 쓰기를 제외하고 캐시된 읽기만 예상됩니다."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"출력을 제외하고 캐시되지 않은 예상 입력 및 캐시 쓰기입니다."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s 요청은 캐시 사용량을 보고하지 않았습니다. 요금에서 제외됩니다."</string>
