@@ -85,7 +85,8 @@ class HarnessConfigRepository(private val context: Context, private val keys: Ke
             // Plugin settings may be saved as secrets; they are read the same way as plain variables.
             environment = { variables[it] ?: (if (it in secrets) secret(it) else null) ?: System.getenv(it) }, secret = ::secret,
             managedProblems = managed?.problems.orEmpty(),
-            pluginData = { name -> File(context.filesDir, "plugins/data/${name.replace(Regex("[^a-z0-9-]"), "-")}").apply { mkdirs() }.absolutePath })
+            pluginData = { name -> File(context.filesDir, "plugins/data/${name.replace(Regex("[^a-z0-9-]"), "-")}").apply { mkdirs() }.absolutePath },
+            pluginTools = { name, tools -> com.androidharness.app.plugins.PluginTools.bins(File(context.filesDir, "plugins/tools"), name, tools) })
             .load(draft(primary, projectDraft), variables["HARNESS_CONFIG"] ?: System.getenv("HARNESS_CONFIG"),
                 variables["HARNESS_CONFIG_CONTENT"] ?: System.getenv("HARNESS_CONFIG_CONTENT"))
         return result

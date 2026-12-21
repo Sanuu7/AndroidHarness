@@ -67,7 +67,7 @@ object WorkspaceTrust {
         val owned = config.plugins.map { it.name }.toSet()
         config.plugins.forEach { plugin ->
             val lsp = config.languageServers.filter { it.plugin == plugin.name }
-            val bins = config.pluginBins.filter { plugin.root.isNotEmpty() && it.startsWith(plugin.root) }
+            val bins = config.pluginBins.filter(plugin::owns)
             val body = buildString {
                 append(plugin.name).append('\n').append(plugin.root).append('\n')
                 append(plugin.hooks.sorted().joinToString(",")).append('\n').append(plugin.script).append('\n')
@@ -83,7 +83,7 @@ object WorkspaceTrust {
             out += TrustItem("lsp:${lsp.name}", TrustItemKind.LANGUAGE_SERVER, lsp.name,
                 sha256("${lsp.command}\u0000${lsp.args}\u0000${lsp.env}"), (listOf(lsp.command) + lsp.args).joinToString(" "))
         }
-        config.pluginBins.filter { bin -> config.plugins.none { it.root.isNotEmpty() && bin.startsWith(it.root) } }.forEach { bin ->
+        config.pluginBins.filter { bin -> config.plugins.none { it.owns(bin) } }.forEach { bin ->
             out += TrustItem("bin:$bin", TrustItemKind.PLUGIN_BIN, bin.substringAfterLast('/'), sha256(bin), bin)
         }
         return out
@@ -146,7 +146,7 @@ object WorkspaceTrust {
                 if (it.plugin in allPluginNames) it.plugin in pluginNames else "lsp:${it.name}" in approvedKeys
             },
             pluginBins = config.pluginBins.filter { bin ->
-                val owner = config.plugins.firstOrNull { it.root.isNotEmpty() && bin.startsWith(it.root) }
+                val owner = config.plugins.firstOrNull { it.owns(bin) }
                 if (owner != null) owner.name in pluginNames else "bin:$bin" in approvedKeys
             },
         )

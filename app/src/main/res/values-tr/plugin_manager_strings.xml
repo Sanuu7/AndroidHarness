@@ -159,4 +159,16 @@
     <string name="pm_scope_locked_hint">"Güncellemeler eklentinin yüklü olduğu yerde kalır"</string>
     <string name="pm_source">"Kaynak"</string>
     <string name="pm_included">"Neler dahil"</string>
+    <string name="pm_tools">"Komut satırı araçları"</string>
+    <string name="pm_tools_hint">"Eklentiyi yüklemek, gösterilen komutla bu araçları da kaynağından derler. Bu, aracın kendi derleme adımlarını çalıştırır ve bağımlılıklarını indirebilir. Komutları daha sonra aracının kabuğunda kullanılabilir olur."</string>
+    <string name="pm_tools_not_ready">"Komut satırı aracı hazır değil: %1$s"</string>
+    <string name="pm_tools_ready_notice">"Komut satırı araçları hazır: %1$s"</string>
+    <string name="pm_tools_failed_notice">"Bu komut satırı araçları yüklenemedi: %1$s. Nedenini görmek ve tekrar denemek için Ayrıntılar bölümünü açın."</string>
+    <string name="pm_tool_ready">"Hazır"</string>
+    <string name="pm_tool_failed">"Başarısız"</string>
+    <string name="pm_tool_missing">"Yüklü değil"</string>
+    <string name="pm_tool_outdated">"Eski sürüm"</string>
+    <string name="pm_tool_install">"Yükle"</string>
+    <string name="pm_tool_reinstall">"Yeniden yükle"</string>
+    <string name="pm_tool_installing">"%1$s yükleniyor"</string>
 </resources>

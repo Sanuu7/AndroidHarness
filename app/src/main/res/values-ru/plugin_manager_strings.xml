@@ -165,4 +165,16 @@
     <string name="pm_scope_locked_hint">Обновления остаются там, где плагин уже установлен</string>
     <string name="pm_source">Источник</string>
     <string name="pm_included">Что входит</string>
+    <string name="pm_tools">Инструменты командной строки</string>
+    <string name="pm_tools_hint">При установке плагина эти инструменты также собираются из его исходного кода показанной командой. Это запускает собственные шаги сборки инструмента и может загрузить его зависимости. После этого команды будут доступны в оболочке агента.</string>
+    <string name="pm_tools_not_ready">Инструмент командной строки не готов: %1$s</string>
+    <string name="pm_tools_ready_notice">Инструменты командной строки готовы: %1$s</string>
+    <string name="pm_tools_failed_notice">Не удалось установить эти инструменты командной строки: %1$s. Откройте подробности, чтобы узнать причину и повторить попытку.</string>
+    <string name="pm_tool_ready">Готово</string>
+    <string name="pm_tool_failed">Ошибка</string>
+    <string name="pm_tool_missing">Не установлено</string>
+    <string name="pm_tool_outdated">Старая версия</string>
+    <string name="pm_tool_install">Установить</string>
+    <string name="pm_tool_reinstall">Установить снова</string>
+    <string name="pm_tool_installing">Установка %1$s</string>
 </resources>

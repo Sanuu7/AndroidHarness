@@ -159,4 +159,16 @@
     <string name="pm_scope_locked_hint">Las actualizaciones se quedan donde ya está instalado el plugin</string>
     <string name="pm_source">Origen</string>
     <string name="pm_included">Qué incluye</string>
+    <string name="pm_tools">Herramientas de línea de comandos</string>
+    <string name="pm_tools_hint">Al instalar el plugin también se compilan estas herramientas desde su código fuente con el comando mostrado. Eso ejecuta los propios pasos de compilación de la herramienta y puede descargar sus dependencias. Después, sus comandos estarán disponibles en la shell del agente.</string>
+    <string name="pm_tools_not_ready">Herramienta de línea de comandos no lista: %1$s</string>
+    <string name="pm_tools_ready_notice">Herramientas de línea de comandos listas: %1$s</string>
+    <string name="pm_tools_failed_notice">No se pudieron instalar estas herramientas de línea de comandos: %1$s. Abre Detalles para ver por qué y volver a intentarlo.</string>
+    <string name="pm_tool_ready">Lista</string>
+    <string name="pm_tool_failed">Falló</string>
+    <string name="pm_tool_missing">No instalada</string>
+    <string name="pm_tool_outdated">Versión anterior</string>
+    <string name="pm_tool_install">Instalar</string>
+    <string name="pm_tool_reinstall">Instalar de nuevo</string>
+    <string name="pm_tool_installing">Instalando %1$s</string>
 </resources>

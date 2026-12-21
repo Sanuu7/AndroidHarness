@@ -171,4 +171,16 @@
     <string name="pm_scope_locked_hint">تبقى التحديثات حيث تكون الإضافة مثبَّتة بالفعل</string>
     <string name="pm_source">المصدر</string>
     <string name="pm_included">ما يتضمنه</string>
+    <string name="pm_tools">أدوات سطر الأوامر</string>
+    <string name="pm_tools_hint">يؤدي تثبيت الإضافة أيضًا إلى بناء هذه الأدوات من مصدرها بالأمر الموضَّح. يشغِّل ذلك خطوات البناء الخاصة بالأداة وقد ينزِّل اعتمادياتها. بعد ذلك تصبح أوامرها متاحة في صدفة الوكيل.</string>
+    <string name="pm_tools_not_ready">أداة سطر الأوامر غير جاهزة: %1$s</string>
+    <string name="pm_tools_ready_notice">أدوات سطر الأوامر جاهزة: %1$s</string>
+    <string name="pm_tools_failed_notice">تعذَّر تثبيت أدوات سطر الأوامر التالية: %1$s. افتح التفاصيل لمعرفة السبب والمحاولة مجددًا.</string>
+    <string name="pm_tool_ready">جاهز</string>
+    <string name="pm_tool_failed">فشل</string>
+    <string name="pm_tool_missing">غير مثبَّت</string>
+    <string name="pm_tool_outdated">إصدار أقدم</string>
+    <string name="pm_tool_install">تثبيت</string>
+    <string name="pm_tool_reinstall">إعادة التثبيت</string>
+    <string name="pm_tool_installing">جارٍ تثبيت %1$s</string>
 </resources>

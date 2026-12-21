@@ -87,6 +87,7 @@ object PluginAdapter {
             if (plan.empty()) plan.generic()
             if (plan.empty()) plan.mcpPackage()
             if (plan.empty()) plan.rules()
+            if (!plan.empty() && plan.format != "npm MCP server") plan.tools()
         }
         if (plan.empty()) {
             val pkg = read(root.resolve("package.json"))
@@ -117,6 +118,8 @@ object PluginAdapter {
         val languageServers = linkedMapOf<String, JsonObject>()
         val bins = linkedSetOf<String>()
         val settings = linkedMapOf<String, JsonObject>()
+        val tools = mutableListOf<PluginTool>()
+        var toolsJson: JsonArray? = null
         val notes = mutableListOf<String>()
         var hooks: JsonElement? = null
         var entry: String? = null
@@ -145,6 +148,17 @@ object PluginAdapter {
             (manifest["lsp"] as? JsonObject)?.forEach { (key, value) -> (value as? JsonObject)?.let { languageServers[key] = it } }
             bins += manifest["bin"].paths().map(::clean)
             (manifest["settings"] as? JsonObject)?.forEach { (key, value) -> (value as? JsonObject)?.let { settings[key] = it } }
+            // A native manifest's tools are kept as written; inspect checks them.
+            toolsJson = manifest["tools"] as? JsonArray
+        }
+        /** Command-line tools the skills run, built from the repository's own Python or npm packaging. */
+        fun tools() {
+            val texts = (skills.flatMap { dir ->
+                val folder = inside(root, dir) ?: return@flatMap emptyList()
+                folder.walkTopDown().maxDepth(2).filter { it.isFile && it.name == "SKILL.md" && it.length() <= 1024 * 1024 }.toList()
+            } + instructions.mapNotNull { inside(root, it)?.takeIf { f -> f.isFile && f.length() <= 1024 * 1024 } })
+                .mapNotNull { runCatching { it.readText() }.getOrNull() }
+            tools += PluginToolDetector.detect(root, texts)
         }
         private val declared = mutableSetOf<String>()
         fun claude(manifest: JsonObject, label: String, fromEntry: Boolean = false) {
@@ -420,6 +434,7 @@ object PluginAdapter {
                 val ownBins = bins.distinct().filter { inside(root, it)?.isDirectory == true }
                 if (ownBins.isNotEmpty()) put("bin", buildJsonArray { ownBins.forEach { add(it) } })
                 if (settings.isNotEmpty()) put("settings", JsonObject(settings))
+                (toolsJson ?: PluginToolDetector.toJson(tools).takeIf { it.isNotEmpty() })?.let { put("tools", it) }
                 if (notes.isNotEmpty()) put("notes", buildJsonArray { notes.distinct().forEach { add(it.take(300)) } })
             }
             val target = root.resolve("plugin.json")

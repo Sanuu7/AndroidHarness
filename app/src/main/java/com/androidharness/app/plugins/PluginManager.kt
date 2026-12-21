@@ -48,7 +48,13 @@ class PluginManager(
     val marketplaces = MarketplaceStore(File(context.filesDir, "plugins/marketplaces.json"))
     private val previews = File(context.cacheDir, "plugin-previews").apply { mkdirs() }
     private val catalogCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<PluginListing>>>()
-    init { previews.listFiles().orEmpty().filter { System.currentTimeMillis() - it.lastModified() > 24 * 60 * 60 * 1000 }.forEach { it.deleteRecursively() } }
+    /** Plugins' command-line tools, one folder per plugin name, outside the checked plugin files. */
+    val toolsRoot = File(context.filesDir, "plugins/tools")
+    init {
+        previews.listFiles().orEmpty().filter { System.currentTimeMillis() - it.lastModified() > 24 * 60 * 60 * 1000 }.forEach { it.deleteRecursively() }
+        // A damaged registry lists nothing; its tools stay until it is repaired.
+        runCatching { store.list() }.onSuccess { records -> PluginTools.prune(toolsRoot, records.map { it.name }.toSet()) }
+    }
 
     fun workspaceScope(workspace: WorkspaceFs): String {
         val fs = (workspace as? ChatWorkspaceFs)?.primary?.fs ?: workspace
@@ -93,7 +99,8 @@ class PluginManager(
                 if (latest.revision != record.revision) {
                     val prepared = prepare(record.origin, record)
                     if (prepared.digest == record.digest) withContext(Dispatchers.IO) { discard(prepared) }
-                    else { install(prepared, record.scope, record.scopeLabel); updated += record.name }
+                    // Installing a tool runs its build, which the user approves; an update in the background never does.
+                    else { install(prepared, record.scope, record.scopeLabel, runTools = false); updated += record.name }
                 }
                 withContext(Dispatchers.IO) { store.touchChecked(record.id) }
             } catch (e: CancellationException) { throw e }
@@ -324,16 +331,23 @@ class PluginManager(
         }.toString())
     }
 
-    /** Installs the runtimes the bundle needs, then the bundle. A runtime failure keeps the plugin and reports why. */
-    suspend fun install(prepared: PreparedPlugin, scope: String, label: String, progress: (PluginProgress) -> Unit = {}): Pair<InstalledPlugin, String?> {
+    /**
+     * Installs the runtimes the bundle needs, then the bundle, then its command-line tools when [runTools] is on.
+     * A runtime failure keeps the plugin and is returned; each tool's state is saved on the returned record.
+     */
+    suspend fun install(prepared: PreparedPlugin, scope: String, label: String, runTools: Boolean = true,
+        progress: (PluginProgress) -> Unit = {}): Pair<InstalledPlugin, String?> {
         try {
             var runtimeProblem: String? = null
+            var missing = emptyList<String>()
             val env = runtime()
-            if (prepared.contents.runtimes.isNotEmpty()) {
-                if (env == null) runtimeProblem = "Install ${prepared.contents.runtimes.joinToString(", ")} in Settings, Terminal and environment."
+            val tools = prepared.contents.tools
+            val runtimes = prepared.contents.runtimes
+            if (runtimes.isNotEmpty()) {
+                if (env == null) runtimeProblem = "Install ${runtimes.joinToString(", ")} in Settings, Terminal and environment."
                 else try {
-                    val needed = env.available(prepared.contents.runtimes + "bash")
-                    val missing = prepared.contents.runtimes.filter { it !in needed }
+                    val needed = env.available(runtimes + "bash")
+                    missing = runtimes.filter { it !in needed }
                     progress(PluginProgress("Installing runtime", detail = needed.joinToString(", ")))
                     env.install(needed, "Plugin ${prepared.contents.name}") { progress(PluginProgress("Installing runtime", detail = needed.joinToString(", "), packages = it)) }
                     if (missing.isNotEmpty()) runtimeProblem = "${missing.joinToString(", ")} is not offered by the Linux package repository."
@@ -341,9 +355,64 @@ class PluginManager(
                 catch (e: Exception) { runtimeProblem = e.message ?: "Runtime installation failed." }
             }
             progress(PluginProgress("Installing plugin"))
-            val record = withContext(Dispatchers.IO) { store.install(prepared, scope, label) }
+            var record = withContext(Dispatchers.IO) { store.install(prepared, scope, label) }
+            if (tools.isEmpty()) {
+                if (record.tools.isNotEmpty()) record = withContext(Dispatchers.IO) { store.setTools(record.id, emptyList()) } ?: record
+                return record to runtimeProblem
+            }
+            val statuses = when {
+                !runTools -> PluginTools.pending(tools, record.tools)
+                env == null || (runtimeProblem != null && missing.isEmpty()) -> tools.map {
+                    PluginToolStatus(it.name, PluginToolStatus.FAILED, runtimeProblem ?: "The Linux environment is not available.", System.currentTimeMillis())
+                }
+                else -> installTools(env, record, tools, missing, progress)
+            }
+            if (runTools) withContext(Dispatchers.IO) { removeUndeclaredTools(record.name, tools) }
+            record = withContext(Dispatchers.IO) { store.setTools(record.id, statuses) } ?: record
             return record to runtimeProblem
         } finally { withContext(NonCancellable + Dispatchers.IO) { discard(prepared) } }
+    }
+
+    /** Installs or reinstalls the tools of [record], all of them or only [only]. Returns the updated record. */
+    suspend fun installTools(record: InstalledPlugin, only: String? = null, progress: (PluginProgress) -> Unit = {}): InstalledPlugin {
+        val contents = withContext(Dispatchers.IO) { store.contents(record) }
+        val tools = contents.tools.filter { only == null || it.name == only }
+        require(tools.isNotEmpty()) { "This plugin has no command-line tool to install." }
+        val env = runtime() ?: error("Command-line tools need the Linux environment. Set it up in Settings, Terminal and environment.")
+        val packages = tools.flatMap { it.packages }.distinct()
+        val needed = env.available(packages + "bash")
+        progress(PluginProgress("Installing runtime", detail = needed.joinToString(", ")))
+        env.install(needed, "Plugin ${record.name}") { progress(PluginProgress("Installing runtime", detail = needed.joinToString(", "), packages = it)) }
+        val statuses = installTools(env, record, tools, packages.filter { it !in needed }, progress)
+        if (only == null) withContext(Dispatchers.IO) { removeUndeclaredTools(record.name, contents.tools) }
+        val merged = contents.tools.map { tool ->
+            statuses.firstOrNull { it.name == tool.name } ?: record.tools.firstOrNull { it.name == tool.name }
+                ?: PluginToolStatus(tool.name, PluginToolStatus.MISSING, "Not installed yet.")
+        }
+        return withContext(Dispatchers.IO) { store.setTools(record.id, merged) } ?: error("Plugin was removed.")
+    }
+    private suspend fun installTools(env: PluginRuntime, record: InstalledPlugin, tools: List<PluginTool>, missing: List<String>,
+        progress: (PluginProgress) -> Unit): List<PluginToolStatus> {
+        val bundle = withContext(Dispatchers.IO) { store.directory(record) }
+        return tools.map { tool ->
+            val absent = tool.packages.filter { it in missing }
+            if (absent.isNotEmpty()) PluginToolStatus(tool.name, PluginToolStatus.FAILED,
+                "${absent.joinToString(", ")} is not offered by the Linux package repository for this phone.", System.currentTimeMillis())
+            else {
+                progress(PluginProgress("Installing ${tool.name}", detail = PluginTools.preview(tool)))
+                PluginTools.install(env, toolsRoot, record.name, bundle, tool) { progress(PluginProgress("Installing ${tool.name}", detail = it)) }
+            }
+        }
+    }
+    private fun removeUndeclaredTools(plugin: String, tools: List<PluginTool>) {
+        val declared = tools.map { it.name }.toSet()
+        PluginTools.folder(toolsRoot, plugin).listFiles().orEmpty().filter { it.isDirectory && it.name !in declared }.forEach { it.deleteRecursively() }
+    }
+
+    /** Uninstalls [record] and, once no installed plugin has its name, deletes its tools. */
+    fun uninstall(record: InstalledPlugin) {
+        store.uninstall(record.id)
+        if (store.list().none { it.name == record.name }) PluginTools.folder(toolsRoot, record.name).deleteRecursively()
     }
     fun discard(prepared: PreparedPlugin) {
         require(Regex("[a-f0-9-]{36}").matches(prepared.token))

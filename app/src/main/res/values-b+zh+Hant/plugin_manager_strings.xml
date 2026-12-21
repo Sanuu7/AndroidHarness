@@ -156,4 +156,16 @@
     <string name="pm_scope_locked_hint">"更新會留在外掛原本安裝的位置"</string>
     <string name="pm_source">"來源"</string>
     <string name="pm_included">"包含內容"</string>
+    <string name="pm_tools">"命令列工具"</string>
+    <string name="pm_tools_hint">"安裝外掛也會使用顯示的命令從原始碼建置這些工具。這會執行工具本身的建置步驟，並可能下載其相依套件。完成後即可在代理的 shell 中使用這些命令。"</string>
+    <string name="pm_tools_not_ready">"命令列工具尚未就緒：%1$s"</string>
+    <string name="pm_tools_ready_notice">"命令列工具已就緒：%1$s"</string>
+    <string name="pm_tools_failed_notice">"無法安裝這些命令列工具：%1$s。開啟「詳細資訊」以查看原因並重試。"</string>
+    <string name="pm_tool_ready">"就緒"</string>
+    <string name="pm_tool_failed">"失敗"</string>
+    <string name="pm_tool_missing">"未安裝"</string>
+    <string name="pm_tool_outdated">"較舊版本"</string>
+    <string name="pm_tool_install">"安裝"</string>
+    <string name="pm_tool_reinstall">"重新安裝"</string>
+    <string name="pm_tool_installing">"正在安裝 %1$s"</string>
 </resources>

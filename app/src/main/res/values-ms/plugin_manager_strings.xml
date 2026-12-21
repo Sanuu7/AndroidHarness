@@ -156,4 +156,16 @@
     <string name="pm_scope_locked_hint">"Kemas kini kekal di tempat pemalam sudah dipasang"</string>
     <string name="pm_source">"Sumber"</string>
     <string name="pm_included">"Apa yang disertakan"</string>
+    <string name="pm_tools">"Alat baris perintah"</string>
+    <string name="pm_tools_hint">"Memasang pemalam juga membina alat ini daripada sumbernya dengan perintah yang dipaparkan. Langkah itu menjalankan proses binaan alat itu sendiri dan mungkin memuat turun kebergantungannya. Selepas itu perintahnya tersedia dalam shell ejen."</string>
+    <string name="pm_tools_not_ready">"Alat baris perintah belum sedia: %1$s"</string>
+    <string name="pm_tools_ready_notice">"Alat baris perintah sedia: %1$s"</string>
+    <string name="pm_tools_failed_notice">"Alat baris perintah ini tidak dapat dipasang: %1$s. Buka Butiran untuk melihat sebabnya dan cuba lagi."</string>
+    <string name="pm_tool_ready">"Sedia"</string>
+    <string name="pm_tool_failed">"Gagal"</string>
+    <string name="pm_tool_missing">"Belum dipasang"</string>
+    <string name="pm_tool_outdated">"Versi lama"</string>
+    <string name="pm_tool_install">"Pasang"</string>
+    <string name="pm_tool_reinstall">"Pasang semula"</string>
+    <string name="pm_tool_installing">"Memasang %1$s"</string>
 </resources>

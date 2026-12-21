@@ -159,4 +159,16 @@
     <string name="pm_scope_locked_hint">"প্লাগইন যেখানে ইতিমধ্যে ইনস্টল করা আছে সেখানেই আপডেট থাকবে"</string>
     <string name="pm_source">"উৎস"</string>
     <string name="pm_included">"যা অন্তর্ভুক্ত"</string>
+    <string name="pm_tools">"কমান্ড-লাইন টুল"</string>
+    <string name="pm_tools_hint">"প্লাগইন ইনস্টল করলে দেখানো কমান্ড ব্যবহার করে এর সোর্স থেকে এই টুলগুলোও বিল্ড করা হয়। এতে টুলটির নিজস্ব বিল্ড ধাপ চলে এবং এর ডিপেন্ডেন্সি ডাউনলোড হতে পারে। এরপর এর কমান্ডগুলো এজেন্টের শেলে পাওয়া যাবে।"</string>
+    <string name="pm_tools_not_ready">"কমান্ড-লাইন টুল প্রস্তুত নয়: %1$s"</string>
+    <string name="pm_tools_ready_notice">"কমান্ড-লাইন টুল প্রস্তুত: %1$s"</string>
+    <string name="pm_tools_failed_notice">"এই কমান্ড-লাইন টুলগুলো ইনস্টল করা যায়নি: %1$s। কারণ দেখতে এবং আবার চেষ্টা করতে বিস্তারিত খুলুন।"</string>
+    <string name="pm_tool_ready">"প্রস্তুত"</string>
+    <string name="pm_tool_failed">"ব্যর্থ"</string>
+    <string name="pm_tool_missing">"ইনস্টল করা নেই"</string>
+    <string name="pm_tool_outdated">"পুরোনো সংস্করণ"</string>
+    <string name="pm_tool_install">"ইনস্টল করুন"</string>
+    <string name="pm_tool_reinstall">"আবার ইনস্টল করুন"</string>
+    <string name="pm_tool_installing">"%1$s ইনস্টল হচ্ছে"</string>
 </resources>

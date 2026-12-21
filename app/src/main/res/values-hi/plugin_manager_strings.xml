@@ -159,4 +159,16 @@
     <string name="pm_scope_locked_hint">"अपडेट वहीं रहते हैं जहाँ प्लगइन पहले से इंस्टॉल है"</string>
     <string name="pm_source">"स्रोत"</string>
     <string name="pm_included">"इसमें क्या शामिल है"</string>
+    <string name="pm_tools">"कमांड-लाइन टूल"</string>
+    <string name="pm_tools_hint">"प्लगइन इंस्टॉल करने पर दिखाए गए कमांड के साथ इसके स्रोत से ये टूल भी बनाए जाते हैं। इससे टूल के अपने बिल्ड चरण चलते हैं और इसकी डिपेंडेंसी डाउनलोड हो सकती हैं। इसके बाद इनके कमांड एजेंट के शेल में उपलब्ध होंगे।"</string>
+    <string name="pm_tools_not_ready">"कमांड-लाइन टूल तैयार नहीं है: %1$s"</string>
+    <string name="pm_tools_ready_notice">"कमांड-लाइन टूल तैयार हैं: %1$s"</string>
+    <string name="pm_tools_failed_notice">"ये कमांड-लाइन टूल इंस्टॉल नहीं हो सके: %1$s। कारण देखने और फिर से कोशिश करने के लिए विवरण खोलें।"</string>
+    <string name="pm_tool_ready">"तैयार"</string>
+    <string name="pm_tool_failed">"विफल"</string>
+    <string name="pm_tool_missing">"इंस्टॉल नहीं है"</string>
+    <string name="pm_tool_outdated">"पुराना संस्करण"</string>
+    <string name="pm_tool_install">"इंस्टॉल करें"</string>
+    <string name="pm_tool_reinstall">"फिर से इंस्टॉल करें"</string>
+    <string name="pm_tool_installing">"%1$s इंस्टॉल हो रहा है"</string>
 </resources>

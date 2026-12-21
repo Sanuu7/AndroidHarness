@@ -156,4 +156,16 @@
     <string name="pm_scope_locked_hint">"การอัปเดตจะอยู่ที่เดิมที่ติดตั้งปลั๊กอินไว้"</string>
     <string name="pm_source">"แหล่งที่มา"</string>
     <string name="pm_included">"สิ่งที่รวมอยู่"</string>
+    <string name="pm_tools">"เครื่องมือบรรทัดคำสั่ง"</string>
+    <string name="pm_tools_hint">"การติดตั้งปลั๊กอินจะสร้างเครื่องมือเหล่านี้จากซอร์สโค้ดด้วยคำสั่งที่แสดงด้วย ซึ่งจะเรียกใช้ขั้นตอนการสร้างของเครื่องมือเองและอาจดาวน์โหลดไลบรารีที่จำเป็น จากนั้นคำสั่งจะพร้อมใช้งานในเชลล์ของเอเจนต์"</string>
+    <string name="pm_tools_not_ready">"เครื่องมือบรรทัดคำสั่งยังไม่พร้อม: %1$s"</string>
+    <string name="pm_tools_ready_notice">"เครื่องมือบรรทัดคำสั่งพร้อมแล้ว: %1$s"</string>
+    <string name="pm_tools_failed_notice">"ไม่สามารถติดตั้งเครื่องมือบรรทัดคำสั่งเหล่านี้: %1$s เปิดรายละเอียดเพื่อดูสาเหตุและลองอีกครั้ง"</string>
+    <string name="pm_tool_ready">"พร้อม"</string>
+    <string name="pm_tool_failed">"ล้มเหลว"</string>
+    <string name="pm_tool_missing">"ยังไม่ได้ติดตั้ง"</string>
+    <string name="pm_tool_outdated">"เวอร์ชันเก่า"</string>
+    <string name="pm_tool_install">"ติดตั้ง"</string>
+    <string name="pm_tool_reinstall">"ติดตั้งอีกครั้ง"</string>
+    <string name="pm_tool_installing">"กำลังติดตั้ง %1$s"</string>
 </resources>

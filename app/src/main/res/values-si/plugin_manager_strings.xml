@@ -159,4 +159,16 @@
     <string name="pm_scope_locked_hint">ප්‍ලගිනය දැනටමත් ස්ථාපිත කර ඇති තැනම යාවත්කාලීන රැඳේ</string>
     <string name="pm_source">මූලාශ්‍රය</string>
     <string name="pm_included">ඇතුළත් වන්නේ</string>
+    <string name="pm_tools">විධාන-රේඛා මෙවලම්</string>
+    <string name="pm_tools_hint">ප්ලගිනය ස්ථාපනය කිරීමෙන් පෙන්වා ඇති විධානය භාවිතයෙන් එහි මූලාශ්‍රයෙන් මෙම මෙවලම්ද ගොඩනගනු ලැබේ. එය මෙවලමේම ගොඩනැගීමේ පියවර ක්‍රියාත්මක කරන අතර එහි පරායත්තතා බාගත කළ හැකිය. ඉන්පසු ඒවායේ විධාන නියෝජිතයාගේ ෂෙල් එකෙහි ලබාගත හැක.</string>
+    <string name="pm_tools_not_ready">විධාන-රේඛා මෙවලම සූදානම් නැත: %1$s</string>
+    <string name="pm_tools_ready_notice">විධාන-රේඛා මෙවලම් සූදානම්: %1$s</string>
+    <string name="pm_tools_failed_notice">මෙම විධාන-රේඛා මෙවලම් ස්ථාපනය කළ නොහැකි විය: %1$s. හේතුව බැලීමට සහ නැවත උත්සාහ කිරීමට විස්තර විවෘත කරන්න.</string>
+    <string name="pm_tool_ready">සූදානම්</string>
+    <string name="pm_tool_failed">අසාර්ථකයි</string>
+    <string name="pm_tool_missing">ස්ථාපනය කර නැත</string>
+    <string name="pm_tool_outdated">පැරණි අනුවාදය</string>
+    <string name="pm_tool_install">ස්ථාපනය කරන්න</string>
+    <string name="pm_tool_reinstall">නැවත ස්ථාපනය කරන්න</string>
+    <string name="pm_tool_installing">%1$s ස්ථාපනය වෙමින්</string>
 </resources>
