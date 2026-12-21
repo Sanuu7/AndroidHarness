@@ -414,7 +414,7 @@ class LinuxEnvironmentManager(
     ) = withContext(Dispatchers.IO) {
         onProgress(PackageInstallStatus(wanted.toList()))
         installMutex.withLock {
-            if (AndroidBuildToolchain.repairLaunchers(prefix, installedPackages()) > 0) {
+            if (AndroidBuildToolchain.repairLaunchers(prefix, installedPackages()) + repairClang() > 0) {
                 invalidateExternalToolDeploy()
             }
             val empty = emptyPayloadPackages(wanted)
@@ -558,6 +558,7 @@ class LinuxEnvironmentManager(
                 atomic.finishWrite(output)
             } catch (e: Exception) { atomic.failWrite(output); throw e }
         }
+        ClangToolchain.repair(prefix, installedPackages())
         invalidateExternalToolDeploy()
         ensureShims(force = true)
         return bytes
@@ -649,6 +650,8 @@ class LinuxEnvironmentManager(
                     val installedPaths = extractDeb(debFile)
                     publish(PackageInstallPhase.CONFIGURING, pkg.name)
                     AndroidBuildToolchain.repairLaunchers(prefix, listOf(pkg.name))
+                    // Before the record, so it holds the wrappers as rewritten.
+                    if (pkg.name == ClangToolchain.PACKAGE) ClangToolchain.repair(prefix, installedPackages() + pkg.name)
                     recordPackageFiles(pkg, installedPaths)
                     debFile.delete()
                     // Never mark a package installed when unpacking it left no content behind.
@@ -684,6 +687,14 @@ class LinuxEnvironmentManager(
 
     private fun hasUsableCore(): Boolean = marker.exists() && corePackages.all { name ->
         installedContains(name) && BINARY_PROOF[name].orEmpty().any { File(prefix, it).isFile }
+    }
+
+    /** Applies [ClangToolchain] and re-records the clang wrappers it rewrote. Caller holds the package lock. */
+    private suspend fun repairClang(installed: Collection<String> = installedPackages()): Int {
+        val changed = ClangToolchain.repair(prefix, installed)
+        runCatching { toolStore.restamp(ClangToolchain.PACKAGE, changed) }
+            .onFailure { if (it is CancellationException) throw it else Log.w(TAG, "Could not re-record the clang wrappers", it) }
+        return changed.size
     }
 
     /** Captures the bytes actually extracted (including shebang/binary rewrites), never index size estimates. */
@@ -922,6 +933,9 @@ class LinuxEnvironmentManager(
             val (purged, shebangsRewritten) = purgeDeadTermuxShims()
             val shellPatched = repairGitShellPaths()
             val buildLaunchers = AndroidBuildToolchain.repairLaunchers(prefix, installedPackages())
+            val clangFixes = runCatching { installMutex.withLock { repairClang() } }
+                .onFailure { if (it is CancellationException) throw it else Log.w(TAG, "clang relocation failed", it) }
+                .getOrDefault(0)
             // Launch repair stays on the known toolchain checks. A package that
             // only fails the recorded-file check is repaired when someone asks
             // for it (pkg_install, Update), never by a silent download at start.
@@ -946,7 +960,7 @@ class LinuxEnvironmentManager(
                         "); will retry on next launch"
                 }
             }
-            if (relinked == 0 && purged == 0 && shebangsRewritten == 0 && shellPatched == 0 && buildLaunchers == 0 && healNote == null) {
+            if (relinked == 0 && purged == 0 && shebangsRewritten == 0 && shellPatched == 0 && buildLaunchers == 0 && clangFixes == 0 && healNote == null) {
                 return@withContext null
             }
             // The repair changed prefix content without necessarily changing the
@@ -973,6 +987,10 @@ class LinuxEnvironmentManager(
                 if (buildLaunchers > 0) {
                     if (isNotEmpty()) append("; ")
                     append("repaired ").append(buildLaunchers).append(" Android compiler launcher(s)")
+                }
+                if (clangFixes > 0) {
+                    if (isNotEmpty()) append("; ")
+                    append("set up clang for this prefix (").append(clangFixes).append(" file(s))")
                 }
                 if (healNote != null) append(if (isEmpty()) "" else "; ").append(healNote)
             }.ifBlank { null }
@@ -1288,6 +1306,8 @@ class LinuxEnvironmentManager(
             val nodeBin = File(binDir, "node").takeIf { it.exists() }?.absolutePath
             val pythonBin = (File(binDir, "python3").takeIf { it.exists() }
                 ?: File(binDir, "python").takeIf { it.exists() })?.absolutePath
+            // Same condition processEnv uses to preload termux-exec.
+            val termuxExec = File(prefix, "lib/libtermux-exec-ld-preload.so").exists()
             val sb = StringBuilder()
             sb.append(header).append('\n')
 
@@ -1295,11 +1315,14 @@ class LinuxEnvironmentManager(
                 val isElf = file.isElf()
                 val shebang = if (isElf) null
                 else runCatching { file.bufferedReader().use { it.readLine() } }.getOrNull()?.trim()
-                ShellShims.line(file.name, file.absolutePath, isElf, shebang, linker, bash, nodeBin, pythonBin)
+                val viaExecHook = isElf && termuxExec && ShellShims.runsItselfAgain(file)
+                ShellShims.line(file.name, file.absolutePath, isElf, shebang, linker, bash, nodeBin, pythonBin, viaExecHook)
                     ?.let { sb.append(it) }
             }
 
-            binDir.listFiles()?.forEach { if (it.isFile || it.canonicalPath != it.absolutePath) addShim(it) }
+            binDir.listFiles()?.forEach {
+                if ((it.isFile || it.canonicalPath != it.absolutePath) && !ClangToolchain.isConfigFile(it.name)) addShim(it)
+            }
             File(prefix, "bin/applets").listFiles()?.forEach { addShim(it) }
             AndroidBuildToolchain.javaHome(prefix)?.let { home ->
                 File(home, "bin").listFiles()?.filter { it.isFile }?.forEach { addShim(it) }
@@ -2018,9 +2041,14 @@ internal object ShellShims {
      * Bumped whenever the emitted lines change so existing installs
      * regenerate (ensureShims compares only this header line).
      */
-    const val HEADER = "# auto-generated by AndroidHarness (v4, locale and Java): do not edit"
+    const val HEADER = "# auto-generated by AndroidHarness (v5, clang through termux-exec): do not edit"
 
     fun header(linker: String?): String = if (linker == null) "$HEADER (direct exec)" else HEADER
+
+    private val selfExecuting = Regex("(clang|flang|flang-new)(-\\d+)?")
+
+    /** clang, cc, gcc, g++ and the rest all resolve to clang-<version>, which re-runs itself for -cc1. */
+    fun runsItselfAgain(file: File): Boolean = runCatching { selfExecuting.matches(file.canonicalFile.name) }.getOrDefault(false)
 
     /**
      * One shim: a bash function routing [name] through the dynamic [linker]
@@ -2032,6 +2060,13 @@ internal object ShellShims {
      * ("invalid option -- 'l'" for ls -la) and silenced echo and printf.
      * Non-ELF entries are scripts run under [bashPath], or the node/python
      * binary when their shebang asks for it and it exists.
+     * [viaExecHook] is for ELFs that run themselves again (clang for its
+     * -cc1 step). Started through the linker, /proc/self/exe names the
+     * linker, and termux-exec clears TERMUX_EXEC__PROC_SELF_EXE, which
+     * Termux's LLVM reads instead, when bash runs the linker by hand: clang
+     * then failed with 'expected absolute path: "-cc1"'. Such a shim runs
+     * the binary by path, so termux-exec starts it through the linker and
+     * exports its path.
      * Returns null when [name] is not a usable shell identifier.
      */
     fun line(
@@ -2043,6 +2078,7 @@ internal object ShellShims {
         bashPath: String,
         nodeBin: String?,
         pythonBin: String?,
+        viaExecHook: Boolean = false,
     ): String? {
         // Function names must be sane identifiers.
         if (!name.matches(Regex("[A-Za-z0-9_][A-Za-z0-9_.+:-]*"))) return null
@@ -2053,7 +2089,7 @@ internal object ShellShims {
             else -> bashPath
         }
         val target = q(entryPath)
-        val launch = if (linker != null) "command $linker" else "command"
+        val launch = if (linker != null && !(isElf && viaExecHook)) "command $linker" else "command"
         return if (isElf) {
             "$name() { $launch $target \"\$@\"; }\n"
         } else {

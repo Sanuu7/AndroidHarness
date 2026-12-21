@@ -54,6 +54,19 @@ internal class SharedToolStore(private val root: File, private val prefix: File)
         val next = records + (record.name to record)
         write(recordsFile, json.encodeToString(next.values.toList())); records = next
     }
+    /**
+     * Records the current state of [paths] for [name], after the app itself rewrote files the package owns (a
+     * relocation fix). Paths the record does not list are ignored, and so is a package without a record.
+     */
+    suspend fun restamp(name: String, paths: Collection<String>) {
+        val record = all()[name] ?: return
+        if (record.files.none { it.path in paths }) return
+        val files = record.files.map { stamp ->
+            if (stamp.path !in paths) stamp
+            else StorageFiles.snapshot(prefix, File(prefix, stamp.path)).single().copy(path = stamp.path)
+        }
+        put(record.copy(files = files))
+    }
     @Synchronized fun require(names: List<String>, owner: String) {
         names.forEach { name -> records[name]?.let { put(it.copy(requirements = it.requirements + owner)) } }
     }
