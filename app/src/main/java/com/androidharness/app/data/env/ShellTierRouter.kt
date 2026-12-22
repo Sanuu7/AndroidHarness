@@ -252,10 +252,15 @@ class ShellTierRouter(
         val deadline = System.currentTimeMillis() + timeoutMs
         var timedOut = false
         var exitCode = -1
+        val pid = runCatching {
+            process.javaClass.getDeclaredField("pid").apply { isAccessible = true }.getInt(process)
+        }.getOrNull()?.takeIf { it > 0 }
+        val session = SetsidLaunch.Session(pid)
         try {
             while (true) {
                 currentCoroutineContext().ensureActive()
-                if (process.waitFor(50, TimeUnit.MILLISECONDS)) {
+                session.poll()
+                if (process.waitFor(if (session.pending) 5 else 50, TimeUnit.MILLISECONDS)) {
                     exitCode = process.exitValue()
                     break
                 }
@@ -265,19 +270,14 @@ class ShellTierRouter(
                 }
             }
 
-            val pid = runCatching {
-                val f = process.javaClass.getDeclaredField("pid")
-                f.isAccessible = true
-                f.getInt(process)
-            }.getOrNull()
-            if (pid != null && pid > 0) {
+            if (pid != null) {
                 if (timedOut) {
-                    killGroup(pid)
+                    session.groups().forEach(::killGroup)
                     process.destroyForcibly()
                     process.waitFor(200, TimeUnit.MILLISECONDS)
                 } else {
                     // Command finished normally: clean up any detached/orphan grandchildren in this process group
-                    cleanOrphanGroup(pid)
+                    session.groups().forEach(::cleanOrphanGroup)
                 }
             }
             reapZombies()
@@ -289,10 +289,7 @@ class ShellTierRouter(
         } finally {
             // Cancellation must terminate the command before RunManager can finish or steer.
             if (process.isAlive) {
-                val pid = runCatching {
-                    process.javaClass.getDeclaredField("pid").apply { isAccessible = true }.getInt(process)
-                }.getOrNull()
-                if (pid != null && pid > 0) killGroup(pid)
+                session.groups().forEach(::killGroup)
                 runCatching { process.destroyForcibly() }
                 runCatching { process.waitFor(200, TimeUnit.MILLISECONDS) }
             }

@@ -1728,7 +1728,7 @@ class LinuxEnvironmentManager(
             File("/system/bin/setsid").exists() -> "/system/bin/setsid"
             File("/usr/bin/setsid").exists() -> "/usr/bin/setsid"
             else -> null
-        }
+        }?.let { SetsidLaunch.argv(it) }
         val shBin = if (File("/system/bin/sh").exists()) "/system/bin/sh" else "sh"
         val linker = linkerPath()
         if (envAvailable && linker != null) {
@@ -1736,8 +1736,7 @@ class LinuxEnvironmentManager(
                 val bashPath = bashExecutable()!!.absolutePath
                 val binPath = File(prefix, "bin").absolutePath
                 val cmdList = if (setsid != null) {
-                    listOf(
-                        setsid,
+                    setsid + listOf(
                         shBin,
                         "-c",
                         "export PATH=\"$binPath:\$PATH\"; exec \"$linker\" \"$bashPath\" -c \"\$@\"",
@@ -1759,8 +1758,7 @@ class LinuxEnvironmentManager(
                 val bashPath = bashExecutable()!!.absolutePath
                 val binPath = File(prefix, "bin").absolutePath
                 val cmdList = if (setsid != null) {
-                    listOf(
-                        setsid,
+                    setsid + listOf(
                         shBin,
                         "-c",
                         "export PATH=\"$binPath:\$PATH\"; exec \"$bashPath\" -c \"\$@\"",
@@ -1778,7 +1776,7 @@ class LinuxEnvironmentManager(
             if (p != null) return p to ShellTier.LINUX
         }
         val toyboxCmd = if (setsid != null) {
-            listOf(setsid, "sh", "-c", command)
+            setsid + listOf("sh", "-c", command)
         } else {
             listOf("sh", "-c", command)
         }

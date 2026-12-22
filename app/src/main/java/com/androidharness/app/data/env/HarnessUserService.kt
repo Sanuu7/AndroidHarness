@@ -69,7 +69,7 @@ class HarnessUserService() : IHarnessService.Stub() {
             val wrappedCmd = if (File("/system/bin/setsid").exists()) {
                 val shBin = if (File("/system/bin/sh").exists()) "/system/bin/sh" else "sh"
                 arrayOf(
-                    "/system/bin/setsid",
+                    *SetsidLaunch.argv("/system/bin/setsid").toTypedArray(),
                     shBin,
                     "-c",
                     ToolchainPathExports.ld() + "; exec \"\$@\"",
@@ -120,7 +120,11 @@ class HarnessUserService() : IHarnessService.Stub() {
             val dir = pidToDir.remove(pid)
             pidStart.remove(pid)
 
-            // 1. Kill process group
+            // 1. Kill process group, the command's own session first (Android 11 runs it one process further down)
+            SetsidLaunch.Session(pid).groups().filter { it != pid }.forEach {
+                killDescendants(it)
+                runCatching { android.system.Os.kill(-it, android.system.OsConstants.SIGKILL) }
+            }
             runCatching { android.system.Os.kill(-pid, android.system.OsConstants.SIGKILL) }
             // 2. Kill all child processes by parent pid
             runCatching {
@@ -365,7 +369,7 @@ class HarnessUserService() : IHarnessService.Stub() {
             val wrappedCmd = if (File("/system/bin/setsid").exists()) {
                 val shBin = if (File("/system/bin/sh").exists()) "/system/bin/sh" else "sh"
                 arrayOf(
-                    "/system/bin/setsid",
+                    *SetsidLaunch.argv("/system/bin/setsid").toTypedArray(),
                     shBin,
                     "-c",
                     ToolchainPathExports.ld() + "; " + ToolchainPathExports.bin() + "; exec \"\$@\"",
@@ -399,9 +403,12 @@ class HarnessUserService() : IHarnessService.Stub() {
         val startedAt = System.currentTimeMillis()
         var timedOut = false
         var exit = -1
+        val pid = pidOf(process)
+        val session = SetsidLaunch.Session(pid)
         try {
             while (true) {
-                if (process.waitFor(50, TimeUnit.MILLISECONDS)) {
+                session.poll()
+                if (process.waitFor(if (session.pending) 5 else 50, TimeUnit.MILLISECONDS)) {
                     exit = process.exitValue()
                     break
                 }
@@ -413,7 +420,7 @@ class HarnessUserService() : IHarnessService.Stub() {
         } catch (e: InterruptedException) {
             // The compatibility transport can cancel one request without stopping
             // the service or other commands. Reuse the existing group cleanup.
-            pidOf(process)?.let(::killGroup)
+            session.groups().forEach(::killGroup)
             process.destroyForcibly()
             runCatching { process.waitFor(200, TimeUnit.MILLISECONDS) }
             runCatching { process.inputStream.close() }
@@ -423,15 +430,14 @@ class HarnessUserService() : IHarnessService.Stub() {
             throw e
         }
 
-        val pid = pidOf(process)
         if (pid != null && pid > 0) {
             if (timedOut) {
-                killGroup(pid)
+                session.groups().forEach(::killGroup)
                 process.destroyForcibly()
                 process.waitFor(200, TimeUnit.MILLISECONDS)
             } else {
                 // Command finished normally: clean up any detached/orphan grandchildren in this process group
-                cleanOrphanGroup(pid)
+                session.groups().forEach(::cleanOrphanGroup)
             }
         }
         reapZombies()
