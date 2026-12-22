@@ -23,7 +23,7 @@ class CheckpointStore(private val dao: HarnessDao, val history: WorkspaceFileHis
         workspace: WorkspaceFs,
         relPath: String,
     ) {
-        saveVersion(sessionId, workspace, relPath, "before edit")
+        saveVersion(sessionId, workspace, relPath, WorkspaceFileHistory.BEFORE_EDIT)
         // one snapshot per (turn, path), keep the earliest (pre-turn) state
         val existing = dao.checkpointsForTurn(sessionId, turnId)
         if (existing.any { it.relPath == relPath }) return
@@ -59,15 +59,27 @@ class CheckpointStore(private val dao: HarnessDao, val history: WorkspaceFileHis
     suspend fun entitiesForTurns(sessionId: String, turnIds: List<String>): List<CheckpointEntity> =
         turnIds.flatMap { dao.checkpointsForTurn(sessionId, it) }
 
+    /** Files that undoing [turnIds] would put back although something other than this chat has changed them. */
+    suspend fun changedOutside(sessionId: String, turnIds: List<String>, workspace: WorkspaceFs): List<String> {
+        val oldest = entitiesForTurns(sessionId, turnIds).filterNot { it.wasDirectory }
+            .groupBy { com.androidharness.app.workspace.normalizeRelPath(it.relPath) }
+            .mapValues { (_, saved) -> saved.minOf { it.createdAt } }
+        return if (oldest.isEmpty()) emptyList() else history?.changedOutside(sessionId, workspace, oldest).orEmpty()
+    }
+
     /**
      * Restore the workspace to its state before [turnId]: replay that turn's
      * snapshots, then drop only those restored successfully. Returns how many paths restored cleanly and
      * how many failed (failures were previously silent, the UI now reports
      * them so "undo" can't quietly lie). [RewindResult.paths] lists every
-     * restored relPath so callers can refresh derived state.
+     * restored relPath so callers can refresh derived state. Paths in [keep] stay as they are on
+     * disk, along with the folders holding them; their snapshots are dropped.
      */
-    suspend fun rewind(sessionId: String, turnId: String, workspace: WorkspaceFs): RewindResult {
-        val checkpoints = dao.checkpointsForTurn(sessionId, turnId)
+    suspend fun rewind(sessionId: String, turnId: String, workspace: WorkspaceFs, keep: Set<String> = emptySet()): RewindResult {
+        val (kept, checkpoints) = dao.checkpointsForTurn(sessionId, turnId).partition { cp ->
+            val path = com.androidharness.app.workspace.normalizeRelPath(cp.relPath)
+            path in keep || keep.any { it.startsWith("$path/") }
+        }
         // Back up every current file before consuming any original checkpoint.
         // A failed backup must leave the entire turn untouched.
         checkpoints.forEach { saveVersion(sessionId, workspace, it.relPath, "before rewind") }
@@ -107,6 +119,7 @@ class CheckpointStore(private val dao: HarnessDao, val history: WorkspaceFileHis
                 failed++
             }
         }
+        if (failed == 0) kept.forEach { dao.deleteCheckpoint(it) }
         return RewindResult(restored, failed, paths)
     }
 

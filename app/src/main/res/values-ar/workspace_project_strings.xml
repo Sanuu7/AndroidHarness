@@ -16,6 +16,13 @@
     <string name="wp_both_title">استخدام المجلدين معًا؟</string>
     <string name="wp_both_body">عدّلت هذه الدردشة ملفات في %1$s، لذا يجب الاحتفاظ بهذا المجلد ليعمل التراجع. يمكنك وضع %1$s و%2$s في مشروع واحد لتتمكن هذه الدردشة من استخدام كليهما.</string>
     <string name="wp_both_confirm">استخدام المجلدين</string>
+    <string name="wp_shared_one">\"%1$s\" يعمل أيضًا في هذا المجلد. قد تعدّل الدردشتان الملفات نفسها.</string>
+    <string name="wp_shared_many">تعمل %1$d دردشات أخرى في هذا المجلد أيضًا. قد تعدّل الملفات نفسها.</string>
+    <string name="wp_changed_files_title">الاحتفاظ بالتغييرات الأحدث؟</string>
+    <string name="wp_changed_files_body">تغيّرت هذه الملفات بعد أن عدّلتها هذه الدردشة. ربما عدّلتها دردشة أخرى أو أمر أو أنت. الاستعادة ستستبدلها بالإصدار السابق.</string>
+    <string name="wp_changed_files_keep">الاحتفاظ بهذه الملفات</string>
+    <string name="wp_changed_files_restore">الاستعادة على أي حال</string>
+    <string name="wp_changed_files_kept">ملفات أُبقيت كما هي: %1$d.</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

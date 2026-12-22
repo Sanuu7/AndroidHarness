@@ -1169,6 +1169,12 @@ private fun ChatScreenContent(
         )
     }
 
+    state.changedFiles?.let { files ->
+        com.androidharness.app.ui.chat.components.ChangedFilesDialog(files,
+            onChoose = { keep -> scope.launch { viewModel.resolveChangedFiles(keep)?.let { snackbar.showSnackbar(it) } } },
+            onCancel = viewModel::cancelChangedFiles)
+    }
+
     // Undo confirmation: what exactly this rewind will revert, per file.
     confirmRewindTurn?.let { tid ->
         val preview by produceState<ChatViewModel.RewindPreview?>(initialValue = null, tid) {
@@ -1282,8 +1288,7 @@ private fun ChatScreenContent(
                     onClick = {
                         confirmRewindTurn = null
                         scope.launch {
-                            val message = viewModel.performRewind(tid)
-                            snackbar.showSnackbar(message)
+                            viewModel.performRewind(tid)?.let { snackbar.showSnackbar(it) }
                         }
                     },
                 ) { Text(uiContext.getString(R.string.ui_undo), color = MaterialTheme.colorScheme.error) }
@@ -2924,6 +2929,13 @@ private fun ChatScreenContent(
                     attachedResponse?.let { ref -> com.androidharness.app.ui.chat.rich.ResponseContextChip(ref.title) { attachedResponseJson = null } }
                     attachedConcept?.let { concept ->
                         com.androidharness.app.ui.chat.components.ConceptAttachmentChip(concept) { attachedConceptJson = null }
+                    }
+                }
+
+                if (!state.conversation.isChat && !suggestionsOpen) {
+                    val sharing by viewModel.chatsSharingWorkspace.collectAsStateWithLifecycle()
+                    com.androidharness.app.ui.chat.components.SharedWorkspaceNotice(sharing.map { it.second }) {
+                        sharing.firstOrNull()?.let { onNavigateToSession(it.first) }
                     }
                 }
 

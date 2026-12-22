@@ -174,10 +174,13 @@ class RunManager(
     private suspend fun hasSavedFileChanges(sessionId: String): Boolean =
         checkpoints.turnsWithCheckpoints(sessionId).isNotEmpty() || sessions.fileChangesFor(sessionId).first().isNotEmpty()
 
+    /** Whether the running chat [other] works in any folder of [fs]. */
+    fun worksIn(other: String, fs: com.androidharness.app.workspace.WorkspaceFs): Boolean = controls.flow(other).value.let {
+        workspacePathsOverlap(fs.workspacePaths(), it.workspacePaths.ifEmpty { listOf(it.workspacePath) })
+    }
+
     private fun workspaceBusy(fs: com.androidharness.app.workspace.WorkspaceFs, except: String? = null): Boolean =
-        (mainRunningSessionIds.value + runningSessionIds.value).any { sid -> sid != except && controls.flow(sid).value.let {
-            workspacePathsOverlap(fs.workspacePaths(), it.workspacePaths.ifEmpty { listOf(it.workspacePath) })
-        } } || subagents.runs.value.any { it.status.active && it.sessionId != except && workspacePathsOverlap(fs.workspacePaths(), it.workspacePaths) }
+        (mainRunningSessionIds.value + runningSessionIds.value).any { sid -> sid != except && worksIn(sid, fs) } || subagents.runs.value.any { it.status.active && it.sessionId != except && workspacePathsOverlap(fs.workspacePaths(), it.workspacePaths) }
 
     suspend fun assignWorkspaces(sessionId: String, selection: ChatWorkspaceSelection) = workspaceGuard.withLock {
         if (selectionChange(sessionId, selection)) applySelection(sessionId, selection)
@@ -441,6 +444,22 @@ class RunManager(
      * when null). Returns the session id. The run executes on an app-wide
      * scope, it is not tied to any ViewModel.
      */
+    /** Undoing would replace [paths], which something other than this chat has changed. Nothing was touched. */
+    class ChangedFilesException(val paths: List<String>) : IllegalStateException(
+        "Some files changed after this chat last edited them. Open the chat to choose whether to keep or restore them.")
+
+    /** What the user picked for the files a [ChangedFilesException] listed. */
+    data class ChangedFilesChoice(val reviewed: Set<String>, val keep: Boolean)
+
+    /** The files to leave alone while undoing [turnIds]. Throws until the user has seen every changed one. */
+    private suspend fun filesToKeep(sessionId: String, turnIds: List<String>,
+        fs: com.androidharness.app.workspace.WorkspaceFs, choice: ChangedFilesChoice?): Set<String> {
+        val changed = checkpoints.changedOutside(sessionId, turnIds, fs)
+        if (changed.isEmpty()) return emptySet()
+        if (choice == null || !choice.keep && !choice.reviewed.containsAll(changed)) throw ChangedFilesException(changed)
+        return if (choice.keep) changed.toSet() else emptySet()
+    }
+
     suspend fun startRun(
         sessionId: String?,
         text: String,
@@ -463,12 +482,13 @@ class RunManager(
         allowModelFallback: Boolean = true,
         /** Research depth for this run only, instead of the saved setting (Chat's "Dig deeper"). */
         searchDepthOverride: com.androidharness.app.data.SearchDepth? = null,
+        changedFiles: ChangedFilesChoice? = null,
     ): String = kotlinx.coroutines.withContext(Dispatchers.IO) { workspaceGuard.withLock {
         startRunLocked(sessionId, text, imageRefs, config, apiKey, permissionMode, mode,
             maxOutputTokens, maxContextTokens, thinking, maxIterations, workspaceOverride,
             notifyOnFinish, resume, queuedPromptId, replacementMessageId,
             onlyIfIdle = onlyIfIdle, automationRunId = automationRunId, allowModelFallback = allowModelFallback,
-            searchDepthOverride = searchDepthOverride)
+            searchDepthOverride = searchDepthOverride, changedFiles = changedFiles)
     } }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -497,6 +517,7 @@ class RunManager(
         searchDepthOverride: com.androidharness.app.data.SearchDepth? = null,
         /** A turn the goal loop started: usage and the task list carry on, so limits cover the whole goal. */
         goalContinuation: Boolean = false,
+        changedFiles: ChangedFilesChoice? = null,
     ): String {
         check(canRun()) { context.getString(com.androidharness.app.R.string.background_run_blocked) }
         val sid = sessionId ?: sessions.createSession(
@@ -550,7 +571,7 @@ class RunManager(
         if (replacementMessageId != null) {
             check(!resume) { "Cannot replace a message while resuming" }
             check(!rewindRestoresFiles(sid, replacementMessageId) || !workspaceBusy(runWorkspace, except = sid)) {
-                "Another task is working in this chat's workspace. Pause it before editing or retrying this message, since that undoes file changes."
+                WORKSPACE_BUSY_REWIND
             }
             if (conversation.isChat) {
                 val rows = sessions.messages(sid)
@@ -561,7 +582,7 @@ class RunManager(
                     sessions.archiveChatAnswer(sid, replacementMessageId)
                 }
             }
-            rewindAndTruncate(sid, replacementMessageId)
+            rewindAndTruncate(sid, replacementMessageId, changedFiles)
         }
         val runId = if (followUpRunId == null) followUps.begin(sid)
             else followUps.advance(sid, followUpRunId) ?: return sid
@@ -1499,7 +1520,7 @@ class RunManager(
         return msgs.drop(index).any { it.turnId != null && it.turnId in withFiles }
     }
 
-    suspend fun rewindAndTruncate(sessionId: String, messageId: String) {
+    suspend fun rewindAndTruncate(sessionId: String, messageId: String, changedFiles: ChangedFilesChoice? = null) {
         stopAndJoin(sessionId)
         engine.sideContexts.clear(sessionId)
         val msgs = sessions.messages(sessionId)
@@ -1512,11 +1533,12 @@ class RunManager(
         // Only a rewind that puts files back can collide with another task in the same folder.
         val restoresFiles = checkpoints.turnsWithCheckpoints(sessionId).let { saved -> turnIds.any { it in saved } }
         check(!restoresFiles || !workspaceBusy(fs, except = sessionId)) {
-            "Another task is working in this chat's workspace. Pause it before editing or retrying this message, since that undoes file changes."
+            WORKSPACE_BUSY_REWIND
         }
+        val keep = if (restoresFiles) filesToKeep(sessionId, turnIds, fs, changedFiles) else emptySet()
         kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
             for (tid in turnIds) {
-                val result = checkpoints.rewind(sessionId, tid, fs)
+                val result = checkpoints.rewind(sessionId, tid, fs, keep)
                 check(result.failed == 0) { "Some files could not be restored. History and failed checkpoints were kept; retry undo." }
             }
             sessions.truncateFrom(sessionId, messageId)
@@ -1531,8 +1553,7 @@ class RunManager(
      * rows of the removed turns are dropped, and cumulative change counters
      * are recomputed against the session baseline.
      */
-    suspend fun rewindFromTurn(sessionId: String, turnId: String): RewindSummary = kotlinx.coroutines.withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { workspaceGuard.withLock {
-        engine.sideContexts.clear(sessionId)
+    suspend fun rewindFromTurn(sessionId: String, turnId: String, changedFiles: ChangedFilesChoice? = null): RewindSummary = kotlinx.coroutines.withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { workspaceGuard.withLock {
         val fs = workspace.forSession(sessionId)
         check(!workspaceBusy(fs)) {
             "Pause tasks in this workspace before undoing changes"
@@ -1540,12 +1561,14 @@ class RunManager(
         val ordered = checkpoints.turnsOrdered(sessionId)
         val idx = ordered.indexOfFirst { it.turnId == turnId }
         val affectedTurns = if (idx >= 0) ordered.drop(idx).map { it.turnId } else listOf(turnId)
+        val keep = filesToKeep(sessionId, affectedTurns, fs, changedFiles)
+        engine.sideContexts.clear(sessionId)
 
         var restored = 0
         var failed = 0
-        val paths = LinkedHashSet<String>()
+        val paths = LinkedHashSet(keep)
         for (tid in affectedTurns.reversed()) {
-            val result = checkpoints.rewind(sessionId, tid, fs)
+            val result = checkpoints.rewind(sessionId, tid, fs, keep)
             restored += result.restored
             failed += result.failed
             result.paths.forEach { paths += com.androidharness.app.workspace.normalizeRelPath(it) }
@@ -1580,7 +1603,7 @@ class RunManager(
                 sessions.refreshFileChangeAfterRewind(sessionId, path, exists, text)
             }
         }
-        RewindSummary(restored, failed, messagesDeleted, paths.size)
+        RewindSummary(restored, failed, messagesDeleted, paths.size, keep.size)
     } }
 
     suspend fun undoSelection(
@@ -1623,6 +1646,7 @@ class RunManager(
         val filesFailed: Int,
         val messagesDeleted: Int,
         val filesTouched: Int,
+        val filesKept: Int = 0,
     )
 
     // ------------------------------------------------------------------
@@ -1957,6 +1981,9 @@ class RunManager(
     }
 
     companion object {
+        private const val WORKSPACE_BUSY_REWIND = "Another task is working in this chat's workspace. You can still send new messages here. " +
+            "Editing or retrying this one restores earlier files, so wait for that task to finish or pause it first."
+
         /** Usage rows of side questions; never a real turn, so no main footer picks them up. */
         const val SIDE_TURN_PREFIX = "btw:"
 

@@ -16,6 +16,13 @@
     <string name="wp_both_title">¿Usar ambas carpetas?</string>
     <string name="wp_both_body">Este chat cambió archivos en %1$s, por lo que debe conservar esa carpeta para que deshacer funcione. Puedes poner %1$s y %2$s en un proyecto para que este chat use ambas.</string>
     <string name="wp_both_confirm">Usar ambas carpetas</string>
+    <string name="wp_shared_one">\"%1$s\" también trabaja en esta carpeta. Ambos chats pueden cambiar los mismos archivos.</string>
+    <string name="wp_shared_many">Otros %1$d chats también trabajan en esta carpeta. Pueden cambiar los mismos archivos.</string>
+    <string name="wp_changed_files_title">¿Conservar cambios más recientes?</string>
+    <string name="wp_changed_files_body">Estos archivos cambiaron después de que este chat los editara. Pudo ser otro chat, un comando o tú. Restaurar reemplaza esos cambios por la versión anterior.</string>
+    <string name="wp_changed_files_keep">Conservar estos archivos</string>
+    <string name="wp_changed_files_restore">Restaurar de todos modos</string>
+    <string name="wp_changed_files_kept">Archivos conservados: %1$d.</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

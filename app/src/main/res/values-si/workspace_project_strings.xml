@@ -16,6 +16,13 @@
     <string name="wp_both_title">ෆෝල්ඩර දෙකම භාවිතා කරන්නද?</string>
     <string name="wp_both_body">මෙම කතාබහ %1$s තුළ ගොනු වෙනස් කර ඇති නිසා අහෝසි කිරීමට එම ෆෝල්ඩරය තබාගත යුතුය. %1$s සහ %2$s ව්‍යාපෘතියකට එක් කර දෙකම භාවිතා කළ හැක.</string>
     <string name="wp_both_confirm">දෙකම භාවිතා කරන්න</string>
+    <string name="wp_shared_one">\"%1$s\" ද මෙම ෆෝල්ඩරයේ වැඩ කරයි. කතාබහ දෙකටම එකම ගොනු වෙනස් කළ හැක.</string>
+    <string name="wp_shared_many">තවත් කතාබහ %1$d ක් මෙම ෆෝල්ඩරයේ වැඩ කරයි. ඒවාට එකම ගොනු වෙනස් කළ හැක.</string>
+    <string name="wp_changed_files_title">නව වෙනස්කම් තබාගන්නද?</string>
+    <string name="wp_changed_files_body">මෙම කතාබහ සංස්කරණය කළ පසු මෙම ගොනු වෙනස් විය. වෙනත් කතාබහක්, විධානයක් හෝ ඔබ එය කළ හැකිය. ප්‍රතිසාධනය කිරීමෙන් පැරණි අනුවාදය ආදේශ වේ.</string>
+    <string name="wp_changed_files_keep">මෙම ගොනු තබාගන්න</string>
+    <string name="wp_changed_files_restore">කෙසේ වෙතත් ප්‍රතිසාධනය කරන්න</string>
+    <string name="wp_changed_files_kept">වෙනස් නොකළ ගොනු: %1$d.</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

@@ -16,6 +16,13 @@
     <string name="wp_both_title">இரண்டு கோப்புறைகளையும் பயன்படுத்தவா?</string>
     <string name="wp_both_body">இந்த அரட்டை %1$s இல் கோப்புகளை மாற்றியுள்ளதால், செயல்தவிர்ப்பதற்காக அந்தக் கோப்புறையை வைத்திருக்க வேண்டும். %1$s மற்றும் %2$s ஆகியவற்றை ஒரு திட்டத்தில் சேர்த்து இரண்டையும் பயன்படுத்தலாம்.</string>
     <string name="wp_both_confirm">இரண்டையும் பயன்படுத்து</string>
+    <string name="wp_shared_one">\"%1$s\" இந்தக் கோப்புறையிலும் செயல்படுகிறது. இரண்டு அரட்டைகளும் ஒரே கோப்புகளை மாற்றலாம்.</string>
+    <string name="wp_shared_many">மேலும் %1$d அரட்டைகள் இந்தக் கோப்புறையில் செயல்படுகின்றன. அவை ஒரே கோப்புகளை மாற்றலாம்.</string>
+    <string name="wp_changed_files_title">புதிய மாற்றங்களை வைத்திருக்கவா?</string>
+    <string name="wp_changed_files_body">இந்த அரட்டை திருத்திய பிறகு இந்தக் கோப்புகள் மாற்றப்பட்டன. வேறு அரட்டை, கட்டளை அல்லது நீங்கள் செய்திருக்கலாம். மீட்டமைப்பது பழைய பதிப்பை வைக்கும்.</string>
+    <string name="wp_changed_files_keep">இந்தக் கோப்புகளை வைத்திரு</string>
+    <string name="wp_changed_files_restore">எப்படியும் மீட்டமை</string>
+    <string name="wp_changed_files_kept">மாற்றாமல் வைக்கப்பட்ட கோப்புகள்: %1$d.</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

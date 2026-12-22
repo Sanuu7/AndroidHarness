@@ -16,6 +16,13 @@
     <string name="wp_both_title">Her iki klasör kullanılsın mı?</string>
     <string name="wp_both_body">Bu sohbet %1$s içindeki dosyaları değiştirdi, bu yüzden geri almanın çalışması için o klasörü korumalı. %1$s ve %2$s klasörlerini bir projeye koyarak bu sohbetin ikisini de kullanmasını sağlayabilirsiniz.</string>
     <string name="wp_both_confirm">İkisini de kullan</string>
+    <string name="wp_shared_one">\"%1$s\" de bu klasörde çalışıyor. İki sohbet aynı dosyaları değiştirebilir.</string>
+    <string name="wp_shared_many">%1$d sohbet daha bu klasörde çalışıyor. Aynı dosyaları değiştirebilirler.</string>
+    <string name="wp_changed_files_title">Yeni değişiklikler korunsun mu?</string>
+    <string name="wp_changed_files_body">Bu dosyalar bu sohbet düzenledikten sonra değişti. Başka bir sohbet, komut ya da siz yapmış olabilirsiniz. Geri yüklemek bu değişiklikleri önceki sürümle değiştirir.</string>
+    <string name="wp_changed_files_keep">Bu dosyaları koru</string>
+    <string name="wp_changed_files_restore">Yine de geri yükle</string>
+    <string name="wp_changed_files_kept">Olduğu gibi bırakılan dosyalar: %1$d.</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

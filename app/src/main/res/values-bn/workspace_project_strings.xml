@@ -16,6 +16,13 @@
     <string name="wp_both_title">দুটি ফোল্ডারই ব্যবহার করবেন?</string>
     <string name="wp_both_body">এই চ্যাট %1$s-এ ফাইল পরিবর্তন করেছে, তাই পূর্বাবস্থায় ফেরার জন্য সেই ফোল্ডার রাখতে হবে। %1$s এবং %2$s একটি প্রোজেক্টে রেখে দুটিই ব্যবহার করতে পারেন।</string>
     <string name="wp_both_confirm">দুটিই ব্যবহার করুন</string>
+    <string name="wp_shared_one">\"%1$s\"ও এই ফোল্ডারে কাজ করছে। দুটি চ্যাটই একই ফাইল পরিবর্তন করতে পারে।</string>
+    <string name="wp_shared_many">আরও %1$dটি চ্যাট এই ফোল্ডারে কাজ করছে। তারা একই ফাইল পরিবর্তন করতে পারে।</string>
+    <string name="wp_changed_files_title">নতুন পরিবর্তনগুলো রাখবেন?</string>
+    <string name="wp_changed_files_body">এই চ্যাট সম্পাদনা করার পর এই ফাইলগুলো পরিবর্তিত হয়েছে। অন্য কোনো চ্যাট, কমান্ড বা আপনি এটি করে থাকতে পারেন। পুনরুদ্ধার করলে আগের সংস্করণ বসবে।</string>
+    <string name="wp_changed_files_keep">এই ফাইলগুলো রাখুন</string>
+    <string name="wp_changed_files_restore">তবুও পুনরুদ্ধার করুন</string>
+    <string name="wp_changed_files_kept">অপরিবর্তিত রাখা ফাইল: %1$d।</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

@@ -16,6 +16,13 @@
     <string name="wp_both_title">両方のフォルダを使いますか？</string>
     <string name="wp_both_body">このチャットは %1$s 内のファイルを変更しているため、元に戻す機能のためにそのフォルダを残す必要があります。%1$s と %2$s をプロジェクトに入れると、このチャットで両方を使えます。</string>
     <string name="wp_both_confirm">両方を使う</string>
+    <string name="wp_shared_one">\"%1$s\" もこのフォルダで作業中です。両方のチャットが同じファイルを変更する可能性があります。</string>
+    <string name="wp_shared_many">ほか %1$d 件のチャットもこのフォルダで作業中です。同じファイルを変更する可能性があります。</string>
+    <string name="wp_changed_files_title">新しい変更を残しますか？</string>
+    <string name="wp_changed_files_body">これらのファイルはこのチャットの編集後に変更されました。別のチャット、コマンド、またはあなたの操作によるものです。復元すると以前のバージョンに置き換わります。</string>
+    <string name="wp_changed_files_keep">これらのファイルを残す</string>
+    <string name="wp_changed_files_restore">それでも復元する</string>
+    <string name="wp_changed_files_kept">そのまま残したファイル: %1$d。</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

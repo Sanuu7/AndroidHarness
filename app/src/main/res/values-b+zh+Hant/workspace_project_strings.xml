@@ -16,6 +16,13 @@
     <string name="wp_both_title">同時使用兩個資料夾？</string>
     <string name="wp_both_body">此對話已在 %1$s 中修改了檔案，因此需要保留該資料夾以支援復原。你可以將 %1$s 和 %2$s 放入一個專案中，讓此對話同時使用兩者。</string>
     <string name="wp_both_confirm">同時使用兩個資料夾</string>
+    <string name="wp_shared_one">\"%1$s\" 也在使用此資料夾。兩個對話可能會修改相同的檔案。</string>
+    <string name="wp_shared_many">另外還有 %1$d 個對話正在使用此資料夾。它們可能會修改相同的檔案。</string>
+    <string name="wp_changed_files_title">保留較新的變更？</string>
+    <string name="wp_changed_files_body">這些檔案在此對話編輯後發生了變化，可能是由其他對話、指令或你自己修改的。還原會用較早版本取代這些變更。</string>
+    <string name="wp_changed_files_keep">保留這些檔案</string>
+    <string name="wp_changed_files_restore">仍然還原</string>
+    <string name="wp_changed_files_kept">依原樣保留的檔案：%1$d。</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

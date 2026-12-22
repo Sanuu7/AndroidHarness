@@ -138,4 +138,17 @@ class CheckpointStoreTest {
             assertEquals("saved source", fs.resolve("site/tracked.js").readText())
         } finally { root.deleteRecursively() }
     }
+
+    @Test fun `kept files and the folders holding them stay while the rest is restored`() = runBlocking {
+        val rows = mutableListOf(checkpoint("new", existed = false), checkpoint("new/kept.txt", existed = false), checkpoint("other"))
+        val folder = Node(); val kept = Node("from another chat"); val other = Node()
+        val (store, fs) = fixture(rows, mapOf("new" to folder, "new/kept.txt" to kept, "other" to other))
+        val result = store.rewind("session", "turn", fs, keep = setOf("new/kept.txt"))
+        assertEquals(setOf("other"), result.paths)
+        assertEquals(0, result.failed)
+        assertTrue(folder.exists && kept.exists)
+        assertEquals("from another chat", kept.text)
+        assertEquals("original", other.text)
+        assertTrue(rows.isEmpty())
+    }
 }

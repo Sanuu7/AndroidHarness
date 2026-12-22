@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.filterNotNull
@@ -216,6 +217,8 @@ data class ChatUiState(
     val goalSheetDraft: String? = null,
     /** Workspace .harness/mcp.json server names awaiting user approval before a run. */
     val pendingWorkspaceMcp: List<com.androidharness.app.tools.mcp.TrustPrompt>? = null,
+    /** Files an undo, edit or retry would replace although something else changed them; non-null while asking. */
+    val changedFiles: List<String>? = null,
     /** Fetched model catalogs per provider id. */
     val catalogs: Map<String, List<com.androidharness.app.llm.ModelEntry>> = emptyMap(),
     /** Precomputed human-readable activity line (computed in the ViewModel, never in composition). */
@@ -321,6 +324,15 @@ class ChatViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val workspaceFs = sessionIdFlow.flatMapLatest { c.workspace.forChat(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /** Other Code chats working in this chat's folders right now, as id to title. */
+    val chatsSharingWorkspace: kotlinx.coroutines.flow.StateFlow<List<Pair<String, String>>> =
+        kotlinx.coroutines.flow.combine(sessionIdFlow, workspaceFs, c.runManager.runningSessionIds, c.sessions.sessions) { sid, fs, running, all ->
+            if (fs == null) emptyList() else all.filter { other ->
+                other.id != sid && other.id in running &&
+                    !com.androidharness.app.data.ConversationConfig.decode(other.conversationJson).isChat && c.runManager.worksIn(other.id, fs)
+            }.map { it.id to it.title }
+        }.distinctUntilChanged().flowOn(kotlinx.coroutines.Dispatchers.IO)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     private val webPreviewRefresh = MutableStateFlow(0L)
     val webPreviewAvailable = webPreviewAvailability(workspaceFs, state.map {
         WebPreviewInput(it.messages, it.streamingText, it.fileEditsByTurn.values.flatten().map { edit -> edit.relPath }.toSet())
@@ -359,6 +371,37 @@ class ChatViewModel(
     private var pendingMcpWorkspace: com.androidharness.app.workspace.WorkspaceFs? = null
     private var pendingConfigFingerprint: String? = null
     private var startingRun = false
+    /** The undo or resend waiting on the changed files dialog, and the edit to reopen if it is cancelled. */
+    private var pendingRestore: (suspend (com.androidharness.app.agent.RunManager.ChangedFilesChoice) -> String?)? = null
+    private var pendingRestorePaths: Set<String> = emptySet()
+    private var resentEdit: Pair<MessageEditDraft, Set<String>>? = null
+
+    private suspend fun askAboutChangedFiles(paths: List<String>,
+        then: suspend (com.androidharness.app.agent.RunManager.ChangedFilesChoice) -> String?) {
+        val fs = runCatching { chatWorkspace() }.getOrNull() as? com.androidharness.app.workspace.ChatWorkspaceFs
+        pendingRestorePaths = paths.toSet()
+        pendingRestore = then
+        _state.update { it.copy(changedFiles = paths.map { path -> fs?.displayPathFor(path) ?: path }) }
+    }
+
+    /** Carries on with the paused undo or resend. Returns text for the snackbar, if there is any. */
+    suspend fun resolveChangedFiles(keep: Boolean): String? {
+        val action = pendingRestore ?: return null
+        val choice = com.androidharness.app.agent.RunManager.ChangedFilesChoice(pendingRestorePaths, keep)
+        pendingRestore = null
+        _state.update { it.copy(changedFiles = null) }
+        return action(choice)
+    }
+
+    fun cancelChangedFiles() {
+        pendingRestore = null
+        resentEdit?.let { (draft, images) ->
+            editAddedImages.addAll(images)
+            _state.update { it.copy(editDraft = draft) }
+        }
+        resentEdit = null
+        _state.update { it.copy(changedFiles = null) }
+    }
 
     /**
      * User answered the workspace tools dialog: ticked items are allowed, the rest
@@ -1630,7 +1673,9 @@ class ChatViewModel(
 
     /** Resends the edit. The draft stays open if the run could not start, so nothing picked is lost. */
     fun resendEdit(message: ChatMessage, text: String) {
+        val draft = _state.value.editDraft
         if (!editAndResend(message, text)) return
+        resentEdit = draft?.let { it to editAddedImages.toSet() }
         editAddedImages.clear()
         _state.update { it.copy(editDraft = null) }
     }
@@ -1900,6 +1945,7 @@ class ChatViewModel(
         searchDepth: com.androidharness.app.data.SearchDepth? = null,
         /** Images stored with a queued prompt; null for a normal send from the composer. */
         queuedImages: List<ImageRef>? = null,
+        changedFiles: com.androidharness.app.agent.RunManager.ChangedFilesChoice? = null,
     ): Boolean {
         if (selectingAnswerVersion || startingRun || compactionJob?.isActive == true || !_state.value.conversationReady || _state.value.conversationSaving) return false
         if (replacement == null) attachmentBlockReason()?.let { reason -> _state.update { it.copy(error = reason) }; return false }
@@ -2067,7 +2113,9 @@ class ChatViewModel(
                     replacementMessageId = replacement?.id,
                     allowModelFallback = s0.sameModelAcrossChats && retryChoice == null,
                     searchDepthOverride = searchDepth,
+                    changedFiles = changedFiles,
                 )
+                resentEdit = null
                 if (sessionId == null) {
                     sessionId = sid
                     sessionIdFlow.value = sid
@@ -2078,7 +2126,14 @@ class ChatViewModel(
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
+            } catch (e: com.androidharness.app.agent.RunManager.ChangedFilesException) {
+                askAboutChangedFiles(e.paths) { choice ->
+                    startRun(text, workspaceMcpGate = false, replacement = replacement, retryModel = retryModel,
+                        searchDepth = searchDepth, changedFiles = choice)
+                    null
+                }
             } catch (e: Exception) {
+                resentEdit = null
                 _state.update { it.copy(error = e.message ?: c.appContext.getString(R.string.ui_could_not_start_the_message)) }
             } finally {
                 startingRun = false
@@ -2521,15 +2576,23 @@ class ChatViewModel(
     /**
      * Performs the confirmed undo: files back to their pre-turn state, the
      * chat rolled back to before this turn's agent output, derived stats
-     * refreshed. Returns a user-facing summary for the snackbar.
+     * refreshed. Returns a user-facing summary for the snackbar, or null while
+     * the user is asked about files something else has changed.
      */
-    suspend fun performRewind(turnId: String): String {
+    suspend fun performRewind(turnId: String, changedFiles: com.androidharness.app.agent.RunManager.ChangedFilesChoice? = null): String? {
         val sid = sessionId ?: return c.appContext.getString(R.string.ui_no_active_chat)
         if (_state.value.busy || sid in c.runManager.runningSessionIds.value) {
             return c.appContext.getString(R.string.ui_stop_the_running_agent_first)
         }
-        val summary = runCatching { c.runManager.rewindFromTurn(sid, turnId) }
-            .getOrElse { e -> return c.appContext.getString(R.string.ui_rewind_failed, (e.message).toString()) }
+        val summary = runCatching { c.runManager.rewindFromTurn(sid, turnId, changedFiles) }
+            .getOrElse { e ->
+                if (e is com.androidharness.app.agent.RunManager.ChangedFilesException) {
+                    resentEdit = null
+                    askAboutChangedFiles(e.paths) { choice -> performRewind(turnId, choice) }
+                    return null
+                }
+                return c.appContext.getString(R.string.ui_rewind_failed, (e.message).toString())
+            }
         _state.update { it.copy(turnsWithCheckpoints = refreshCheckpoints(sid)) }
         return when {
             summary.filesFailed > 0 ->
@@ -2538,7 +2601,8 @@ class ChatViewModel(
             summary.filesTouched == 0 && summary.messagesDeleted == 0 -> "Nothing to rewind for that turn."
             else ->
                 c.appContext.getString(R.string.ui_undo_complete_file_s_restored, (summary.filesRestored).toString()) +
-                    c.appContext.getString(R.string.ui_message_s_removed, (summary.messagesDeleted).toString())
+                    c.appContext.getString(R.string.ui_message_s_removed, (summary.messagesDeleted).toString()) +
+                    (if (summary.filesKept > 0) " " + c.appContext.getString(R.string.wp_changed_files_kept, summary.filesKept) else "")
         }
     }
 
