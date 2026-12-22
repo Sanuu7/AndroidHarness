@@ -55,6 +55,8 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -179,9 +181,9 @@ private val LockDistance = 68.dp
 internal fun MessageComposer(
     busy: Boolean,
     value: TextFieldValue,
-    attachedSkill: String?,
+    attachedSkills: List<String>,
     onValueChange: (TextFieldValue) -> Unit,
-    onClearSkill: () -> Unit,
+    onRemoveSkill: (String) -> Unit,
     onSend: () -> Unit,
     onStop: () -> Unit,
     onAttachImage: () -> Unit,
@@ -308,7 +310,7 @@ internal fun MessageComposer(
     val cancelProgress = (-dragX / cancelDistancePx).coerceIn(0f, 1f)
     val lockProgress = (-dragY / lockDistancePx).coerceIn(0f, 1f)
 
-    val canSend = value.text.isNotBlank() || !attachedSkill.isNullOrBlank() || hasAttachments
+    val canSend = value.text.isNotBlank() || attachedSkills.isNotEmpty() || hasAttachments
     val showQueueSend = busy && canSend
     // Running dictation always shows its button: that is how it is stopped.
     val micShown = showMicButton || isInbuiltListening || isGroqActive
@@ -416,34 +418,6 @@ internal fun MessageComposer(
                         .fillMaxWidth()
                         .padding(horizontal = if (!desktop || desktopInput) 8.dp else 16.dp),
                 ) {
-                    if (!attachedSkill.isNullOrBlank()) {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            onClick = onClearSkill,
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                            ) {
-                                Text(
-                                    attachedSkill,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.widthIn(max = 110.dp),
-                                )
-                                Icon(
-                                    Icons.Filled.Close,
-                                    contentDescription = uiContext.getString(R.string.ui_remove_skill),
-                                    modifier = Modifier.size(14.dp),
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(6.dp))
-                    }
-
                     val inputTextStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = MaterialTheme.colorScheme.onSurface,
                         platformStyle = PlatformTextStyle(includeFontPadding = false),
@@ -512,7 +486,7 @@ internal fun MessageComposer(
                                 if (fieldState.text.isEmpty()) Text(
                                     text = when {
                                         isInbuiltListening -> uiContext.getString(R.string.ui_listening)
-                                        !attachedSkill.isNullOrBlank() -> uiContext.getString(R.string.ui_add_a_note_or_send)
+                                        attachedSkills.isNotEmpty() -> uiContext.getString(R.string.ui_add_a_note_or_send)
                                         busy -> uiContext.getString(R.string.ui_queue_message)
                                         desktop && !chatOnly -> uiContext.getString(R.string.ui_describe_a_task)
                                         else -> uiContext.getString(R.string.ui_message)
@@ -694,7 +668,10 @@ internal fun MessageComposer(
         Column(if (isGroqActive) Modifier else Modifier.animateContentSize(
             animationSpec = expressiveSpatialSpec(), alignment = Alignment.BottomCenter,
         )) {
-            if (!isGroqActive) attachments()
+            if (!isGroqActive) {
+                if (attachedSkills.isNotEmpty()) AttachedSkillsRow(attachedSkills, onRemoveSkill)
+                attachments()
+            }
             // One layout for both shapes: the field keeps its place in the tree, so focus and
             // the keyboard survive the switch between one row and text-above-buttons.
             ComposerInputLayout(
@@ -788,6 +765,40 @@ internal fun MessageComposer(
                 RoundedCornerShape(if (isGroqActive) 24.dp else 14.dp))) { recorderContent() }
     }
 
+}
+
+/** The skills going with this message, on their own line so the text field keeps its width. Tap one to remove it. */
+@Composable
+private fun AttachedSkillsRow(skills: List<String>, onRemove: (String) -> Unit) {
+    val removeLabel = androidx.compose.ui.res.stringResource(R.string.ui_remove_skill)
+    val scroll = rememberScrollState()
+    // A skill added past the edge scrolls into view.
+    LaunchedEffect(skills.size, scroll.maxValue) { scroll.animateScrollTo(scroll.maxValue) }
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(scroll).padding(start = 12.dp, end = 12.dp, top = 4.dp).testTag("composer-skills"),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        skills.forEach { skill ->
+            androidx.compose.runtime.key(skill) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    onClick = { onRemove(skill) },
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                    ) {
+                        Text(skill, style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                            overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 180.dp))
+                        Icon(Icons.Filled.Close, contentDescription = removeLabel, modifier = Modifier.size(14.dp))
+                    }
+                }
+            }
+        }
+    }
 }
 
 /**

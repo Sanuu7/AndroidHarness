@@ -66,7 +66,7 @@ class ContextWindowDeviceTest {
                     HarnessTheme(if (mode.intValue == 1) ThemeMode.LIGHT else ThemeMode.DARK, dynamicColor = false) {
                         Surface(Modifier.fillMaxSize().systemBarsPadding()) {
                             Column(Modifier.widthIn(max = 320.dp).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
-                                MessageComposer(state.value.busy, draft.value, null, { draft.value = it }, {},
+                                MessageComposer(state.value.busy, draft.value, emptyList(), { draft.value = it }, {},
                                     onSend = { error("Compact must not send the draft") }, onStop = {},
                                     onAttachImage = {}, onAttachFile = {}, chatOnly = state.value.conversation.isChat,
                                     contextRing = rememberContextRing(state.value, { limits.incrementAndGet() }, {
@@ -147,7 +147,7 @@ class ContextWindowDeviceTest {
             scenario.onActivity { activity -> activity.setContent { HarnessTheme(ThemeMode.DARK, dynamicColor = false) {
                 Surface(Modifier.fillMaxSize().systemBarsPadding()) {
                     Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
-                        MessageComposer(false, draft.value, null, { draft.value = it }, {}, {}, {}, {}, {},
+                        MessageComposer(false, draft.value, emptyList(), { draft.value = it }, {}, {}, {}, {}, {},
                             contextRing = rememberContextRing(fixture(), {}, {}),
                             permissionControl = { PermissionModeButton(permission.value, { permission.value = it }) })
                     }
@@ -178,7 +178,7 @@ class ContextWindowDeviceTest {
             scenario.onActivity { activity -> activity.setContent { HarnessTheme(dynamicColor = false) {
                 Surface(Modifier.fillMaxSize().systemBarsPadding()) {
                     Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
-                        MessageComposer(false, TextFieldValue(""), null, {}, {}, {}, {}, {}, {},
+                        MessageComposer(false, TextFieldValue(""), emptyList(), {}, {}, {}, {}, {}, {},
                             contextRing = rememberContextRing(state, {}, {}))
                     }
                 }

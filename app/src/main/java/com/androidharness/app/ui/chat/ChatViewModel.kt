@@ -976,12 +976,18 @@ class ChatViewModel(
         }
 
         val agentText = resolved.agentText ?: return false
-        val command = resolved.command
-        if (command != null && (com.androidharness.app.skills.CommandTemplate.shellCommands(agentText).isNotEmpty() ||
-                com.androidharness.app.skills.CommandTemplate.fileReferences(agentText).isNotEmpty())) {
+        val needsFilling = resolved.skills.any { part -> part.command != null &&
+            (com.androidharness.app.skills.CommandTemplate.shellCommands(part.text).isNotEmpty() ||
+                com.androidharness.app.skills.CommandTemplate.fileReferences(part.text).isNotEmpty()) }
+        if (needsFilling) {
             // !`shell` lines and @file references are filled in first, as Claude Code does before the model sees the command.
+            // Each command is filled in on its own, so its allowed-tools never cover another skill's text.
             viewModelScope.launch {
-                val expanded = runCatching { expandCommand(agentText, command) }.getOrElse { e ->
+                val expanded = runCatching {
+                    SlashCommands.skillsMessage(resolved.skills.map { part ->
+                        part.command?.let { part.copy(text = expandCommand(part.text, it)) } ?: part
+                    }, resolved.instruction)
+                }.getOrElse { e ->
                     if (e is kotlinx.coroutines.CancellationException) throw e
                     _state.update { it.copy(error = e.message) }; return@launch
                 }

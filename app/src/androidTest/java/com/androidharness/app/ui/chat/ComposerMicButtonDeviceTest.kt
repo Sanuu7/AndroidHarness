@@ -71,7 +71,7 @@ class ComposerMicButtonDeviceTest {
             scenario.onActivity { activity -> activity.setContent {
                 HarnessTheme(dynamicColor = false) { Surface(Modifier.fillMaxSize().systemBarsPadding()) {
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
-                        MessageComposer(false, TextFieldValue(), null, {}, {}, {}, {}, {}, {}, chatOnly = true,
+                        MessageComposer(false, TextFieldValue(), emptyList(), {}, {}, {}, {}, {}, {}, chatOnly = true,
                             voiceEngine = engine, isInbuiltListening = listening, showMicButton = show,
                             onToggleInbuiltVoice = { listening = !listening }, onStartGroqRecord = { lockedStarts += it })
                     }

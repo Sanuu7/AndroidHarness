@@ -152,7 +152,7 @@ import com.androidharness.app.ui.chat.components.MessageComposer
 import com.androidharness.app.ui.chat.components.ModelPickerSheet
 import com.androidharness.app.ui.chat.components.PlanApprovalCard
 import com.androidharness.app.ui.chat.components.QuestionCard
-import com.androidharness.app.skills.slashInvokedSkillName
+import com.androidharness.app.skills.slashInvokedSkillNames
 import com.androidharness.app.skills.slashSkillInstruction
 import com.androidharness.app.ui.chat.components.CompactionBanner
 import com.androidharness.app.ui.chat.components.CompactionResultCard
@@ -419,7 +419,7 @@ private fun ChatScreenContent(
     fun setComposerText(new: String, cursor: Int = new.length) {
         composerValue = TextFieldValue(new, TextRange(cursor.coerceIn(0, new.length)))
     }
-    var attachedSkill by remember { mutableStateOf<String?>(null) }
+    var attachedSkills by remember { mutableStateOf(emptyList<String>()) }
     scheduleDraft?.let { task ->
         com.androidharness.app.ui.automation.ScheduleMessageSheet(viewModel.container, task,
             onDismiss = { scheduleDraft = null; scheduledComposerText = null },
@@ -901,8 +901,7 @@ private fun ChatScreenContent(
             onDismiss = viewModel::dismissSkillsSheet,
             onPick = { skill ->
                 viewModel.dismissSkillsSheet()
-                attachedSkill = skill.name
-                setComposerText("")
+                attachedSkills = SlashCommands.attach(attachedSkills, skill.name)
                 slashExpanded = false
             },
         )
@@ -2152,13 +2151,14 @@ private fun ChatScreenContent(
                                             val goalText = remember(message.text) { com.androidharness.app.agent.GoalJudge.kickoffGoal(message.text) }
                                             val (visibleText, fileChips) = FileAttachments.splitForDisplay(
                                                 goalText ?: slashSkillInstruction(UserMessageContent.visibleText(message.text))
-                                                    ?.ifBlank { "/${slashInvokedSkillName(UserMessageContent.visibleText(message.text))}" }
+                                                    ?.ifBlank { slashInvokedSkillNames(UserMessageContent.visibleText(message.text)).joinToString(" ") { "/$it" } }
                                                     ?: UserMessageContent.visibleText(message.text),
                                             )
                                             if (goalText != null) com.androidharness.app.ui.chat.components.GoalBadge()
-                                            slashInvokedSkillName(UserMessageContent.visibleText(message.text))?.let { skillName ->
-                                                SkillUsedBadge(skillName)
-                                            }
+                                            val usedSkills = remember(message.text) { slashInvokedSkillNames(UserMessageContent.visibleText(message.text)) }
+                                            if (usedSkills.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                                            ) { usedSkills.forEach { SkillUsedBadge(it) } }
                                             ArtifactAttachment.fromPrompt(message.text)?.let { SkillUsedBadge(uiContext.getString(R.string.ui_concept, (it.title).toString())) }
                                             ResponseAttachment.fromPrompt(message.text)?.let { SkillUsedBadge(uiContext.getString(R.string.ui_response, (it.title).toString())) }
                                             UserBubble(
@@ -2787,7 +2787,7 @@ private fun ChatScreenContent(
                 // @-mention file picker: a trailing @path token opens the
                 // workspace file list; picking rewrites the token in place.
                 val mention = remember(composerText) { MentionToken.parse(composerText) }
-                if (!state.conversation.isChat && mention != null && attachedSkill == null) {
+                if (!state.conversation.isChat && mention != null && attachedSkills.isEmpty()) {
                     LaunchedEffect(mention != null) { viewModel.loadMentionFiles() }
                     MentionSuggestions(
                         files = state.mentionFiles,
@@ -2804,14 +2804,15 @@ private fun ChatScreenContent(
                     SlashSuggestions(
                         state = state,
                         menu = slashMenu,
-                        expanded = slashExpanded && attachedSkill == null,
+                        expanded = slashExpanded,
+                        attached = attachedSkills,
                         onPick = { entry ->
                             // Words typed before or after the "/" word go with the command.
                             val rest = (slashMenu as? SlashCommands.MenuQuery.Typing)
                                 ?.let { SlashCommands.textAround(composerText, it.start, it.end) }.orEmpty()
                             when (val action = SlashCommands.pick(entry.command, rest, entry.kind)) {
                                 is SlashCommands.Pick.AttachSkill -> {
-                                    attachedSkill = action.name
+                                    attachedSkills = SlashCommands.attach(attachedSkills, action.name)
                                     setComposerText(action.leftover)
                                     slashExpanded = false
                                 }
@@ -2822,7 +2823,7 @@ private fun ChatScreenContent(
                                 is SlashCommands.Pick.Send -> {
                                     viewModel.send(action.text)
                                     setComposerText(action.keep)
-                                    attachedSkill = null
+                                    attachedSkills = emptyList()
                                     slashExpanded = false
                                 }
                             }
@@ -2889,8 +2890,9 @@ private fun ChatScreenContent(
 
                 // While the "/" or "@" menu is open it sits right on the composer; the strip
                 // of run details below the chat steps aside instead of showing between them.
-                val suggestionsOpen = !state.conversation.isChat && attachedSkill == null &&
-                    ((slashExpanded && slashMenu != null) || MentionToken.parse(composerText) != null)
+                val suggestionsOpen = !state.conversation.isChat &&
+                    if (attachedSkills.isEmpty()) (slashExpanded && slashMenu != null) || MentionToken.parse(composerText) != null
+                    else slashExpanded && slashMenu is SlashCommands.MenuQuery.Typing
                 if (!state.conversation.isChat && state.busy && !suggestionsOpen) {
                     Box(Modifier.padding(horizontal = 12.dp)) {
                         CacheUsageFooter(state.turnCacheUsage[state.currentTurnId].orEmpty(), running = true)
@@ -2951,14 +2953,14 @@ private fun ChatScreenContent(
                     if (chatSchedules.size == 1) scheduleDraft = chatSchedules.first() else showScheduledList = true
                 }
                 val sendComposer: (SteeringMode?) -> Unit = { steering ->
-                    val payload = ResponseAttachment.attach(ArtifactAttachment.attach(SlashCommands.composeSend(attachedSkill,
+                    val payload = ResponseAttachment.attach(ArtifactAttachment.attach(SlashCommands.composeSend(attachedSkills,
                         composerText.ifBlank { if (attachedConcept != null) "Revise this concept." else if (attachedResponse != null) "Help me with this response." else "" }), attachedConcept), attachedResponse)
                     if (payload.isNotBlank() || state.fileAttachments.isNotEmpty() || state.attachments.isNotEmpty()) {
                         // Keep the draft when a selection is still loading/saving or unavailable.
                         if (viewModel.send(payload, steering)) {
                             setComposerText("")
                             viewModel.saveDraft("", immediate = true)
-                            attachedSkill = null
+                            attachedSkills = emptyList()
                             attachedConceptJson = null
                             attachedResponseJson = null
                             slashExpanded = false
@@ -3004,12 +3006,12 @@ private fun ChatScreenContent(
                     },
                     busy = state.busy,
                     value = composerValue,
-                    attachedSkill = attachedSkill,
+                    attachedSkills = attachedSkills,
                     onValueChange = { input ->
                         composerValue = input
-                        slashExpanded = !state.conversation.isChat && attachedSkill == null
+                        slashExpanded = !state.conversation.isChat
                     },
-                    onClearSkill = { attachedSkill = null },
+                    onRemoveSkill = { attachedSkills = attachedSkills - it },
                     onSend = { sendComposer(null) },
                     onSendSteered = if (state.conversation.isChat) null else { mode -> sendComposer(mode) },
                     onSchedule = if (state.conversation.isChat) null else fun() {
@@ -3028,7 +3030,7 @@ private fun ChatScreenContent(
                         composerText.isBlank() -> uiContext.getString(R.string.ui_write_a_message_first)
                         attachedConcept != null -> uiContext.getString(R.string.ui_remove_the_concept_attachment_to_schedule_a)
                         attachedResponse != null -> uiContext.getString(R.string.ui_remove_the_response_context_to_schedule_a)
-                        attachedSkill != null || state.attachments.isNotEmpty() || state.fileAttachments.isNotEmpty() || state.attachmentImports.isNotEmpty() -> uiContext.getString(R.string.ui_schedule_a_text_message_without_attachments)
+                        attachedSkills.isNotEmpty() || state.attachments.isNotEmpty() || state.fileAttachments.isNotEmpty() || state.attachmentImports.isNotEmpty() -> uiContext.getString(R.string.ui_schedule_a_text_message_without_attachments)
                         currentProject == null -> uiContext.getString(R.string.ui_choose_a_workspace_first)
                         else -> null
                     },
@@ -3041,7 +3043,7 @@ private fun ChatScreenContent(
                         viewModel.stop()
                     },
                     // Typed while the agent works: ask it aside instead of queueing.
-                    onAskAside = if (attachedSkill == null && attachedConcept == null && attachedResponse == null) fun() {
+                    onAskAside = if (attachedSkills.isEmpty() && attachedConcept == null && attachedResponse == null) fun() {
                         val asked = if (SlashCommands.isSideQuestion(composerText)) viewModel.send(composerText) else viewModel.askAside(composerText)
                         if (asked) {
                             setComposerText("")

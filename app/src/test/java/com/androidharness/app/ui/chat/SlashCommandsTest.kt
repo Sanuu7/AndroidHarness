@@ -139,9 +139,56 @@ class SlashCommandsTest {
 
     @Test
     fun `send payload prefixes the attached skill and keeps the typed note`() {
-        assertEquals("/git", SlashCommands.composeSend("git", ""))
-        assertEquals("/git fix the crash", SlashCommands.composeSend("git", "fix the crash"))
-        assertEquals("hello", SlashCommands.composeSend(null, "hello"))
+        assertEquals("/git", SlashCommands.composeSend(listOf("git"), ""))
+        assertEquals("/git fix the crash", SlashCommands.composeSend(listOf("git"), "fix the crash"))
+        assertEquals("hello", SlashCommands.composeSend(emptyList(), "hello"))
+    }
+
+    @Test
+    fun `several skills load in order with the instruction once`() {
+        val sent = SlashCommands.composeSend(listOf("git", "systematic-debugging"), "fix the login")
+        assertEquals("/git /systematic-debugging fix the login", sent)
+        val result = resolve(sent)
+        assertEquals(SlashCommands.Kind.SKILL, result.kind)
+        assertEquals(listOf("git", "systematic-debugging"), result.skills.map { it.name })
+        val text = result.agentText!!
+        assertTrue(text.indexOf("# git") in 0 until text.indexOf("# systematic-debugging"))
+        assertEquals(1, Regex("fix the login").findAll(text).count())
+        assertEquals(listOf("git", "systematic-debugging"), com.androidharness.app.skills.slashInvokedSkillNames(text))
+        assertEquals("fix the login", com.androidharness.app.skills.slashSkillInstruction(text))
+        val bare = resolve("/git\n/git /Systematic-Debugging").agentText!!
+        assertEquals(listOf("git", "systematic-debugging"), com.androidharness.app.skills.slashInvokedSkillNames(bare))
+        assertEquals("", com.androidharness.app.skills.slashSkillInstruction(bare))
+    }
+
+    @Test
+    fun `only skill names at the start are loaded`() {
+        for (note in listOf("/sdcard/x is full", "/nope then stop", "/plan the work", "see /systematic-debugging")) {
+            val result = resolve("/git $note")
+            assertEquals(note, listOf("git"), result.skills.map { it.name })
+            assertEquals(note, result.instruction)
+        }
+        assertEquals(SlashCommands.Kind.PLAN, resolve("/plan /git ship it").kind)
+    }
+
+    @Test
+    fun `each command among skills gets the typed text as its argument`() {
+        val command = com.androidharness.app.skills.SkillStore.Command("ship", emptyMap(), "Ship \$ARGUMENTS now", null)
+        fun run(input: String) = SlashCommands.resolve(input, setOf("git", "ship"), emptyMap(),
+            commandFor = { if (it == "ship") command else null }) { "# $it" }
+        val both = run("/git /ship v2")
+        assertEquals(listOf(null, command), both.skills.map { it.command })
+        assertEquals("Ship v2 now", both.skills[1].text)
+        assertTrue(both.agentText!!.contains("Ship v2 now"))
+        val alone = run("/ship v2")
+        assertEquals("", com.androidharness.app.skills.slashSkillInstruction(alone.agentText!!))
+    }
+
+    @Test
+    fun `attaching skips repeats and keeps built-in names alone`() {
+        assertEquals(listOf("git", "b"), SlashCommands.attach(SlashCommands.attach(listOf("git"), "b"), "git"))
+        assertEquals(listOf("plan"), SlashCommands.attach(listOf("git"), "plan"))
+        assertEquals(listOf("git"), SlashCommands.attach(listOf("plan"), "git"))
     }
 
     @Test

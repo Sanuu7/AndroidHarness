@@ -56,7 +56,7 @@ class ComposerProgressDeviceTest {
                         trackColor.set(MaterialTheme.colorScheme.surfaceContainerHighest.toArgb())
                         Surface(Modifier.fillMaxSize().systemBarsPadding()) {
                             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
-                                MessageComposer(false, TextFieldValue(), null, {}, {}, {}, {}, {}, {},
+                                MessageComposer(false, TextFieldValue(), emptyList(), {}, {}, {}, {}, {}, {},
                                     voiceEngine = AppSettings.VOICE_ENGINE_GROQ, groqRecordState = recording.value,
                                     recordingDurationMs = 2_000, levels = List(40) { (it % 7) / 7f },
                                     onStopAndTranscribeGroq = { transcribed.incrementAndGet() })
@@ -117,7 +117,7 @@ class ComposerProgressDeviceTest {
                         }
                         Surface(Modifier.fillMaxSize().systemBarsPadding()) {
                             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
-                                MessageComposer(true, TextFieldValue("Keep this queued draft"), null, {}, {},
+                                MessageComposer(true, TextFieldValue("Keep this queued draft"), emptyList(), {}, {},
                                     { sends.incrementAndGet() }, {}, {}, {},
                                     voiceEngine = AppSettings.VOICE_ENGINE_GROQ, groqRecordState = state.value,
                                     recordingDurationMs = elapsed.value, levels = samples.value, cancelArmed = armed.value,
@@ -219,7 +219,7 @@ class ComposerProgressDeviceTest {
                         Surface(Modifier.fillMaxSize().systemBarsPadding()) {
                             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
                                 Box(Modifier.width(320.dp)) {
-                                    MessageComposer(false, TextFieldValue(), null, {}, {}, {}, {}, {}, {},
+                                    MessageComposer(false, TextFieldValue(), emptyList(), {}, {}, {}, {}, {}, {},
                                         voiceEngine = AppSettings.VOICE_ENGINE_GROQ, groqRecordState = state.value,
                                         recordingDurationMs = 72_000, levels = List(40) { (it % 7) / 7f },
                                         modifier = Modifier.onSizeChanged { composerHeight.set(it.height) })
@@ -267,7 +267,7 @@ class ComposerProgressDeviceTest {
                         focus.set(LocalFocusManager.current)
                         Surface(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
                             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
-                                MessageComposer(false, value.value, null, { value.value = it }, {}, {}, {}, {}, {},
+                                MessageComposer(false, value.value, emptyList(), { value.value = it }, {}, {}, {}, {}, {},
                                     chatOnly = true, modifier = Modifier.onSizeChanged { height.set(it.height) })
                             }
                         }
@@ -316,7 +316,7 @@ class ComposerProgressDeviceTest {
                             cursorColor.set(MaterialTheme.colorScheme.primary.toArgb())
                             Surface(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
                                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
-                                    MessageComposer(false, value.value, null, { value.value = it }, {}, {}, {}, {}, {})
+                                    MessageComposer(false, value.value, emptyList(), { value.value = it }, {}, {}, {}, {}, {})
                                 }
                             }
                         }

@@ -49,7 +49,7 @@ class DesktopInputDeviceTest {
             scenario.onActivity { activity -> activity.setContent {
                 CompositionLocalProvider(LocalDesktopLayout provides true, LocalDesktopInput provides true) {
                     MaterialTheme { Column(Modifier.fillMaxSize().navigationBarsPadding(), verticalArrangement = Arrangement.Bottom) {
-                        MessageComposer(false, value.value, null, { value.value = it }, {},
+                        MessageComposer(false, value.value, emptyList(), { value.value = it }, {},
                             { sends.incrementAndGet() }, {}, {}, {})
                     } }
                 }

@@ -1,6 +1,7 @@
 package com.androidharness.app.ui.chat
 
 import com.androidharness.app.skills.buildSlashSkillMessage
+import com.androidharness.app.skills.buildSlashSkillsMessage
 
 /**
  * Pure slash-command resolution. Kept out of [ChatViewModel] so the
@@ -23,11 +24,19 @@ object SlashCommands {
         val autoCompactArgument: String? = null,
         /** /goal: what follows the command; it fills the goal sheet, blank opens it as is. */
         val goalArgument: String? = null,
-        /** Set when a command's !`shell` lines and @file references still have to be filled in before it is sent. */
-        val command: com.androidharness.app.skills.SkillStore.Command? = null,
+        /** The skills this message loads, in order; commands among them still need their !`shell` lines and @file references filled in. */
+        val skills: List<SkillPart> = emptyList(),
+        /** What the user typed after the skills. */
+        val instruction: String = "",
     ) {
         val startsAgent: Boolean get() = agentText != null
     }
+
+    data class SkillPart(val name: String, val text: String, val command: com.androidharness.app.skills.SkillStore.Command? = null)
+
+    /** [skills] as one message. A lone command already carries the typed text as its arguments, so it is not repeated. */
+    fun skillsMessage(skills: List<SkillPart>, instruction: String): String = buildSlashSkillsMessage(
+        skills.map { it.name to it.text }, if (skills.singleOrNull()?.command != null) "" else instruction)
 
     data class Target(val mode: Dispatch, val text: String)
 
@@ -187,19 +196,25 @@ object SlashCommands {
             "/plan" -> Result(Kind.PLAN, agentText = planPrompt(argument, skillContent))
             else -> {
                 val skillName = command.removePrefix("/")
-                if (skillName in skillNames) commandFor(skillName)?.let { found ->
-                    // Commands get their arguments filled in exactly, as Claude Code and Gemini CLI do.
-                    val text = com.androidharness.app.skills.CommandTemplate.arguments(found.body, argument)
-                    return Result(Kind.SKILL, agentText = buildSlashSkillMessage(found.name, text, ""), command = found)
-                }
                 if (skillName in skillNames) {
-                    val content = skillContent(skillName)
-                    if (content != null) {
-                        return Result(
-                            Kind.SKILL,
-                            agentText = buildSlashSkillMessage(skillName, content, argument),
-                        )
+                    // Every skill named at the start is loaded; the first word that is not one begins the instruction.
+                    val names = mutableListOf(skillName)
+                    var rest = argument.trim()
+                    while (rest.startsWith("/")) {
+                        val next = rest.split(WHITESPACE, limit = 2)
+                        val name = next[0].removePrefix("/").lowercase()
+                        if (name !in skillNames || name in RESERVED || (commandFor(name) == null && skillContent(name) == null)) break
+                        if (name !in names) names += name
+                        rest = next.getOrNull(1).orEmpty()
                     }
+                    val parts = names.mapNotNull { name ->
+                        // Commands get their arguments filled in exactly, as Claude Code and Gemini CLI do.
+                        commandFor(name)?.let { found ->
+                            SkillPart(found.name, com.androidharness.app.skills.CommandTemplate.arguments(found.body, rest), found)
+                        } ?: skillContent(name)?.let { SkillPart(name, it) }
+                    }
+                    if (parts.isNotEmpty())
+                        return Result(Kind.SKILL, agentText = skillsMessage(parts, rest), skills = parts, instruction = rest)
                 }
                 val snippetBody = snippetBodies.entries.firstOrNull {
                     it.key.lowercase() == skillName
@@ -298,11 +313,15 @@ object SlashCommands {
         return command.lowercase() + " " + trimmed.substring(0, at).trim()
     }
 
+    /** Names that always run a built-in command, so they cannot be combined with skills. */
+    private val RESERVED = setOf("clear", "compact", "autocompact", "auto-compact", "auto_compact", "auto", "cost", "context",
+        "doctor", "skills", "env", "btw", "init", "plan")
+
+    /** [attached] with [name] added. A skill that shares its name with a built-in command is only ever attached alone. */
+    fun attach(attached: List<String>, name: String): List<String> =
+        if (name.lowercase() in RESERVED || attached.any { it.lowercase() in RESERVED }) listOf(name) else (attached + name).distinct()
+
     /** What the composer actually sends once the user taps send. */
-    fun composeSend(attachedSkill: String?, typed: String): String {
-        val note = typed.trim()
-        val skill = attachedSkill?.trim().orEmpty()
-        if (skill.isEmpty()) return note
-        return if (note.isEmpty()) "/$skill" else "/$skill $note"
-    }
+    fun composeSend(attachedSkills: List<String>, typed: String): String =
+        (attachedSkills.map { "/${it.trim()}" } + typed.trim()).filter { it.isNotEmpty() }.joinToString(" ")
 }
