@@ -135,7 +135,7 @@ fun TaskProgressCard(
 
 @Composable
 fun MessageQueueCard(
-    queue: List<QueuedPrompt>, onEdit: (String, String) -> Unit,
+    queue: List<QueuedPrompt>, onEdit: (String, String) -> Unit, onRemove: (String) -> Unit,
     onMove: (String, Int) -> Unit, onSendNow: (String) -> Unit,
     /** AH Auto while a run works: the agent reads these at its next step. */
     readAtNextStep: Boolean = false,
@@ -192,7 +192,7 @@ fun MessageQueueCard(
                                 Icon(Icons.Default.KeyboardArrowDown, uiContext.getString(R.string.ui_move_message_down))
                             }
                             IconButton(onClick = { editing = item }) { Icon(Icons.Default.Edit, uiContext.getString(R.string.ui_edit_queued_message)) }
-                            IconButton(onClick = { onEdit(item.id, "") }) { Icon(Icons.Default.Close, uiContext.getString(R.string.ui_remove_queued_message)) }
+                            IconButton(onClick = { onRemove(item.id) }) { Icon(Icons.Default.Close, uiContext.getString(R.string.ui_remove_queued_message)) }
                             TextButton(onClick = { onSendNow(item.id) }) { Text(uiContext.getString(R.string.ui_send_now)) }
                         }
                     }

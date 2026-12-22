@@ -2,6 +2,9 @@ package com.androidharness.app.skills
 
 import java.io.File
 
+/** An import would replace the user skill called [name]. */
+class SkillExistsException(val name: String) : Exception("A skill named $name already exists.")
+
 /**
  * Three-layer skill tree. Project wins, then user, then bundled.
  * Disabled names stay on disk but drop out of the catalog and slash picker.
@@ -216,9 +219,13 @@ class SkillStore(
         return parsed
     }
 
-    /** Imports a skill file and its linked support files as one atomic user-skill copy. */
-    fun importUser(content: String, files: Map<String, ByteArray> = emptyMap()): ParsedSkill {
+    /**
+     * Imports a skill file and its linked support files as one user-skill copy. An existing user skill
+     * of the same name is only replaced when [replace] is set; otherwise this throws [SkillExistsException].
+     */
+    fun importUser(content: String, files: Map<String, ByteArray> = emptyMap(), replace: Boolean = false): ParsedSkill {
         val parsed = SkillParser.validateUserContent(content)
+        if (!replace && File(userDir, parsed.name).exists()) throw SkillExistsException(parsed.name)
         require(userDir.mkdirs() || userDir.isDirectory) { "Could not create the skills folder." }
         val dir = File(userDir, parsed.name)
         val staging = File(userDir.parentFile ?: userDir, ".skills-import-${parsed.name}-${System.nanoTime()}")
@@ -240,11 +247,21 @@ class SkillStore(
                 require(parent == null || parent.isDirectory || parent.mkdirs()) { "Could not create ${parts.dropLast(1).joinToString("/")}." }
                 target.writeBytes(bytes)
             }
-            if (dir.exists() && !dir.deleteRecursively()) error("Could not replace the existing skill ${parsed.name}.")
-            if (!staging.renameTo(dir)) {
-                staging.copyRecursively(dir, overwrite = true)
-                staging.deleteRecursively()
+            // The old skill steps aside until the new one is in place, so a failed import cannot lose it.
+            val previous = File(staging.path + ".old")
+            val hadPrevious = dir.exists()
+            if (hadPrevious && !dir.renameTo(previous)) error("Could not replace the existing skill ${parsed.name}.")
+            try {
+                if (!staging.renameTo(dir)) {
+                    staging.copyRecursively(dir, overwrite = true)
+                    staging.deleteRecursively()
+                }
+            } catch (e: Exception) {
+                dir.deleteRecursively()
+                if (hadPrevious) previous.renameTo(dir)
+                throw e
             }
+            previous.deleteRecursively()
         } catch (e: Exception) {
             staging.deleteRecursively()
             throw e

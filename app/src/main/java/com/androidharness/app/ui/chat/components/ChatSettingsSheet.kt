@@ -23,6 +23,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -112,6 +113,7 @@ internal fun ChatSettingsSheet(
                 if (inherit) {
                     Text(globalInstructions.ifBlank { stringResource(R.string.chat_instructions_global_empty) },
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 4, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
                 } else {
                 OutlinedTextField(
@@ -120,8 +122,11 @@ internal fun ChatSettingsSheet(
                     label = { Text(stringResource(R.string.chat_settings_instructions)) },
                     placeholder = { Text(stringResource(R.string.chat_settings_instructions_hint)) },
                     supportingText = {
-                        Text(stringResource(if (enabled) R.string.chat_instructions_replace_help
-                            else R.string.chat_settings_instructions_off))
+                        Column {
+                            Text(stringResource(if (enabled) R.string.chat_instructions_replace_help
+                                else R.string.chat_settings_instructions_off))
+                            InstructionsLength(text.length)
+                        }
                     },
                     enabled = !saving,
                     minLines = 3,
@@ -174,3 +179,11 @@ internal fun ChatSettingsSheet(
     }
 }
 
+/** Characters used out of the limit. Longer pastes are cut there, so the full count stands out. */
+@Composable
+internal fun InstructionsLength(length: Int) {
+    val max = ConversationConfig.MAX_INSTRUCTIONS_CHARS
+    val format = remember { java.text.NumberFormat.getIntegerInstance() }
+    Text("${format.format(length)} / ${format.format(max)}", style = MaterialTheme.typography.labelSmall,
+        color = if (length >= max) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+}

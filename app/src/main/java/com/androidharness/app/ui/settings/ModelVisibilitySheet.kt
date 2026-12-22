@@ -124,7 +124,8 @@ fun ModelVisibilitySheet(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         ModelReasoningIcon(entry, provider?.type)
-                        removableProvider?.let { owner ->
+                        // The built-in list is fetched again on every open, so only added models stay removed there.
+                        removableProvider?.takeIf { it.id != com.androidharness.app.llm.HarnessProvider.ID || entry.custom }?.let { owner ->
                             IconButton(onClick = {
                                 update(selected - entry.id)
                                 onRemoveModel(owner.id, entry.id)

@@ -2913,7 +2913,7 @@ private fun ChatScreenContent(
                 }
                 if (!suggestionsOpen) MessageQueueCard(
                     queue = state.taskControl.queue,
-                    onEdit = viewModel::editQueued, onMove = viewModel::moveQueued,
+                    onEdit = viewModel::editQueued, onRemove = viewModel::removeQueued, onMove = viewModel::moveQueued,
                     onSendNow = viewModel::sendQueuedNow,
                     readAtNextStep = state.busy && state.taskControl.queue.any { (it.steering ?: globalSettings.steeringMode) == SteeringMode.AH_AUTO },
                 )

@@ -61,6 +61,18 @@ class TaskControlTest {
         assertEquals("running", store.flow("session").value.status)
         assertEquals("interrupted", restored.status)
     }
+    @Test fun `editing one queued message keeps an image sent without text`() {
+        val image = QueuedPrompt(text = "", images = listOf(com.androidharness.app.core.ImageRef("photo.png", "image/png")))
+        val note = QueuedPrompt(text = "note")
+        val edited = listOf(image, note).withEditedText(note.id, " changed ")
+        assertEquals(listOf(image, note.copy(text = "changed")), edited)
+    }
+    @Test fun `clearing a caption keeps the image and clearing plain text removes the message`() {
+        val captioned = QueuedPrompt(text = "caption", images = listOf(com.androidharness.app.core.ImageRef("photo.png", "image/png")))
+        val note = QueuedPrompt(text = "note")
+        assertEquals(listOf(captioned.copy(text = ""), note), listOf(captioned, note).withEditedText(captioned.id, ""))
+        assertEquals(listOf(captioned), listOf(captioned, note).withEditedText(note.id, " "))
+    }
     @Test fun `settings and usage survive atomic replacement`() {
         val record = TaskRecord(status = "paused", pins = "Keep Kotlin", summaryOverride = "Goal",
             limits = TaskLimits(100, 0.2, 5), usedTokens = 44, usedCost = 0.1, elapsedMs = 30000,

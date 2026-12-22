@@ -262,15 +262,14 @@ class ProviderRepository(
         }
         if (providerId == HarnessProvider.ID) HarnessProvider.restoreModels(catalogAfter)
         val remaining = (customAfter.map { it.id } + catalogAfter.map { it.id }).distinct()
-        if (!removed) {
-            val target = current().firstOrNull { it.id == providerId } ?: return
-            if (target.model != clean) return
-        }
         val configs = current()
         val target = configs.firstOrNull { it.id == providerId } ?: return
-        if (target.model != clean) return
-        val replacement = remaining.firstOrNull().orEmpty()
-        save(configs.map { if (it.id == providerId) it.copy(model = replacement) else it })
+        if (!removed && target.model != clean) return
+        if (target.model == clean) {
+            val replacement = remaining.firstOrNull().orEmpty()
+            save(configs.map { if (it.id == providerId) it.copy(model = replacement) else it })
+        }
+        // The active pick can differ from the provider's default, so clear it either way.
         val active = settings.settings.first()
         if (active.activeProviderId == providerId && active.activeModel == clean) {
             settings.setActiveSelection(providerId, null)

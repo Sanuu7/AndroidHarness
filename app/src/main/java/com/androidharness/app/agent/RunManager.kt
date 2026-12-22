@@ -1379,9 +1379,23 @@ class RunManager(
     }
 
     fun editQueued(sessionId: String, id: String, text: String) {
-        appScope.launch { controls.update(sessionId) { it.copy(queue = it.queue.map { q ->
-            if (q.id == id) q.copy(text = text.trim()) else q
-        }.filter { q -> q.text.isNotBlank() }) } }
+        appScope.launch { controls.update(sessionId) { it.copy(queue = it.queue.withEditedText(id, text)) } }
+    }
+
+    /**
+     * Takes one message out of the queue. [onDropped] gets its images when nothing else uses them:
+     * a message the running agent already read is saved in the chat and keeps its images there.
+     */
+    fun removeQueued(sessionId: String, id: String, onDropped: (List<com.androidharness.app.core.ImageRef>) -> Unit) {
+        appScope.launch(Dispatchers.IO) {
+            var removed: QueuedPrompt? = null
+            controls.update(sessionId) { record ->
+                removed = record.queue.firstOrNull { it.id == id }
+                record.copy(queue = record.queue.filterNot { it.id == id })
+            }
+            val images = removed?.images.orEmpty()
+            if (images.isNotEmpty() && sessions.messages(sessionId).none { it.id == Steering.messageId(id) }) onDropped(images)
+        }
     }
 
     fun moveQueued(sessionId: String, id: String, offset: Int) {

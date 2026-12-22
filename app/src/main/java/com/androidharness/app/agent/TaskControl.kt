@@ -21,7 +21,14 @@ data class QueuedPrompt(
     val steering: com.androidharness.app.data.SteeringMode? = null,
     /** Images attached to the message; sent with the turn this queue item starts. */
     val images: List<com.androidharness.app.core.ImageRef> = emptyList(),
-)
+) {
+    /** Nothing left to send; an image on its own is still a message. */
+    val isEmpty: Boolean get() = text.isBlank() && images.isEmpty()
+}
+
+/** Changes one queued message's text. Only that message can leave the queue, and only when nothing is left in it. */
+internal fun List<QueuedPrompt>.withEditedText(id: String, text: String): List<QueuedPrompt> =
+    mapNotNull { item -> if (item.id == id) item.copy(text = text.trim()).takeUnless { it.isEmpty } else item }
 
 @Serializable
 data class TaskLimits(val tokens: Long = 0, val cost: Double = 0.0, val minutes: Long = 0) {

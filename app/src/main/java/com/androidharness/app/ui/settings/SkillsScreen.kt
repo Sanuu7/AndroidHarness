@@ -54,6 +54,7 @@ import com.androidharness.app.R
 import com.androidharness.app.data.AppSettings
 import com.androidharness.app.skills.ImportedSkill
 import com.androidharness.app.skills.SkillDocument
+import com.androidharness.app.skills.SkillExistsException
 import com.androidharness.app.skills.SkillImporter
 import com.androidharness.app.skills.SkillMeta
 import com.androidharness.app.skills.SkillParseException
@@ -103,6 +104,7 @@ fun SkillsScreen(
     var confirmDelete by remember { mutableStateOf<List<String>?>(null) }
     var importMenu by remember { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
+    var confirmReplace by remember { mutableStateOf<Pair<String, ImportedSkill>?>(null) }
 
     val names = remember(skills) { skills.map { it.name }.toSet() }
     val chosen = selected.filter { it in names }.toSet()
@@ -142,15 +144,20 @@ fun SkillsScreen(
             SkillSource.PROJECT -> null
         }
     }
-    fun importSkill(loader: () -> ImportedSkill) {
+    fun importSkill(replace: Boolean = false, loader: () -> ImportedSkill) {
         if (importing) return
         importing = true
         scope.launch {
             try {
                 val parsed = withContext(Dispatchers.IO) {
                     val imported = loader()
-                    container.skills.importUser(imported.raw, imported.files)
-                }
+                    try {
+                        container.skills.importUser(imported.raw, imported.files, replace)
+                    } catch (e: SkillExistsException) {
+                        confirmReplace = e.name to imported
+                        null
+                    }
+                } ?: return@launch
                 revision++
                 query = ""
                 status = "all"
@@ -332,6 +339,20 @@ fun SkillsScreen(
                 detail = parsed.name
                 scope.launch { snackbar.showSnackbar(context.getString(R.string.sk_saved, parsed.name)) }
             },
+        )
+    }
+    confirmReplace?.let { (name, imported) ->
+        AlertDialog(
+            onDismissRequest = { confirmReplace = null },
+            title = { Text(name) },
+            text = { Text(stringResource(R.string.ui_name_s_already_exist_and_will_be, "1")) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmReplace = null
+                    importSkill(replace = true) { imported }
+                }) { Text(stringResource(R.string.ui_replace)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmReplace = null }) { Text(stringResource(R.string.settings_action_cancel)) } },
         )
     }
     confirmDelete?.let { targets ->
