@@ -62,6 +62,18 @@ class ProviderRepository(
 
     suspend fun setEnabled(id: String, enabled: Boolean) = settings.setProviderEnabled(id, enabled)
 
+    /** Renames a custom API connection without changing its endpoint, key or model. */
+    suspend fun rename(id: String, name: String) {
+        if (id == HarnessProvider.ID) return
+        if (com.androidharness.app.chatgpt.ChatGptProtocol.isProvider(id)) return
+        if (com.androidharness.app.local.LocalModelCatalog.isLocal(id)) return
+        val clean = name.trim().take(80)
+        require(clean.isNotEmpty()) { "Provider name cannot be empty." }
+        if (current().none { it.id == id }) return
+        automaticCatalogChecks.keys.removeIf { it.id == id }
+        save(current().map { if (it.id == id) it.copy(name = clean) else it })
+    }
+
     suspend fun move(id: String, direction: Int, visibleIds: List<String>) =
         settings.moveProvider(id, direction, providers.first().map { it.id }, visibleIds)
 
@@ -209,16 +221,58 @@ class ProviderRepository(
         }
     }
 
-    suspend fun removeCustomModel(providerId: String, modelId: String) {
+    suspend fun removeCustomModel(providerId: String, modelId: String) = removeModel(providerId, modelId)
+
+    /**
+     * Removes a model from the provider's local list. A catalog entry is only removed
+     * from the saved snapshot, so refreshing the catalog can bring it back; a custom
+     * model added by hand is removed for good.
+     */
+    suspend fun removeModel(providerId: String, modelId: String) {
+        if (com.androidharness.app.chatgpt.ChatGptProtocol.isProvider(providerId)) return
+        if (com.androidharness.app.local.LocalModelCatalog.isLocal(providerId)) return
+        val clean = modelId.trim()
+        if (clean.isEmpty()) return
+        automaticCatalogChecks.keys.removeIf { it.id == providerId }
+        var catalogAfter: List<ModelEntry> = emptyList()
+        var customAfter: List<ModelEntry> = emptyList()
+        var removed = false
         context.providerStore.edit { prefs ->
-            val key = customModelsKey(providerId)
-            val raw = prefs[key]
-            val existing = if (raw == null) emptyList() else runCatching {
-                json.decodeFromString<List<ModelEntry>>(raw)
+            val customKey = customModelsKey(providerId)
+            val customRaw = prefs[customKey]
+            val custom = if (customRaw == null) emptyList() else runCatching {
+                json.decodeFromString<List<ModelEntry>>(customRaw)
             }.getOrDefault(emptyList())
-            val updated = existing.filterNot { it.id == modelId }
-            if (updated.isEmpty()) prefs.remove(key)
-            else prefs[key] = json.encodeToString(ListSerializer(ModelEntry.serializer()), updated)
+            customAfter = custom.filterNot { it.id == clean }
+            if (customAfter.size != custom.size) removed = true
+            if (customAfter.isEmpty()) prefs.remove(customKey)
+            else prefs[customKey] = json.encodeToString(ListSerializer(ModelEntry.serializer()), customAfter)
+
+            val savedCatalogKey = catalogKey(providerId)
+            val catalogRaw = prefs[savedCatalogKey]
+            if (catalogRaw != null) {
+                val catalog = runCatching {
+                    json.decodeFromString<List<ModelEntry>>(catalogRaw)
+                }.getOrDefault(emptyList())
+                catalogAfter = catalog.filterNot { it.id == clean }
+                if (catalogAfter.size != catalog.size) removed = true
+                if (catalogAfter.isEmpty()) prefs.remove(savedCatalogKey)
+                else prefs[savedCatalogKey] = json.encodeToString(ListSerializer(ModelEntry.serializer()), catalogAfter)
+            }
+        }
+        if (providerId == HarnessProvider.ID) HarnessProvider.restoreModels(catalogAfter)
+        val remaining = (customAfter.map { it.id } + catalogAfter.map { it.id }).distinct()
+        val configs = current()
+        val target = configs.firstOrNull { it.id == providerId } ?: return
+        if (!removed && target.model != clean) return
+        if (target.model == clean) {
+            val replacement = remaining.firstOrNull().orEmpty()
+            save(configs.map { if (it.id == providerId) it.copy(model = replacement) else it })
+        }
+        // The active pick can differ from the provider's default, so clear it either way.
+        val active = settings.settings.first()
+        if (active.activeProviderId == providerId && active.activeModel == clean) {
+            settings.setActiveSelection(providerId, null)
         }
     }
 

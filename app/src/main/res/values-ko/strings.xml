@@ -1347,4 +1347,6 @@
     <string name="goal_set">"목표를 설정했습니다. 검사가 완료라고 할 때까지 최대 %1$d턴 계속합니다. 메시지 상자 위의 목표 막대를 눌러 진행을 따라가세요."</string>
     <string name="goal_cleared">"목표가 해제되었습니다."</string>
     <string name="goal_none">"이 채팅에는 목표가 없습니다. /goal 뒤에 완료의 모습을 적으세요. 예: /goal 모든 테스트 통과"</string>
+    <string name="settings_agent_instructions_import">저장소에서 AGENTS.md 가져오기</string>
+    <string name="settings_agent_instructions_importing">파일을 읽는 중…</string>
 </resources>

@@ -1360,4 +1360,6 @@
     <string name="goal_set">"Hedef belirlendi. Bir denetim bittiğini söyleyene kadar ajan devam eder, en fazla %1$d tur. Takip etmek için mesaj kutusunun üstündeki hedef çubuğuna dokun."</string>
     <string name="goal_cleared">"Hedef kaldırıldı."</string>
     <string name="goal_none">"Bu sohbette hedef yok. /goal ve bittiğinin nasıl anlaşılacağını yazın, örn. /goal tüm testler geçsin."</string>
+    <string name="settings_agent_instructions_import">AGENTS.md dosyasını depolamadan içe aktar</string>
+    <string name="settings_agent_instructions_importing">Dosya okunuyor…</string>
 </resources>

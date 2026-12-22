@@ -435,7 +435,7 @@
     <string name="ui_last_completed_request">"Permintaan terakhir yang selesai: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"Biaya pembacaan cache giliran ini"</string>
     <string name="ui_input_cost_this_turn">"Biaya masukan giliran ini"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"%1$s dari %2$s token masukan diambil dari cache"</string>
+    <string name="ui_cache_summary_tokens">"%1$s input · %2$s dari cache"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"Perkiraan hanya pembacaan cache, tanpa keluaran dan penulisan cache."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"Perkiraan masukan non-cache dan penulisan cache, tanpa keluaran."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s permintaan tidak melaporkan penggunaan cache; dikecualikan dari rasio."</string>
@@ -1841,4 +1841,9 @@
     <string name="lms_field_prompt_threads">"Kecepatan membaca"</string>
     <string name="lms_field_prompt_threads_help">"Inti CPU saat membaca pesan Anda."</string>
     <string name="lms_unit_cores">"inti"</string>
+    <string name="ui_turn_input_tokens">%1$s token masukan</string>
+    <string name="ui_total_input_tokens">Total token masukan</string>
+    <string name="ui_request_input_tokens">Permintaan %1$s · masukan %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s di-cache</string>
+    <string name="ui_remove_model">Hapus model</string>
 </resources>

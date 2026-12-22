@@ -191,7 +191,8 @@ fun ModelPickerSheet(
     if (managing) {
         ModelVisibilitySheet(providers, catalogs, listedId,
             onDismiss = { if (manageModelsInitially) onDismiss() else managing = false },
-            visibility = visibility, onRefreshCatalog = onRefreshCatalog)
+            visibility = visibility, onRefreshCatalog = onRefreshCatalog,
+            onRemoveModel = { providerId, model -> onDeleteCustomModel(providerId, model) })
         return
     }
     @Composable fun SearchField() {

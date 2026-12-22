@@ -53,4 +53,8 @@
     <plurals name="sk_delete_title">
         <item quantity="other">Hapus %1$d keahlian?</item>
     </plurals>
+    <string name="sk_import">Impor keahlian</string>
+    <string name="sk_import_file">Impor file Markdown</string>
+    <string name="sk_import_folder">Impor folder keahlian</string>
+    <string name="sk_imported">%1$s diimpor</string>
 </resources>

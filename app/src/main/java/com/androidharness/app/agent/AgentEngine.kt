@@ -470,7 +470,14 @@ class AgentEngine(
         suspend fun takeSteering(): Boolean {
             val messages = steering?.take().orEmpty()
             for (message in messages) {
-                working += Steering.forModel(message)
+                // Prepare a mid-run message the same way the opening history is prepared:
+                // resolve attached image bytes for a vision model, point a Code chat at its
+                // workspace copy, and fall back to on-device OCR text for a text-only model.
+                val resolved = Steering.forModel(message).withImagesResolved()
+                    .let { if (conversation.isChat) it else ImageWorkspaceNotes.annotate(listOf(it), modelSeesImages = imageCapable).single() }
+                working += if (!localChat && !imageCapable && resolved.imageData.isNotEmpty())
+                    ContextHygiene.stripImages(listOf(resolved), textFor = imageTextFor(listOf(resolved))).single()
+                else resolved
                 emit(AgentEvent.UserMessageInjected(message))
             }
             return messages.isNotEmpty()

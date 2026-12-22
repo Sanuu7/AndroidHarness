@@ -168,6 +168,7 @@ fun ContextUsageContent(state: ChatUiState) {
             color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
         val hitRate = if (state.usage.totalInput > 0) state.usage.avgCacheHitRate.toFloat() else 0f
         val tiles = buildList<Triple<String, Long?, String?>> {
+            add(Triple(uiContext.getString(R.string.ui_total_input_tokens), state.usage.totalInput, null))
             add(Triple(uiContext.getString(R.string.ui_fresh_input_tokens), freshInput, null))
             add(Triple(uiContext.getString(R.string.ui_cached_tokens_hits), state.usage.totalCached, null))
             if (state.usage.totalCacheWrite > 0) add(Triple(uiContext.getString(R.string.ui_cache_writes_created), state.usage.totalCacheWrite, null))

@@ -1347,4 +1347,6 @@
     <string name="goal_set">"已設定目標。代理會持續工作，直到檢查確認完成，最多 %1$d 輪。點按訊息框上方的目標列即可追蹤。"</string>
     <string name="goal_cleared">"目標已清除。"</string>
     <string name="goal_none">"此聊天沒有目標。輸入 /goal 和完成的樣子，例如 /goal 所有測試通過。"</string>
+    <string name="settings_agent_instructions_import">從儲存空間匯入 AGENTS.md</string>
+    <string name="settings_agent_instructions_importing">正在讀取檔案…</string>
 </resources>

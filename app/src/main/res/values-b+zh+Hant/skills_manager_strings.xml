@@ -53,4 +53,8 @@
     <plurals name="sk_delete_title">
         <item quantity="other">"刪除 %1$d 個技能？"</item>
     </plurals>
+    <string name="sk_import">匯入技能</string>
+    <string name="sk_import_file">匯入 Markdown 檔案</string>
+    <string name="sk_import_folder">匯入技能資料夾</string>
+    <string name="sk_imported">已匯入 %1$s</string>
 </resources>

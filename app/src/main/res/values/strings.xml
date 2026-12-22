@@ -282,6 +282,8 @@
     <string name="settings_agent_context_cap_subtitle">Sets the Code context limit. Chat uses up to 250K tokens.</string>
     <string name="settings_agent_tool_rounds_subtitle">How many tool rounds a run can take.</string>
     <string name="settings_agent_instructions_subtitle">View or edit the rules for your current workspace.</string>
+    <string name="settings_agent_instructions_import">Import AGENTS.md from storage</string>
+    <string name="settings_agent_instructions_importing">Reading file…</string>
     <string name="settings_agent_permission_subtitle">Choose when the agent asks for approval. Package installs always ask; remembered approvals skip repeat prompts.</string>
     <string name="settings_agent_context_cap_detail">A larger Code context keeps more history but uses more tokens. The model limit still applies. Chat uses up to 250K tokens.</string>
     <string name="settings_agent_tool_rounds_detail">A round can include several tool calls. Unlimited keeps going until the task finishes or you stop it.</string>

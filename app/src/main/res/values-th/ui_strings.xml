@@ -437,7 +437,7 @@
     <string name="ui_last_completed_request">"คำขอที่เสร็จสมบูรณ์ล่าสุด: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"ค่าใช้แคชในเทิร์นนี้"</string>
     <string name="ui_input_cost_this_turn">"ต้นทุนอินพุตในเทิร์นนี้"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"%1$s ของโทเค็นอินพุต %2$s ที่ให้บริการจากแคช"</string>
+    <string name="ui_cache_summary_tokens">"%1$s อินพุต · %2$s จากแคช"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"การอ่านแคชโดยประมาณเท่านั้น ไม่รวมเอาต์พุตและการเขียนแคช"</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"อินพุตและการเขียนแคชที่ไม่ได้แคชโดยประมาณ ไม่รวมเอาต์พุต"</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"การร้องขอ %1$s ไม่ได้รายงานการใช้แคช ได้รับการยกเว้นจากอัตรา"</string>
@@ -1845,4 +1845,9 @@
     <string name="lms_field_prompt_threads">"ความเร็วในการอ่าน"</string>
     <string name="lms_field_prompt_threads_help">"คอร์ CPU ที่ใช้ขณะอ่านข้อความของคุณ"</string>
     <string name="lms_unit_cores">"คอร์"</string>
+    <string name="ui_turn_input_tokens">%1$s โทเค็นอินพุต</string>
+    <string name="ui_total_input_tokens">โทเค็นอินพุตรวม</string>
+    <string name="ui_request_input_tokens">คำขอ %1$s · อินพุต %2$s</string>
+    <string name="ui_request_cached_tokens">แคช %1$s</string>
+    <string name="ui_remove_model">ลบโมเดล</string>
 </resources>

@@ -58,4 +58,8 @@
         <item quantity="one">"%1$d beceri silinsin mi?"</item>
         <item quantity="other">"%1$d beceri silinsin mi?"</item>
     </plurals>
+    <string name="sk_import">Beceri içe aktar</string>
+    <string name="sk_import_file">Markdown dosyası içe aktar</string>
+    <string name="sk_import_folder">Beceri klasörünü içe aktar</string>
+    <string name="sk_imported">%1$s içe aktarıldı</string>
 </resources>

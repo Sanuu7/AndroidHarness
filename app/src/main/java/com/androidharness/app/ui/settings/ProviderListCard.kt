@@ -32,6 +32,7 @@ import com.androidharness.app.ui.common.ProviderMark
 import com.androidharness.app.ui.common.Checkbox
 import com.androidharness.app.ui.common.IconButton
 import com.androidharness.app.ui.common.TextButton
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -42,7 +43,7 @@ internal fun ProviderListCard(
     catalogSize: Int? = null, selectedModelCount: Int? = null,
     selectionMode: Boolean = false, selected: Boolean = false,
     onToggleSelection: () -> Unit = {}, onLongPress: () -> Unit = {},
-    onControls: (() -> Unit)? = null,
+    onControls: (() -> Unit)? = null, onRename: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     var menu by remember { mutableStateOf(false) }
@@ -96,6 +97,9 @@ internal fun ProviderListCard(
                         DropdownMenuItem(text = { Text(stringResource(R.string.settings_action_move_down)) }, enabled = canMoveDown, onClick = { menu = false; onMove(1) })
                         onControls?.let { controls -> DropdownMenuItem(text = { Text(stringResource(R.string.provider_controls_title)) }, onClick = { menu = false; controls() }) }
                         if (editable) {
+                            onRename?.let { rename ->
+                                DropdownMenuItem(text = { Text(stringResource(R.string.ui_rename)) }, onClick = { menu = false; rename() })
+                            }
                             DropdownMenuItem(text = { Text(stringResource(R.string.settings_action_edit)) }, onClick = { menu = false; onEdit() })
                             DropdownMenuItem(text = { Text(stringResource(R.string.settings_action_delete), color = scheme.error) }, onClick = { menu = false; onDelete() })
                         }
@@ -119,4 +123,57 @@ internal fun ProviderListCard(
             }
         }
     }
+}
+
+@Composable
+internal fun ProviderRenameDialog(
+    provider: ProviderConfig,
+    onDismiss: () -> Unit,
+    onRename: suspend (String) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var name by remember(provider.id) { mutableStateOf(provider.name) }
+    var saving by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        title = { Text(stringResource(R.string.ui_rename)) },
+        text = {
+            val message = error
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(80); error = null },
+                label = { Text(stringResource(R.string.settings_provider_profile_name)) },
+                singleLine = true,
+                enabled = !saving,
+                isError = message != null,
+                supportingText = if (message != null) { { Text(message) } } else null,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.trim().isNotEmpty() && !saving,
+                onClick = {
+                    saving = true
+                    error = null
+                    scope.launch {
+                        try {
+                            onRename(name.trim())
+                            onDismiss()
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            error = e.message
+                        } finally {
+                            saving = false
+                        }
+                    }
+                },
+            ) { Text(stringResource(R.string.settings_action_save)) }
+        },
+        dismissButton = {
+            TextButton(enabled = !saving, onClick = onDismiss) { Text(stringResource(R.string.settings_action_cancel)) }
+        },
+    )
 }

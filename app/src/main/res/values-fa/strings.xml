@@ -1360,4 +1360,6 @@
     <string name="goal_set">"هدف تنظیم شد. عامل تا وقتی یک بررسی بگوید تمام شده ادامه می‌دهد، تا %1$d دور. برای پیگیری، نوار هدف بالای کادر پیام را بزن."</string>
     <string name="goal_cleared">"هدف پاک شد."</string>
     <string name="goal_none">"در این چت هدفی نیست. /goal و شکل تمام شدن را بنویسید، مثلاً /goal همه تست‌ها قبول شوند."</string>
+    <string name="settings_agent_instructions_import">وارد کردن AGENTS.md از حافظه</string>
+    <string name="settings_agent_instructions_importing">در حال خواندن فایل…</string>
 </resources>

@@ -158,6 +158,7 @@ internal fun ContextWindowPopover(
                 style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             HorizontalDivider()
             listOf(
+                stringResource(R.string.ui_total_input_tokens) to formatTokenCount(state.usage.totalInput),
                 stringResource(R.string.ui_cached_tokens_hits) to formatTokenCount(state.usage.totalCached),
                 stringResource(R.string.ui_overall_cache_hit_rate) to cacheHitRate,
             ).forEach { (label, value) ->

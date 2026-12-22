@@ -437,7 +437,7 @@
     <string name="ui_last_completed_request">"সর্বশেষ সম্পন্ন অনুরোধ: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"ক্যাশে-হিট খরচ এই পালা"</string>
     <string name="ui_input_cost_this_turn">"ইনপুট খরচ এই পালা"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"%2$s ইনপুট টোকেনের %1$s ক্যাশে থেকে পরিবেশন করা হয়েছে"</string>
+    <string name="ui_cache_summary_tokens">"%1$s ইনপুট · %2$s ক্যাশ থেকে"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"আউটপুট এবং ক্যাশে লেখা বাদ দিয়ে আনুমানিক ক্যাশে শুধুমাত্র পঠিত হয়।"</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"আউটপুট বাদ দিয়ে আনুমানিক আনক্যাশড ইনপুট এবং ক্যাশে লেখে।"</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s অনুরোধ ক্যাশে ব্যবহার রিপোর্ট করেনি; হার থেকে বাদ।"</string>
@@ -1847,4 +1847,9 @@
     <string name="lms_field_prompt_threads">"পড়ার গতি"</string>
     <string name="lms_field_prompt_threads_help">"আপনার বার্তা পড়ার সময় CPU কোর।"</string>
     <string name="lms_unit_cores">"কোর"</string>
+    <string name="ui_turn_input_tokens">%1$s ইনপুট টোকেন</string>
+    <string name="ui_total_input_tokens">মোট ইনপুট টোকেন</string>
+    <string name="ui_request_input_tokens">অনুরোধ %1$s · ইনপুট %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s ক্যাশে আছে</string>
+    <string name="ui_remove_model">মডেল সরান</string>
 </resources>

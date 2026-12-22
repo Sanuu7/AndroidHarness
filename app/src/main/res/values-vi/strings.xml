@@ -1347,4 +1347,6 @@
     <string name="goal_set">"Đã đặt mục tiêu. Tác nhân tiếp tục cho đến khi một bước kiểm tra nói xong, tối đa %1$d lượt. Chạm vào thanh mục tiêu phía trên ô tin nhắn để theo dõi."</string>
     <string name="goal_cleared">"Đã xóa mục tiêu."</string>
     <string name="goal_none">"Không có mục tiêu trong cuộc trò chuyện này. Nhập /goal và thế nào là xong, ví dụ /goal tất cả bài kiểm tra đều qua."</string>
+    <string name="settings_agent_instructions_import">Nhập AGENTS.md từ bộ nhớ</string>
+    <string name="settings_agent_instructions_importing">Đang đọc tệp…</string>
 </resources>

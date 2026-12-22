@@ -58,4 +58,8 @@
         <item quantity="one">Excluir %1$d habilidade?</item>
         <item quantity="other">Excluir %1$d habilidades?</item>
     </plurals>
+    <string name="sk_import">Importar habilidade</string>
+    <string name="sk_import_file">Importar arquivo Markdown</string>
+    <string name="sk_import_folder">Importar pasta de habilidade</string>
+    <string name="sk_imported">%1$s importada</string>
 </resources>

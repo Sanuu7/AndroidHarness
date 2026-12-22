@@ -1,6 +1,7 @@
 package com.androidharness.app.skills
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -246,6 +247,51 @@ class SkillStoreTest {
         assertEquals(7, paths.size)
         assertEquals(files.keys, paths.toSet())
         paths.forEach { assertTrue(it, base.view(parsed.name, it).getOrThrow().content.isNotBlank()) }
+    }
+
+    @Test fun `import writes the skill file and its linked support files`() {
+        val store = store()
+        val imported = store.importUser(
+            skill("imported-skill", "test"),
+            mapOf("references/guide.md" to "# Guide".toByteArray(), "scripts/run.sh" to "echo hi".toByteArray()),
+        )
+        assertEquals("imported-skill", imported.name)
+        val view = store.view("imported-skill").getOrThrow()
+        assertTrue(view.linkedFiles.contains("references/guide.md"))
+        assertEquals("# Guide", store.view("imported-skill", "references/guide.md").getOrThrow().content)
+        assertTrue(java.io.File(tmp.root, "user-skills/imported-skill/scripts/run.sh").isFile)
+    }
+
+    @Test fun `import keeps an existing skill until replacing it is confirmed`() {
+        val store = store()
+        store.importUser(skill("mine", "test", "Old body"), mapOf("references/guide.md" to "# Old".toByteArray()))
+        val refused = assertThrows(SkillExistsException::class.java) { store.importUser(skill("mine", "test", "New body")) }
+        assertEquals("mine", refused.name)
+        assertEquals("# Old", store.view("mine", "references/guide.md").getOrThrow().content)
+
+        store.importUser(skill("mine", "test", "New body"), replace = true)
+        assertTrue(store.view("mine").getOrThrow().content.contains("New body"))
+        assertTrue(store.view("mine", "references/guide.md").isFailure)
+        assertEquals(listOf("user-skills"), tmp.root.list()!!.toList())
+    }
+
+    @Test fun `a rejected replacement leaves the existing skill alone`() {
+        val store = store()
+        store.importUser(skill("mine", "test", "Old body"))
+        assertThrows(IllegalArgumentException::class.java) {
+            store.importUser(skill("mine", "test", "New body"), mapOf("../outside.md" to byteArrayOf(1)), replace = true)
+        }
+        assertTrue(store.view("mine").getOrThrow().content.contains("Old body"))
+        assertEquals(listOf("user-skills"), tmp.root.list()!!.toList())
+    }
+
+    @Test fun `import rejects files outside the supported skill folders`() {
+        val store = store()
+        listOf("../outside.md", "SKILL.md", "other/guide.md", "references/../outside.md").forEach { path ->
+            assertThrows(IllegalArgumentException::class.java) {
+                store.importUser(skill("unsafe", "test"), mapOf(path to byteArrayOf(1)))
+            }
+        }
     }
 
 }

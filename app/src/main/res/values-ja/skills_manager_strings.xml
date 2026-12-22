@@ -53,4 +53,8 @@
     <plurals name="sk_delete_title">
         <item quantity="other">%1$d 個のスキルを削除しますか？</item>
     </plurals>
+    <string name="sk_import">スキルをインポート</string>
+    <string name="sk_import_file">Markdown ファイルをインポート</string>
+    <string name="sk_import_folder">スキルフォルダーをインポート</string>
+    <string name="sk_imported">%1$s をインポートしました</string>
 </resources>

@@ -323,6 +323,8 @@ internal fun PromptImproveSection(container: AppContainer, settings: AppSettings
         providers = providers,
         activeProviderId = pickerProviderId,
         apiKeys = container.providers::apiKeys,
+        onRename = container.providers::rename,
+        onRemoveModel = container.providers::removeModel,
         onDismiss = { managing = false },
         onSetActive = { providerId ->
             scope.launch {

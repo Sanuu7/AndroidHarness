@@ -847,7 +847,7 @@ class RunManager(
                             val continuing = action is RunFollowUps.Action.Continue
                             if (continuing) TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs).check()
                             val prompt = (action as? RunFollowUps.Action.Send)?.prompt
-                            startRunLocked(sid, prompt?.text.orEmpty(), emptyList(), saved.provider ?: runConfig, apiKey,
+                            startRunLocked(sid, prompt?.text.orEmpty(), prompt?.images.orEmpty(), saved.provider ?: runConfig, apiKey,
                                 settings.settings.first().permissionMode, mode, maxOutputTokens,
                                 maxContextTokens, thinking, maxIterations, workspaceOverride = runWorkspace,
                                 notifyOnFinish = notifyOnFinish, resume = continuing, queuedPromptId = prompt?.id,
@@ -1343,7 +1343,10 @@ class RunManager(
         if (queue.isEmpty()) return@SteeringInbox emptyList()
         val saved = sessions.messages(sessionId).mapNotNullTo(HashSet()) { it.id }
         val messages = queue.map { prompt ->
-            ChatMessage(role = Role.USER, text = prompt.text, id = Steering.messageId(prompt.id), turnId = turnId).also {
+            // Keep the queued images on the saved message so the chat bubble shows them and
+            // the agent's read-at-next-step turn can still see them.
+            ChatMessage(role = Role.USER, text = prompt.text, id = Steering.messageId(prompt.id), turnId = turnId,
+                images = prompt.images).also {
                 if (it.id !in saved) sessions.addMessage(sessionId, it, turnId)
             }
         }
@@ -1360,9 +1363,10 @@ class RunManager(
         controls.update(sessionId) { record -> record.copy(queue = record.queue.filterNot { Steering.messageId(it.id) in saved }) }
     }
 
-    fun inject(sessionId: String, text: String, steering: com.androidharness.app.data.SteeringMode? = null) {
+    fun inject(sessionId: String, text: String, steering: com.androidharness.app.data.SteeringMode? = null,
+               images: List<com.androidharness.app.core.ImageRef> = emptyList()) {
         val job = appScope.launch(Dispatchers.IO, start = kotlinx.coroutines.CoroutineStart.LAZY) {
-            controls.update(sessionId) { it.copy(queue = it.queue + QueuedPrompt(text = text, steering = steering)) }
+            controls.update(sessionId) { it.copy(queue = it.queue + QueuedPrompt(text = text, steering = steering, images = images)) }
         }
         synchronized(lock) { queueWrites.getOrPut(sessionId) { mutableSetOf() }.add(job) }
         job.invokeOnCompletion { synchronized(lock) {
@@ -1375,9 +1379,23 @@ class RunManager(
     }
 
     fun editQueued(sessionId: String, id: String, text: String) {
-        appScope.launch { controls.update(sessionId) { it.copy(queue = it.queue.map { q ->
-            if (q.id == id) q.copy(text = text.trim()) else q
-        }.filter { q -> q.text.isNotBlank() }) } }
+        appScope.launch { controls.update(sessionId) { it.copy(queue = it.queue.withEditedText(id, text)) } }
+    }
+
+    /**
+     * Takes one message out of the queue. [onDropped] gets its images when nothing else uses them:
+     * a message the running agent already read is saved in the chat and keeps its images there.
+     */
+    fun removeQueued(sessionId: String, id: String, onDropped: (List<com.androidharness.app.core.ImageRef>) -> Unit) {
+        appScope.launch(Dispatchers.IO) {
+            var removed: QueuedPrompt? = null
+            controls.update(sessionId) { record ->
+                removed = record.queue.firstOrNull { it.id == id }
+                record.copy(queue = record.queue.filterNot { it.id == id })
+            }
+            val images = removed?.images.orEmpty()
+            if (images.isNotEmpty() && sessions.messages(sessionId).none { it.id == Steering.messageId(id) }) onDropped(images)
+        }
     }
 
     fun moveQueued(sessionId: String, id: String, offset: Int) {
@@ -1404,7 +1422,7 @@ class RunManager(
                 val prompt = saved.queue.firstOrNull() ?: return@withLock
                 try {
                     val config = saved.provider ?: error("Saved provider is unavailable")
-                    startRunLocked(sessionId, prompt.text, emptyList(), config, apiKey,
+                    startRunLocked(sessionId, prompt.text, prompt.images, config, apiKey,
                         settings.settings.first().permissionMode, AgentMode.valueOf(saved.mode), saved.maxOutput,
                         saved.maxContext, ThinkingLevel.valueOf(saved.thinking), saved.maxIterations,
                         workspaceOverride = workspace.forSession(sessionId), queuedPromptId = prompt.id, onlyIfIdle = true,

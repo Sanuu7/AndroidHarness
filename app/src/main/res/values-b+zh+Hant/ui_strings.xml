@@ -435,7 +435,7 @@
     <string name="ui_last_completed_request">"上次完成的請求：%1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"本輪快取命中費用"</string>
     <string name="ui_input_cost_this_turn">"本輪輸入費用"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"%2$s 個輸入 Token 中有 %1$s 個來自快取"</string>
+    <string name="ui_cache_summary_tokens">"%1$s 輸入 · %2$s 來自快取"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"僅估算快取讀取，不包含輸出和快取寫入。"</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"估算未快取的輸入和快取寫入，不包含輸出。"</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s 次請求未報告快取用量，未計入命中率。"</string>
@@ -1845,4 +1845,9 @@
     <string name="lms_field_prompt_threads">"讀取速度"</string>
     <string name="lms_field_prompt_threads_help">"讀取你的訊息時使用的 CPU 核心數。"</string>
     <string name="lms_unit_cores">"核心"</string>
+    <string name="ui_turn_input_tokens">%1$s 個輸入 Token</string>
+    <string name="ui_total_input_tokens">總輸入 Token</string>
+    <string name="ui_request_input_tokens">請求 %1$s · 輸入 %2$s</string>
+    <string name="ui_request_cached_tokens">已快取 %1$s</string>
+    <string name="ui_remove_model">移除模型</string>
 </resources>

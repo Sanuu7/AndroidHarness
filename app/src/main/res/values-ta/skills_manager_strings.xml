@@ -58,4 +58,8 @@
         <item quantity="one">"%1$d திறனை நீக்கவா?"</item>
         <item quantity="other">"%1$d திறனை நீக்கவா?"</item>
     </plurals>
+    <string name="sk_import">திறனை இறக்குமதி செய்</string>
+    <string name="sk_import_file">Markdown கோப்பை இறக்குமதி செய்</string>
+    <string name="sk_import_folder">திறன் கோப்புறையை இறக்குமதி செய்</string>
+    <string name="sk_imported">%1$s இறக்குமதி செய்யப்பட்டது</string>
 </resources>

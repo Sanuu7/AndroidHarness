@@ -18,6 +18,10 @@
     <string name="sk_turn_off">Disable</string>
     <string name="sk_undo">Undo</string>
     <string name="sk_new">New skill</string>
+    <string name="sk_import">Import skill</string>
+    <string name="sk_import_file">Import Markdown file</string>
+    <string name="sk_import_folder">Import skill folder</string>
+    <string name="sk_imported">Imported %1$s</string>
     <string name="sk_empty">No skills match</string>
     <string name="sk_empty_hint">Try another search, or clear the filters to see every skill.</string>
     <string name="sk_enabled_hint">The model sees this skill in its catalog and loads it when it fits.</string>

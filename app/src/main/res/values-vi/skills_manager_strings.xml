@@ -53,4 +53,8 @@
     <plurals name="sk_delete_title">
         <item quantity="other">"Xóa %1$d kỹ năng?"</item>
     </plurals>
+    <string name="sk_import">Nhập kỹ năng</string>
+    <string name="sk_import_file">Nhập tệp Markdown</string>
+    <string name="sk_import_folder">Nhập thư mục kỹ năng</string>
+    <string name="sk_imported">Đã nhập %1$s</string>
 </resources>

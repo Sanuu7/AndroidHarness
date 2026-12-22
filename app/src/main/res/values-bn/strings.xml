@@ -1360,4 +1360,6 @@
     <string name="goal_set">"লক্ষ্য নির্ধারিত। একটি পরীক্ষা শেষ না বলা পর্যন্ত এজেন্ট চালিয়ে যাবে, সর্বোচ্চ %1$d পালা। অনুসরণ করতে বার্তা বাক্সের উপরের লক্ষ্য বার ট্যাপ করুন।"</string>
     <string name="goal_cleared">"লক্ষ্য মুছে ফেলা হয়েছে।"</string>
     <string name="goal_none">"এই চ্যাটে কোনো লক্ষ্য নেই। /goal লিখে শেষ হওয়ার মানে জানান, যেমন /goal সব টেস্ট পাস।"</string>
+    <string name="settings_agent_instructions_import">স্টোরেজ থেকে AGENTS.md আমদানি করুন</string>
+    <string name="settings_agent_instructions_importing">ফাইল পড়া হচ্ছে…</string>
 </resources>
