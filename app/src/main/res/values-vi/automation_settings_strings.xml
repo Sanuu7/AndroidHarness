@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">Tự động hóa</string>
+    <string name="automation_settings_desc">Lần chạy bị lỡ và giờ yên tĩnh</string>
+    <string name="automation_missed_title">Nếu bỏ lỡ một lần chạy</string>
+    <string name="automation_missed_desc">Lần chạy hằng ngày được tính là lỡ sau 1 giờ, hằng giờ sau 15 phút.</string>
+    <string name="automation_missed_run">Chạy khi có thể</string>
+    <string name="automation_missed_skip">Bỏ qua</string>
+    <string name="automation_quiet_title">Giờ yên tĩnh</string>
+    <string name="automation_quiet_desc">Các lần chạy đến hạn trong thời gian này sẽ chờ đến khi kết thúc.</string>
+    <string name="automation_quiet_desc_skip">Các lần chạy đến hạn trong thời gian này sẽ bị bỏ qua.</string>
+    <string name="automation_quiet_start">Bắt đầu</string>
+    <string name="automation_quiet_end">Kết thúc</string>
+    <string name="automation_quiet_same">Giờ bắt đầu và kết thúc phải khác nhau.</string>
+    <string name="automation_settings_note">Các cài đặt này áp dụng cho tác vụ hằng giờ và hằng ngày. Tác vụ một lần và Chạy ngay luôn tiếp tục, và lần chạy đã bắt đầu sẽ không bị dừng.</string>
+    <string name="automation_quiet_task_waits">Thời gian này nằm trong giờ yên tĩnh. Tác vụ sẽ chạy lúc %1$s.</string>
+    <string name="automation_quiet_task_skipped">Thời gian này nằm trong giờ yên tĩnh nên lần chạy sẽ bị bỏ qua.</string>
+</resources>

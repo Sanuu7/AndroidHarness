@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">การทำงานอัตโนมัติ</string>
+    <string name="automation_settings_desc">งานที่พลาดและช่วงเวลาเงียบ</string>
+    <string name="automation_missed_title">หากพลาดรอบการทำงาน</string>
+    <string name="automation_missed_desc">งานรายวันนับว่าพลาดหลัง 1 ชั่วโมง งานรายชั่วโมงหลัง 15 นาที</string>
+    <string name="automation_missed_run">ทำงานเมื่อทำได้</string>
+    <string name="automation_missed_skip">ข้าม</string>
+    <string name="automation_quiet_title">ช่วงเวลาเงียบ</string>
+    <string name="automation_quiet_desc">งานที่ถึงกำหนดในช่วงนี้จะรอจนสิ้นสุดช่วงเวลา</string>
+    <string name="automation_quiet_desc_skip">งานที่ถึงกำหนดในช่วงนี้จะถูกข้าม</string>
+    <string name="automation_quiet_start">เริ่ม</string>
+    <string name="automation_quiet_end">สิ้นสุด</string>
+    <string name="automation_quiet_same">เวลาเริ่มและสิ้นสุดต้องไม่ตรงกัน</string>
+    <string name="automation_settings_note">การตั้งค่านี้ใช้กับงานรายชั่วโมงและรายวัน งานครั้งเดียวและเรียกใช้ทันทีจะทำงานเสมอ และงานที่เริ่มแล้วจะไม่ถูกหยุด</string>
+    <string name="automation_quiet_task_waits">เวลานี้อยู่ในช่วงเวลาเงียบ จะทำงานเวลา %1$s แทน</string>
+    <string name="automation_quiet_task_skipped">เวลานี้อยู่ในช่วงเวลาเงียบ จึงจะข้ามรอบนี้</string>
+</resources>

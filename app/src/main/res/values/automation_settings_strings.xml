@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">Automations</string>
+    <string name="automation_settings_desc">Missed runs and quiet hours</string>
+    <string name="automation_missed_title">If a run is missed</string>
+    <string name="automation_missed_desc">A daily run counts as missed after 1 hour, an hourly run after 15 minutes.</string>
+    <string name="automation_missed_run">Run when possible</string>
+    <string name="automation_missed_skip">Skip it</string>
+    <string name="automation_quiet_title">Quiet hours</string>
+    <string name="automation_quiet_desc">Runs due in this time wait until it ends.</string>
+    <string name="automation_quiet_desc_skip">Runs due in this time are skipped.</string>
+    <string name="automation_quiet_start">Start</string>
+    <string name="automation_quiet_end">End</string>
+    <string name="automation_quiet_same">Start and end must be different.</string>
+    <string name="automation_settings_note">These settings apply to hourly and daily tasks. One-time tasks and Run now always go ahead, and a run that has started is never stopped.</string>
+    <string name="automation_quiet_task_waits">This time is in your quiet hours. It will run at %1$s instead.</string>
+    <string name="automation_quiet_task_skipped">This time is in your quiet hours, so the run will be skipped.</string>
+</resources>

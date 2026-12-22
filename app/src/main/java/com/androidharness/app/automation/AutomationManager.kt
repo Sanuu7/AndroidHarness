@@ -49,26 +49,8 @@ class AutomationManager(private val c: AppContainer) {
         if (repository.updateTask(task.id, ::merge) == null) repository.save(task)
         val name = "automation-schedule-${task.id}"
         when {
-            task.enabled && task.schedule == AutomationSchedule.HOURLY -> {
-                val next = nextHourly()
-                repository.updateTask(task.id) { it.copy(nextRunAt = next, scheduledAt = null) }
-                work.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.UPDATE,
-                    PeriodicWorkRequestBuilder<AutomationWorker>(1, TimeUnit.HOURS)
-                        .setNextScheduleTimeOverride(next)
-                        .setConstraints(constraints(task))
-                        .setInputData(workDataOf(AutomationWorker.KEY_TASK_ID to task.id, "scheduled" to true, AutomationWorker.KEY_OCCURRENCE to next.toString()))
-                        .build())
-            }
-            task.enabled && task.schedule == AutomationSchedule.DAILY -> {
-                val next = nextDaily(task.hour, task.minute)
-                repository.updateTask(task.id) { it.copy(nextRunAt = next, scheduledAt = null) }
-                work.enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.UPDATE,
-                    PeriodicWorkRequestBuilder<AutomationWorker>(24, TimeUnit.HOURS)
-                        .setNextScheduleTimeOverride(next)
-                        .setConstraints(constraints(task))
-                        .setInputData(workDataOf(AutomationWorker.KEY_TASK_ID to task.id, "scheduled" to true, AutomationWorker.KEY_OCCURRENCE to next.toString()))
-                        .build())
-            }
+            task.enabled && task.schedule == AutomationSchedule.HOURLY -> scheduleRepeating(task, nextHourly())
+            task.enabled && task.schedule == AutomationSchedule.DAILY -> scheduleRepeating(task, nextDaily(task.hour, task.minute))
             task.enabled && task.schedule == AutomationSchedule.ONCE -> {
                 val runAt = requireNotNull(task.scheduledAt) { "Choose a date and time." }
                 require(runAt > System.currentTimeMillis()) { "Scheduled time must be in the future." }
@@ -87,12 +69,79 @@ class AutomationManager(private val c: AppContainer) {
         }
     }
 
-    fun runNow(id: String) {
+    private fun scheduleRepeating(task: AutomationTask, next: Long, update: (AutomationTask) -> AutomationTask = {
+        if (it.lastMessage == WAITING_FOR_QUIET_HOURS) it.copy(lastStatus = AutomationStatus.IDLE, lastMessage = null) else it
+    }) {
+        repository.updateTask(task.id) { update(it).copy(nextRunAt = next, scheduledAt = null) }
+        work.enqueueUniquePeriodicWork("automation-schedule-${task.id}", ExistingPeriodicWorkPolicy.UPDATE,
+            PeriodicWorkRequestBuilder<AutomationWorker>(if (task.schedule == AutomationSchedule.HOURLY) 1 else 24, TimeUnit.HOURS)
+                .setNextScheduleTimeOverride(next)
+                .setConstraints(constraints(task))
+                .setInputData(workDataOf(AutomationWorker.KEY_TASK_ID to task.id, "scheduled" to true, AutomationWorker.KEY_OCCURRENCE to next.toString()))
+                .build())
+    }
+
+    /** Moves or skips a due run that the missed-run or quiet hours setting holds back. True when it must not start now. */
+    internal suspend fun holdBack(id: String, now: ZonedDateTime = ZonedDateTime.now()): Boolean {
+        val policy = c.settings.settings.first().automationPolicy
+        val task = repository.task(id)?.takeIf { it.enabled } ?: return false
+        val due = task.nextRunAt?.toString()
+        if (due == task.lastFinishedOccurrence) return false
+        when (val decision = policy.decide(task, now)) {
+            AutomationDecision.Run -> return false
+            is AutomationDecision.WaitUntil -> scheduleRepeating(task, decision.time.toInstant().toEpochMilli()) {
+                it.copy(lastStatus = AutomationStatus.QUEUED, lastMessage = WAITING_FOR_QUIET_HOURS, lastFinishedOccurrence = due)
+            }
+            is AutomationDecision.Skip -> {
+                val next = if (task.schedule == AutomationSchedule.DAILY) nextDaily(task.hour, task.minute, now)
+                    // Hourly tasks go straight to the end of quiet hours instead of waking up to skip every hour.
+                    else now.plusHours(1).let { (policy.quietUntil(it) ?: it).toInstant().toEpochMilli() }
+                val time = android.text.format.DateFormat.getTimeFormat(c.appContext).format(java.util.Date(requireNotNull(task.nextRunAt)))
+                scheduleRepeating(task, next) {
+                    it.copy(lastStatus = AutomationStatus.IDLE, lastFinishedOccurrence = due,
+                        lastMessage = if (decision.quiet) "Skipped the $time run because of quiet hours" else "Skipped the $time run because it was missed")
+                }
+            }
+        }
+        return true
+    }
+
+    /** After a settings change, tasks parked until quiet hours end are checked again against the new hours. */
+    internal fun recheckQuietHours() {
+        val now = System.currentTimeMillis()
+        repository.tasks.value.filter { it.enabled && it.repeats && it.waitsForQuietHours(now) }
+            .onEach { scheduleRepeating(it, now) }
+            // WorkManager leaves 15 minutes between runs of repeating work, so start them separately.
+            .let { if (it.isNotEmpty()) startWaiting() }
+    }
+
+    /** Opening the app starts tasks that are already due instead of sitting out WorkManager's growing retry gap. */
+    internal fun startWaiting() {
+        val now = System.currentTimeMillis()
+        repository.tasks.value.forEach { task ->
+            val due = task.nextRunAt?.takeIf { it <= now }
+            when {
+                task.lastStatus == AutomationStatus.RUNNING || task.waitsForQuietHours(now) -> Unit
+                task.enabled && due != null -> work.enqueueUniqueWork("automation-run-${task.id}", ExistingWorkPolicy.KEEP,
+                    OneTimeWorkRequestBuilder<AutomationWorker>()
+                        // The schedule's own work keeps retrying, so this extra attempt gives up when it cannot start.
+                        .setInputData(workDataOf(AutomationWorker.KEY_TASK_ID to task.id, "scheduled" to true, "once" to true,
+                            AutomationWorker.KEY_OCCURRENCE to (task.activeRun?.occurrence ?: due.toString())))
+                        .setConstraints(constraints(task))
+                        .build())
+                task.lastStatus == AutomationStatus.QUEUED -> runNow(task.id, ExistingWorkPolicy.REPLACE)
+            }
+        }
+    }
+
+    fun runNow(id: String) = runNow(id, ExistingWorkPolicy.KEEP)
+
+    private fun runNow(id: String, existing: ExistingWorkPolicy) {
         val task = repository.task(id) ?: return
         repository.updateTask(id) { it.copy(lastStatus = AutomationStatus.QUEUED, lastFinishedOccurrence = null,
             lastMessage = if (connection.value.allows(task)) "Waiting to start" else connection.value.waitingMessage(task))
         }
-        work.enqueueUniqueWork("automation-run-$id", ExistingWorkPolicy.KEEP,
+        work.enqueueUniqueWork("automation-run-$id", existing,
             OneTimeWorkRequestBuilder<AutomationWorker>()
                 .setInputData(workDataOf(AutomationWorker.KEY_TASK_ID to id,
                     AutomationWorker.KEY_OCCURRENCE to (task.activeRun?.occurrence ?: java.util.UUID.randomUUID().toString())))
@@ -147,6 +196,8 @@ class AutomationManager(private val c: AppContainer) {
         if (scheduled && task.activeRun == null && task.nextRunAt?.let { it > System.currentTimeMillis() } == true) {
             return@withLock AutomationOutcome.RETRY
         }
+        // Checked again here because another automation may have held the lock for hours.
+        if (scheduled && holdBack(id)) return@withLock AutomationOutcome.DONE
         if (task.activeRun != null && task.activeRun.occurrence != occurrence) return@withLock AutomationOutcome.DONE
         fun waiting(message: String): AutomationOutcome {
             repository.updateTask(id) { if (it.lastStatus == AutomationStatus.CANCELLED) it else

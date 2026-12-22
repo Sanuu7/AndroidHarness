@@ -305,6 +305,7 @@ internal fun settingsIcon(page: SettingsPage): ImageVector = when (page) {
     SettingsPage.TELEGRAM -> Icons.AutoMirrored.Rounded.Send
     SettingsPage.WORKSPACE -> Icons.Rounded.Folder
     SettingsPage.BACKGROUND -> Icons.Rounded.Notifications
+    SettingsPage.AUTOMATIONS -> Icons.Rounded.Schedule
     SettingsPage.STORAGE -> Icons.Rounded.Storage
     SettingsPage.ENVIRONMENT -> Icons.Rounded.Terminal
     SettingsPage.TROUBLESHOOTING -> Icons.Rounded.Build

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">자동화</string>
+    <string name="automation_settings_desc">놓친 실행 및 조용한 시간</string>
+    <string name="automation_missed_title">실행을 놓친 경우</string>
+    <string name="automation_missed_desc">매일 실행은 1시간, 매시간 실행은 15분이 지나면 놓친 것으로 간주합니다.</string>
+    <string name="automation_missed_run">가능할 때 실행</string>
+    <string name="automation_missed_skip">건너뛰기</string>
+    <string name="automation_quiet_title">조용한 시간</string>
+    <string name="automation_quiet_desc">이 시간대에 예정된 실행은 끝날 때까지 대기합니다.</string>
+    <string name="automation_quiet_desc_skip">이 시간대에 예정된 실행은 건너뜁니다.</string>
+    <string name="automation_quiet_start">시작</string>
+    <string name="automation_quiet_end">종료</string>
+    <string name="automation_quiet_same">시작과 종료 시간은 달라야 합니다.</string>
+    <string name="automation_settings_note">이 설정은 매시간 및 매일 작업에 적용됩니다. 일회성 작업과 지금 실행은 항상 진행되며, 이미 시작된 실행은 중단되지 않습니다.</string>
+    <string name="automation_quiet_task_waits">이 시간은 조용한 시간입니다. 대신 %1$s에 실행됩니다.</string>
+    <string name="automation_quiet_task_skipped">이 시간은 조용한 시간이므로 실행을 건너뜁니다.</string>
+</resources>

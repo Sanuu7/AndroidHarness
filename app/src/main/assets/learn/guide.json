@@ -4626,6 +4626,11 @@
           "kind": "settings",
           "target": "BACKGROUND",
           "label": "Review background access"
+        },
+        {
+          "kind": "settings",
+          "target": "AUTOMATIONS",
+          "label": "Set quiet hours and missed runs"
         }
       ],
       "sources": [

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">অটোমেশন</string>
+    <string name="automation_settings_desc">বাদ পড়া রান ও নীরব সময়</string>
+    <string name="automation_missed_title">কোনো রান বাদ পড়লে</string>
+    <string name="automation_missed_desc">দৈনিক রান ১ ঘণ্টা পর এবং প্রতি ঘণ্টার রান ১৫ মিনিট পর বাদ পড়া ধরা হয়।</string>
+    <string name="automation_missed_run">সম্ভব হলে চালান</string>
+    <string name="automation_missed_skip">এড়িয়ে যান</string>
+    <string name="automation_quiet_title">নীরব সময়</string>
+    <string name="automation_quiet_desc">এই সময়ে নির্ধারিত রান শেষ হওয়া পর্যন্ত অপেক্ষা করে।</string>
+    <string name="automation_quiet_desc_skip">এই সময়ে নির্ধারিত রান এড়িয়ে যাওয়া হয়।</string>
+    <string name="automation_quiet_start">শুরু</string>
+    <string name="automation_quiet_end">শেষ</string>
+    <string name="automation_quiet_same">শুরু ও শেষের সময় আলাদা হতে হবে।</string>
+    <string name="automation_settings_note">এই সেটিংস প্রতি ঘণ্টার ও দৈনিক কাজের জন্য প্রযোজ্য। একবারের কাজ ও এখনই চালান সবসময় চলে, আর শুরু হওয়া রান কখনো থামানো হয় না।</string>
+    <string name="automation_quiet_task_waits">এই সময়টি আপনার নীরব সময়ের মধ্যে। এটি %1$s-এ চলবে।</string>
+    <string name="automation_quiet_task_skipped">এই সময়টি আপনার নীরব সময়ের মধ্যে, তাই রানটি এড়িয়ে যাওয়া হবে।</string>
+</resources>

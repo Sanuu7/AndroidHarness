@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">Automatisations</string>
+    <string name="automation_settings_desc">Exécutions manquées et heures silencieuses</string>
+    <string name="automation_missed_title">Si une exécution est manquée</string>
+    <string name="automation_missed_desc">Une exécution quotidienne est manquée après 1 heure, une horaire après 15 minutes.</string>
+    <string name="automation_missed_run">Exécuter dès que possible</string>
+    <string name="automation_missed_skip">Ignorer</string>
+    <string name="automation_quiet_title">Heures silencieuses</string>
+    <string name="automation_quiet_desc">Les exécutions prévues pendant ce créneau attendent sa fin.</string>
+    <string name="automation_quiet_desc_skip">Les exécutions prévues pendant ce créneau sont ignorées.</string>
+    <string name="automation_quiet_start">Début</string>
+    <string name="automation_quiet_end">Fin</string>
+    <string name="automation_quiet_same">Le début et la fin doivent être différents.</string>
+    <string name="automation_settings_note">Ces réglages s\'appliquent aux tâches horaires et quotidiennes. Les tâches uniques et Exécuter maintenant démarrent toujours, et une tâche en cours n\'est jamais arrêtée.</string>
+    <string name="automation_quiet_task_waits">Cette heure tombe pendant les heures silencieuses. L\'exécution aura lieu à %1$s.</string>
+    <string name="automation_quiet_task_skipped">Cette heure tombe pendant les heures silencieuses, l\'exécution sera donc ignorée.</string>
+</resources>

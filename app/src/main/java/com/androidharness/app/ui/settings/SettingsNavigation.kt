@@ -212,6 +212,12 @@ internal enum class SettingsPage(
         R.string.settings_group_device_privacy,
         "background notifications alerts running minimize closed services battery optimization keep alive wake lock",
     ),
+    AUTOMATIONS(
+        R.string.automation_settings_title,
+        R.string.automation_settings_desc,
+        R.string.settings_group_device_privacy,
+        "automations scheduled tasks messages quiet hours night missed late skip run hourly daily",
+    ),
     STORAGE(
         R.string.settings_page_storage_title,
         R.string.settings_page_storage_desc,
@@ -315,7 +321,7 @@ internal val settingsHomePages = listOf(
     SettingsPage.CHAT_OPTIONS, SettingsPage.CODING, SettingsPage.MEMORY, SettingsPage.VOICE, SettingsPage.LIVE_MODE,
     SettingsPage.SEARCH, SettingsPage.MCP, SettingsPage.GITHUB, SettingsPage.TELEGRAM,
     SettingsPage.APPEARANCE, SettingsPage.LANGUAGE, SettingsPage.RUMBLE,
-    SettingsPage.PRIVACY, SettingsPage.BACKGROUND, SettingsPage.STORAGE,
+    SettingsPage.PRIVACY, SettingsPage.BACKGROUND, SettingsPage.AUTOMATIONS, SettingsPage.STORAGE,
     SettingsPage.BACKUP, SettingsPage.SYNC, SettingsPage.FTP_SERVER, SettingsPage.USAGE,
     SettingsPage.TROUBLESHOOTING, SettingsPage.PROVIDER_DEBUG, SettingsPage.SETUP, SettingsPage.UPDATES, SettingsPage.ABOUT,
 )
@@ -454,6 +460,7 @@ internal fun settingsDeepLink(target: String): SettingsPage? = when (target) {
     "agent" -> SettingsPage.AGENT
     "coding" -> SettingsPage.CODING
     "background", "notifications" -> SettingsPage.BACKGROUND
+    "automations" -> SettingsPage.AUTOMATIONS
     "storage" -> SettingsPage.STORAGE
     else -> parseSettingsTarget(target)?.first
 }

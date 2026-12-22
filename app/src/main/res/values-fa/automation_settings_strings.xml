@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">اتوماسیون‌ها</string>
+    <string name="automation_settings_desc">اجراهای ازدست‌رفته و ساعات سکوت</string>
+    <string name="automation_missed_title">اگر اجرایی از دست رفت</string>
+    <string name="automation_missed_desc">اجرای روزانه پس از ۱ ساعت و اجرای ساعتی پس از ۱۵ دقیقه ازدست‌رفته محسوب می‌شود.</string>
+    <string name="automation_missed_run">اجرا در صورت امکان</string>
+    <string name="automation_missed_skip">رد کردن</string>
+    <string name="automation_quiet_title">ساعات سکوت</string>
+    <string name="automation_quiet_desc">اجراهای این بازه تا پایان آن منتظر می‌مانند.</string>
+    <string name="automation_quiet_desc_skip">اجراهای این بازه رد می‌شوند.</string>
+    <string name="automation_quiet_start">شروع</string>
+    <string name="automation_quiet_end">پایان</string>
+    <string name="automation_quiet_same">زمان شروع و پایان باید متفاوت باشد.</string>
+    <string name="automation_settings_note">این تنظیمات برای کارهای ساعتی و روزانه است. کارهای یک‌باره و اجرای فوری همیشه انجام می‌شوند و اجرای شروع‌شده متوقف نمی‌شود.</string>
+    <string name="automation_quiet_task_waits">این زمان در ساعات سکوت است و در %1$s اجرا می‌شود.</string>
+    <string name="automation_quiet_task_skipped">این زمان در ساعات سکوت است، بنابراین اجرا رد می‌شود.</string>
+</resources>

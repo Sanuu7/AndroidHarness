@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">الأتمتة</string>
+    <string name="automation_settings_desc">عمليات التشغيل الفائتة وساعات الهدوء</string>
+    <string name="automation_missed_title">إذا فات موعد التشغيل</string>
+    <string name="automation_missed_desc">يُعد التشغيل اليومي فائتًا بعد ساعة واحدة، والتشغيل بالساعة بعد 15 دقيقة.</string>
+    <string name="automation_missed_run">التشغيل عند الإمكان</string>
+    <string name="automation_missed_skip">تخطي</string>
+    <string name="automation_quiet_title">ساعات الهدوء</string>
+    <string name="automation_quiet_desc">تنتظر المهام المستحقة خلال هذا الوقت حتى نهايته.</string>
+    <string name="automation_quiet_desc_skip">تُتخطى المهام المستحقة خلال هذا الوقت.</string>
+    <string name="automation_quiet_start">البداية</string>
+    <string name="automation_quiet_end">النهاية</string>
+    <string name="automation_quiet_same">يجب أن يكون وقت البداية مختلفًا عن النهاية.</string>
+    <string name="automation_settings_note">تنطبق هذه الإعدادات على المهام اليومية والساعية. المهام لمرة واحدة والتشغيل الآن تُنفّذ دائمًا، ولا يُوقَف أي تشغيل قد بدأ.</string>
+    <string name="automation_quiet_task_waits">هذا الوقت ضمن ساعات الهدوء. سيعمل في %1$s بدلًا من ذلك.</string>
+    <string name="automation_quiet_task_skipped">هذا الوقت ضمن ساعات الهدوء، لذا سيتم تخطي التشغيل.</string>
+</resources>

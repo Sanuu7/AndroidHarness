@@ -588,6 +588,7 @@ private fun SettingsScreenContent(
                             )
                         }
                         SettingsPage.BACKGROUND -> BackgroundSettingsSection(container, settings)
+                        SettingsPage.AUTOMATIONS -> AutomationSettingsSection(container, settings)
                         SettingsPage.STORAGE -> StorageSection(container)
                         SettingsPage.ENVIRONMENT -> TerminalSection(container, envState, shizukuState, serviceState)
                         SettingsPage.TROUBLESHOOTING -> TroubleshootingSection(container, ::openPage)

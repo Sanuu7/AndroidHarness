@@ -520,6 +520,10 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         "wireless adb wifi debugging pair pairing code port developer options reconnect shell"),
     control(SettingsPage.BACKGROUND, R.string.settings_env_keep_alive, null,
         "keep alive wake lock cpu awake background terminal runs"),
+    control(SettingsPage.AUTOMATIONS, R.string.automation_missed_title, R.string.automation_missed_desc,
+        "missed run late overnight skip occurrence run when possible automation schedule"),
+    control(SettingsPage.AUTOMATIONS, R.string.automation_quiet_title, R.string.automation_quiet_desc,
+        "quiet hours night sleep do not disturb window start end automation schedule"),
 
     // Personalize
     control(SettingsPage.CHAT_OPTIONS, R.string.chat_search_code_chats, R.string.chat_search_code_chats_desc,

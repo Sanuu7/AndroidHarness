@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">தானியக்கங்கள்</string>
+    <string name="automation_settings_desc">தவறிய இயக்கங்களும் அமைதி நேரமும்</string>
+    <string name="automation_missed_title">ஒரு இயக்கம் தவறினால்</string>
+    <string name="automation_missed_desc">தினசரி இயக்கம் 1 மணி நேரத்திற்குப் பிறகும், மணிநேர இயக்கம் 15 நிமிடங்களுக்குப் பிறகும் தவறியதாகக் கருதப்படும்.</string>
+    <string name="automation_missed_run">முடிந்தபோது இயக்கு</string>
+    <string name="automation_missed_skip">தவிர்</string>
+    <string name="automation_quiet_title">அமைதி நேரம்</string>
+    <string name="automation_quiet_desc">இந்த நேரத்தில் வர வேண்டிய இயக்கங்கள் அது முடியும் வரை காத்திருக்கும்.</string>
+    <string name="automation_quiet_desc_skip">இந்த நேரத்தில் வர வேண்டிய இயக்கங்கள் தவிர்க்கப்படும்.</string>
+    <string name="automation_quiet_start">தொடக்கம்</string>
+    <string name="automation_quiet_end">முடிவு</string>
+    <string name="automation_quiet_same">தொடக்கமும் முடிவும் வெவ்வேறாக இருக்க வேண்டும்.</string>
+    <string name="automation_settings_note">இந்த அமைப்புகள் மணிநேர மற்றும் தினசரி பணிகளுக்குப் பொருந்தும். ஒருமுறை பணிகளும் இப்போது இயக்கு என்பதும் எப்போதும் நடக்கும், தொடங்கிய இயக்கம் நிறுத்தப்படாது.</string>
+    <string name="automation_quiet_task_waits">இந்த நேரம் உங்கள் அமைதி நேரத்தில் உள்ளது. அதற்குப் பதிலாக %1$s மணிக்கு இயங்கும்.</string>
+    <string name="automation_quiet_task_skipped">இந்த நேரம் உங்கள் அமைதி நேரத்தில் உள்ளதால் இயக்கம் தவிர்க்கப்படும்.</string>
+</resources>

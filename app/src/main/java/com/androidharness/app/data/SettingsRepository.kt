@@ -80,6 +80,12 @@ data class AppSettings(
     /** Hold a wakelock while a run is active so runs survive screen-off. */
     val runInBackground: Boolean = true,
     val notificationsEnabled: Boolean = true,
+    /** Hourly and daily automations: drop a run that is too late instead of starting it when possible. */
+    val skipMissedAutomations: Boolean = false,
+    val automationQuietHours: Boolean = false,
+    /** Quiet hours as minutes after midnight, in the phone's time zone. */
+    val automationQuietStart: Int = DEFAULT_QUIET_START,
+    val automationQuietEnd: Int = DEFAULT_QUIET_END,
     val keepAlive: Boolean = true,
     /** Promote the agent-run notification to an Android 16 Live Update on this device. */
     val liveUpdatesEnabled: Boolean = true,
@@ -277,6 +283,8 @@ data class AppSettings(
     companion object {
         const val DEFAULT_MAX_CONTEXT = 1_000_000
         const val DEFAULT_MAX_OUTPUT = 32_768
+        const val DEFAULT_QUIET_START = 23 * 60
+        const val DEFAULT_QUIET_END = 7 * 60
         const val DEFAULT_MAX_ITERATIONS = 0 // unlimited
         const val VOICE_ENGINE_INBUILT = "inbuilt"
         const val VOICE_ENGINE_GROQ = "groq"
@@ -403,6 +411,10 @@ class SettingsRepository(private val context: Context) {
         val MAX_ITERATIONS = intPreferencesKey("max_iterations")
         val RUN_IN_BACKGROUND = booleanPreferencesKey("run_in_background")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
+        val SKIP_MISSED_AUTOMATIONS = booleanPreferencesKey("skip_missed_automations")
+        val AUTOMATION_QUIET_HOURS = booleanPreferencesKey("automation_quiet_hours")
+        val AUTOMATION_QUIET_START = intPreferencesKey("automation_quiet_start")
+        val AUTOMATION_QUIET_END = intPreferencesKey("automation_quiet_end")
         val KEEP_ALIVE = booleanPreferencesKey("keep_alive")
         val LIVE_UPDATES_ENABLED = booleanPreferencesKey("live_updates_enabled")
         val PINNED = stringSetPreferencesKey("pinned_sessions")
@@ -564,6 +576,10 @@ class SettingsRepository(private val context: Context) {
             maxIterations = prefs[Keys.MAX_ITERATIONS] ?: AppSettings.DEFAULT_MAX_ITERATIONS,
             runInBackground = prefs[Keys.RUN_IN_BACKGROUND] ?: true,
             notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: true,
+            skipMissedAutomations = prefs[Keys.SKIP_MISSED_AUTOMATIONS] ?: false,
+            automationQuietHours = prefs[Keys.AUTOMATION_QUIET_HOURS] ?: false,
+            automationQuietStart = (prefs[Keys.AUTOMATION_QUIET_START] ?: AppSettings.DEFAULT_QUIET_START).coerceIn(0, 1439),
+            automationQuietEnd = (prefs[Keys.AUTOMATION_QUIET_END] ?: AppSettings.DEFAULT_QUIET_END).coerceIn(0, 1439),
             keepAlive = prefs[Keys.KEEP_ALIVE] ?: true,
             liveUpdatesEnabled = prefs[Keys.LIVE_UPDATES_ENABLED] ?: true,
             pinnedSessions = prefs[Keys.PINNED] ?: emptySet(),
@@ -724,6 +740,10 @@ class SettingsRepository(private val context: Context) {
             p[Keys.MAX_ITERATIONS] = s.maxIterations
             p[Keys.RUN_IN_BACKGROUND] = s.runInBackground
             p[Keys.NOTIFICATIONS_ENABLED] = s.notificationsEnabled
+            p[Keys.SKIP_MISSED_AUTOMATIONS] = s.skipMissedAutomations
+            p[Keys.AUTOMATION_QUIET_HOURS] = s.automationQuietHours
+            p[Keys.AUTOMATION_QUIET_START] = s.automationQuietStart
+            p[Keys.AUTOMATION_QUIET_END] = s.automationQuietEnd
             p[Keys.KEEP_ALIVE] = s.keepAlive
             p[Keys.LIVE_UPDATES_ENABLED] = s.liveUpdatesEnabled
             p[Keys.SUBAGENT_FULL_ACCESS] = s.subagentFullAccess
@@ -1360,6 +1380,20 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setRunInBackground(enabled: Boolean) {
         context.settingsStore.edit { it[Keys.RUN_IN_BACKGROUND] = enabled }
+    }
+
+    suspend fun setSkipMissedAutomations(skip: Boolean) {
+        context.settingsStore.edit { it[Keys.SKIP_MISSED_AUTOMATIONS] = skip }
+    }
+
+    suspend fun setAutomationQuietHours(enabled: Boolean) {
+        context.settingsStore.edit { it[Keys.AUTOMATION_QUIET_HOURS] = enabled }
+    }
+
+    /** Minutes after midnight. */
+    suspend fun setAutomationQuietTimes(start: Int, end: Int) {
+        require(start in 0..1439 && end in 0..1439 && start != end)
+        context.settingsStore.edit { it[Keys.AUTOMATION_QUIET_START] = start; it[Keys.AUTOMATION_QUIET_END] = end }
     }
 
     suspend fun setNotificationsEnabled(enabled: Boolean) {

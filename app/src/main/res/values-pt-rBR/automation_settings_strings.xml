@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">Automações</string>
+    <string name="automation_settings_desc">Execuções perdidas e horário silencioso</string>
+    <string name="automation_missed_title">Se uma execução for perdida</string>
+    <string name="automation_missed_desc">Uma execução diária conta como perdida após 1 hora, e uma por hora após 15 minutos.</string>
+    <string name="automation_missed_run">Executar quando possível</string>
+    <string name="automation_missed_skip">Pular</string>
+    <string name="automation_quiet_title">Horário silencioso</string>
+    <string name="automation_quiet_desc">Execuções previstas nesse horário aguardam até ele terminar.</string>
+    <string name="automation_quiet_desc_skip">Execuções previstas nesse horário são puladas.</string>
+    <string name="automation_quiet_start">Início</string>
+    <string name="automation_quiet_end">Fim</string>
+    <string name="automation_quiet_same">Início e fim devem ser diferentes.</string>
+    <string name="automation_settings_note">Essas configurações valem para tarefas por hora e diárias. Tarefas únicas e Executar agora sempre rodam, e uma execução iniciada nunca é parada.</string>
+    <string name="automation_quiet_task_waits">Este horário está no horário silencioso. Ele vai rodar às %1$s.</string>
+    <string name="automation_quiet_task_skipped">Este horário está no horário silencioso, então a execução será pulada.</string>
+</resources>

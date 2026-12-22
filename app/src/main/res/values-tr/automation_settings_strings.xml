@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">Otomasyonlar</string>
+    <string name="automation_settings_desc">Kaçırılan çalıştırmalar ve sessiz saatler</string>
+    <string name="automation_missed_title">Bir çalıştırma kaçırılırsa</string>
+    <string name="automation_missed_desc">Günlük çalıştırma 1 saat, saatlik çalıştırma 15 dakika gecikince kaçırılmış sayılır.</string>
+    <string name="automation_missed_run">Mümkün olduğunda çalıştır</string>
+    <string name="automation_missed_skip">Atla</string>
+    <string name="automation_quiet_title">Sessiz saatler</string>
+    <string name="automation_quiet_desc">Bu saatlerde zamanı gelen çalıştırmalar bitişi bekler.</string>
+    <string name="automation_quiet_desc_skip">Bu saatlerde zamanı gelen çalıştırmalar atlanır.</string>
+    <string name="automation_quiet_start">Başlangıç</string>
+    <string name="automation_quiet_end">Bitiş</string>
+    <string name="automation_quiet_same">Başlangıç ve bitiş farklı olmalıdır.</string>
+    <string name="automation_settings_note">Bu ayarlar saatlik ve günlük görevler için geçerlidir. Tek seferlik görevler ve Şimdi çalıştır her zaman çalışır, başlayan görev durdurulmaz.</string>
+    <string name="automation_quiet_task_waits">Bu saat sessiz saatler içinde. Bunun yerine %1$s saatinde çalışacak.</string>
+    <string name="automation_quiet_task_skipped">Bu saat sessiz saatler içinde olduğundan çalıştırma atlanacak.</string>
+</resources>
