@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"Coba instal lagi"</string>
     <string name="ui_install_full_environment">"Instal lingkungan lengkap"</string>
     <string name="ui_install_linux_package">"Instal paket Linux?"</string>
+    <string name="pkg_remove_approval_title">"Hapus paket Linux?"</string>
     <string name="ui_approve_this_action">"Setujui tindakan ini?"</string>
     <string name="ui_decline">"Tolak"</string>
     <string name="ui_deny">"Tolak"</string>

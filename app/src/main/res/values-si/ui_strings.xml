@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"නැවත ස්ථාපනය කරන්න"</string>
     <string name="ui_install_full_environment">"සම්පූර්ණ පරිසරය ස්ථාපනය කරන්න"</string>
     <string name="ui_install_linux_package">"ස්ථාපනය කරන්න Linux පැකේජය ?"</string>
+    <string name="pkg_remove_approval_title">"Linux පැකේජය ඉවත් කරන්නද?"</string>
     <string name="ui_approve_this_action">"මේ ක්‍රියාවලිය අනුමත කරනවද?"</string>
     <string name="ui_decline">"අර්බුදය"</string>
     <string name="ui_deny">"ප් රතික්ෂේප කරන්න"</string>

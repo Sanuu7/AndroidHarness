@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"Installation wiederholen"</string>
     <string name="ui_install_full_environment">"Vollständige Umgebung installieren"</string>
     <string name="ui_install_linux_package">"Linux-Paket installieren?"</string>
+    <string name="pkg_remove_approval_title">"Linux-Paket entfernen?"</string>
     <string name="ui_approve_this_action">"Diese Aktion genehmigen?"</string>
     <string name="ui_decline">"Ablehnen"</string>
     <string name="ui_deny">"Verweigern"</string>

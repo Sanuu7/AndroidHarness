@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"Yüklemeyi yeniden dene"</string>
     <string name="ui_install_full_environment">"Tam ortamı yükleyin"</string>
     <string name="ui_install_linux_package">"Linux paketi kurulsun mu?"</string>
+    <string name="pkg_remove_approval_title">"Linux paketi kaldırılsın mı?"</string>
     <string name="ui_approve_this_action">"Bu işlem onaylansın mı?"</string>
     <string name="ui_decline">"Reddet"</string>
     <string name="ui_deny">"Reddet"</string>

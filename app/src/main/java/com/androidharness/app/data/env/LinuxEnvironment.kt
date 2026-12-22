@@ -80,6 +80,9 @@ object PackageIndex {
     }
 }
 
+/** Result of a package removal: what is gone, and why each other package stayed. */
+data class PackageRemoval(val removed: List<String>, val kept: Map<String, String>)
+
 /**
  * Termux packages ship absolute symlinks into their own build prefix
  * (/data/data/com.termux/files/usr/...); inside this app's prefix those
@@ -539,6 +542,7 @@ class LinuxEnvironmentManager(
         List<com.androidharness.app.data.storage.StorageCandidate>> {
         val installed = installedPackages().toSet()
         val required = requiredToolPackages()
+        installed.forEach { toolStore.adoptLinks(it) }
         val candidates = mutableListOf<com.androidharness.app.data.storage.StorageCandidate>()
         val protections = installed.associateWith { name ->
             toolStore.protection(name, installed, required) ?: toolStore.preview(name, installed, required)?.let { candidates += it; null }
@@ -564,10 +568,43 @@ class LinuxEnvironmentManager(
         return bytes
     }
 
-    suspend fun uninstallPackage(name: String): Boolean = withContext(Dispatchers.IO) {
-        if (name !in installedPackages()) return@withContext false
-        throw IllegalStateException("Shared packages require a cleanup preview. Open Settings → Storage → Shared to review recorded requirements, then Review cleanup. " +
-            (packageProtection(name) ?: "No recorded requirements remain."))
+    /**
+     * Removes [names] for [requester], with the same checks as the storage cleanup. Only the requester's own claim
+     * is given up, and it is restored when the package has to stay. Dependents in [names] go before what they need.
+     */
+    suspend fun removePackages(names: List<String>, requester: String): PackageRemoval = withContext(Dispatchers.IO) {
+        installMutex.withLock {
+            val removed = mutableListOf<String>()
+            val kept = linkedMapOf<String, String>()
+            val pending = names.distinct().toMutableList()
+            while (pending.isNotEmpty()) {
+                val records = toolStore.all()
+                val name = pending.firstOrNull { candidate ->
+                    pending.none { it != candidate && candidate in records[it]?.depends.orEmpty() }
+                } ?: pending.first()
+                pending -= name
+                if (!installedContains(name)) { kept[name] = "Not installed"; continue }
+                val claimed = requester in records[name]?.requirements.orEmpty()
+                try {
+                    toolStore.adoptLinks(name)
+                    if (claimed) toolStore.release(name, requester)
+                    val installed = installedPackages().toSet()
+                    val required = requiredToolPackages()
+                    val blocked = toolStore.protection(name, installed, required)
+                    val candidate = if (blocked == null) toolStore.preview(name, installed, required) else null
+                    if (candidate == null) {
+                        kept[name] = (blocked ?: com.androidharness.app.data.storage.PackageProtection(
+                            com.androidharness.app.data.storage.PackageBlock.CHANGED)).text
+                    } else {
+                        removeUnusedPackage(candidate)
+                        removed += name
+                    }
+                } catch (e: CancellationException) { throw e }
+                catch (e: Exception) { kept[name] = e.message ?: e.javaClass.simpleName }
+                finally { if (claimed && installedContains(name)) toolStore.require(listOf(name), requester) }
+            }
+            PackageRemoval(removed, kept)
+        }
     }
 
     private suspend fun installLocked(wanted: List<String>, onProgress: suspend (PackageInstallStatus) -> Unit): Result<Unit> {
@@ -703,7 +740,7 @@ class LinuxEnvironmentManager(
         var complete = true
         installedPaths.distinct().forEach { path ->
             try {
-                val stamp = com.androidharness.app.data.storage.StorageFiles.snapshot(prefix, File(prefix, path)).single()
+                val stamp = com.androidharness.app.data.storage.StorageFiles.entry(prefix, File(prefix, path))
                 ownership += stamp.copy(path = path)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { complete = false }
@@ -1293,6 +1330,8 @@ class LinuxEnvironmentManager(
     fun ensureShims(force: Boolean = false) {
         runCatching {
             LocaleCommand.ensureInstalled(prefix)
+            // A changed script also has to reach the shell-tier copy.
+            if (PkgCommand.ensureInstalled(prefix)) stagingMarker.delete()
             val linker = linkerPath()
             val header = ShellShims.header(linker)
             val binDir = File(prefix, "bin")
@@ -1507,6 +1546,8 @@ class LinuxEnvironmentManager(
             val buildLaunchers = AndroidBuildToolchain.repairLaunchers(prefix, installedPackages())
             if (repairedBridges.first > 0 || repairedBridges.second > 0 || buildLaunchers > 0) stagingMarker.delete()
             LocaleCommand.ensureInstalled(prefix)
+            // A changed script also has to reach the shell-tier copy.
+            if (PkgCommand.ensureInstalled(prefix)) stagingMarker.delete()
             // Bug 5 fix: the safe.directory config must exist before the
             // prefix is tarred, or the deployed copy exports a missing file.
             runCatching { gitGlobalConfig() }

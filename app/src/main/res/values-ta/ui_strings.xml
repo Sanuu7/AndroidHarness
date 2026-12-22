@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"மீண்டும் நிறுவ முயற்சிக்கவும்"</string>
     <string name="ui_install_full_environment">"முழு சூழலை நிறுவவும்"</string>
     <string name="ui_install_linux_package">"Linux தொகுப்பை நிறுவவா?"</string>
+    <string name="pkg_remove_approval_title">"Linux தொகுப்பை அகற்றவா?"</string>
     <string name="ui_approve_this_action">"இந்த செயலை அங்கீகரிக்கவா?"</string>
     <string name="ui_decline">"நிராகரி"</string>
     <string name="ui_deny">"மறுக்கவும்"</string>

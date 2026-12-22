@@ -121,6 +121,7 @@ class ToolRegistry(private val tools: List<Tool>) {
                 DoctorTool(linuxEnv, shizuku, shellRouter, httpClient),
                 ReadLogcatTool(shizuku, router = shellRouter),
                 PkgInstallTool(linuxEnv),
+                PkgRemoveTool(linuxEnv),
                 AndroidSdkInstallTool(linuxEnv),
                 PkgSearchTool(linuxEnv),
                 PkgListTool(linuxEnv),

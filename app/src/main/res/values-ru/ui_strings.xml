@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"Повторить установку"</string>
     <string name="ui_install_full_environment">"Установить полное окружение"</string>
     <string name="ui_install_linux_package">"Установить пакет Linux?"</string>
+    <string name="pkg_remove_approval_title">"Удалить пакет Linux?"</string>
     <string name="ui_approve_this_action">"Разрешить это действие?"</string>
     <string name="ui_decline">"Отклонить"</string>
     <string name="ui_deny">"Запретить"</string>

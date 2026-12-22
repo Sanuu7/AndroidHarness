@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"دوباره سعی کنید نصب کنید"</string>
     <string name="ui_install_full_environment">"محیط کامل را نصب کنید"</string>
     <string name="ui_install_linux_package">"بسته لینوکس را نصب کنید؟"</string>
+    <string name="pkg_remove_approval_title">"بسته لینوکس حذف شود؟"</string>
     <string name="ui_approve_this_action">"این اقدام را تأیید می کنید؟"</string>
     <string name="ui_decline">"رد کردن"</string>
     <string name="ui_deny">"تکذیب کنید"</string>

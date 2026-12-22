@@ -75,6 +75,40 @@ class SharedToolStoreTest {
         store.release("jq", "Another project"); File(prefix, "bin/jq").writeText("changed")
         assertNull(store.preview("jq", setOf("jq"), emptySet()))
     }
+    private fun link(path: String, target: String) = File(prefix, path).also {
+        it.parentFile!!.mkdirs(); java.nio.file.Files.createSymbolicLink(it.toPath(), java.nio.file.Paths.get(target))
+    }
+    private fun File.isLink() = java.nio.file.Files.isSymbolicLink(toPath())
+    @Test fun `a package with links from an older record is completed rolled back and removed without following them`() = runBlocking {
+        val store = SharedToolStore(metadata, prefix)
+        val outside = File(prefix, "share/LICENSES/GPL.txt").apply { parentFile!!.mkdirs(); writeText("license") }
+        val valid = link("share/doc/tree/copyright", "../../LICENSES/GPL.txt")
+        val dangling = link("lib/libtree.so", "libtree.so.1")
+        val file = tool("tree")
+        store.put(file.copy(complete = false, ownedPaths = listOf("bin/tree", "share/doc/tree/copyright", "lib/libtree.so")))
+        assertEquals(PackageBlock.UNVERIFIED, store.protection("tree", setOf("tree"), emptySet())!!.block)
+        store.adoptLinks("tree")
+        assertEquals("A dangling link is present, not missing", emptyList<String>(), store.missingFiles(listOf("tree")))
+        assertEquals("Links are not payload", 1, store.payloadFileCount("tree"))
+        val preview = requireNotNull(store.preview("tree", setOf("tree"), emptySet()))
+        try { store.remove(preview, setOf("tree"), emptySet()) { error("disk full") }; fail() } catch (_: IllegalStateException) {}
+        assertTrue(valid.isLink() && dangling.isLink() && File(prefix, "bin/tree").exists())
+        store.remove(requireNotNull(store.preview("tree", setOf("tree"), emptySet())), setOf("tree"), emptySet()) {}
+        assertFalse(valid.isLink() || dangling.isLink() || File(prefix, "bin/tree").exists())
+        assertEquals("license", outside.readText())
+    }
+    @Test fun `a record that lacks a real file stays unverified and a retargeted link blocks removal`() = runBlocking {
+        val store = SharedToolStore(metadata, prefix)
+        store.put(tool("a").copy(complete = false, ownedPaths = listOf("bin/a", "bin/lost")))
+        store.adoptLinks("a")
+        assertFalse(store.all()["a"]!!.complete)
+        val alias = link("bin/alias", "b")
+        store.put(tool("b").copy(complete = false, ownedPaths = listOf("bin/b", "bin/alias")))
+        store.adoptLinks("b")
+        assertNotNull(store.preview("b", setOf("b"), emptySet()))
+        alias.delete(); link("bin/alias", "a")
+        assertNull(store.preview("b", setOf("b"), emptySet()))
+    }
     @Test fun `failed marker commit rolls all moved files back and successful removal is complete`() = runBlocking {
         val store = SharedToolStore(metadata, prefix); store.put(tool("jq"))
         val preview = requireNotNull(store.preview("jq", setOf("jq"), emptySet()))

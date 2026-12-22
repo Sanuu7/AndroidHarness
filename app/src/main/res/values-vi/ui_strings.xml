@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"Thử cài đặt lại"</string>
     <string name="ui_install_full_environment">"Cài đặt môi trường đầy đủ"</string>
     <string name="ui_install_linux_package">"Cài đặt gói Linux?"</string>
+    <string name="pkg_remove_approval_title">"Gỡ gói Linux?"</string>
     <string name="ui_approve_this_action">"Cho phép hành động này?"</string>
     <string name="ui_decline">"Từ chối"</string>
     <string name="ui_deny">"Từ chối"</string>

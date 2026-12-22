@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"إعادة محاولة التثبيت"</string>
     <string name="ui_install_full_environment">"تثبيت البيئة الكاملة"</string>
     <string name="ui_install_linux_package">"تثبيت حزمة Linux؟"</string>
+    <string name="pkg_remove_approval_title">"إزالة حزمة Linux؟"</string>
     <string name="ui_approve_this_action">"الموافقة على هذا الإجراء؟"</string>
     <string name="ui_decline">"رفض"</string>
     <string name="ui_deny">"رفض"</string>

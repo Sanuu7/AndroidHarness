@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"再インストール"</string>
     <string name="ui_install_full_environment">"フル環境をインストール"</string>
     <string name="ui_install_linux_package">"Linuxパッケージをインストールしますか？"</string>
+    <string name="pkg_remove_approval_title">"Linuxパッケージを削除しますか？"</string>
     <string name="ui_approve_this_action">"この操作を承認しますか？"</string>
     <string name="ui_decline">"辞退"</string>
     <string name="ui_deny">"拒否"</string>

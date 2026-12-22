@@ -112,7 +112,11 @@ internal class StorageCounter(
 
 @kotlinx.serialization.Serializable
 data class StorageStamp(val path: String, val size: Long, val modified: Long,
-    val identity: String?, val directory: Boolean, val sha256: String)
+    val identity: String?, val directory: Boolean, val sha256: String) {
+    /** A symlink a package ships. Its target text stands in for the content hash. */
+    internal val isLink: Boolean get() = sha256.startsWith(LINK)
+    internal companion object { const val LINK = "link:" }
+}
 
 /** A preview is a capability for one exact tree, not a caller-supplied delete path. */
 class StorageCandidate internal constructor(
@@ -142,6 +146,24 @@ internal object StorageFiles {
         }
         // Android's /data/user/0 and /sdcard aliases above the chosen root are legitimate.
         return target.canonicalFile.toPath().startsWith(anchor.canonicalFile.toPath())
+    }
+
+    /** Like [contained], but [target] itself may be a symlink. The folders above it may not. */
+    fun containedEntry(anchor: File, target: File): Boolean {
+        if (!Files.isSymbolicLink(target.toPath())) return contained(anchor, target)
+        val path = target.toPath().toAbsolutePath().normalize()
+        val parent = path.parent ?: return false
+        return parent == anchor.toPath().toAbsolutePath().normalize() || contained(anchor, parent.toFile())
+    }
+
+    /** Stamps one package file. A symlink is recorded as the link itself and never followed. */
+    suspend fun entry(anchor: File, file: File): StorageStamp {
+        val path = file.toPath()
+        if (!Files.isSymbolicLink(path)) return snapshot(anchor, file).single()
+        require(containedEntry(anchor, file)) { "Storage path changed. Scan again." }
+        val a = attrs(path)
+        return StorageStamp("", 0, a.lastModifiedTime().toMillis(), a.fileKey()?.toString(), false,
+            StorageStamp.LINK + Files.readSymbolicLink(path))
     }
 
     suspend fun snapshot(anchor: File, target: File, withHashes: Boolean = true): List<StorageStamp> {

@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"重試安裝"</string>
     <string name="ui_install_full_environment">"安裝完整環境"</string>
     <string name="ui_install_linux_package">"安裝 Linux 軟體包？"</string>
+    <string name="pkg_remove_approval_title">"移除 Linux 軟體包？"</string>
     <string name="ui_approve_this_action">"批准此操作？"</string>
     <string name="ui_decline">"拒絕"</string>
     <string name="ui_deny">"拒絕"</string>

@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"Reintentar instalación"</string>
     <string name="ui_install_full_environment">"Instalar entorno completo"</string>
     <string name="ui_install_linux_package">"¿Instalar paquete de Linux?"</string>
+    <string name="pkg_remove_approval_title">"¿Quitar paquete de Linux?"</string>
     <string name="ui_approve_this_action">"¿Aprobar esta acción?"</string>
     <string name="ui_decline">"Rechazar"</string>
     <string name="ui_deny">"Denegar"</string>

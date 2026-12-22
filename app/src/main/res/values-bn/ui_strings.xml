@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"পুনরায় ইনস্টল করার চেষ্টা করুন"</string>
     <string name="ui_install_full_environment">"সম্পূর্ণ পরিবেশ ইনস্টল করুন"</string>
     <string name="ui_install_linux_package">"Linux প্যাকেজ ইনস্টল করবেন?"</string>
+    <string name="pkg_remove_approval_title">"Linux প্যাকেজ সরাবেন?"</string>
     <string name="ui_approve_this_action">"এই কর্ম অনুমোদন করবেন?"</string>
     <string name="ui_decline">"প্রত্যাখ্যান"</string>
     <string name="ui_deny">"অস্বীকার করুন"</string>

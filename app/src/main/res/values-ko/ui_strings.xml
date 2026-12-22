@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"설치 재시도"</string>
     <string name="ui_install_full_environment">"전체 환경 설치"</string>
     <string name="ui_install_linux_package">"Linux 패키지를 설치하시겠습니까?"</string>
+    <string name="pkg_remove_approval_title">"Linux 패키지를 제거하시겠습니까?"</string>
     <string name="ui_approve_this_action">"이 작업을 승인하시겠습니까?"</string>
     <string name="ui_decline">"거절하다"</string>
     <string name="ui_deny">"거부"</string>

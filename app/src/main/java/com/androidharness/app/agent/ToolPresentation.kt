@@ -224,6 +224,18 @@ fun toolPresentation(call: ToolCallData, result: ChatMessage? = null): ToolPrese
                 kind = ToolActivityKind.EDIT,
             )
         }
+        "pkg_remove" -> {
+            val packages = arg("packages") ?: arg("package") ?: "package"
+            ToolPresentation(
+                when {
+                    result == null -> "Remove $packages"
+                    result.isError -> "Could not remove $packages"
+                    else -> "Removed $packages"
+                },
+                "Removing $packages…",
+                kind = ToolActivityKind.OTHER,
+            )
+        }
         "android_sdk_install" -> {
             val api = arg("platform") ?: "35"
             ToolPresentation(

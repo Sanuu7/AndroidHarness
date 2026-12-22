@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"Subukang muli ang pag-install"</string>
     <string name="ui_install_full_environment">"I-install ang buong kapaligiran"</string>
     <string name="ui_install_linux_package">"I-install ang Linux package?"</string>
+    <string name="pkg_remove_approval_title">"Alisin ang Linux package?"</string>
     <string name="ui_approve_this_action">"Aprubahan ang pagkilos na ito?"</string>
     <string name="ui_decline">"Tanggihan"</string>
     <string name="ui_deny">"Tanggihan"</string>

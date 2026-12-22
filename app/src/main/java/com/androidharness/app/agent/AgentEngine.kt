@@ -1798,7 +1798,8 @@ class AgentEngine(
         val baseGrantKey = com.androidharness.app.tools.ShellPolicy.grantKey(call.name, command)
         val grantKey = route.binding?.let { "workspace:${it.id}:$baseGrantKey" } ?: baseGrantKey
         val isSdkInstall = call.name == com.androidharness.app.tools.AndroidSdkInstallTool.NAME
-        val isPkgInstall = call.name == "pkg_install" || isSdkInstall
+        val isPkgRemove = call.name == "pkg_remove"
+        val isPkgInstall = call.name == "pkg_install" || isPkgRemove || isSdkInstall
         // Claude Code's PermissionRequest hook can answer an approval prompt; Notification hooks hear that one is shown.
         suspend fun askUser(request: ApprovalRequest): Boolean {
             if (hooked) {
@@ -1868,9 +1869,12 @@ class AgentEngine(
             }
             isPkgInstall && !InstallApproval.required(mode) -> true
             isPkgInstall -> {
-                // Installs download and run outside code, so they ask in every
+                // Installs download and run outside code, and removals affect every
+                // workspace, so they ask in every
                 // mode short of Full access, Full auto included (#187).
                 val preview = when {
+                    isPkgRemove && workspace is com.androidharness.app.workspace.SshFs ->
+                        "On the SSH host for ${workspace.root}.\n" + computePkgInstallPreview(call).orEmpty()
                     workspace is com.androidharness.app.workspace.SshFs -> "Install requested packages on the SSH host for ${workspace.root}."
                     isSdkInstall -> com.androidharness.app.tools.AndroidSdkInstallTool.preview(call.argumentsJson)
                     else -> computePkgInstallPreview(call)
@@ -2190,12 +2194,12 @@ class AgentEngine(
         }
         val reason = (args["reason"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
         buildString {
-            append("Packages to install:\n")
+            append(if (call.name == "pkg_remove") "Packages to remove:\n" else "Packages to install:\n")
             pkgs.forEach { append("  • ").append(it).append('\n') }
             if (!reason.isNullOrBlank()) {
                 append("\nReason: ").append(reason).append('\n')
             }
-            append("\nNote: Installing packages downloads data and modifies your Linux environment.")
+            if (call.name != "pkg_remove") append("\nNote: Installing packages downloads data and modifies your Linux environment.")
         }.trim()
     }.getOrNull()
 
@@ -2897,7 +2901,7 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
                 append("User skills: ").append(HarnessEnvironmentPrompt.value(linuxEnv.prefix.parentFile!!.resolve("skills").path)).append("; project skills: .harness/skills/; bundled skill assets are read with skill_view.\n")
                 append("App storage access granted: ").append(linuxEnv.storageAccessGranted).append('\n')
                 if (!linuxEnv.storageAccessGranted) append("Storage access is optional and the user has not granted it. Shared storage (/sdcard, /storage/emulated/0: Download, Documents, DCIM and other device folders) is blocked for file tools and for commands that run as the app user; the app asks the user when a call is blocked. The app workspace and folders the user picked keep working. Do not probe shared storage or route around a block.\n")
-                append("Use the active command's PREFIX, JAVA_HOME and HARNESS_SCRATCH; the harness sets PATH and library loading for the execution tier. Never borrow another app/package's prefix or invoke linker/su/sudo workarounds. Use pkg_search/pkg_install instead of apt/pkg directly.\n")
+                append("Use the active command's PREFIX, JAVA_HOME and HARNESS_SCRATCH; the harness sets PATH and library loading for the execution tier. Never borrow another app/package's prefix or invoke linker/su/sudo workarounds. Use pkg_search/pkg_install/pkg_remove instead of apt/pkg directly.\n")
             }
             append(HarnessEnvironmentPrompt.toolIndex(tools))
         }
@@ -2940,7 +2944,7 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
     }
 }
 
-/** Whether pkg_install and android_sdk_install stop for approval: in every mode except Full access (#187). */
+/** Whether pkg_install, pkg_remove and android_sdk_install stop for approval: in every mode except Full access (#187). */
 internal object InstallApproval {
     fun required(mode: PermissionMode): Boolean = mode != PermissionMode.FULL_ACCESS
 }
