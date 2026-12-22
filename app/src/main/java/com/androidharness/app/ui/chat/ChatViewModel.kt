@@ -2526,9 +2526,14 @@ class ChatViewModel(
     suspend fun undoTurns(): List<Pair<String, ChatMessage>> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val sid = sessionId ?: return@withContext emptyList()
         val messages = c.sessions.messages(sid)
+        val deletedAt = c.checkpoints.turnsOrdered(sid).filterNot { com.androidharness.app.data.CheckpointStore.isUndo(it.turnId) }
+            .associate { it.turnId to it.firstAt }
         _state.value.turnsWithCheckpoints.mapNotNull { tid ->
             val message = messages.lastOrNull { it.turnId == tid && it.role == Role.ASSISTANT && it.toolCallId == null }
                 ?: messages.firstOrNull { it.turnId == tid }
+                // The message was deleted, but the files it changed can still be put back.
+                ?: deletedAt[tid]?.let { at -> ChatMessage(role = Role.ASSISTANT,
+                    text = c.appContext.getString(R.string.chat_delete_undo_label), createdAt = at) }
             message?.let { tid to it }
         }.sortedByDescending { it.second.createdAt }
     }
@@ -2567,7 +2572,7 @@ class ChatViewModel(
         }.sortedBy { it.relPath }
 
         val msgs = runCatching { c.sessions.messages(sid) }.getOrDefault(emptyList())
-        val boundary = msgs.indexOfFirst { it.turnId == turnId && it.role != Role.USER }
+        val boundary = com.androidharness.app.agent.MessageDeletion.undoBoundary(msgs, affected)
         val messagesDeleted = if (boundary >= 0) msgs.size - boundary else 0
 
         return RewindPreview(files, messagesDeleted, affected.size)
@@ -2616,6 +2621,20 @@ class ChatViewModel(
         // A photo-only message is resent with blank text, as it was first sent.
         if (sessionId == null || message.id == null || message.role != Role.USER || newText.isBlank() && message.images.isEmpty()) return false
         return startRun(newText, replacement = message, retryModel = retryModel, searchDepth = searchDepth)
+    }
+
+    /** Deletes a sent message and its reply without touching files. Returns what to tell the user. */
+    suspend fun deleteMessage(message: ChatMessage): String? {
+        val sid = sessionId ?: return null
+        val id = message.id ?: return null
+        if (_state.value.busy || startingRun || steering || selectingAnswerVersion || compactionJob?.isActive == true)
+            return c.appContext.getString(R.string.chat_delete_busy)
+        return try {
+            c.runManager.deleteExchange(sid, id)
+            if (_state.value.editDraft?.message?.id == id) cancelEdit()
+            c.appContext.getString(R.string.chat_delete_done)
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) { e.message ?: c.appContext.getString(R.string.chat_delete_failed) }
     }
 
     /** Answers the latest question again with Deep search, kept as a new answer version; the saved depth is unchanged. */

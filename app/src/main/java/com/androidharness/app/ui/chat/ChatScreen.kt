@@ -564,6 +564,7 @@ private fun ChatScreenContent(
     val quoteComposerFocus = com.androidharness.app.ui.LocalComposerFocus.current
     val clipboard = LocalClipboardManager.current
     var actionsMessage by remember { mutableStateOf<ChatMessage?>(null) }
+    var confirmingDelete by remember { mutableStateOf<ChatMessage?>(null) }
     // True when the pending confirm resends the editor sheet's draft rather than a plain retry.
     var confirmFromDraft by remember { mutableStateOf(false) }
     // Set while the retry choice (same model or another) is open; runs the chosen retry.
@@ -1021,46 +1022,34 @@ private fun ChatScreenContent(
     // Long-press menu for YOUR messages (agent text is directly selectable,
     // hold and drag; the system toolbar handles copy).
     actionsMessage?.let { msg ->
+        com.androidharness.app.ui.chat.components.MessageActionsSheet(
+            text = UserMessageContent.visibleText(msg.text),
+            canChange = !state.busy,
+            onCopy = { clipboard.setText(AnnotatedString(UserMessageContent.visibleText(msg.text))) },
+            onEdit = { viewModel.beginEdit(msg) },
+            onRetry = {
+                confirmFromDraft = false
+                confirmingEdit = msg to msg.text
+            },
+            onUndoFiles = if (msg.turnId in state.turnsWithCheckpoints) ({ confirmRewindTurn = msg.turnId }) else null,
+            onDelete = { confirmingDelete = msg },
+            onDismiss = { actionsMessage = null },
+        )
+    }
+
+    // Deleting keeps the rest of the chat and every file, unlike edit and retry.
+    confirmingDelete?.let { msg ->
         AlertDialog(
-            onDismissRequest = { actionsMessage = null },
-            title = { Text(uiContext.getString(R.string.ui_your_message)) },
-            text = {
-                Text(
-                    UserMessageContent.visibleText(msg.text).let { if (it.length > 200) it.take(200) + "…" else it },
-                    maxLines = 6,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            },
+            onDismissRequest = { confirmingDelete = null },
+            title = { Text(uiContext.getString(R.string.chat_delete_title)) },
+            text = { Text(uiContext.getString(R.string.chat_delete_body)) },
             confirmButton = {
-                Row {
-                    TextButton(onClick = {
-                        clipboard.setText(AnnotatedString(UserMessageContent.visibleText(msg.text)))
-                        actionsMessage = null
-                    }) { Text(uiContext.getString(R.string.ui_copy)) }
-                    TextButton(onClick = {
-                        viewModel.beginEdit(msg)
-                        actionsMessage = null
-                    }) { Text(uiContext.getString(R.string.settings_action_edit)) }
-                    TextButton(
-                        onClick = {
-                            actionsMessage = null
-                            confirmFromDraft = false
-                            confirmingEdit = msg to msg.text
-                        },
-                        enabled = !state.busy,
-                    ) { Text(uiContext.getString(R.string.ui_retry)) }
-                }
+                TextButton(onClick = {
+                    confirmingDelete = null
+                    scope.launch { viewModel.deleteMessage(msg)?.let { snackbar.showSnackbar(it) } }
+                }) { Text(uiContext.getString(R.string.settings_action_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = {
-                Row {
-                    if (msg.turnId in state.turnsWithCheckpoints) TextButton(onClick = {
-                        actionsMessage = null
-                        confirmRewindTurn = msg.turnId
-                    }) { Text(uiContext.getString(R.string.ui_undo_file_changes_165)) }
-                    TextButton(onClick = { actionsMessage = null }) { Text(uiContext.getString(R.string.settings_action_close)) }
-                }
-            },
+            dismissButton = { TextButton(onClick = { confirmingDelete = null }) { Text(uiContext.getString(R.string.settings_action_cancel)) } },
         )
     }
 

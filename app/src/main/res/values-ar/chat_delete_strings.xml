@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">حذف الرسالة</string>
+    <string name="chat_delete_title">حذف هذه الرسالة؟</string>
+    <string name="chat_delete_body">ستُزال رسالتك والرد عليها ولن يعود الوكيل يراهما. يبقى باقي الدردشة ولا تتغير ملفاتك. لا يمكن التراجع عن ذلك.</string>
+    <string name="chat_delete_done">تم حذف الرسالة</string>
+    <string name="chat_delete_failed">تعذر حذف الرسالة. حاول مجددًا.</string>
+    <string name="chat_delete_busy">انتظر حتى ينتهي الوكيل قبل حذف رسالة.</string>
+    <string name="chat_delete_undo_label">رسالة محذوفة</string>
+</resources>

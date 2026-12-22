@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">Burahin ang mensahe</string>
+    <string name="chat_delete_title">Burahin ang mensaheng ito?</string>
+    <string name="chat_delete_body">Aalisin ang iyong mensahe at ang sagot dito kaya hindi na ito makikita ng ahente. Mananatili ang natitirang chat at hindi mababago ang mga file. Hindi ito mababawi.</string>
+    <string name="chat_delete_done">Nabura ang mensahe</string>
+    <string name="chat_delete_failed">Hindi nabura ang mensahe. Subukan ulit.</string>
+    <string name="chat_delete_busy">Hintaying matapos ang ahente bago magbura ng mensahe.</string>
+    <string name="chat_delete_undo_label">Binurang mensahe</string>
+</resources>

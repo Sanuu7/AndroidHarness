@@ -1516,8 +1516,7 @@ class RunManager(
         val msgs = sessions.messages(sessionId)
         val index = msgs.indexOfFirst { it.id == messageId }
         if (index < 0) return false
-        val withFiles = checkpoints.turnsWithCheckpoints(sessionId)
-        return msgs.drop(index).any { it.turnId != null && it.turnId in withFiles }
+        return checkpoints.turnsFrom(sessionId, msgs, index).isNotEmpty()
     }
 
     suspend fun rewindAndTruncate(sessionId: String, messageId: String, changedFiles: ChangedFilesChoice? = null) {
@@ -1527,11 +1526,11 @@ class RunManager(
         val index = msgs.indexOfFirst { it.id == messageId }
         check(index >= 0) { "This message no longer exists. Refresh the chat before retrying." }
         check(msgs[index].role == Role.USER) { "Only user messages can be resent" }
-        // distinct turns from the edited message onward, newest first
-        val turnIds = msgs.drop(index).mapNotNull { it.turnId }.distinct().reversed()
+        // checkpointed turns from the edited message onward, newest first
+        val turnIds = checkpoints.turnsFrom(sessionId, msgs, index).reversed()
         val fs = workspace.forSession(sessionId)
         // Only a rewind that puts files back can collide with another task in the same folder.
-        val restoresFiles = checkpoints.turnsWithCheckpoints(sessionId).let { saved -> turnIds.any { it in saved } }
+        val restoresFiles = turnIds.isNotEmpty()
         check(!restoresFiles || !workspaceBusy(fs, except = sessionId)) {
             WORKSPACE_BUSY_REWIND
         }
@@ -1544,6 +1543,32 @@ class RunManager(
             sessions.truncateFrom(sessionId, messageId)
         }
     }
+
+    /**
+     * Removes the user message [messageId] and the reply to it from the chat and from what the model
+     * sees next. Files are left exactly as they are, and their checkpoints stay available to undo.
+     */
+    suspend fun deleteExchange(sessionId: String, messageId: String) = kotlinx.coroutines.withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { workspaceGuard.withLock {
+        check(!isRunning(sessionId) && !hasPendingFollowUp(sessionId)) { "Wait for the agent to finish before deleting a message." }
+        val deleted = sessions.deleteExchange(sessionId, messageId)
+        engine.sideContexts.clear(sessionId)
+        val turnGone = deleted.turnId != null && deleted.turnId == controls.flow(sessionId).value.turnId
+        controls.update(sessionId) {
+            var next = it
+            // A summary or cutoff the user set by hand is theirs, so only the automatic one is dropped.
+            if (deleted.staleSummary != null && it.summaryOverride == deleted.staleSummary) {
+                next = next.copy(summaryOverride = null, contextAfter = 0)
+            }
+            // Resuming would save the deleted prompt again.
+            if (turnGone) next = next.copy(status = "idle", reason = null, completed = true,
+                initialPrompt = "", initialPromptId = "", images = emptyList())
+            next
+        }
+        if (turnGone) {
+            stateOf(sessionId).update { it.copy(pendingPlan = null) }
+            sessions.setPendingPlan(sessionId, null)
+        }
+    } }
 
     /**
      * Full undo of a checkpointed turn: every file touched in [turnId] or any
@@ -1578,7 +1603,7 @@ class RunManager(
 
         // Chat rolls back: delete from this turn's first agent message onward.
         val msgs = sessions.messages(sessionId)
-        val boundary = msgs.indexOfFirst { it.turnId == turnId && it.role != Role.USER }
+        val boundary = MessageDeletion.undoBoundary(msgs, affectedTurns)
         var messagesDeleted = 0
         if (failed == 0 && boundary >= 0) {
             msgs[boundary].id?.let { boundaryId ->
@@ -1630,7 +1655,7 @@ class RunManager(
             com.androidharness.app.core.Diff.undoSection(current, expected, section)
         }
         // Retain a checkpoint of the undo itself so this action is recoverable too.
-        checkpoints.snapshot(sessionId, "undo-${UUID.randomUUID()}", fs, change.relPath)
+        checkpoints.snapshot(sessionId, com.androidharness.app.data.CheckpointStore.newUndoId(), fs, change.relPath)
         if (section == null && change.isNew) {
             check(!node.exists || node.delete()) { "Could not remove the new file" }
         } else node.writeText(restored)

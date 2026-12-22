@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">メッセージを削除</string>
+    <string name="chat_delete_title">このメッセージを削除しますか？</string>
+    <string name="chat_delete_body">送信したメッセージとその返信を削除し、エージェントには表示されなくなります。他の履歴は残り、ファイルは変更されません。この操作は元に戻せません。</string>
+    <string name="chat_delete_done">メッセージを削除しました</string>
+    <string name="chat_delete_failed">メッセージを削除できませんでした。もう一度お試しください。</string>
+    <string name="chat_delete_busy">メッセージを削除する前にエージェントの完了をお待ちください。</string>
+    <string name="chat_delete_undo_label">削除されたメッセージ</string>
+</resources>

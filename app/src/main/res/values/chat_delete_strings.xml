@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">Delete message</string>
+    <string name="chat_delete_title">Delete this message?</string>
+    <string name="chat_delete_body">Your message and the reply to it are removed, and the agent no longer sees them. The rest of the chat stays and your files are not changed. This can\'t be undone.</string>
+    <string name="chat_delete_done">Message deleted</string>
+    <string name="chat_delete_failed">Could not delete the message. Try again.</string>
+    <string name="chat_delete_busy">Wait for the agent to finish before deleting a message.</string>
+    <string name="chat_delete_undo_label">Deleted message</string>
+</resources>

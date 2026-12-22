@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">বার্তা মুছুন</string>
+    <string name="chat_delete_title">এই বার্তাটি মুছবেন?</string>
+    <string name="chat_delete_body">আপনার বার্তা ও তার উত্তর সরিয়ে দেওয়া হবে এবং এজেন্ট আর সেগুলো দেখবে না। বাকি চ্যাট ও আপনার ফাইল অপরিবর্তিত থাকবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
+    <string name="chat_delete_done">বার্তা মুছে ফেলা হয়েছে</string>
+    <string name="chat_delete_failed">বার্তা মোছা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="chat_delete_busy">বার্তা মোছার আগে এজেন্ট শেষ হওয়া পর্যন্ত অপেক্ষা করুন।</string>
+    <string name="chat_delete_undo_label">মুছে ফেলা বার্তা</string>
+</resources>

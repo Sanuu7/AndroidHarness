@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">Eliminar mensaje</string>
+    <string name="chat_delete_title">¿Eliminar este mensaje?</string>
+    <string name="chat_delete_body">Tu mensaje y su respuesta se eliminan y el agente deja de verlos. El resto del chat permanece y tus archivos no cambian. Esto no se puede deshacer.</string>
+    <string name="chat_delete_done">Mensaje eliminado</string>
+    <string name="chat_delete_failed">No se pudo eliminar el mensaje. Inténtalo de nuevo.</string>
+    <string name="chat_delete_busy">Espera a que el agente termine antes de eliminar un mensaje.</string>
+    <string name="chat_delete_undo_label">Mensaje eliminado</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">حذف پیام</string>
+    <string name="chat_delete_title">این پیام حذف شود؟</string>
+    <string name="chat_delete_body">پیام شما و پاسخ آن حذف می‌شوند و عامل دیگر آن‌ها را نمی‌بیند. بقیه گفتگو باقی می‌ماند و فایل‌ها تغییر نمی‌کنند. این کار قابل بازگشت نیست.</string>
+    <string name="chat_delete_done">پیام حذف شد</string>
+    <string name="chat_delete_failed">حذف پیام ممکن نشد. دوباره تلاش کنید.</string>
+    <string name="chat_delete_busy">پیش از حذف پیام منتظر پایان کار عامل بمانید.</string>
+    <string name="chat_delete_undo_label">پیام حذف‌شده</string>
+</resources>

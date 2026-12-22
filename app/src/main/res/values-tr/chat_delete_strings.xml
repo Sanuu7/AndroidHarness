@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">Mesajı sil</string>
+    <string name="chat_delete_title">Bu mesaj silinsin mi?</string>
+    <string name="chat_delete_body">Mesajınız ve yanıtı kaldırılır, ajan artık bunları görmez. Sohbetin geri kalanı kalır ve dosyalarınız değişmez. Bu işlem geri alınamaz.</string>
+    <string name="chat_delete_done">Mesaj silindi</string>
+    <string name="chat_delete_failed">Mesaj silinemedi. Tekrar deneyin.</string>
+    <string name="chat_delete_busy">Mesaj silmeden önce ajanın bitirmesini bekleyin.</string>
+    <string name="chat_delete_undo_label">Silinen mesaj</string>
+</resources>

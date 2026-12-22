@@ -55,6 +55,18 @@ class CheckpointStore(private val dao: HarnessDao, val history: WorkspaceFileHis
     suspend fun turnsOrdered(sessionId: String): List<TurnFirstPojo> =
         dao.checkpointTurnsOrdered(sessionId)
 
+    /**
+     * Checkpointed turns from [from] on, oldest first. Turns deleted from the chat have no messages
+     * left to place them, so their first snapshot does.
+     */
+    suspend fun turnsFrom(sessionId: String, messages: List<com.androidharness.app.core.ChatMessage>, from: Int): List<String> {
+        val present = messages.mapNotNullTo(HashSet()) { it.turnId }
+        val later = messages.drop(from).mapNotNullTo(HashSet()) { it.turnId }
+        return turnsOrdered(sessionId).filter {
+            it.turnId in later || it.turnId !in present && !isUndo(it.turnId) && it.firstAt >= messages[from].createdAt
+        }.map { it.turnId }
+    }
+
     /** All checkpoints for the given turns (any order). */
     suspend fun entitiesForTurns(sessionId: String, turnIds: List<String>): List<CheckpointEntity> =
         turnIds.flatMap { dao.checkpointsForTurn(sessionId, it) }
@@ -131,5 +143,13 @@ class CheckpointStore(private val dao: HarnessDao, val history: WorkspaceFileHis
 
     suspend fun clearSession(sessionId: String) {
         dao.deleteCheckpoints(sessionId)
+    }
+
+    companion object {
+        private const val UNDO_PREFIX = "undo-"
+
+        /** Id for the snapshot taken before a single file or section is undone. It never belonged to a chat turn. */
+        fun newUndoId(): String = UNDO_PREFIX + UUID.randomUUID()
+        fun isUndo(turnId: String): Boolean = turnId.startsWith(UNDO_PREFIX)
     }
 }

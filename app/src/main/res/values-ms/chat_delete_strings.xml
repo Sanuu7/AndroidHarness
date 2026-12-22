@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">Padam mesej</string>
+    <string name="chat_delete_title">Padam mesej ini?</string>
+    <string name="chat_delete_body">Mesej anda dan balasannya dibuang, dan ejen tidak lagi melihatnya. Baki sembang kekal dan fail anda tidak berubah. Ini tidak boleh dibuat asal.</string>
+    <string name="chat_delete_done">Mesej dipadam</string>
+    <string name="chat_delete_failed">Tidak dapat memadam mesej. Cuba lagi.</string>
+    <string name="chat_delete_busy">Tunggu ejen selesai sebelum memadam mesej.</string>
+    <string name="chat_delete_undo_label">Mesej dipadam</string>
+</resources>
