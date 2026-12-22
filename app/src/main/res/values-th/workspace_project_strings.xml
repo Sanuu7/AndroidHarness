@@ -12,6 +12,10 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">ใช้หลายโฟลเดอร์</string>
+    <string name="wp_both_title">ใช้ทั้งสองโฟลเดอร์หรือไม่</string>
+    <string name="wp_both_body">แชทนี้แก้ไขไฟล์ใน %1$s จึงต้องเก็บโฟลเดอร์นั้นไว้เพื่อให้เลิกทำได้ คุณสามารถใส่ %1$s และ %2$s ในโปรเจกต์เดียวเพื่อใช้ทั้งสองโฟลเดอร์ได้</string>
+    <string name="wp_both_confirm">ใช้ทั้งสองโฟลเดอร์</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

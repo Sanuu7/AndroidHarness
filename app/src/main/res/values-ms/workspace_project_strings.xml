@@ -12,6 +12,10 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">Gunakan beberapa folder</string>
+    <string name="wp_both_title">Gunakan kedua-dua folder?</string>
+    <string name="wp_both_body">Sembang ini telah mengubah fail dalam %1$s, jadi ia perlu menyimpan folder itu supaya buat asal berfungsi. Anda boleh letak %1$s dan %2$s dalam satu projek supaya sembang ini boleh guna kedua-duanya.</string>
+    <string name="wp_both_confirm">Gunakan kedua-duanya</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

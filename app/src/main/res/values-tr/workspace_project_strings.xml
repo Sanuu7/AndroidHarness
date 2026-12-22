@@ -12,6 +12,10 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">Birden fazla klasör kullan</string>
+    <string name="wp_both_title">Her iki klasör kullanılsın mı?</string>
+    <string name="wp_both_body">Bu sohbet %1$s içindeki dosyaları değiştirdi, bu yüzden geri almanın çalışması için o klasörü korumalı. %1$s ve %2$s klasörlerini bir projeye koyarak bu sohbetin ikisini de kullanmasını sağlayabilirsiniz.</string>
+    <string name="wp_both_confirm">İkisini de kullan</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

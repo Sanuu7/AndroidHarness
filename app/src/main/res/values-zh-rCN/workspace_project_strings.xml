@@ -12,6 +12,10 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">使用多个文件夹</string>
+    <string name="wp_both_title">同时使用两个文件夹？</string>
+    <string name="wp_both_body">此对话已在 %1$s 中修改了文件，因此需要保留该文件夹以支持撤销。你可以将 %1$s 和 %2$s 放入一个项目中，让此对话同时使用两者。</string>
+    <string name="wp_both_confirm">同时使用两个文件夹</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

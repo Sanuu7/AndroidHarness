@@ -12,6 +12,10 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">Dùng nhiều thư mục</string>
+    <string name="wp_both_title">Dùng cả hai thư mục?</string>
+    <string name="wp_both_body">Cuộc trò chuyện này đã sửa tệp trong %1$s nên cần giữ thư mục đó để hoàn tác. Bạn có thể đưa %1$s và %2$s vào một dự án để dùng cả hai.</string>
+    <string name="wp_both_confirm">Dùng cả hai</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

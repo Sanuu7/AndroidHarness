@@ -12,6 +12,10 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">பல கோப்புறைகளைப் பயன்படுத்து</string>
+    <string name="wp_both_title">இரண்டு கோப்புறைகளையும் பயன்படுத்தவா?</string>
+    <string name="wp_both_body">இந்த அரட்டை %1$s இல் கோப்புகளை மாற்றியுள்ளதால், செயல்தவிர்ப்பதற்காக அந்தக் கோப்புறையை வைத்திருக்க வேண்டும். %1$s மற்றும் %2$s ஆகியவற்றை ஒரு திட்டத்தில் சேர்த்து இரண்டையும் பயன்படுத்தலாம்.</string>
+    <string name="wp_both_confirm">இரண்டையும் பயன்படுத்து</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

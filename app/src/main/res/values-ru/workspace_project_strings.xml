@@ -12,6 +12,10 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">Несколько папок</string>
+    <string name="wp_both_title">Использовать обе папки?</string>
+    <string name="wp_both_body">В этом чате изменены файлы в %1$s, поэтому эта папка нужна для отмены изменений. Вы можете объединить %1$s и %2$s в проект, чтобы чат работал с обеими.</string>
+    <string name="wp_both_confirm">Использовать обе</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

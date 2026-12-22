@@ -154,11 +154,25 @@ class RunManager(
         if (sessions.session(sessionId)?.projectId == projectId) return@withLock
         check(!isRunning(sessionId) && !hasActiveSubagents(sessionId)) { "Wait for this chat's task to finish before changing its workspace." }
         check(!controls.flow(sessionId).value.resumable) { "Resume or stop this chat's saved task before changing its workspace." }
-        check(checkpoints.turnsWithCheckpoints(sessionId).isEmpty() && sessions.fileChangesFor(sessionId).first().isEmpty()) {
+        check(!hasSavedFileChanges(sessionId)) {
             "This chat has saved file changes. Start a new chat to work in another workspace."
         }
         workspace.assignSession(sessionId, projectId)
     }
+
+    /**
+     * True when an idle chat can't switch to [projectId] only because of its saved file changes.
+     * It can still work there by holding both workspaces, which keeps undo available.
+     */
+    suspend fun needsBothWorkspaces(sessionId: String, projectId: String): Boolean {
+        val saved = sessions.session(sessionId) ?: return false
+        return saved.projectId != null && saved.projectId != projectId && saved.workProjectId == null &&
+            !isRunning(sessionId) && !hasActiveSubagents(sessionId) && !controls.flow(sessionId).value.resumable &&
+            hasSavedFileChanges(sessionId)
+    }
+
+    private suspend fun hasSavedFileChanges(sessionId: String): Boolean =
+        checkpoints.turnsWithCheckpoints(sessionId).isNotEmpty() || sessions.fileChangesFor(sessionId).first().isNotEmpty()
 
     private fun workspaceBusy(fs: com.androidharness.app.workspace.WorkspaceFs, except: String? = null): Boolean =
         (mainRunningSessionIds.value + runningSessionIds.value).any { sid -> sid != except && controls.flow(sid).value.let {
@@ -180,8 +194,7 @@ class RunManager(
         val prior = saved.workspaceSelectionJson?.let { runCatching { ChatWorkspaceSelection.decode(it) }.getOrNull() }
             ?: saved.projectId?.let(ChatWorkspaceSelection::single)
         if (prior == selection) return false
-        val hasChanges = checkpoints.turnsWithCheckpoints(sessionId).isNotEmpty() || sessions.fileChangesFor(sessionId).first().isNotEmpty()
-        if (hasChanges) {
+        if (hasSavedFileChanges(sessionId)) {
             check(prior != null && prior.primaryId == selection.primaryId && selection.grants.map { it.projectId }.containsAll(prior.grants.map { it.projectId })) {
                 "The chat \"${saved.title}\" has saved file changes. Keep its primary and existing workspaces so undo stays available; you can add workspaces or change access."
             }
