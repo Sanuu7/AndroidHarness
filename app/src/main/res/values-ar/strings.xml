@@ -802,6 +802,7 @@
     <string name="chat_github_failed">"فشلت قراءة GitHub"</string>
     <string name="chat_tool_failed">"النشاط غير متاح"</string>
     <string name="chat_tool_result_failed">"لم ينجح هذا الطلب. قد تظل مصادر أخرى متاحة."</string>
+    <string name="tool_no_output">"لا توجد مخرجات"</string>
     <string name="chat_tool_result_empty">"لم تُعد أي روابط مصادر."</string>
     <string name="chat_memory_saved">"حُفظت الذاكرة"</string>
     <string name="settings_group_chat_options">"دردشة"</string>

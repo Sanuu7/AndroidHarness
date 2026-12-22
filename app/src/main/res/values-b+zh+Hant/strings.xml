@@ -797,6 +797,7 @@
     <string name="chat_github_failed">"GitHub 讀取失敗"</string>
     <string name="chat_tool_failed">"活動暫不可用"</string>
     <string name="chat_tool_result_failed">"此請求未成功。其他來源可能仍然可用。"</string>
+    <string name="tool_no_output">"無輸出"</string>
     <string name="chat_tool_result_empty">"未返回來源連結。"</string>
     <string name="chat_memory_saved">"記憶已儲存"</string>
     <string name="settings_group_chat_options">"聊天"</string>

@@ -809,6 +809,7 @@
     <string name="chat_github_failed">"Falló la lectura de GitHub"</string>
     <string name="chat_tool_failed">"Actividad no disponible"</string>
     <string name="chat_tool_result_failed">"Esta solicitud no se completó. Puede que otras fuentes sigan disponibles."</string>
+    <string name="tool_no_output">"Sin salida"</string>
     <string name="chat_tool_result_empty">"No se devolvieron enlaces de fuentes."</string>
     <string name="chat_memory_saved">"Recuerdo guardado"</string>
     <string name="settings_group_chat_options">"Chat"</string>

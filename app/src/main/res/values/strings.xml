@@ -884,6 +884,7 @@
     <string name="chat_github_failed">GitHub read failed</string>
     <string name="chat_tool_failed">Activity unavailable</string>
     <string name="chat_tool_result_failed">This request did not succeed. Other sources may still be available.</string>
+    <string name="tool_no_output">No output</string>
     <string name="chat_tool_result_empty">No source links were returned.</string>
     <string name="chat_memory_saved">Memory saved</string>
     <string name="settings_group_chat_options">Chat</string>

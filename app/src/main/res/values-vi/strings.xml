@@ -808,6 +808,7 @@
     <string name="chat_github_failed">"GitHub đọc không thành công"</string>
     <string name="chat_tool_failed">"Hoạt động không có sẵn"</string>
     <string name="chat_tool_result_failed">"Yêu cầu này đã không thành công. Các nguồn khác có thể vẫn có sẵn."</string>
+    <string name="tool_no_output">"Không có đầu ra"</string>
     <string name="chat_tool_result_empty">"Không có liên kết nguồn nào được trả lại."</string>
     <string name="chat_memory_saved">"Đã lưu bộ nhớ"</string>
     <string name="settings_group_chat_options">"Chat"</string>

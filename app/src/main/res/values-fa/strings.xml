@@ -809,6 +809,7 @@
     <string name="chat_github_failed">"خواندن GitHub ناموفق بود"</string>
     <string name="chat_tool_failed">"فعالیت در دسترس نیست"</string>
     <string name="chat_tool_result_failed">"این درخواست موفق نشد. منابع دیگر ممکن است هنوز در دسترس باشند."</string>
+    <string name="tool_no_output">"بدون خروجی"</string>
     <string name="chat_tool_result_empty">"هیچ پیوند منبعی برگردانده نشد."</string>
     <string name="chat_memory_saved">"حافظه ذخیره شد"</string>
     <string name="settings_group_chat_options">"گفتگوی کنید"</string>

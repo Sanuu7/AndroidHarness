@@ -809,6 +809,7 @@
     <string name="chat_github_failed">"Nabigo ang pagbabasa ng GitHub"</string>
     <string name="chat_tool_failed">"Hindi available ang aktibidad"</string>
     <string name="chat_tool_result_failed">"Hindi nagtagumpay ang kahilingang ito. Maaaring available pa rin ang iba pang mga mapagkukunan."</string>
+    <string name="tool_no_output">"Walang output"</string>
     <string name="chat_tool_result_empty">"Walang ibinalik na source link."</string>
     <string name="chat_memory_saved">"Naka-save ang memorya"</string>
     <string name="settings_group_chat_options">"Chat"</string>

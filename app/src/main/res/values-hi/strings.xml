@@ -809,6 +809,7 @@
     <string name="chat_github_failed">"GitHub पढ़ना विफल रहा"</string>
     <string name="chat_tool_failed">"गतिविधि अनुपलब्ध"</string>
     <string name="chat_tool_result_failed">"यह अनुरोध सफल नहीं हुआ. अन्य स्रोत अभी भी उपलब्ध हो सकते हैं."</string>
+    <string name="tool_no_output">"कोई आउटपुट नहीं"</string>
     <string name="chat_tool_result_empty">"कोई स्रोत लिंक वापस नहीं किया गया."</string>
     <string name="chat_memory_saved">"मेमोरी सहेजी गई"</string>
     <string name="settings_group_chat_options">"Chat"</string>

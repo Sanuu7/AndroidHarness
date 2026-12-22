@@ -808,6 +808,7 @@
     <string name="chat_github_failed">"GitHubの読み込みに失敗しました"</string>
     <string name="chat_tool_failed">"アクティビティを利用できません"</string>
     <string name="chat_tool_result_failed">"このリクエストは失敗しました。他のソースが利用できる場合があります。"</string>
+    <string name="tool_no_output">"出力なし"</string>
     <string name="chat_tool_result_empty">"ソースリンクは返されませんでした。"</string>
     <string name="chat_memory_saved">"メモリを保存しました"</string>
     <string name="settings_group_chat_options">"Chat"</string>

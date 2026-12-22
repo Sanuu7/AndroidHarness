@@ -809,6 +809,7 @@
     <string name="chat_github_failed">"GitHub படிக்க முடியவில்லை"</string>
     <string name="chat_tool_failed">"செயல்பாடு கிடைக்கவில்லை"</string>
     <string name="chat_tool_result_failed">"இந்த கோரிக்கை வெற்றிபெறவில்லை. பிற ஆதாரங்கள் இன்னும் கிடைக்கலாம்."</string>
+    <string name="tool_no_output">"வெளியீடு இல்லை"</string>
     <string name="chat_tool_result_empty">"ஆதார இணைப்புகள் எதுவும் திருப்பி அனுப்பப்படவில்லை."</string>
     <string name="chat_memory_saved">"நினைவகம் சேமிக்கப்பட்டது"</string>
     <string name="settings_group_chat_options">"Chat"</string>

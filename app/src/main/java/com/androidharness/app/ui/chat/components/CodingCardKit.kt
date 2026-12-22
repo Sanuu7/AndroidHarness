@@ -62,6 +62,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.androidharness.app.core.ToolOutputView
+import com.androidharness.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import com.androidharness.app.ui.theme.HarnessMono
@@ -360,6 +363,10 @@ internal fun CodePanel(
     prompt: String? = null,
     maxHeight: Dp = 260.dp,
     tone: WorkState? = null,
+    /** Shown at the end of the caption row. */
+    meta: String? = null,
+    /** A second titled block under the text, such as a command's error stream. */
+    footer: Pair<String, String>? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     Surface(
@@ -368,33 +375,50 @@ internal fun CodePanel(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-            if (label != null) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
-                    Box(
-                        Modifier.size(6.dp).background(
-                            if (tone == WorkState.Failed) scheme.error else scheme.primary, CircleShape,
-                        ),
-                    )
-                    Text(
-                        label,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontFamily = HarnessMono,
-                        color = scheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(start = 6.dp),
-                    )
+            if (label != null) PanelCaption(label, tone, meta)
+            val color = if (tone == WorkState.Failed) scheme.onErrorContainer else scheme.onSurface
+            Column(Modifier.heightIn(max = maxHeight).verticalScroll(rememberScrollState())) {
+                Text(
+                    if (prompt != null) "$prompt $text" else text,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = HarnessMono,
+                    color = color,
+                )
+                if (footer != null) {
+                    Text(footer.first, style = MaterialTheme.typography.labelSmall, fontFamily = HarnessMono,
+                        color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+                    Text(footer.second, style = MaterialTheme.typography.bodySmall, fontFamily = HarnessMono, color = color)
                 }
             }
-            Text(
-                if (prompt != null) "$prompt $text" else text,
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = HarnessMono,
-                color = if (tone == WorkState.Failed) scheme.onErrorContainer else scheme.onSurface,
-                modifier = Modifier.heightIn(max = maxHeight).verticalScroll(rememberScrollState()),
-            )
         }
     }
+}
+
+/** The dot and name above a panel, with [meta] (exit code, duration) at the end of the row. */
+@Composable
+internal fun PanelCaption(label: String, tone: WorkState? = null, meta: String? = null) {
+    val scheme = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+        Box(Modifier.size(6.dp).background(if (tone == WorkState.Failed) scheme.error else scheme.primary, CircleShape))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            fontFamily = HarnessMono,
+            color = scheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 6.dp).weight(1f),
+        )
+        if (!meta.isNullOrEmpty()) Text(meta, style = MaterialTheme.typography.labelSmall, fontFamily = HarnessMono,
+            color = if (tone == WorkState.Failed) scheme.error else scheme.onSurfaceVariant, maxLines = 1)
+    }
+}
+
+/** "Exit 1 · 0.4s": the exit code only shows when a command failed. */
+@Composable
+internal fun ToolOutputView.meta(): String {
+    val exit = exitCode?.let { stringResource(R.string.ui_exit, it.toString()) }
+    return listOfNotNull(exit, duration).joinToString(" · ")
 }
 
 /** Row scaffold shared by every collapsible coding card header. */

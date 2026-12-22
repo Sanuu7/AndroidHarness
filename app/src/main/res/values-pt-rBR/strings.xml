@@ -822,6 +822,7 @@
     <string name="chat_github_failed">"Falha ao ler GitHub"</string>
     <string name="chat_tool_failed">"Atividade indisponível"</string>
     <string name="chat_tool_result_failed">"Esta solicitação não foi concluída. Outras fontes ainda podem estar disponíveis."</string>
+    <string name="tool_no_output">"Sem saída"</string>
     <string name="chat_tool_result_empty">"Nenhum link de fonte foi retornado."</string>
     <string name="chat_memory_saved">"Memória salva"</string>
     <string name="settings_group_chat_options">"Chat"</string>

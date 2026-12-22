@@ -809,6 +809,7 @@
     <string name="chat_github_failed">"GitHub পড়া ব্যর্থ হয়েছে৷"</string>
     <string name="chat_tool_failed">"কার্যকলাপ অনুপলব্ধ"</string>
     <string name="chat_tool_result_failed">"এই অনুরোধ সফল হয়নি. অন্যান্য উত্স এখনও উপলব্ধ হতে পারে."</string>
+    <string name="tool_no_output">"কোনো আউটপুট নেই"</string>
     <string name="chat_tool_result_empty">"কোন উৎস লিঙ্ক ফিরে."</string>
     <string name="chat_memory_saved">"মেমরি সংরক্ষিত"</string>
     <string name="settings_group_chat_options">"Chat"</string>

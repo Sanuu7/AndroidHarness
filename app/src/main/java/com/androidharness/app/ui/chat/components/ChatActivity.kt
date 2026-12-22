@@ -49,6 +49,7 @@ import com.androidharness.app.core.ChatActivityPresentation
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.Role
 import com.androidharness.app.core.ToolCallData
+import com.androidharness.app.core.ToolOutputView
 import com.androidharness.app.ui.common.IconButton
 import com.androidharness.app.data.RumbleCue
 import com.androidharness.app.ui.common.TextButton
@@ -197,16 +198,20 @@ internal fun ChatToolActivity(call: ToolCallData, result: ChatMessage?, running:
     }
     val recall = remember(call, result) {
         if (call.name == "search_chats" || call.name == "recent_chats" || call.name == "read_chat_snippet")
-            result?.text?.take(6_000)
+            result?.text?.let { ToolOutputView.of(call.name, it).output.take(6_000) }
         else null
     }
     val imagePreview = result?.images?.isNotEmpty() == true && call.name in setOf("view_chat_image", "zoom_chat_image", "browser_read")
     var readerOpen by rememberSaveable(call.id) { mutableStateOf(false) }
+    val view = remember(result?.text, call.name) { result?.text?.takeIf { it.isNotBlank() }?.let { ToolOutputView.of(call.name, it) } }
     val body: @Composable () -> Unit = {
+        val clean = view?.plain(stringResource(R.string.ui_errors), stringResource(R.string.tool_no_output)).orEmpty()
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(if ((result?.text?.length ?: 0) > 6_000) R.string.chat_activity_output_preview else R.string.chat_activity_output), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium,
+            Text(stringResource(if (clean.length > 6_000) R.string.chat_activity_output_preview else R.string.chat_activity_output), Modifier.weight(1f), style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (view != null) Text(view.meta(), style = MaterialTheme.typography.labelMedium, fontFamily = com.androidharness.app.ui.theme.HarnessMono,
+                color = if (result?.isError == true) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             TextButton(onClick = { readerOpen = true }) {
                 Icon(Icons.Outlined.OpenInFull, stringResource(R.string.chat_activity_tool_details), Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.chat_activity_full_view), style = MaterialTheme.typography.labelMedium)
@@ -238,8 +243,8 @@ internal fun ChatToolActivity(call: ToolCallData, result: ChatMessage?, running:
                     }
                 }
                 ChatSources(listOfNotNull(ChatMessage(Role.ASSISTANT, toolCalls = listOf(call)), result), onOpenUrl)
-            } else if (images.isEmpty() && !result?.text.isNullOrBlank()) {
-                Text(result!!.text.take(6_000), style = MaterialTheme.typography.bodySmall,
+            } else if (images.isEmpty() && clean.isNotEmpty()) {
+                Text(clean.take(6_000), style = MaterialTheme.typography.bodySmall,
                     fontFamily = com.androidharness.app.ui.theme.HarnessMono, color = MaterialTheme.colorScheme.onSurface)
             } else if (images.isEmpty()) Text(stringResource(when {
                 result?.isError == true -> R.string.chat_tool_result_failed

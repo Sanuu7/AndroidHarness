@@ -808,6 +808,7 @@
     <string name="chat_github_failed">"Bacaan GitHub gagal"</string>
     <string name="chat_tool_failed">"Aktiviti tidak tersedia"</string>
     <string name="chat_tool_result_failed">"Permintaan ini tidak berjaya. Sumber lain mungkin masih ada."</string>
+    <string name="tool_no_output">"Tiada output"</string>
     <string name="chat_tool_result_empty">"Tiada pautan sumber dikembalikan."</string>
     <string name="chat_memory_saved">"Memori disimpan"</string>
     <string name="settings_group_chat_options">"Chat"</string>

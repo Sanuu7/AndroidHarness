@@ -809,6 +809,7 @@
     <string name="chat_github_failed">"GitHub okuma başarısız oldu"</string>
     <string name="chat_tool_failed">"Etkinlik kullanılamıyor"</string>
     <string name="chat_tool_result_failed">"Bu istek başarıya ulaşmadı. Başka kaynaklar hâlâ mevcut olabilir."</string>
+    <string name="tool_no_output">"Çıktı yok"</string>
     <string name="chat_tool_result_empty">"Hiçbir kaynak bağlantısı döndürülmedi."</string>
     <string name="chat_memory_saved">"Bellek kaydedildi"</string>
     <string name="settings_group_chat_options">"Chat"</string>

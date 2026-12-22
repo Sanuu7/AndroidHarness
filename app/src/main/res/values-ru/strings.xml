@@ -800,6 +800,7 @@
     <string name="chat_github_failed">"Ошибка чтения GitHub"</string>
     <string name="chat_tool_failed">"Действие недоступно"</string>
     <string name="chat_tool_result_failed">"Запрос не выполнен. Другие источники могут быть доступны."</string>
+    <string name="tool_no_output">"Нет вывода"</string>
     <string name="chat_tool_result_empty">"Ссылки на источники не получены."</string>
     <string name="chat_memory_saved">"Запись памяти сохранена"</string>
     <string name="settings_group_chat_options">"Чат"</string>
