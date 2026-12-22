@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -323,6 +324,8 @@ class RunManager(
     val runningSessionIds = MutableStateFlow<Set<String>>(emptySet())
     /** Chats whose goal check is running between two goal turns, so the UI does not call the goal stopped. */
     val goalCheckSessionIds = MutableStateFlow<Set<String>>(emptySet())
+    /** Chats whose project is being looked through for improvements, with the file being read, if any. */
+    val goalAnalyses = MutableStateFlow<Map<String, String>>(emptyMap())
     private val quotaWaits = QuotaWaits()
     /** Bumped by the alarm, because coroutine timers stand still while the phone sleeps. */
     private val quotaAlarms = MutableStateFlow(0)
@@ -1909,9 +1912,11 @@ class RunManager(
         } catch (ce: CancellationException) { throw ce }
         catch (e: Exception) { Result.failure(e) }
         finally { releaseKeepalive() }
+        // Runs outside the lock like the check, so other chats never wait for it.
+        val analysis = verdict.getOrNull()?.let { analyzeProject(sid, runId, turnId, goal, it, maxContextTokens) }
         kotlinx.coroutines.withContext(Dispatchers.IO) { workspaceGuard.withLock {
             if (!followUps.isCurrent(sid, runId)) return@withLock
-            val latest = controls.flow(sid).value.goal?.copy(quotaWait = null)
+            val latest = controls.flow(sid).value.goal?.copy(quotaWait = null)?.withAnalysis(analysis)
             if (latest == null || latest.setAt != goal.setAt) return@withLock followUps.stop(sid)
             if (verdict.isSuccess) quotaWaits.answered(sid)
             val limited = verdict.exceptionOrNull() as? ProviderLimited
@@ -1964,7 +1969,7 @@ class RunManager(
                     val saved = controls.flow(sid).value
                     try {
                         TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs).check()
-                        // The user's own improvement list comes before the check's suggestion, one per pass.
+                        // The improvement list, the user's or the analysis's, comes before the check's suggestion, one per pass.
                         val queued = current.improveQueue.firstOrNull().takeIf { judged.outcome == GoalVerdict.Outcome.IMPROVE }
                         val step = if (queued == null) judged else judged.copy(next = queued)
                         val next = current.copy(status = GoalState.Status.ACTIVE, turns = current.turns + 1, lastReason = judged.reason,
@@ -2041,6 +2046,113 @@ class RunManager(
         }
         GoalJudge.parse(reply) ?: throw ProviderLimited(failure ?: "the check gave no verdict", failed?.limit, failed?.recoverable == true)
     }
+
+    /**
+     * Looks through the project for improvements when the goal's next pass needs it. Null when there
+     * is nothing to do or it was cut short by a pause, a used-up budget or a usage limit; a later pass
+     * then tries again. A real failure is recorded instead, and the check goes on picking improvements.
+     */
+    private suspend fun analyzeProject(
+        sid: String,
+        runId: String,
+        turnId: String,
+        checked: GoalState,
+        verdict: GoalVerdict,
+        maxContextTokens: Int,
+    ): ProjectAnalysis.Result? {
+        val saved = controls.flow(sid).value
+        val goal = saved.goal?.takeIf { it.setAt == checked.setAt && it.checking } ?: return null
+        if (!ProjectAnalysis.due(goal, GoalJudge.effectiveOutcome(verdict.outcome, goal.keepImproving))) return null
+        val side = engine.sideContexts[sid]?.takeIf { it.warm && it.turnId == turnId } ?: return null
+        fun failed(reason: String) = ProjectAnalysis.Result(GoalAnalysis(goal.turnsUsed, failure = reason.take(300)))
+        if (side.permissionMode == PermissionMode.CONFIRM_ALL)
+            return failed(context.getString(com.androidharness.app.R.string.goal_analysis_needs_approval))
+        val limit = (goal.turnLimit - goal.turnsUsed).coerceIn(1, ProjectAnalysis.MAX_ITEMS)
+        val budget = TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs)
+        acquireKeepalive()
+        goalAnalyses.update { it + (sid to "") }
+        return try {
+            budget.check()
+            kotlinx.coroutines.coroutineScope {
+                val work = async(Dispatchers.IO) { runAnalysis(sid, side, goal, limit, budget, maxContextTokens) }
+                // Pausing, clearing or switching it off ends the analysis at once, not at the next answer.
+                val watch = launch {
+                    controls.flow(sid).first { record ->
+                        val now = record.goal
+                        now == null || now.setAt != goal.setAt || !now.checking || !now.pendingAnalysis || !followUps.isCurrent(sid, runId)
+                    }
+                    work.cancel()
+                }
+                try { work.await() }
+                catch (e: CancellationException) { kotlin.coroutines.coroutineContext.ensureActive(); null }
+                finally { watch.cancel() }
+            }
+        } catch (ce: CancellationException) { throw ce }
+        catch (_: TaskPaused) { null }
+        catch (e: ProviderLimited) {
+            if (e.limit != null) null else failed(e.message ?: context.getString(com.androidharness.app.R.string.goal_analysis_no_answer))
+        }
+        catch (e: Exception) { failed(e.message ?: context.getString(com.androidharness.app.R.string.goal_analysis_no_answer)) }
+        finally {
+            goalAnalyses.update { it - sid }
+            releaseKeepalive()
+        }
+    }
+
+    private suspend fun runAnalysis(
+        sid: String,
+        side: SideContext,
+        goal: GoalState,
+        limit: Int,
+        budget: TaskBudget,
+        maxContextTokens: Int,
+    ): ProjectAnalysis.Result {
+        val fresh = engine.freshAside(side, ProjectAnalysis.SYSTEM_PROMPT, ProjectAnalysis.prompt(goal.text, goal.improveFocus, limit))
+        val usageTurn = GoalJudge.TURN_PREFIX + UUID.randomUUID()
+        val fallback = com.androidharness.app.llm.FallbackRun(fresh.config) {
+            val chat = controls.flow(sid).value
+            com.androidharness.app.llm.effectiveFallback(settings.settings.first().fallbackPolicy, chat.fallbackMode, chat.fallbackOverride)
+        }
+        // About three characters a token, with room left for the instructions, tools and answer.
+        val maxChars = ((maxContextTokens - fresh.options.maxOutputTokens).coerceAtLeast(maxContextTokens / 4) * 2L).coerceIn(8_000L, 400_000L).toInt()
+        var reply = ""
+        var failed: SideEvent.Failed? = null
+        kotlinx.coroutines.withContext(fallback) {
+            engine.streamAside(fresh, fresh.messages, refusal = ProjectAnalysis::refusal, maxRounds = ProjectAnalysis.MAX_ROUNDS,
+                maxChars = maxChars, limitNote = ProjectAnalysis.LIMIT_NOTE).collect { event ->
+                when (event) {
+                    is SideEvent.AssistantCommitted -> if (event.message.text.isNotBlank()) reply = event.message.text
+                    is SideEvent.ToolStarted -> toolPath(event.call)?.let { path -> goalAnalyses.update { it + (sid to path) } }
+                    is SideEvent.Usage -> with(event.usage) {
+                        sessions.addUsage(sid, inputTokens.toLong(), outputTokens.toLong(), cachedInputTokens.toLong(), cacheWriteTokens.toLong())
+                        sessions.recordUsage(sid, providerName, model, inputTokens.toLong(), outputTokens.toLong(),
+                            cachedInputTokens.toLong(), cacheWriteTokens.toLong(), turnId = usageTurn,
+                            cacheReported = cacheReported, cachePrices = cachePrices)
+                        budget.add(inputTokens, outputTokens, if (providerName.startsWith("ChatGPT · ")) null
+                            else com.androidharness.app.llm.ModelPrices.estimateAt(
+                                model = model, totalInputTokens = inputTokens.toLong(), outputTokens = outputTokens.toLong(),
+                                cachedTokens = cachedInputTokens.toLong(), cacheWriteTokens = cacheWriteTokens.toLong(),
+                                providerKey = providerKey, atMillis = System.currentTimeMillis()))
+                        val used = budget.usage()
+                        controls.update(sid) { it.copy(usedTokens = used.first, usedCost = used.second, elapsedMs = used.third) }
+                        budget.check()
+                    }
+                    is SideEvent.ProviderChanged -> controls.update(sid) { it.copy(usedProviderIds = it.usedProviderIds + event.config.id) }
+                    is SideEvent.Failed -> failed = event
+                    else -> Unit
+                }
+            }
+        }
+        failed?.let { throw ProviderLimited(it.message, it.limit, it.recoverable) }
+        return ProjectAnalysis.parse(reply, goal.turnsUsed, limit)
+            ?: error(context.getString(com.androidharness.app.R.string.goal_analysis_no_answer))
+    }
+
+    /** The file or folder a read is about, for the analysis status line. */
+    private fun toolPath(call: ToolCallData): String? = runCatching {
+        (kotlinx.serialization.json.Json.parseToJsonElement(call.argumentsJson) as? kotlinx.serialization.json.JsonObject)
+            ?.get("path")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+    }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() && it != "." }
 
     /** The wait or stop for a turn or goal check that hit a usage limit; null when this chat does not wait. */
     private suspend fun planQuotaWait(sid: String, runId: String, limit: com.androidharness.app.llm.ProviderLimit?, recoverable: Boolean): QuotaWaits.Plan? {

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">Biarkan AI mencari penambahbaikan</string>
+    <string name="goal_analysis_switch_hint">Setelah senarai anda habis, AI berasingan meneliti projek dan menulis senarai baharu. Dijalankan sekali dan menggunakan token tambahan.</string>
+    <string name="goal_analysis_list_hint">Satu setiap baris. Setiap satu mendapat gilirannya sendiri mengikut urutan sebelum AI mencari lagi.</string>
+    <string name="goal_analysis_list">Penambahbaikan untuk dibuat</string>
+    <string name="goal_analysis_pending">AI berasingan akan mencarinya setelah matlamat dicapai</string>
+    <string name="goal_analysis_running">Meneliti projek</string>
+    <string name="goal_analysis_state">Menganalisis</string>
+    <string name="goal_analysis_failed">Projek tidak dapat dianalisis: %1$s</string>
+    <string name="goal_analysis_no_answer">AI tidak memberi senarai</string>
+    <string name="goal_analysis_needs_approval">membaca fail memerlukan kelulusan anda semasa Sahkan semua dihidupkan</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="other">%1$d penambahbaikan tinggal</item>
+    </plurals>
+</resources>

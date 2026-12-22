@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">Để AI tìm điểm cần cải thiện</string>
+    <string name="goal_analysis_switch_hint">Khi danh sách của bạn hết, một AI riêng sẽ xem qua dự án và tạo danh sách mới. Chỉ chạy một lần và tốn thêm token.</string>
+    <string name="goal_analysis_list_hint">Mỗi dòng một mục. Mỗi mục có một lượt riêng theo thứ tự trước khi AI tìm thêm.</string>
+    <string name="goal_analysis_list">Cải thiện cần làm</string>
+    <string name="goal_analysis_pending">Một AI riêng sẽ tìm khi mục tiêu đạt được</string>
+    <string name="goal_analysis_running">Đang xem qua dự án</string>
+    <string name="goal_analysis_state">Đang phân tích</string>
+    <string name="goal_analysis_failed">Không thể phân tích dự án: %1$s</string>
+    <string name="goal_analysis_no_answer">AI không trả về danh sách</string>
+    <string name="goal_analysis_needs_approval">đọc tệp cần bạn duyệt khi Xác nhận tất cả đang bật</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="other">Còn %1$d cải thiện</item>
+    </plurals>
+</resources>

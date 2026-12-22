@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">KI nach Verbesserungen suchen lassen</string>
+    <string name="goal_analysis_switch_hint">Wenn deine Liste aufgebraucht ist, sieht sich eine separate KI das Projekt an und erstellt eine neue. Läuft einmal und verbraucht zusätzliche Token.</string>
+    <string name="goal_analysis_list_hint">Eine pro Zeile. Jede erhält der Reihe nach eine eigene Runde, bevor die KI weiter sucht.</string>
+    <string name="goal_analysis_list">Anstehende Verbesserungen</string>
+    <string name="goal_analysis_pending">Eine separate KI sucht danach, sobald das Ziel erreicht ist</string>
+    <string name="goal_analysis_running">Projekt wird durchgesehen</string>
+    <string name="goal_analysis_state">Analysiert</string>
+    <string name="goal_analysis_failed">Das Projekt konnte nicht analysiert werden: %1$s</string>
+    <string name="goal_analysis_no_answer">die KI hat keine Liste geliefert</string>
+    <string name="goal_analysis_needs_approval">bei „Alles bestätigen“ braucht das Lesen von Dateien deine Zustimmung</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="one">Noch %1$d Verbesserung</item>
+        <item quantity="other">Noch %1$d Verbesserungen</item>
+    </plurals>
+</resources>

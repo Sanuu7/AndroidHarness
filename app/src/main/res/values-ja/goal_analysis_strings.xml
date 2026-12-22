@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">AIに改善点を探させる</string>
+    <string name="goal_analysis_switch_hint">リストを使い切ると、別のAIがプロジェクトを確認して新しいリストを作成します。1回だけ実行され、追加トークンを消費します。</string>
+    <string name="goal_analysis_list_hint">1行に1件。AIがさらに探す前に、順番に1ターンずつ実行します。</string>
+    <string name="goal_analysis_list">実施する改善</string>
+    <string name="goal_analysis_pending">ゴール達成後に別のAIが改善点を探します</string>
+    <string name="goal_analysis_running">プロジェクトを確認中</string>
+    <string name="goal_analysis_state">分析中</string>
+    <string name="goal_analysis_failed">プロジェクトを分析できませんでした: %1$s</string>
+    <string name="goal_analysis_no_answer">AIがリストを返しませんでした</string>
+    <string name="goal_analysis_needs_approval">すべて確認がオンの間はファイル読み込みに承認が必要です</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="other">残り %1$d 件の改善</item>
+    </plurals>
+</resources>

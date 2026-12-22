@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">هوش مصنوعی بهبودها را پیدا کند</string>
+    <string name="goal_analysis_switch_hint">پس از اتمام فهرست شما، یک هوش مصنوعی جداگانه پروژه را بررسی می‌کند و فهرست تازه‌ای می‌نویسد. یک‌بار اجرا می‌شود و توکن اضافه مصرف می‌کند.</string>
+    <string name="goal_analysis_list_hint">هر خط یک مورد. پیش از آنکه هوش مصنوعی موارد بیشتری پیدا کند، هر کدام به ترتیب یک نوبت می‌گیرد.</string>
+    <string name="goal_analysis_list">بهبودهای پیش رو</string>
+    <string name="goal_analysis_pending">پس از تحقق هدف، یک هوش مصنوعی جداگانه به دنبال آن‌ها می‌گردد</string>
+    <string name="goal_analysis_running">در حال بررسی پروژه</string>
+    <string name="goal_analysis_state">در حال تحلیل</string>
+    <string name="goal_analysis_failed">تحلیل پروژه ممکن نشد: %1$s</string>
+    <string name="goal_analysis_no_answer">هوش مصنوعی فهرستی نداد</string>
+    <string name="goal_analysis_needs_approval">در حالت تأیید همه، خواندن فایل‌ها نیاز به تأیید شما دارد</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="one">%1$d بهبود باقی مانده</item>
+        <item quantity="other">%1$d بهبود باقی مانده</item>
+    </plurals>
+</resources>

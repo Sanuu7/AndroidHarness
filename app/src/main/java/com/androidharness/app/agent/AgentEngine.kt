@@ -1253,7 +1253,8 @@ class AgentEngine(
      * The side-question loop over an explicit request. Live Mode sends its own
      * multi-turn conversation here; [allows] picks the tools that may run and
      * [intercept] answers calls the caller handles itself, such as handing work
-     * to the main agent.
+     * to the main agent. The last round, reached after [maxRounds] or once the
+     * messages pass [maxChars], runs no tools and asks for the answer with [limitNote].
      */
     fun streamAside(
         context: SideContext,
@@ -1261,6 +1262,9 @@ class AgentEngine(
         allows: (com.androidharness.app.tools.Tool) -> Boolean = SideQuestion::allows,
         refusal: (String) -> String = SideQuestion::refusal,
         intercept: (suspend (ToolCallData) -> ToolResult?)? = null,
+        maxRounds: Int = SideQuestion.MAX_ROUNDS,
+        maxChars: Int = Int.MAX_VALUE,
+        limitNote: String = SideQuestion.ROUND_LIMIT_NOTE,
     ): Flow<SideEvent> = channelFlow {
         withContext(context.runContext ?: kotlin.coroutines.EmptyCoroutineContext) {
             var config = context.config
@@ -1269,9 +1273,11 @@ class AgentEngine(
             val imageInput = context.options.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.imageInput
                 ?: com.androidharness.app.llm.visionCapable(config.model)
             val working = initial.toMutableList()
-            for (round in 1..SideQuestion.MAX_ROUNDS) {
-                val lastRound = round == SideQuestion.MAX_ROUNDS
-                if (lastRound) working += ChatMessage(role = Role.USER, text = SideQuestion.ROUND_LIMIT_NOTE)
+            var round = 0
+            var lastRound = false
+            while (!lastRound) {
+                lastRound = ++round >= maxRounds || (maxChars < Int.MAX_VALUE && working.sumOf { it.text.length } > maxChars)
+                if (lastRound) working += ChatMessage(role = Role.USER, text = limitNote)
                 var text = StringBuilder()
                 var thinking = StringBuilder()
                 var calls = mutableListOf<ToolCallData>()
@@ -1366,7 +1372,7 @@ class AgentEngine(
                 val results = coroutineScope {
                     calls.map { call ->
                         async {
-                            call to if (lastRound) ToolResult(false, SideQuestion.ROUND_LIMIT_NOTE)
+                            call to if (lastRound) ToolResult(false, limitNote)
                                 else intercept?.invoke(call) ?: executeAside(call, context, imageInput, allows, refusal)
                         }
                     }.awaitAll()
@@ -1387,6 +1393,25 @@ class AgentEngine(
             }
             send(SideEvent.Finished("The side question used its tool budget before answering. Ask a narrower question."))
         }
+    }
+
+    /**
+     * A new conversation on the workspace and tool rules of [context] that sees none of its chat.
+     * It only gets tools that read, and uses the subagent model when the user picked one.
+     */
+    suspend fun freshAside(context: SideContext, systemPrompt: String, prompt: String): SideContext {
+        val connection = (if (cavemanSettings().subagentsEnabled) configuredSubagent() else null)
+            ?: SubagentConnection(context.config, context.apiKey)
+        val runConfig = context.runContext
+        val toolContext = ToolContext(context.workspace, context.sandboxOff, context.sessionId,
+            configuration = runConfig?.config, skills = runConfig?.skills)
+        val tools = context.registry.filter { SideQuestion.allows(it) && runConfig?.denies(it) != true }.schemas(context = toolContext)
+        val system = systemPrompt + ((context.workspace as? ChatWorkspaceFs)?.let(WorkspaceToolRouting::instructions) ?: "") +
+            (runConfig?.config?.prompt(runConfig.agent) ?: "") +
+            runtimeEnvironment(context.workspace, context.sessionId, AgentMode.PLAN, context.permissionMode, tools)
+        return context.copy(config = connection.config, apiKey = connection.apiKey, systemPrompt = system, tools = tools,
+            messages = listOf(ChatMessage(role = Role.USER, text = prompt)),
+            options = context.options.copy(cacheKey = context.options.cacheKey?.let { "$it-analysis" }))
     }
 
     private suspend fun executeAside(

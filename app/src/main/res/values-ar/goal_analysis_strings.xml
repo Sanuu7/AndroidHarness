@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">دع الذكاء الاصطناعي يجد التحسينات</string>
+    <string name="goal_analysis_switch_hint">عندما تنتهي قائمتك، يتفحّص ذكاء اصطناعي منفصل المشروع ويكتب قائمة جديدة. يعمل مرة واحدة ويستهلك رموزًا إضافية.</string>
+    <string name="goal_analysis_list_hint">عنصر واحد في كل سطر. يحصل كل عنصر على دور مستقل بالترتيب قبل أن يبحث الذكاء الاصطناعي عن المزيد.</string>
+    <string name="goal_analysis_list">التحسينات المطلوبة</string>
+    <string name="goal_analysis_pending">سيبحث ذكاء اصطناعي منفصل عنها بمجرد تحقق الهدف</string>
+    <string name="goal_analysis_running">جارٍ فحص المشروع</string>
+    <string name="goal_analysis_state">جارٍ التحليل</string>
+    <string name="goal_analysis_failed">تعذر تحليل المشروع: %1$s</string>
+    <string name="goal_analysis_no_answer">لم يعِد الذكاء الاصطناعي قائمة</string>
+    <string name="goal_analysis_needs_approval">تحتاج قراءة الملفات إلى موافقتك أثناء تفعيل تأكيد الكل</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="zero">لا تحسينات متبقية (%1$d)</item>
+        <item quantity="one">بقي تحسين واحد (%1$d)</item>
+        <item quantity="two">بقي تحسينان (%1$d)</item>
+        <item quantity="few">بقيت %1$d تحسينات</item>
+        <item quantity="many">بقي %1$d تحسينًا</item>
+        <item quantity="other">بقي %1$d تحسين</item>
+    </plurals>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">讓 AI 尋找改進項目</string>
+    <string name="goal_analysis_switch_hint">當你的清單用完後，由一個獨立的 AI 瀏覽專案並產生新清單。只會執行一次，並消耗額外 token。</string>
+    <string name="goal_analysis_list_hint">每行一項。在 AI 尋找更多改進之前，會按順序每項單獨執行一輪。</string>
+    <string name="goal_analysis_list">待進行的改進</string>
+    <string name="goal_analysis_pending">達成目標後由獨立的 AI 尋找改進項目</string>
+    <string name="goal_analysis_running">正在瀏覽專案</string>
+    <string name="goal_analysis_state">分析中</string>
+    <string name="goal_analysis_failed">無法分析專案：%1$s</string>
+    <string name="goal_analysis_no_answer">AI 未傳回清單</string>
+    <string name="goal_analysis_needs_approval">開啟「全部確認」時讀取檔案需要你的批准</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="other">還剩 %1$d 項改進</item>
+    </plurals>
+</resources>

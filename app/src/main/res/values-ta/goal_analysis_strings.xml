@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">AI மேம்பாடுகளைக் கண்டறியட்டும்</string>
+    <string name="goal_analysis_switch_hint">உங்கள் பட்டியல் தீர்ந்ததும், தனி AI திட்டத்தைப் பார்த்து புதிய பட்டியலை எழுதும். ஒருமுறை மட்டுமே இயங்கி கூடுதல் டோக்கன்களைப் பயன்படுத்தும்.</string>
+    <string name="goal_analysis_list_hint">வரிக்கு ஒன்று. AI மேலும் தேடுவதற்கு முன் ஒவ்வொன்றும் வரிசையாக ஒரு சுற்றைப் பெறும்.</string>
+    <string name="goal_analysis_list">செய்ய வேண்டிய மேம்பாடுகள்</string>
+    <string name="goal_analysis_pending">இலக்கு அடைந்ததும் தனி AI அவற்றைத் தேடும்</string>
+    <string name="goal_analysis_running">திட்டத்தைப் பார்க்கிறது</string>
+    <string name="goal_analysis_state">பகுப்பாய்வு</string>
+    <string name="goal_analysis_failed">திட்டத்தைப் பகுப்பாய்வு செய்ய முடியவில்லை: %1$s</string>
+    <string name="goal_analysis_no_answer">AI எந்தப் பட்டியலையும் தரவில்லை</string>
+    <string name="goal_analysis_needs_approval">அனைத்தையும் உறுதிப்படுத்து இயக்கத்தில் இருக்கும்போது கோப்புகளைப் படிக்க உங்கள் ஒப்புதல் தேவை</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="one">%1$d மேம்பாடு மீதம்</item>
+        <item quantity="other">%1$d மேம்பாடுகள் மீதம்</item>
+    </plurals>
+</resources>

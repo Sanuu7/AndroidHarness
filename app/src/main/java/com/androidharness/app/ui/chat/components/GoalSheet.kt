@@ -101,6 +101,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -140,8 +142,9 @@ private fun goalTone(status: GoalState.Status): Pair<Color, ImageVector> {
 }
 
 @Composable
-private fun statusLabel(goal: GoalState, stalled: Boolean = false): String {
+private fun statusLabel(goal: GoalState, stalled: Boolean = false, analyzing: Boolean = false): String {
     val ui = LocalContext.current
+    if (analyzing && goal.status == GoalState.Status.ACTIVE) return ui.getString(R.string.goal_analysis_state)
     if (goal.quotaWait != null) return ui.getString(R.string.goal_quota_waiting)
     if (stalled && goal.status == GoalState.Status.ACTIVE) return ui.getString(R.string.goal_state_stopped)
     if (goal.status == GoalState.Status.ACTIVE && goal.improving) return ui.getString(R.string.goal_state_improving)
@@ -200,6 +203,7 @@ fun GoalProgressPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     stalled: Boolean = false,
+    analyzing: Boolean = false,
     onResume: () -> Unit = {},
     onTryNow: () -> Unit = {},
     onStopWaiting: () -> Unit = {},
@@ -209,10 +213,11 @@ fun GoalProgressPill(
     val (tone, icon) = when {
         wait != null -> MaterialTheme.colorScheme.tertiary to Icons.Outlined.HourglassEmpty
         stalled -> MaterialTheme.colorScheme.tertiary to Icons.Outlined.Pause
+        analyzing && goal.status == GoalState.Status.ACTIVE -> MaterialTheme.colorScheme.primary to Icons.Outlined.AutoAwesome
         else -> goalTone(goal.status)
     }
     val partsDone = goal.parts.count { it.done }
-    val description = ui.getString(R.string.goal_pill_description, statusLabel(goal, stalled), goal.turnsUsed, goal.turnLimit)
+    val description = ui.getString(R.string.goal_pill_description, statusLabel(goal, stalled, analyzing), goal.turnsUsed, goal.turnLimit)
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(50),
@@ -236,8 +241,8 @@ fun GoalProgressPill(
                 }
                 return@Row
             }
-            Text(statusLabel(goal, stalled), style = MaterialTheme.typography.labelMedium, color = tone, maxLines = 1)
-            GoalSegments(goal, running, Modifier.weight(1f), 6.dp)
+            Text(statusLabel(goal, stalled, analyzing), style = MaterialTheme.typography.labelMedium, color = tone, maxLines = 1)
+            GoalSegments(goal, running || analyzing, Modifier.weight(1f), 6.dp)
             if (goal.parts.isNotEmpty()) Text(ui.getString(R.string.goal_parts_short, partsDone, goal.parts.size),
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             Text("${goal.turnsUsed}/${goal.turnLimit}", style = MaterialTheme.typography.labelMedium,
@@ -325,11 +330,13 @@ fun GoalSheet(
     limits: TaskLimits,
     running: Boolean,
     stalled: Boolean,
+    /** The file being read while the project is looked through for improvements, empty before the first; null otherwise. */
+    analyzing: String?,
     onStart: (ChatViewModel.GoalDraft) -> Unit,
     onPause: () -> Unit,
     onResume: (extraTurns: Int) -> Unit,
     onExtend: (extraTurns: Int) -> Unit,
-    onImprovements: (focus: List<String>, queue: List<String>) -> Unit,
+    onImprovements: (focus: List<String>, queue: List<String>, analyze: Boolean) -> Unit,
     onClear: () -> Unit,
     onTryNow: () -> Unit,
     onDismiss: () -> Unit,
@@ -351,13 +358,14 @@ fun GoalSheet(
                     initialKeepImproving = goal?.keepImproving ?: false,
                     initialFocus = goal?.improveFocus.orEmpty(),
                     initialList = goal?.improveQueue.orEmpty().joinToString("\n"),
+                    initialAnalyze = goal?.analyzeProject ?: false,
                     limits = limits,
                     replacing = goal != null,
                     onStart = onStart,
                     onDismiss = onDismiss,
                 )
             } else {
-                GoalProgress(goal, running, stalled, onPause, onResume, onExtend, onImprovements, onClear, onTryNow, onNew = { setup = true }, onDismiss = onDismiss)
+                GoalProgress(goal, running, stalled, analyzing, onPause, onResume, onExtend, onImprovements, onClear, onTryNow, onNew = { setup = true }, onDismiss = onDismiss)
             }
         }
     }
@@ -373,6 +381,7 @@ private fun GoalSetup(
     initialKeepImproving: Boolean,
     initialFocus: List<String>,
     initialList: String,
+    initialAnalyze: Boolean,
     limits: TaskLimits,
     replacing: Boolean,
     onStart: (ChatViewModel.GoalDraft) -> Unit,
@@ -387,6 +396,7 @@ private fun GoalSetup(
     var keepImproving by rememberSaveable { mutableStateOf(initialKeepImproving) }
     var focus by rememberSaveable { mutableStateOf(initialFocus) }
     var improveList by rememberSaveable { mutableStateOf(initialList) }
+    var analyze by rememberSaveable { mutableStateOf(initialAnalyze) }
     var tokens by rememberSaveable { mutableStateOf(limits.tokens.takeIf { it > 0 }?.toString().orEmpty()) }
     var cost by rememberSaveable { mutableStateOf(limits.cost.takeIf { it > 0 }?.toString().orEmpty()) }
     var minutes by rememberSaveable { mutableStateOf(limits.minutes.takeIf { it > 0 }?.toString().orEmpty()) }
@@ -429,36 +439,15 @@ private fun GoalSetup(
     }
     Text(ui.getString(R.string.goal_budget_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-    Row(Modifier.fillMaxWidth().clickable { keepImproving = !keepImproving }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(ui.getString(R.string.goal_keep_improving), style = MaterialTheme.typography.bodyLarge)
-            Text(ui.getString(R.string.goal_keep_improving_hint), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(keepImproving, { keepImproving = it })
-    }
+    SwitchRow(ui.getString(R.string.goal_keep_improving), ui.getString(R.string.goal_keep_improving_hint), keepImproving) { keepImproving = it }
     AnimatedVisibility(keepImproving, enter = expandVertically(expressiveDefaultSpatialSpec()) + fadeIn(expressiveEffectsSpec()),
         exit = shrinkVertically(expressiveDefaultSpatialSpec()) + fadeOut(expressiveEffectsSpec())) {
-        ImprovementEditor(focus, { focus = it }, improveList, { improveList = it })
+        ImprovementEditor(focus, { focus = it }, improveList, { improveList = it }, analyze, { analyze = it })
     }
 
-    Row(Modifier.fillMaxWidth().clickable { notify = !notify }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(ui.getString(R.string.goal_notify_each), style = MaterialTheme.typography.bodyLarge)
-            Text(ui.getString(R.string.goal_notify_each_hint), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(notify, { notify = it })
-    }
+    SwitchRow(ui.getString(R.string.goal_notify_each), ui.getString(R.string.goal_notify_each_hint), notify) { notify = it }
 
-    Row(Modifier.fillMaxWidth().clickable { waitForQuota = !waitForQuota }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(ui.getString(R.string.goal_quota_switch), style = MaterialTheme.typography.bodyLarge)
-            Text(ui.getString(R.string.goal_quota_switch_hint), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(waitForQuota, { waitForQuota = it })
-    }
+    SwitchRow(ui.getString(R.string.goal_quota_switch), ui.getString(R.string.goal_quota_switch_hint), waitForQuota) { waitForQuota = it }
 
     if (replacing) Text(ui.getString(R.string.goal_replace_note), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -467,11 +456,25 @@ private fun GoalSetup(
             onStart(ChatViewModel.GoalDraft(text, turns, check,
                 TaskLimits(tokens.toLongOrNull() ?: 0, cost.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0,
                     (minutes.toLongOrNull() ?: 0).coerceIn(0, 525_600)), notify, keepImproving,
-                if (keepImproving) focus else emptyList(), if (keepImproving) GoalJudge.improvementList(improveList) else emptyList(), waitForQuota))
+                if (keepImproving) focus else emptyList(), if (keepImproving) GoalJudge.improvementList(improveList) else emptyList(), waitForQuota,
+                analyzeProject = keepImproving && analyze))
         },
         enabled = text.isNotBlank(),
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
     ) { Text(ui.getString(R.string.goal_start)) }
+}
+
+/** A switch with a title and a hint; the whole row toggles it. */
+@Composable
+private fun SwitchRow(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = onChange).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked, null)
+    }
 }
 
 @Composable
@@ -479,10 +482,11 @@ private fun GoalProgress(
     goal: GoalState,
     running: Boolean,
     stalled: Boolean,
+    analyzing: String?,
     onPause: () -> Unit,
     onResume: (Int) -> Unit,
     onExtend: (Int) -> Unit,
-    onImprovements: (List<String>, List<String>) -> Unit,
+    onImprovements: (List<String>, List<String>, Boolean) -> Unit,
     onClear: () -> Unit,
     onTryNow: () -> Unit,
     onNew: () -> Unit,
@@ -491,7 +495,7 @@ private fun GoalProgress(
     val ui = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     ExpressiveSheetHeader(goal.text, null, ui.getString(R.string.goal_close), onDismiss)
-    GoalHero(goal, running, stalled)
+    GoalHero(goal, running || analyzing != null, stalled, analyzing != null)
 
     if (goal.parts.isNotEmpty()) {
         Label(ui.getString(R.string.goal_parts_title, goal.parts.count { it.done }, goal.parts.size))
@@ -500,10 +504,10 @@ private fun GoalProgress(
         }
     }
 
-    if (goal.keepImproving || goal.status == GoalState.Status.MET) GoalImprovements(goal, onImprovements)
+    if (goal.keepImproving || goal.status == GoalState.Status.MET) GoalImprovements(goal, analyzing != null, onImprovements)
 
     Label(ui.getString(R.string.goal_checks_title))
-    GoalTimeline(goal, running)
+    GoalTimeline(goal, running, analyzing)
 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (goal.quotaWait != null) {
@@ -544,12 +548,13 @@ private fun GoalProgress(
 /** The status, the turn count and the segments, as one tonal card. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun GoalHero(goal: GoalState, running: Boolean, stalled: Boolean) {
+private fun GoalHero(goal: GoalState, running: Boolean, stalled: Boolean, analyzing: Boolean) {
     val ui = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val (tone, icon) = when {
         goal.quotaWait != null -> scheme.tertiary to Icons.Outlined.HourglassEmpty
         stalled -> scheme.tertiary to Icons.Outlined.Pause
+        analyzing && goal.status == GoalState.Status.ACTIVE -> scheme.primary to Icons.Outlined.AutoAwesome
         else -> goalTone(goal.status)
     }
     val working = running && goal.status == GoalState.Status.ACTIVE
@@ -564,7 +569,7 @@ private fun GoalHero(goal: GoalState, running: Boolean, stalled: Boolean) {
                     Icon(icon, null, Modifier.size(22.dp), tint = tone)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(statusLabel(goal, stalled), style = MaterialTheme.typography.titleMedium, color = tone)
+                    Text(statusLabel(goal, stalled, analyzing), style = MaterialTheme.typography.titleMedium, color = tone)
                     goal.quotaWait?.let { wait ->
                         Text(ui.getString(R.string.goal_quota_next_try, RunManager.quotaTime(ui, wait.until)),
                             style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface)
@@ -672,11 +677,11 @@ private const val TIMELINE_PREVIEW = 4
  * what comes next. A reason that only repeats the one before is left out.
  */
 @Composable
-private fun GoalTimeline(goal: GoalState, running: Boolean) {
+private fun GoalTimeline(goal: GoalState, running: Boolean, analyzing: String?) {
     val ui = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val history = goal.history
-    val now = running && goal.status == GoalState.Status.ACTIVE
+    val now = (running || analyzing != null) && goal.status == GoalState.Status.ACTIVE
     if (history.isEmpty() && !now) {
         Text(ui.getString(R.string.goal_checks_empty), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
         return
@@ -692,7 +697,9 @@ private fun GoalTimeline(goal: GoalState, running: Boolean) {
                     Text(ui.getString(R.string.goal_turn_label, goal.turnsUsed), style = MaterialTheme.typography.labelLarge,
                         color = scheme.primary)
                 }
-                BadgeLine(Badge.NOW, working, maxLines = 3)
+                BadgeLine(Badge.NOW, if (analyzing != null) ui.getString(R.string.goal_analysis_running) else working, maxLines = 3)
+                if (!analyzing.isNullOrEmpty()) Text(analyzing, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                    color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.StartEllipsis)
             }
         }
         shown.forEachIndexed { position, index ->
@@ -851,6 +858,9 @@ private fun ImprovementEditor(
     onFocus: (List<String>) -> Unit,
     list: String,
     onList: (String) -> Unit,
+    analyze: Boolean,
+    onAnalyze: (Boolean) -> Unit,
+    listTitle: String = LocalContext.current.getString(R.string.goal_improve_list),
 ) {
     val ui = LocalContext.current
     val scheme = MaterialTheme.colorScheme
@@ -885,15 +895,16 @@ private fun ImprovementEditor(
                 keyboardActions = KeyboardActions(onDone = { addCustom() }),
                 trailingIcon = { IconButton(onClick = { addCustom() }, enabled = custom.isNotBlank()) {
                     Icon(Icons.Outlined.Add, ui.getString(R.string.goal_improve_focus_add)) } })
-            Text(ui.getString(R.string.goal_improve_list), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+            Text(listTitle, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
             OutlinedTextField(list, { onList(it.take(GoalJudge.MAX_GOAL_CHARS)) }, Modifier.fillMaxWidth(), minLines = 3, maxLines = 8,
                 shape = RoundedCornerShape(16.dp),
                 placeholder = { Text(ui.getString(R.string.goal_improve_list_placeholder)) },
                 supportingText = {
                     val count = GoalJudge.improvementList(list).size
-                    Text(if (count == 0) ui.getString(R.string.goal_improve_list_hint)
+                    Text(if (count == 0) ui.getString(if (analyze) R.string.goal_analysis_list_hint else R.string.goal_improve_list_hint)
                         else ui.resources.getQuantityString(R.plurals.goal_improve_list_count, count, count))
                 })
+            SwitchRow(ui.getString(R.string.goal_analysis_switch), ui.getString(R.string.goal_analysis_switch_hint), analyze, onAnalyze)
         }
     }
 }
@@ -901,16 +912,21 @@ private fun ImprovementEditor(
 /** The improvement settings of a running or reached goal, saved without restarting it. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun GoalImprovements(goal: GoalState, onSave: (List<String>, List<String>) -> Unit) {
+private fun GoalImprovements(goal: GoalState, analyzing: Boolean, onSave: (List<String>, List<String>, Boolean) -> Unit) {
     val ui = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     var open by rememberSaveable { mutableStateOf(false) }
     var focus by rememberSaveable(goal.setAt) { mutableStateOf(goal.improveFocus) }
     var list by rememberSaveable(goal.setAt) { mutableStateOf(goal.improveQueue.joinToString("\n")) }
-    // The loop drops each used item, so follow it while nothing is being edited.
+    var analyze by rememberSaveable(goal.setAt) { mutableStateOf(goal.analyzeProject) }
+    // The loop drops used items and the project analysis adds new ones, so follow it while nothing is being edited.
     val savedList = goal.improveQueue.joinToString("\n")
-    LaunchedEffect(savedList) { if (!open) list = savedList }
-    val changed = focus != goal.improveFocus || GoalJudge.improvementList(list) != goal.improveQueue
+    var followed by rememberSaveable(goal.setAt) { mutableStateOf(savedList) }
+    LaunchedEffect(savedList) {
+        if (!open || list == followed) list = savedList
+        followed = savedList
+    }
+    val changed = focus != goal.improveFocus || GoalJudge.improvementList(list) != goal.improveQueue || analyze != goal.analyzeProject
     Column(Modifier.fillMaxWidth().animateContentSize(expressiveDefaultSpatialSpec()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { open = !open }.padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -923,8 +939,14 @@ private fun GoalImprovements(goal: GoalState, onSave: (List<String>, List<String
                 Text(
                     listOfNotNull(
                         goal.improveFocus.takeIf { it.isNotEmpty() }?.joinToString(", "),
-                        goal.improveQueue.size.takeIf { it > 0 }?.let { ui.resources.getQuantityString(R.plurals.goal_improve_left, it, it) },
-                    ).joinToString(" · ").ifEmpty { ui.getString(R.string.goal_improve_any) },
+                        goal.improveQueue.size.takeIf { it > 0 }?.let { ui.resources.getQuantityString(if (goal.analysis == null) R.plurals.goal_improve_left else R.plurals.goal_analysis_left, it, it) },
+                    ).joinToString(" · ").ifEmpty {
+                        ui.getString(when {
+                            analyzing -> R.string.goal_analysis_running
+                            goal.pendingAnalysis -> R.string.goal_analysis_pending
+                            else -> R.string.goal_improve_any
+                        })
+                    },
                     style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -934,8 +956,14 @@ private fun GoalImprovements(goal: GoalState, onSave: (List<String>, List<String
         AnimatedVisibility(open, enter = expandVertically(expressiveDefaultSpatialSpec()) + fadeIn(expressiveEffectsSpec()),
             exit = shrinkVertically(expressiveDefaultSpatialSpec()) + fadeOut(expressiveEffectsSpec())) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ImprovementEditor(focus, { focus = it }, list, { list = it })
-                Button(onClick = { onSave(focus, GoalJudge.improvementList(list)); open = false }, enabled = changed,
+                goal.analysis?.let { result ->
+                    val note = result.failure?.let { ui.getString(R.string.goal_analysis_failed, it) } ?: result.summary
+                    if (note.isNotBlank()) Text(note, style = MaterialTheme.typography.bodySmall,
+                        color = if (result.failure == null) scheme.onSurfaceVariant else scheme.error)
+                }
+                ImprovementEditor(focus, { focus = it }, list, { list = it }, analyze, { analyze = it },
+                    listTitle = ui.getString(if ((goal.analysis?.found ?: 0) > 0) R.string.goal_analysis_list else R.string.goal_improve_list))
+                Button(onClick = { onSave(focus, GoalJudge.improvementList(list), analyze); open = false }, enabled = changed,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(ui.getString(R.string.goal_improve_save)) }
             }
         }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">AI-কে উন্নতি খুঁজতে দিন</string>
+    <string name="goal_analysis_switch_hint">আপনার তালিকা শেষ হলে একটি আলাদা AI প্রোজেক্টটি দেখে নতুন তালিকা তৈরি করে। এটি একবার চলে এবং অতিরিক্ত টোকেন খরচ করে।</string>
+    <string name="goal_analysis_list_hint">প্রতি লাইনে একটি। AI আরও খোঁজার আগে ক্রমানুসারে প্রতিটি নিজের একটি করে পালা পায়।</string>
+    <string name="goal_analysis_list">করার মতো উন্নতি</string>
+    <string name="goal_analysis_pending">লক্ষ্য পূরণ হলে একটি আলাদা AI সেগুলো খুঁজবে</string>
+    <string name="goal_analysis_running">প্রোজেক্ট দেখা হচ্ছে</string>
+    <string name="goal_analysis_state">বিশ্লেষণ চলছে</string>
+    <string name="goal_analysis_failed">প্রোজেক্ট বিশ্লেষণ করা যায়নি: %1$s</string>
+    <string name="goal_analysis_no_answer">AI কোনো তালিকা দেয়নি</string>
+    <string name="goal_analysis_needs_approval">সব নিশ্চিত করুন চালু থাকলে ফাইল পড়তে আপনার অনুমোদন লাগে</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="one">%1$dটি উন্নতি বাকি</item>
+        <item quantity="other">%1$dটি উন্নতি বাকি</item>
+    </plurals>
+</resources>

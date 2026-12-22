@@ -1118,6 +1118,7 @@ class ChatViewModel(
         val improveFocus: List<String> = emptyList(),
         val improveQueue: List<String> = emptyList(),
         val waitForQuota: Boolean = true,
+        val analyzeProject: Boolean = false,
     )
 
     /** Saves the goal with its options and budget, then sends the kickoff as the next turn. */
@@ -1136,6 +1137,7 @@ class ChatViewModel(
                     keepImproving = draft.keepImproving,
                     improveFocus = draft.improveFocus,
                     improveQueue = draft.improveQueue,
+                    analyzeProject = draft.analyzeProject,
                     waitForQuota = draft.waitForQuota,
                 )
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -1204,9 +1206,16 @@ class ChatViewModel(
     /** Chats whose goal check is running; an active goal outside these and outside a run has stopped. */
     val goalCheckSessionIds: kotlinx.coroutines.flow.StateFlow<Set<String>> get() = c.runManager.goalCheckSessionIds
 
-    /** Changes what the improvement passes focus on and the user's own list, without starting anything. */
-    fun setGoalImprovements(focus: List<String>, queue: List<String>) = updateGoal({
-        it.copy(improveFocus = focus, improveQueue = queue)
+    /** Chats whose project is being looked through for improvements, with the file being read. */
+    val goalAnalyses: kotlinx.coroutines.flow.StateFlow<Map<String, String>> get() = c.runManager.goalAnalyses
+
+    /**
+     * Changes what the improvement passes focus on and their list, without starting anything.
+     * Switching the project analysis on again lets it run once more.
+     */
+    fun setGoalImprovements(focus: List<String>, queue: List<String>, analyze: Boolean) = updateGoal({
+        it.copy(improveFocus = focus, improveQueue = queue, analyzeProject = analyze,
+            analysis = if (analyze && !it.analyzeProject) null else it.analysis)
     })
 
     /** Raises the turn limit of a goal that is still running, without starting anything. */

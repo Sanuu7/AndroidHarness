@@ -73,6 +73,7 @@ import com.androidharness.app.ui.common.TextButton
  * you, the card itself lifts to a brighter tonal surface with roomy corners,
  * and the actions sit as pill buttons on the right.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActionCard(
     title: String,
@@ -93,9 +94,11 @@ private fun ActionCard(
             Spacer(Modifier.height(12.dp))
             content()
             Spacer(Modifier.height(16.dp))
-            Row(
+            // Wraps instead of squeezing the last button on narrow screens, with large text or longer translations.
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 actions()

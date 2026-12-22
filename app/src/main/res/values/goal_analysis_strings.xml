@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">Let AI find improvements</string>
+    <string name="goal_analysis_switch_hint">Once your list is used up, a separate AI looks through the project and writes a new one. It runs once and uses extra tokens.</string>
+    <string name="goal_analysis_list_hint">One per line. Each gets its own turn, in order, before the AI looks for more.</string>
+    <string name="goal_analysis_list">Improvements to make</string>
+    <string name="goal_analysis_pending">A separate AI looks for them once the goal is reached</string>
+    <string name="goal_analysis_running">Looking through the project</string>
+    <string name="goal_analysis_state">Analyzing</string>
+    <string name="goal_analysis_failed">The project could not be analyzed: %1$s</string>
+    <string name="goal_analysis_no_answer">the AI gave no list</string>
+    <string name="goal_analysis_needs_approval">reading files needs your approval while Confirm everything is on</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="one">%1$d improvement left</item>
+        <item quantity="other">%1$d improvements left</item>
+    </plurals>
+</resources>
