@@ -1062,6 +1062,9 @@
     <string name="settings_search_auto_send_desc">Envoie le texte dicté automatiquement après un silence.</string>
     <string name="settings_voice_auto_send">Envoi automatique</string>
     <string name="settings_voice_auto_send_desc">Envoie le message automatiquement dès que vous arrêtez de parler, sans attendre le bouton d\'envoi.</string>
+    <string name="settings_voice_mic_button">Afficher le bouton micro</string>
+    <string name="settings_voice_mic_button_desc">Garde le micro à côté du bouton d\'envoi. Désactivé, lancez la saisie vocale depuis le menu +.</string>
+    <string name="composer_voice_input">Saisie vocale</string>
     <string name="settings_voice_auto_send_show_in_plus">Afficher dans le menu +</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">Propose l\'envoi automatique dans le menu du bouton + pour basculer vite.</string>
     <string name="settings_voice_auto_send_timeout">Délai de silence</string>

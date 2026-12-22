@@ -1056,6 +1056,9 @@
     <string name="settings_search_auto_send_desc">Tự động gửi văn bản đọc sau khi im lặng.</string>
     <string name="settings_voice_auto_send">Tự động gửi</string>
     <string name="settings_voice_auto_send_desc">Tự động gửi khi bạn ngừng nói, không cần chờ nút gửi.</string>
+    <string name="settings_voice_mic_button">Hiện nút micrô</string>
+    <string name="settings_voice_mic_button_desc">Giữ micrô cạnh nút gửi. Khi tắt, bắt đầu nhập giọng nói từ menu +.</string>
+    <string name="composer_voice_input">Nhập giọng nói</string>
     <string name="settings_voice_auto_send_show_in_plus">Hiện trong menu +</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">Cung cấp công tắc tự động gửi trong menu nút + để chuyển nhanh.</string>
     <string name="settings_voice_auto_send_timeout">Thời gian im lặng</string>

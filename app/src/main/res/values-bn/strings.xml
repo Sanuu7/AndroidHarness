@@ -1059,6 +1059,9 @@
     <string name="settings_search_auto_send_desc">নীরবতার পরে বলা লেখা স্বয়ংক্রিয়ভাবে পাঠায়।</string>
     <string name="settings_voice_auto_send">স্বয়ংক্রিয় পাঠান</string>
     <string name="settings_voice_auto_send_desc">কথা বলা বন্ধ করলে পাঠান বোতামের অপেক্ষা না করে স্বয়ংক্রিয়ভাবে পাঠায়।</string>
+    <string name="settings_voice_mic_button">মাইক বোতাম দেখান</string>
+    <string name="settings_voice_mic_button_desc">পাঠান বোতামের পাশে মাইক রাখুন। বন্ধ থাকলে + মেনু থেকে ভয়েস ইনপুট শুরু করুন।</string>
+    <string name="composer_voice_input">ভয়েস ইনপুট</string>
     <string name="settings_voice_auto_send_show_in_plus">+ মেনুতে দেখান</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">+ বোতামের মেনুতে স্বয়ংক্রিয় পাঠানোর সুইচ দেয়।</string>
     <string name="settings_voice_auto_send_timeout">নীরবতার সময়</string>

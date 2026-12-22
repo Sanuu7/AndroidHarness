@@ -1071,6 +1071,9 @@
     <string name="settings_search_auto_send_desc">يرسل النص المملى تلقائيًا بعد الصمت.</string>
     <string name="settings_voice_auto_send">الإرسال التلقائي</string>
     <string name="settings_voice_auto_send_desc">يرسل الطلب تلقائيًا عند التوقف عن الكلام دون انتظار زر الإرسال.</string>
+    <string name="settings_voice_mic_button">إظهار زر الميكروفون</string>
+    <string name="settings_voice_mic_button_desc">إبقاء الميكروفون بجانب زر الإرسال. عند إيقافه، يبدأ الإدخال الصوتي من قائمة +.</string>
+    <string name="composer_voice_input">الإدخال الصوتي</string>
     <string name="settings_voice_auto_send_show_in_plus">إظهار في قائمة +</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">يوفر مفتاح الإرسال التلقائي في قائمة زر + للتبديل السريع.</string>
     <string name="settings_voice_auto_send_timeout">مدة الصمت</string>

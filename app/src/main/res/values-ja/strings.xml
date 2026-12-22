@@ -1056,6 +1056,9 @@
     <string name="settings_search_auto_send_desc">無音の後に音声入力したテキストを自動送信します。</string>
     <string name="settings_voice_auto_send">自動送信</string>
     <string name="settings_voice_auto_send_desc">話し終わると送信ボタンを待たずに自動で送信します。</string>
+    <string name="settings_voice_mic_button">マイクボタンを表示</string>
+    <string name="settings_voice_mic_button_desc">送信ボタンの横にマイクを表示します。オフの場合、音声入力は + メニューから開始します。</string>
+    <string name="composer_voice_input">音声入力</string>
     <string name="settings_voice_auto_send_show_in_plus">+ メニューに表示</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">+ ボタンのメニューに自動送信スイッチを表示します。</string>
     <string name="settings_voice_auto_send_timeout">無音時間</string>

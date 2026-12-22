@@ -1059,6 +1059,9 @@
     <string name="settings_search_auto_send_desc">නිශ්ශබ්දතාවයෙන් පසු කථන පෙළ ස්වයංක්‍රීයව යවයි.</string>
     <string name="settings_voice_auto_send">ස්වයංක්‍රීයව යවන්න</string>
     <string name="settings_voice_auto_send_desc">කථා කිරීම නතර කළ විට යවන්න බොත්තම බලා නොසිට ස්වයංක්‍රීයව යවයි.</string>
+    <string name="settings_voice_mic_button">මයික්‍රොෆෝන බොත්තම පෙන්වන්න</string>
+    <string name="settings_voice_mic_button_desc">යවන්න බොත්තම අසල මයික්‍රොෆෝනය තබන්න. අක්‍රිය කළ විට + මෙනුවෙන් හඬ ආදානය අරඹන්න.</string>
+    <string name="composer_voice_input">හඬ ආදානය</string>
     <string name="settings_voice_auto_send_show_in_plus">+ මෙනුවේ පෙන්වන්න</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">+ බොත්තම මෙනුවේ ස්වයංක්‍රීය යැවීම් ස්විචය සපයයි.</string>
     <string name="settings_voice_auto_send_timeout">නිශ්ශබ්ද කාලය</string>

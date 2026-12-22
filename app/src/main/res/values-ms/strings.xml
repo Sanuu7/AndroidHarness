@@ -1056,6 +1056,9 @@
     <string name="settings_search_auto_send_desc">Menghantar teks imlak secara automatik selepas senyap.</string>
     <string name="settings_voice_auto_send">Hantar automatik</string>
     <string name="settings_voice_auto_send_desc">Menghantar gesaan secara automatik apabila anda berhenti bercakap, tanpa butang hantar.</string>
+    <string name="settings_voice_mic_button">Tunjuk butang mikrofon</string>
+    <string name="settings_voice_mic_button_desc">Simpan mikrofon di sebelah butang hantar. Apabila dimatikan, mulakan input suara dari menu +.</string>
+    <string name="composer_voice_input">Input suara</string>
     <string name="settings_voice_auto_send_show_in_plus">Tunjuk dalam menu +</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">Menyediakan suis hantar automatik dalam menu butang + untuk tukar pantas.</string>
     <string name="settings_voice_auto_send_timeout">Tempoh senyap</string>

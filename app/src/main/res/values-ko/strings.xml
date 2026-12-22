@@ -1056,6 +1056,9 @@
     <string name="settings_search_auto_send_desc">무음 후 받아쓴 텍스트를 자동 전송합니다.</string>
     <string name="settings_voice_auto_send">자동 전송</string>
     <string name="settings_voice_auto_send_desc">말을 멈추면 전송 버튼 없이 자동으로 보냅니다.</string>
+    <string name="settings_voice_mic_button">마이크 버튼 표시</string>
+    <string name="settings_voice_mic_button_desc">전송 버튼 옆에 마이크를 표시합니다. 끄면 + 메뉴에서 음성 입력을 시작합니다.</string>
+    <string name="composer_voice_input">음성 입력</string>
     <string name="settings_voice_auto_send_show_in_plus">+ 메뉴에 표시</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">+ 버튼 메뉴에 자동 전송 스위치를 제공합니다.</string>
     <string name="settings_voice_auto_send_timeout">무음 시간</string>

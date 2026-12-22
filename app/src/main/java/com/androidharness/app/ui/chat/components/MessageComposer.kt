@@ -207,6 +207,8 @@ internal fun MessageComposer(
     onAskAside: (() -> Unit)? = null,
     /** Opens hands-free Live Mode; null while the experiment is switched off. */
     onLiveMode: (() -> Unit)? = null,
+    /** False keeps the mic out of the row until dictation runs, and offers it in the + menu instead. */
+    showMicButton: Boolean = true,
     /** Rewrites the typed draft for review; null hides the button beside the field. */
     onImprovePrompt: (() -> Unit)? = null,
     /** When true, send `onSilenceDetected` to auto-transcribe an idle locked recording. */
@@ -308,6 +310,8 @@ internal fun MessageComposer(
 
     val canSend = value.text.isNotBlank() || !attachedSkill.isNullOrBlank() || hasAttachments
     val showQueueSend = busy && canSend
+    // Running dictation always shows its button: that is how it is stopped.
+    val micShown = showMicButton || isInbuiltListening || isGroqActive
     val showStopOnly = busy && !canSend
 
     val ringAlpha by animateFloatAsState(
@@ -384,6 +388,8 @@ internal fun MessageComposer(
                 onSchedule = onSchedule,
                 scheduleUnavailableReason = scheduleUnavailableReason,
                 onLiveMode = onLiveMode,
+                // A menu item cannot be held, so a provider recording starts locked.
+                onVoiceInput = if (micShown) null else fun() { if (isGroq) onStartGroqRecord(true) else onToggleInbuiltVoice() },
                 autoSendEnabled = autoSendEnabled,
                 autoSendShowInPlus = autoSendShowInPlus,
                 onToggleAutoSend = onToggleAutoSend,
@@ -677,7 +683,8 @@ internal fun MessageComposer(
         }
     }
     val slotSize = actionSize.coerceAtLeast(48.dp)
-    val voiceSlot = updateTransition(isGroqLocked || isGroqTranscribing, label = "voice slot")
+    val askAsideShown = showQueueSend && !isGroqActive && onAskAside != null
+    val voiceSlot = updateTransition(isGroqLocked || isGroqTranscribing || !(micShown || askAsideShown), label = "voice slot")
     val voiceSlotWidth by voiceSlot.animateDp(
         transitionSpec = { expressiveSpatialSpec() }, label = "voiceSlotWidth",
     ) { collapsed -> if (collapsed) 0.dp else slotSize }
@@ -719,7 +726,7 @@ internal fun MessageComposer(
                 Box(Modifier.layoutId(ComposerSlot.VOICE).width(voiceSlotWidth.coerceAtLeast(0.dp)), contentAlignment = Alignment.Center) {
                     // Expose a touch target only after the slot has fully reopened.
                     if (!voiceSlot.currentState && !voiceSlot.targetState) {
-                        if (showQueueSend && !isGroqActive && onAskAside != null) AskAsideButton(actionSize, onAskAside) else voice()
+                        if (askAsideShown && onAskAside != null) AskAsideButton(actionSize, onAskAside) else voice()
                     }
                 }
                 Box(Modifier.layoutId(ComposerSlot.SEND).width(slotSize), contentAlignment = Alignment.Center) {
@@ -1077,6 +1084,8 @@ private fun ComposerLeadingButton(
     onSchedule: (() -> Unit)?,
     scheduleUnavailableReason: String?,
     onLiveMode: (() -> Unit)?,
+    /** Set while the mic button is hidden. */
+    onVoiceInput: (() -> Unit)? = null,
     autoSendEnabled: Boolean = false,
     autoSendShowInPlus: Boolean = true,
     onToggleAutoSend: (() -> Unit)? = null,
@@ -1143,6 +1152,11 @@ private fun ComposerLeadingButton(
                     expanded = false
                     onPickFile()
                 },
+            )
+            if (onVoiceInput != null) DropdownMenuItem(
+                text = { Text(uiContext.getString(R.string.composer_voice_input)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_chat_mic), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                onClick = { expanded = false; onVoiceInput() },
             )
             if (onToggleAutoSend != null && autoSendShowInPlus) {
                 androidx.compose.material3.HorizontalDivider()

@@ -32,6 +32,9 @@
     <string name="settings_page_voice_desc">"Reconhecimento de fala, texto para fala e provedores de voz"</string>
     <string name="settings_voice_auto_send">"Auto Enviar"</string>
     <string name="settings_voice_auto_send_desc">"Envia o prompt automaticamente quando você para de falar, sem esperar o botão enviar."</string>
+    <string name="settings_voice_mic_button">"Mostrar botão do microfone"</string>
+    <string name="settings_voice_mic_button_desc">"Mantém o microfone ao lado do botão enviar. Desligado, inicie a entrada de voz pelo menu +."</string>
+    <string name="composer_voice_input">"Entrada de voz"</string>
     <string name="settings_voice_auto_send_show_in_plus">"Mostrar no menu +"</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">"Mostra o interruptor Auto Enviar dentro do menu do botão + para ativar rápido."</string>
     <string name="settings_voice_auto_send_timeout">"Tempo de espera"</string>

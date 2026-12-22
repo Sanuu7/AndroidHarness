@@ -1059,6 +1059,9 @@
     <string name="settings_search_auto_send_desc">متن دیکته‌شده را پس از سکوت خودکار ارسال می‌کند.</string>
     <string name="settings_voice_auto_send">ارسال خودکار</string>
     <string name="settings_voice_auto_send_desc">با توقف صحبت، بدون انتظار برای دکمه ارسال، خودکار ارسال می‌کند.</string>
+    <string name="settings_voice_mic_button">نمایش دکمه میکروفون</string>
+    <string name="settings_voice_mic_button_desc">میکروفون کنار دکمه ارسال بماند. هنگام خاموش بودن، ورودی صوتی از منوی + شروع می‌شود.</string>
+    <string name="composer_voice_input">ورودی صوتی</string>
     <string name="settings_voice_auto_send_show_in_plus">نمایش در منوی +</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">کلید ارسال خودکار را در منوی دکمه + برای تغییر سریع فراهم می‌کند.</string>
     <string name="settings_voice_auto_send_timeout">مدت سکوت</string>

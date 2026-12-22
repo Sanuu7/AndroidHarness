@@ -150,6 +150,8 @@ data class AppSettings(
     val ttsAlwaysSpeak: Boolean = false,
     /** The one-time voice configuration promo dialog was dismissed. */
     val voicePromoSeen: Boolean = false,
+    /** Mic button beside send in the message field. Off moves dictation into the + menu (#159). */
+    val showMicButton: Boolean = true,
     /** Auto-send dictation after silence without waiting for the user to press send. */
     val voiceAutoSend: Boolean = false,
     /** Show the Auto Send toggle in the + (composer leading) menu. */
@@ -435,6 +437,7 @@ class SettingsRepository(private val context: Context) {
         val TTS_SPEED = floatPreferencesKey("tts_speed")
         val TTS_ALWAYS_SPEAK = booleanPreferencesKey("tts_always_speak")
         val VOICE_PROMO_SEEN = booleanPreferencesKey("voice_promo_seen")
+        val SHOW_MIC_BUTTON = booleanPreferencesKey("show_mic_button")
         val VOICE_AUTO_SEND = booleanPreferencesKey("voice_auto_send")
         val ASSISTANT_VOICE_FIRST = booleanPreferencesKey("assistant_voice_first")
         val ASSISTANT_THINKING = stringPreferencesKey("assistant_thinking")
@@ -606,6 +609,7 @@ class SettingsRepository(private val context: Context) {
             ttsSpeed = prefs[Keys.TTS_SPEED] ?: 1f,
             ttsAlwaysSpeak = prefs[Keys.TTS_ALWAYS_SPEAK] ?: false,
             voicePromoSeen = prefs[Keys.VOICE_PROMO_SEEN] ?: false,
+            showMicButton = prefs[Keys.SHOW_MIC_BUTTON] ?: true,
             voiceAutoSend = prefs[Keys.VOICE_AUTO_SEND] ?: false,
             assistantVoiceFirst = prefs[Keys.ASSISTANT_VOICE_FIRST] ?: false,
             assistantThinking = prefs[Keys.ASSISTANT_THINKING]
@@ -737,6 +741,7 @@ class SettingsRepository(private val context: Context) {
             p[Keys.TTS_SYSTEM_VOICE] = s.ttsSystemVoice.orEmpty()
             p[Keys.TTS_SPEED] = s.ttsSpeed
             p[Keys.TTS_ALWAYS_SPEAK] = s.ttsAlwaysSpeak
+            p[Keys.SHOW_MIC_BUTTON] = s.showMicButton
             p[Keys.VOICE_AUTO_SEND] = s.voiceAutoSend
             p[Keys.ASSISTANT_VOICE_FIRST] = s.assistantVoiceFirst
             p[Keys.ASSISTANT_THINKING] = s.assistantThinking.name
@@ -1150,6 +1155,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAssistantSpeakReplies(enabled: Boolean) {
         context.settingsStore.edit { it[Keys.ASSISTANT_SPEAK_REPLIES] = enabled }
+    }
+
+    suspend fun setShowMicButton(visible: Boolean) {
+        context.settingsStore.edit { it[Keys.SHOW_MIC_BUTTON] = visible }
     }
 
     suspend fun setVoiceAutoSendShowInPlus(visible: Boolean) {

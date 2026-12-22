@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -158,6 +159,8 @@ internal fun VoiceProvidersSection(
     VoiceStatusHero(listen, speak, onAddKey = { provider -> detailId = provider.id })
 
     VoiceListeningCard(container, settings, scope, providers, keyed, listen, actions)
+
+    VoiceMicButtonGroup(container, settings, scope)
 
     VoiceAutoSendGroup(container, settings, scope)
 
@@ -394,6 +397,28 @@ private fun VoiceStatusHero(
                         Text(stringResource(R.string.settings_voice_status_add_key))
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Hides the mic beside send for people who keep hitting it; dictation then starts from the + menu. */
+@Composable
+private fun VoiceMicButtonGroup(container: AppContainer, settings: AppSettings, scope: CoroutineScope) {
+    SettingsAnchor(R.string.settings_voice_mic_button) {
+        SettingsGroup {
+            item(onClick = { scope.launch { container.settings.setShowMicButton(!settings.showMicButton) } }) {
+                SettingsItemRow(
+                    title = stringResource(R.string.settings_voice_mic_button),
+                    subtitle = stringResource(R.string.settings_voice_mic_button_desc),
+                    leading = { SettingsIconBadge(Icons.Rounded.Mic, SettingsTone.PRIMARY, 40.dp) },
+                    trailing = {
+                        Switch(
+                            checked = settings.showMicButton,
+                            onCheckedChange = { on -> scope.launch { container.settings.setShowMicButton(on) } },
+                        )
+                    },
+                )
             }
         }
     }

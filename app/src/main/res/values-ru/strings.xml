@@ -1065,6 +1065,9 @@
     <string name="settings_search_auto_send_desc">Автоматически отправляет надиктованный текст после паузы.</string>
     <string name="settings_voice_auto_send">Автоотправка</string>
     <string name="settings_voice_auto_send_desc">Автоматически отправляет запрос, когда вы замолкаете, без кнопки отправки.</string>
+    <string name="settings_voice_mic_button">Показывать кнопку микрофона</string>
+    <string name="settings_voice_mic_button_desc">Держать микрофон рядом с кнопкой отправки. Если выключено, голосовой ввод доступен в меню +.</string>
+    <string name="composer_voice_input">Голосовой ввод</string>
     <string name="settings_voice_auto_send_show_in_plus">Показывать в меню +</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">Показывает переключатель автоотправки в меню кнопки +.</string>
     <string name="settings_voice_auto_send_timeout">Время тишины</string>

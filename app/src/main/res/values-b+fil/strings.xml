@@ -1059,6 +1059,9 @@
     <string name="settings_search_auto_send_desc">Awtomatikong ipinapadala ang dictation pagkatapos ng katahimikan.</string>
     <string name="settings_voice_auto_send">Auto send</string>
     <string name="settings_voice_auto_send_desc">Awtomatikong ipinapadala kapag tumigil kang magsalita, nang hindi hinihintay ang send button.</string>
+    <string name="settings_voice_mic_button">Ipakita ang mic button</string>
+    <string name="settings_voice_mic_button_desc">Panatilihin ang mic sa tabi ng send button. Kapag naka-off, simulan ang voice input mula sa + menu.</string>
+    <string name="composer_voice_input">Voice input</string>
     <string name="settings_voice_auto_send_show_in_plus">Ipakita sa + menu</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">Naglalagay ng auto send switch sa + button menu para mabilis lumipat.</string>
     <string name="settings_voice_auto_send_timeout">Tagal ng katahimikan</string>

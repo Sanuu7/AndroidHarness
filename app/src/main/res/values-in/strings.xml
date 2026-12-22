@@ -1056,6 +1056,9 @@
     <string name="settings_search_auto_send_desc">Mengirim teks dikte otomatis setelah hening.</string>
     <string name="settings_voice_auto_send">Kirim otomatis</string>
     <string name="settings_voice_auto_send_desc">Mengirim prompt otomatis saat Anda berhenti berbicara, tanpa menunggu tombol kirim.</string>
+    <string name="settings_voice_mic_button">Tampilkan tombol mikrofon</string>
+    <string name="settings_voice_mic_button_desc">Biarkan mikrofon di samping tombol kirim. Saat nonaktif, mulai input suara dari menu +.</string>
+    <string name="composer_voice_input">Input suara</string>
     <string name="settings_voice_auto_send_show_in_plus">Tampilkan di menu +</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">Menyediakan tombol kirim otomatis di menu tombol + untuk beralih cepat.</string>
     <string name="settings_voice_auto_send_timeout">Durasi hening</string>

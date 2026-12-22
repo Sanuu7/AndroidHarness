@@ -3053,6 +3053,7 @@ private fun ChatScreenContent(
                     onAttachImage = { galleryLauncher.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     onAttachFile = { fileLauncher.launch("*/*") },
                     onLiveMode = startLive,
+                    showMicButton = globalSettings.showMicButton,
                     onImprovePrompt = if (state.promptImprovement == null && globalSettings.promptImproveEnabled) {
                         { viewModel.improvePrompt(composerText) }
                     } else null,
