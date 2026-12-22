@@ -157,7 +157,9 @@ sealed interface StreamEvent {
     ) : StreamEvent
     /** [code] is the provider's error status, even when the SSE HTTP response is 200. */
     data class Failure(val message: String, val code: Int? = null, val errorCode: String? = null,
-        val retryable: Boolean? = null, val retryAfterSeconds: Long? = null) : StreamEvent
+        val retryable: Boolean? = null, val retryAfterSeconds: Long? = null,
+        /** Set by fallback routing when an earlier route in the chain hit its limit. */
+        val limit: ProviderLimit? = null) : StreamEvent
     /** A consented account/model change before any response output. */
     data class ProviderChanged(val config: ProviderConfig, val reason: String, val persistSelection: Boolean = true) : StreamEvent
     data class Retrying(val attempt: Int, val delayMs: Long, val reason: String) : StreamEvent

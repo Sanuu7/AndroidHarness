@@ -69,6 +69,8 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
@@ -110,6 +112,7 @@ import com.androidharness.app.R
 import com.androidharness.app.agent.GoalCheck
 import com.androidharness.app.agent.GoalJudge
 import com.androidharness.app.agent.GoalState
+import com.androidharness.app.agent.RunManager
 import com.androidharness.app.agent.TaskLimits
 import com.androidharness.app.ui.chat.ChatViewModel
 import com.androidharness.app.ui.common.Button
@@ -139,6 +142,7 @@ private fun goalTone(status: GoalState.Status): Pair<Color, ImageVector> {
 @Composable
 private fun statusLabel(goal: GoalState, stalled: Boolean = false): String {
     val ui = LocalContext.current
+    if (goal.quotaWait != null) return ui.getString(R.string.goal_quota_waiting)
     if (stalled && goal.status == GoalState.Status.ACTIVE) return ui.getString(R.string.goal_state_stopped)
     if (goal.status == GoalState.Status.ACTIVE && goal.improving) return ui.getString(R.string.goal_state_improving)
     return ui.getString(when (goal.status) {
@@ -197,9 +201,16 @@ fun GoalProgressPill(
     modifier: Modifier = Modifier,
     stalled: Boolean = false,
     onResume: () -> Unit = {},
+    onTryNow: () -> Unit = {},
+    onStopWaiting: () -> Unit = {},
 ) {
     val ui = LocalContext.current
-    val (tone, icon) = if (stalled) MaterialTheme.colorScheme.tertiary to Icons.Outlined.Pause else goalTone(goal.status)
+    val wait = goal.quotaWait
+    val (tone, icon) = when {
+        wait != null -> MaterialTheme.colorScheme.tertiary to Icons.Outlined.HourglassEmpty
+        stalled -> MaterialTheme.colorScheme.tertiary to Icons.Outlined.Pause
+        else -> goalTone(goal.status)
+    }
     val partsDone = goal.parts.count { it.done }
     val description = ui.getString(R.string.goal_pill_description, statusLabel(goal, stalled), goal.turnsUsed, goal.turnLimit)
     Surface(
@@ -211,6 +222,20 @@ fun GoalProgressPill(
         Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(icon, null, Modifier.size(16.dp), tint = tone)
+            if (wait != null) {
+                Column(Modifier.weight(1f)) {
+                    Text(statusLabel(goal, stalled), style = MaterialTheme.typography.labelMedium, color = tone, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
+                    Text(ui.getString(R.string.goal_quota_next_try, RunManager.quotaTime(ui, wait.until)),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                }
+                PillAction(Icons.Outlined.PlayArrow, ui.getString(R.string.goal_quota_try_now), onTryNow)
+                IconButton(onClick = onStopWaiting, modifier = Modifier.size(32.dp)) {
+                    Icon(Icons.Outlined.Close, ui.getString(R.string.goal_quota_stop), Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                return@Row
+            }
             Text(statusLabel(goal, stalled), style = MaterialTheme.typography.labelMedium, color = tone, maxLines = 1)
             GoalSegments(goal, running, Modifier.weight(1f), 6.dp)
             if (goal.parts.isNotEmpty()) Text(ui.getString(R.string.goal_parts_short, partsDone, goal.parts.size),
@@ -219,15 +244,20 @@ fun GoalProgressPill(
                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             AnimatedVisibility(stalled, enter = scaleIn(expressiveSpatialSpec()) + fadeIn(expressiveEffectsSpec()),
                 exit = scaleOut(expressiveEffectsSpec()) + fadeOut(expressiveEffectsSpec())) {
-                Surface(onClick = onResume, shape = CircleShape, color = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary) {
-                    Row(Modifier.padding(start = 6.dp, end = 10.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Icon(Icons.Outlined.PlayArrow, null, Modifier.size(14.dp))
-                        Text(ui.getString(R.string.goal_action_resume), style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                    }
-                }
+                PillAction(Icons.Outlined.PlayArrow, ui.getString(R.string.goal_action_resume), onResume)
             }
+        }
+    }
+}
+
+@Composable
+private fun PillAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = CircleShape, color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary) {
+        Row(Modifier.padding(start = 6.dp, end = 10.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            Icon(icon, null, Modifier.size(14.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
     }
 }
@@ -301,6 +331,7 @@ fun GoalSheet(
     onExtend: (extraTurns: Int) -> Unit,
     onImprovements: (focus: List<String>, queue: List<String>) -> Unit,
     onClear: () -> Unit,
+    onTryNow: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var setup by rememberSaveable { mutableStateOf(goal == null || draft.isNotBlank()) }
@@ -316,6 +347,7 @@ fun GoalSheet(
                     initialTurns = goal?.turnLimit ?: GoalJudge.DEFAULT_TURN_LIMIT,
                     initialCheck = goal?.checkCommand.orEmpty(),
                     initialNotify = goal?.notifyEachCheck ?: false,
+                    initialWaitForQuota = goal?.waitForQuota ?: true,
                     initialKeepImproving = goal?.keepImproving ?: false,
                     initialFocus = goal?.improveFocus.orEmpty(),
                     initialList = goal?.improveQueue.orEmpty().joinToString("\n"),
@@ -325,7 +357,7 @@ fun GoalSheet(
                     onDismiss = onDismiss,
                 )
             } else {
-                GoalProgress(goal, running, stalled, onPause, onResume, onExtend, onImprovements, onClear, onNew = { setup = true }, onDismiss = onDismiss)
+                GoalProgress(goal, running, stalled, onPause, onResume, onExtend, onImprovements, onClear, onTryNow, onNew = { setup = true }, onDismiss = onDismiss)
             }
         }
     }
@@ -337,6 +369,7 @@ private fun GoalSetup(
     initialTurns: Int,
     initialCheck: String,
     initialNotify: Boolean,
+    initialWaitForQuota: Boolean,
     initialKeepImproving: Boolean,
     initialFocus: List<String>,
     initialList: String,
@@ -350,6 +383,7 @@ private fun GoalSetup(
     var turns by rememberSaveable { mutableIntStateOf(initialTurns) }
     var check by rememberSaveable { mutableStateOf(initialCheck) }
     var notify by rememberSaveable { mutableStateOf(initialNotify) }
+    var waitForQuota by rememberSaveable { mutableStateOf(initialWaitForQuota) }
     var keepImproving by rememberSaveable { mutableStateOf(initialKeepImproving) }
     var focus by rememberSaveable { mutableStateOf(initialFocus) }
     var improveList by rememberSaveable { mutableStateOf(initialList) }
@@ -417,6 +451,15 @@ private fun GoalSetup(
         Switch(notify, { notify = it })
     }
 
+    Row(Modifier.fillMaxWidth().clickable { waitForQuota = !waitForQuota }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(ui.getString(R.string.goal_quota_switch), style = MaterialTheme.typography.bodyLarge)
+            Text(ui.getString(R.string.goal_quota_switch_hint), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(waitForQuota, { waitForQuota = it })
+    }
+
     if (replacing) Text(ui.getString(R.string.goal_replace_note), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
     Button(
@@ -424,7 +467,7 @@ private fun GoalSetup(
             onStart(ChatViewModel.GoalDraft(text, turns, check,
                 TaskLimits(tokens.toLongOrNull() ?: 0, cost.toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0,
                     (minutes.toLongOrNull() ?: 0).coerceIn(0, 525_600)), notify, keepImproving,
-                if (keepImproving) focus else emptyList(), if (keepImproving) GoalJudge.improvementList(improveList) else emptyList()))
+                if (keepImproving) focus else emptyList(), if (keepImproving) GoalJudge.improvementList(improveList) else emptyList(), waitForQuota))
         },
         enabled = text.isNotBlank(),
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -441,6 +484,7 @@ private fun GoalProgress(
     onExtend: (Int) -> Unit,
     onImprovements: (List<String>, List<String>) -> Unit,
     onClear: () -> Unit,
+    onTryNow: () -> Unit,
     onNew: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -462,7 +506,12 @@ private fun GoalProgress(
     GoalTimeline(goal, running)
 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        when (goal.status) {
+        if (goal.quotaWait != null) {
+            Button(onClick = onTryNow) {
+                Icon(Icons.Outlined.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(ui.getString(R.string.goal_quota_try_now))
+            }
+            FilledTonalButton(onClick = onPause) { Text(ui.getString(R.string.goal_quota_stop)) }
+        } else when (goal.status) {
             GoalState.Status.ACTIVE -> {
                 if (stalled) Button(onClick = { onResume(0) }) {
                     Icon(Icons.Outlined.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(ui.getString(R.string.goal_action_resume))
@@ -498,7 +547,11 @@ private fun GoalProgress(
 private fun GoalHero(goal: GoalState, running: Boolean, stalled: Boolean) {
     val ui = LocalContext.current
     val scheme = MaterialTheme.colorScheme
-    val (tone, icon) = if (stalled) scheme.tertiary to Icons.Outlined.Pause else goalTone(goal.status)
+    val (tone, icon) = when {
+        goal.quotaWait != null -> scheme.tertiary to Icons.Outlined.HourglassEmpty
+        stalled -> scheme.tertiary to Icons.Outlined.Pause
+        else -> goalTone(goal.status)
+    }
     val working = running && goal.status == GoalState.Status.ACTIVE
     val spin = if (working) rememberInfiniteTransition(label = "goal-hero")
         .animateFloat(0f, 360f, infiniteRepeatable(tween(6_000, easing = LinearEasing)), label = "goal-hero-spin").value else 0f
@@ -512,6 +565,11 @@ private fun GoalHero(goal: GoalState, running: Boolean, stalled: Boolean) {
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(statusLabel(goal, stalled), style = MaterialTheme.typography.titleMedium, color = tone)
+                    goal.quotaWait?.let { wait ->
+                        Text(ui.getString(R.string.goal_quota_next_try, RunManager.quotaTime(ui, wait.until)),
+                            style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface)
+                        Text(ui.getString(R.string.goal_quota_hint), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                    }
                     if (stalled) Text(ui.getString(R.string.goal_stopped_hint), style = MaterialTheme.typography.bodySmall,
                         color = scheme.onSurfaceVariant)
                     val reachedLine = goal.reachedAtTurn?.let { reachedAt ->

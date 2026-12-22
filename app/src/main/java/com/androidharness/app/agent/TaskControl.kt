@@ -87,7 +87,9 @@ class TaskControlStore(private val directory: File) {
         val file = file(id)
         MutableStateFlow(if (file.exists()) runCatching { json.decodeFromString<TaskRecord>(file.readText()).let { saved ->
                 // Only disk restoration means a running task lost its process.
-                if (saved.status == "running") saved.copy(status = "interrupted") else saved
+                val restored = if (saved.status == "running") saved.copy(status = "interrupted") else saved
+                // The wait ended with the process that kept it; the goal now shows as stopped, with Resume.
+                if (restored.goal?.quotaWait == null) restored else restored.copy(goal = restored.goal.copy(quotaWait = null))
             } }
             .getOrElse { TaskRecord(status = "paused", reason = "Saved task settings could not be read. Chat history is still available.") }
             else TaskRecord())

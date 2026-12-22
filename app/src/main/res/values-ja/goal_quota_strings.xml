@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">クォータ回復待ち</string>
+    <string name="goal_quota_next_try">次回試行 %1$s</string>
+    <string name="goal_quota_try_now">今すぐ試す</string>
+    <string name="goal_quota_stop">停止</string>
+    <string name="goal_quota_hint">プロバイダーの使用上限に達しました。ゴールは自動で再開し、待機中はターンを消費しません。</string>
+    <string name="goal_quota_switch">クォータ切れ時に待機</string>
+    <string name="goal_quota_switch_hint">上限がリセットされると自動で続行します（最大24時間）。</string>
+    <string name="goal_quota_status">クォータ回復待ち。次回試行 %1$s</string>
+    <string name="goal_quota_notice">使用上限に達しました。ゴールは %1$s に再試行します。</string>
+    <string name="goal_quota_too_long">上限が24時間を超えるため停止しました。リセット後に再開してください。</string>
+    <string name="goal_quota_app_closed">クォータ待ちの間にアプリが閉じられました。チャットを開いて再開してください。</string>
+</resources>

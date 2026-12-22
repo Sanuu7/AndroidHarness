@@ -59,6 +59,7 @@ internal object HistoryCompactor {
             var finishReason: String? = null
             var done = false
             var failureCode: Int? = null
+            var limit: com.androidharness.app.llm.ProviderLimit? = null
             val managedFallback = coroutineContext[FallbackRun]?.policy()?.enabled == true
             var requestOptions = RequestOptions(maxOutputTokens = outputTokens, thinking = ThinkingLevel.OFF,
                 cacheKey = sessionId, forceThinkingOff = thinkingDial)
@@ -91,6 +92,7 @@ internal object HistoryCompactor {
                 firstOutputTimeoutMs = StreamRetrier.firstOutputWindow(stallWindow, requestOptions, cfg),
                 allowRetries = !managedFallback,
                 retryStalls = !StreamRetrier.selfHosted(cfg),
+                onLimit = { limit = it },
             )
             var failure = runSummary()
             // A strict server that rejects the thinking-off dial as an unknown field
@@ -103,7 +105,10 @@ internal object HistoryCompactor {
                 requestOptions = requestOptions.copy(forceThinkingOff = false)
                 failure = runSummary()
             }
-            if (failure != null) error(listOfNotNull(failureCode?.let { "HTTP $it" }, failure).joinToString(": "))
+            if (failure != null) {
+                val message = listOfNotNull(failureCode?.let { "HTTP $it" }, failure).joinToString(": ")
+                throw limit?.let { ProviderLimited(message, it) } ?: IllegalStateException(message)
+            }
             check(done) { "The summary stream ended before completion. Retry /compact." }
             val reason = finishReason?.lowercase()
             // The reply ran out of output tokens: callers split the input and retry,

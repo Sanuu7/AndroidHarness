@@ -57,7 +57,7 @@ class RotatingKeyProvider(
                         emit(event)
                     }
             } catch (e: CancellationException) { throw e }
-            catch (e: ApiException) { failure = StreamEvent.Failure(e.message.orEmpty(), e.code, e.errorCode) }
+            catch (e: ApiException) { failure = StreamEvent.Failure(e.message.orEmpty(), e.code, e.errorCode, retryAfterSeconds = e.retryAfterSeconds) }
             val rejected = failure ?: return@flow
             val canRotate = rejected.code in setOf(401, 402, 403, 429) ||
                 rejected.errorCode?.lowercase() in setOf("rate_limit_exceeded", "rate_limit_error", "insufficient_quota", "quota_exceeded", "resource_exhausted", "credit_balance_too_low")

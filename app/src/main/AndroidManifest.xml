@@ -203,6 +203,7 @@
             android:name=".agent.NotificationActionReceiver"
             android:exported="false" />
         <receiver android:name=".automation.AutomationActionReceiver" android:exported="false" />
+        <receiver android:name=".agent.QuotaAlarmReceiver" android:exported="false" />
         <receiver android:name=".reminders.ReminderReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

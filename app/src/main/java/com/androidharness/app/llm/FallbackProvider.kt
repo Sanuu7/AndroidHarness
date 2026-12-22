@@ -60,6 +60,10 @@ class FallbackProvider(
         // Counts every send of this turn, including failover hops (attempts resets per provider).
         var debugAttempts = 0
         var lastFailure: StreamEvent.Failure? = null
+        // A later route failing for another reason must not hide that an earlier one ran out of quota.
+        var earlierLimit: ProviderLimit? = null
+        fun settled(failure: StreamEvent.Failure) =
+            failure.copy(retryable = false, limit = earliestLimit(earlierLimit, providerLimit(failure)))
         val initialPolicy = consent.policy()
         val approvedPrimary = consent.primary ?: original
         val rootDestination = destination(approvedPrimary)
@@ -84,7 +88,7 @@ class FallbackProvider(
         while (true) {
             coroutineContext[TaskBudget]?.check()
             if (lastFailure != null && consent.policy()?.enabled != true) {
-                emit(lastFailure.copy(retryable = false))
+                emit(settled(lastFailure))
                 return@flow
             }
             if (current.id != original.id || current.model != original.model) {
@@ -129,7 +133,7 @@ class FallbackProvider(
                     else -> {
                         cause = e
                         emit(StreamEvent.Failure(e.message ?: "Provider request failed", code = (e as? ApiException)?.code,
-                            errorCode = (e as? ApiException)?.errorCode))
+                            errorCode = (e as? ApiException)?.errorCode, retryAfterSeconds = (e as? ApiException)?.retryAfterSeconds))
                     }
                 }
             }.takeWhile { event ->
@@ -144,11 +148,11 @@ class FallbackProvider(
             lastFailure = failed
             val kind = fallbackFailureKind(failed, cause)
             if (output || kind == FallbackFailureKind.TERMINAL) {
-                emit(failed.copy(retryable = false))
+                emit(settled(failed))
                 return@flow
             }
             val policy = consent.policy()?.takeIf { it.enabled && it.valid() }
-            if (policy == null) { emit(failed.copy(retryable = false)); return@flow }
+            if (policy == null) { emit(settled(failed)); return@flow }
             if (kind == FallbackFailureKind.TRANSIENT && attempts < policy.retries) {
                 attempts++
                 val wait = RetryPolicy.delayMs(attempts)
@@ -171,9 +175,10 @@ class FallbackProvider(
             val livePolicy = consent.policy()?.takeIf { it.enabled && it.valid() }
             if (next == null || livePolicy == null || FallbackTarget(next.id, next.model) !in livePolicy.targets ||
                 !allowed(next, livePolicy)) {
-                emit(failed.copy(message = "${current.name}: ${failed.message}\nNo allowed fallback model could continue. Review Fallbacks in the model picker.", retryable = false))
+                emit(settled(failed).copy(message = "${current.name}: ${failed.message}\nNo allowed fallback model could continue. Review Fallbacks in the model picker."))
                 return@flow
             }
+            earlierLimit = earliestLimit(earlierLimit, providerLimit(failed))
             current = next
             managedChanged = true
             lastFailure = null

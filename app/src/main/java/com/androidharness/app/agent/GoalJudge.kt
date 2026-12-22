@@ -41,6 +41,10 @@ data class GoalState(
     val improveFocus: List<String> = emptyList(),
     /** Improvements the user wrote, one per pass, in order; each is used once and dropped. */
     val improveQueue: List<String> = emptyList(),
+    /** Wait for a used-up provider limit to reset and go on, instead of stopping there. */
+    val waitForQuota: Boolean = true,
+    /** Set while the goal waits for its provider's limit to reset. */
+    val quotaWait: QuotaWait? = null,
 ) {
     @Serializable
     enum class Status { ACTIVE, BLOCKED, MET, LIMIT, PAUSED }

@@ -46,7 +46,7 @@ import com.androidharness.app.ui.common.TextButton
 
 /** True while a paused task is worth a card; the list host and the card share this gate. */
 internal fun shouldShowTaskProgress(record: TaskRecord, busy: Boolean): Boolean =
-    record.resumable && record.status != "running" && !busy &&
+    record.resumable && record.status != "running" && !busy && record.goal?.quotaWait == null &&
         !com.androidharness.app.llm.HarnessFreeLimit.suppressRecovery(record.reason, record.provider)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)

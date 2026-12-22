@@ -11,6 +11,8 @@ internal class RunFollowUps(private val controls: TaskControlStore) {
         val recoverableInterruption: Boolean,
         /** The turn finished normally while this chat has a goal to check. */
         val checkGoal: Boolean = false,
+        /** A goal's turn hit a usage limit and goes on once its wait is over. */
+        val quotaWait: Boolean = false,
     )
 
     sealed interface Action {
@@ -41,6 +43,9 @@ internal class RunFollowUps(private val controls: TaskControlStore) {
         }
         // Messages the user queued go first; the goal is checked again after them.
         if (end.checkGoal && saved.status == "idle" && saved.queue.isEmpty() && saved.goal?.checking == true) return Action.CheckGoal
+        // The wait is over; it has its own limits and does not use up Auto-continue.
+        if (end.quotaWait && saved.status in listOf("paused", "interrupted") && saved.goal?.checking == true &&
+            saved.goal.quotaWait?.runId == end.runId) return Action.Continue
         if (!end.recoverableInterruption || saved.status !in listOf("paused", "interrupted") ||
             !saved.autoContinue || saved.autoContinueAttempts >= saved.autoContinueLimit.coerceIn(1, 5)) {
             runs.remove(end.sessionId)

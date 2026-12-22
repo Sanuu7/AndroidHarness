@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">Ожидание квоты</string>
+    <string name="goal_quota_next_try">Следующая попытка %1$s</string>
+    <string name="goal_quota_try_now">Попробовать сейчас</string>
+    <string name="goal_quota_stop">Остановить</string>
+    <string name="goal_quota_hint">Достигнут лимит использования провайдера. Цель продолжится сама, ожидание не расходует ходы.</string>
+    <string name="goal_quota_switch">Ждать сброса квоты</string>
+    <string name="goal_quota_switch_hint">Автоматически продолжает работу после сброса лимита, до 24 часов.</string>
+    <string name="goal_quota_status">Ожидание квоты. Следующая попытка %1$s</string>
+    <string name="goal_quota_notice">Достигнут лимит использования. Цель повторит попытку %1$s.</string>
+    <string name="goal_quota_too_long">Лимит действует дольше 24 часов, поэтому цель остановлена. Возобновите её после сброса.</string>
+    <string name="goal_quota_app_closed">Приложение было закрыто, пока цель ждала квоту. Откройте чат, чтобы продолжить.</string>
+</resources>

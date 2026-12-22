@@ -200,7 +200,9 @@ sealed interface AgentEvent {
     data class EstimatedContext(val estimate: ContextEstimate) : AgentEvent
     data class Compacting(val reason: String) : AgentEvent
     data class Compacted(val summary: String, val retainedMessageCount: Int = 0) : AgentEvent
-    data class Error(val message: String, val recoverable: Boolean = false) : AgentEvent
+    data class Error(val message: String, val recoverable: Boolean = false,
+        /** The provider's usage limit, when that is what ended the turn. */
+        val limit: com.androidharness.app.llm.ProviderLimit? = null) : AgentEvent
 
     /** One progress line from inside a running subagent (the task tool). */
     data class SubagentStep(val toolCallId: String, val line: String) : AgentEvent
@@ -731,6 +733,7 @@ class AgentEngine(
             // retried with backoff, but ONLY while nothing has streamed yet,
             // re-emitting deltas the UI already showed would duplicate output.
             var recoverableFailure = false
+            var usageLimit: com.androidharness.app.llm.ProviderLimit? = null
             val managedFallback = kotlin.coroutines.coroutineContext[com.androidharness.app.llm.FallbackRun]?.policy()?.enabled == true
             // The router guards each attempt with the user's window (10 min for local
             // models), so the outer guard waits a little longer than either.
@@ -771,7 +774,8 @@ class AgentEngine(
                 firstOutputTimeoutMs = firstOutputWindow,
                 allowRetries = allowRetries,
                 retryStalls = !StreamRetrier.selfHosted(config),
-                onTerminalFailure = { recoverableFailure = it },
+                onTerminalFailure = { recoverableFailure = it; usageLimit = null },
+                onLimit = { usageLimit = it },
             )
             var failure = requestRound(allowRetries = !localChat && !managedFallback)
 
@@ -844,7 +848,7 @@ class AgentEngine(
 
             when {
                 failure != null -> {
-                    emit(AgentEvent.Error(failure!!, recoverable = recoverableFailure))
+                    emit(AgentEvent.Error(failure!!, recoverable = recoverableFailure, limit = usageLimit))
                     break
                 }
                 nudge != Nudge.NONE -> continue
@@ -1313,6 +1317,8 @@ class AgentEngine(
                     }
                 }
 
+                var recoverable = false
+                var usageLimit: com.androidharness.app.llm.ProviderLimit? = null
                 val failure = StreamRetrier.run(
                     streamFor = { provider.streamChat(config, context.apiKey, context.systemPrompt, working.toList(), context.tools, context.options) },
                     onAttemptStart = {
@@ -1335,9 +1341,11 @@ class AgentEngine(
                         if (local) 600_000 else stallSettingMs(), context.options, config),
                     allowRetries = !local,
                     retryStalls = !StreamRetrier.selfHosted(config),
+                    onTerminalFailure = { recoverable = it },
+                    onLimit = { usageLimit = it },
                 )
                 if (failure != null) {
-                    send(SideEvent.Failed(failure))
+                    send(SideEvent.Failed(failure, recoverable, usageLimit))
                     return@withContext
                 }
                 if (text.isBlank() && calls.isEmpty()) {
@@ -2503,7 +2511,8 @@ class AgentEngine(
         catch (e: TaskPaused) { throw e }
         catch (e: Exception) {
             emit(AgentEvent.Error(if (chat) "Compaction failed: ${e.message}. History was kept. Try sending again or choose another model."
-                else "Compaction failed: ${e.message}. History was kept. Retry /compact or choose another model."))
+                else "Compaction failed: ${e.message}. History was kept. Retry /compact or choose another model.",
+                limit = (e as? ProviderLimited)?.limit))
             null
         }
     }

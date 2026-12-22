@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">Đang chờ hạn mức</string>
+    <string name="goal_quota_next_try">Thử lại %1$s</string>
+    <string name="goal_quota_try_now">Thử ngay</string>
+    <string name="goal_quota_stop">Dừng</string>
+    <string name="goal_quota_hint">Đã đạt giới hạn sử dụng của nhà cung cấp. Mục tiêu sẽ tự tiếp tục và chờ không tốn lượt.</string>
+    <string name="goal_quota_switch">Chờ khi hết hạn mức</string>
+    <string name="goal_quota_switch_hint">Tự tiếp tục khi giới hạn được đặt lại, tối đa 24 giờ.</string>
+    <string name="goal_quota_status">Đang chờ hạn mức. Thử lại %1$s</string>
+    <string name="goal_quota_notice">Đã đạt giới hạn sử dụng. Mục tiêu sẽ thử lại %1$s.</string>
+    <string name="goal_quota_too_long">Giới hạn kéo dài hơn 24 giờ nên mục tiêu đã dừng. Hãy tiếp tục sau khi đặt lại.</string>
+    <string name="goal_quota_app_closed">Ứng dụng đã bị đóng khi mục tiêu đang chờ hạn mức. Mở cuộc trò chuyện để tiếp tục.</string>
+</resources>

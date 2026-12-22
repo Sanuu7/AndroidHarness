@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">در انتظار سهمیه</string>
+    <string name="goal_quota_next_try">تلاش بعدی %1$s</string>
+    <string name="goal_quota_try_now">اکنون امتحان کن</string>
+    <string name="goal_quota_stop">توقف</string>
+    <string name="goal_quota_hint">سقف استفاده ارائه‌دهنده پر شده است. هدف خودکار ادامه می‌دهد و انتظار نوبتی مصرف نمی‌کند.</string>
+    <string name="goal_quota_switch">انتظار هنگام اتمام سهمیه</string>
+    <string name="goal_quota_switch_hint">پس از بازنشانی سقف به‌طور خودکار ادامه می‌دهد، تا ۲۴ ساعت.</string>
+    <string name="goal_quota_status">در انتظار سهمیه. تلاش بعدی %1$s</string>
+    <string name="goal_quota_notice">سقف استفاده پر شد. هدف در %1$s دوباره تلاش می‌کند.</string>
+    <string name="goal_quota_too_long">محدودیت بیش از ۲۴ ساعت طول می‌کشد، بنابراین هدف متوقف شد. پس از بازنشانی ادامه دهید.</string>
+    <string name="goal_quota_app_closed">برنامه هنگام انتظار این هدف برای سهمیه بسته شد. گفتگو را برای ادامه باز کنید.</string>
+</resources>

@@ -173,4 +173,15 @@ class TaskControlTest {
         assertThrows(IllegalArgumentException::class.java) { TaskLimits(cost = Double.NaN) }
         assertThrows(IllegalArgumentException::class.java) { TaskLimits(tokens = -1) }
     }
+
+    @Test fun `a quota wait does not outlive the process that kept it`() {
+        val folder = java.nio.file.Files.createTempDirectory("quota").toFile()
+        try {
+            val goal = GoalState("ship it", turns = 3)
+            TaskControlStore(folder).update("a") { it.copy(status = "paused", goal = goal.copy(quotaWait = QuotaWait("run", 5))) }
+            val restored = TaskControlStore(folder).flow("a").value
+            assertEquals(goal, restored.goal)
+            assertEquals("paused", restored.status)
+        } finally { folder.deleteRecursively() }
+    }
 }

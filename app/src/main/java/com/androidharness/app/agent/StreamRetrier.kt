@@ -245,6 +245,8 @@ internal object StreamRetrier {
         allowRetries: Boolean = true,
         retryStalls: Boolean = true,
         onTerminalFailure: (recoverable: Boolean) -> Unit = {},
+        /** Called with the provider's usage limit when that is what ended the request. */
+        onLimit: (com.androidharness.app.llm.ProviderLimit) -> Unit = {},
     ): String? {
         var attempt = 0
         while (true) {
@@ -254,6 +256,7 @@ internal object StreamRetrier {
             var failureCode: Int? = null
             var failureKind: String? = null
             var retryAfterSeconds: Long? = null
+            var limit: com.androidharness.app.llm.ProviderLimit? = null
             var retryAllowed = true
             var cause: Throwable? = null
             try {
@@ -270,6 +273,7 @@ internal object StreamRetrier {
                             failureCode = event.code
                             failureKind = event.errorCode
                             retryAfterSeconds = event.retryAfterSeconds
+                            limit = com.androidharness.app.llm.providerLimit(event)
                             retryAllowed = event.retryable != false
                         }
                         else -> handleEvent(event)
@@ -285,6 +289,7 @@ internal object StreamRetrier {
                 throw ce
             } catch (e: Exception) {
                 cause = e
+                limit = com.androidharness.app.llm.providerLimit(e)
                 failure = ProviderTls.explain(e) ?: e.message ?: e.javaClass.simpleName
             }
 
@@ -295,6 +300,7 @@ internal object StreamRetrier {
                 RetryPolicy.isRetryable(cause, failure, failureCode)
             if (!retryable) {
                 if (failure != null) onTerminalFailure(allowRetries && retryAllowed && RetryPolicy.isRetryable(cause, failure, failureCode))
+                if (failure != null) limit?.let(onLimit)
                 return failure
             }
 

@@ -974,7 +974,7 @@ private fun ChatScreenContent(
     // was closed or crashed or the run was stopped. A short wait skips the gap between a turn and its check.
     val goalChecks by viewModel.goalCheckSessionIds.collectAsStateWithLifecycle()
     val goalIdle = state.taskControl.goal?.status == com.androidharness.app.agent.GoalState.Status.ACTIVE &&
-        !state.busy && state.sessionId !in goalChecks
+        !state.busy && state.sessionId !in goalChecks && state.taskControl.goal?.quotaWait == null
     var goalStalled by remember { mutableStateOf(false) }
     LaunchedEffect(goalIdle, state.sessionId) {
         goalStalled = false
@@ -993,6 +993,7 @@ private fun ChatScreenContent(
             onExtend = viewModel::extendGoal,
             onImprovements = viewModel::setGoalImprovements,
             onClear = viewModel::clearGoal,
+            onTryNow = viewModel::tryQuotaNow,
             onDismiss = viewModel::dismissGoalSheet,
         )
     }
@@ -2905,7 +2906,8 @@ private fun ChatScreenContent(
                 )
                 state.taskControl.goal?.takeIf { !suggestionsOpen }?.let { goal ->
                     com.androidharness.app.ui.chat.components.GoalProgressPill(goal, running = state.busy,
-                        onClick = { viewModel.openGoalSheet() }, stalled = goalStalled, onResume = { viewModel.resumeGoal() })
+                        onClick = { viewModel.openGoalSheet() }, stalled = goalStalled, onResume = { viewModel.resumeGoal() },
+                        onTryNow = viewModel::tryQuotaNow, onStopWaiting = viewModel::pauseGoal)
                 }
                 if (!suggestionsOpen) MessageQueueCard(
                     queue = state.taskControl.queue,

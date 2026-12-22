@@ -1117,6 +1117,7 @@ class ChatViewModel(
         val keepImproving: Boolean = false,
         val improveFocus: List<String> = emptyList(),
         val improveQueue: List<String> = emptyList(),
+        val waitForQuota: Boolean = true,
     )
 
     /** Saves the goal with its options and budget, then sends the kickoff as the next turn. */
@@ -1135,6 +1136,7 @@ class ChatViewModel(
                     keepImproving = draft.keepImproving,
                     improveFocus = draft.improveFocus,
                     improveQueue = draft.improveQueue,
+                    waitForQuota = draft.waitForQuota,
                 )
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     c.runManager.controls.update(sid) { it.copy(goal = goal, limits = draft.limits) }
@@ -1159,8 +1161,18 @@ class ChatViewModel(
         }
     }
 
-    /** The current turn finishes; no check or new goal turn follows until the goal is resumed. */
-    fun pauseGoal() = updateGoal({ it.copy(status = com.androidharness.app.agent.GoalState.Status.PAUSED) })
+    /** The current turn finishes; no check or new goal turn follows until the goal is resumed. Also ends a wait for quota. */
+    fun pauseGoal() = updateGoal({ it.copy(status = com.androidharness.app.agent.GoalState.Status.PAUSED, quotaWait = null) })
+
+    /** Ends a goal's wait for quota early, with the model the chat shows now. */
+    fun tryQuotaNow() {
+        val sid = sessionId ?: return
+        viewModelScope.launch {
+            try { c.runManager.tryQuotaNow(sid, newlyChosenProvider(c.runManager.controls.flow(sid).value)) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { _state.update { it.copy(error = e.message) } }
+        }
+    }
 
     /**
      * Resumes a paused, blocked or stopped goal, optionally with [extraTurns] more, and
@@ -1282,22 +1294,27 @@ class ChatViewModel(
         }
     }
 
+    /** The provider and model the chat shows, when they differ from what [record]'s run used. */
+    private suspend fun newlyChosenProvider(record: com.androidharness.app.agent.TaskRecord): ProviderConfig? {
+        val current = _state.value
+        val target = current.modelSelectionTarget
+        val chosen = current.providers.firstOrNull { it.id == current.selectedProviderIdFor(target) }
+            ?.let { it.copy(model = current.selectedModelFor(target) ?: it.model) } ?: return null
+        val resolvedModel = runCatching { c.providers.resolveHarnessConfig(chosen).model }.getOrNull()
+        return chosen.takeIf {
+            !ResumeSelection.matches(chosen, resolvedModel, record.provider) &&
+                !ResumeSelection.matches(chosen, resolvedModel, record.fallbackPrimary)
+        }
+    }
+
     private suspend fun resumeTaskNow(sid: String) {
         var record = c.runManager.controls.flow(sid).value
         // Resume follows the model the chat shows. A provider or model picked after the
         // pause replaces the saved one, whatever stopped the task (#118), so a quota or
         // 429 on the old provider is not retried forever. An untouched selection still
         // matches the saved run or its fallback primary, and keeps its recovery as is.
-        val current = _state.value
-        val target = current.modelSelectionTarget
-        val chosen = current.providers.firstOrNull { it.id == current.selectedProviderIdFor(target) }
-            ?.let { it.copy(model = current.selectedModelFor(target) ?: it.model) }
-        if (chosen != null) {
-            val resolvedModel = runCatching { c.providers.resolveHarnessConfig(chosen).model }.getOrNull()
-            if (!ResumeSelection.matches(chosen, resolvedModel, record.provider) &&
-                !ResumeSelection.matches(chosen, resolvedModel, record.fallbackPrimary)) {
-                record = c.runManager.controls.update(sid) { it.copy(provider = chosen, fallbackPrimary = null) }
-            }
+        newlyChosenProvider(record)?.let { chosen ->
+            record = c.runManager.controls.update(sid) { it.copy(provider = chosen, fallbackPrimary = null) }
         }
         val provider = record.provider ?: _state.value.activeProvider
             ?.takeIf { it.id == com.androidharness.app.llm.HarnessProvider.ID }

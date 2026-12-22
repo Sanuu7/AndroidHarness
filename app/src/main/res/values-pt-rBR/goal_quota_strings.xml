@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">Aguardando cota</string>
+    <string name="goal_quota_next_try">Próxima tentativa %1$s</string>
+    <string name="goal_quota_try_now">Tentar agora</string>
+    <string name="goal_quota_stop">Parar</string>
+    <string name="goal_quota_hint">O limite de uso do provedor foi atingido. O objetivo continua sozinho e a espera não gasta turnos.</string>
+    <string name="goal_quota_switch">Aguardar quando a cota acabar</string>
+    <string name="goal_quota_switch_hint">Continua sozinho quando o limite zera, por até 24 horas.</string>
+    <string name="goal_quota_status">Aguardando cota. Próxima tentativa %1$s</string>
+    <string name="goal_quota_notice">Limite de uso atingido. O objetivo tenta novamente %1$s.</string>
+    <string name="goal_quota_too_long">O limite dura mais de 24 horas, então o objetivo parou. Retome quando o limite zerar.</string>
+    <string name="goal_quota_app_closed">O app foi fechado enquanto este objetivo aguardava cota. Abra o chat para retomá-lo.</string>
+</resources>

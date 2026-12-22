@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">En attente du quota</string>
+    <string name="goal_quota_next_try">Prochain essai %1$s</string>
+    <string name="goal_quota_try_now">Essayer maintenant</string>
+    <string name="goal_quota_stop">Arrêter</string>
+    <string name="goal_quota_hint">La limite du fournisseur est atteinte. L\'objectif reprend tout seul et l\'attente ne consomme aucun tour.</string>
+    <string name="goal_quota_switch">Attendre si le quota est épuisé</string>
+    <string name="goal_quota_switch_hint">Reprend automatiquement après la réinitialisation, jusqu\'à 24 heures.</string>
+    <string name="goal_quota_status">En attente du quota. Prochain essai %1$s</string>
+    <string name="goal_quota_notice">Limite d\'utilisation atteinte. Nouvel essai %1$s.</string>
+    <string name="goal_quota_too_long">La limite dépasse 24 heures, l\'objectif s\'est arrêté. Reprenez-le après la réinitialisation.</string>
+    <string name="goal_quota_app_closed">L\'application a été fermée pendant l\'attente du quota. Ouvrez le chat pour reprendre.</string>
+</resources>

@@ -61,7 +61,8 @@ sealed interface SideEvent {
     data class Usage(val usage: AgentEvent.Usage) : SideEvent
     data class Retrying(val attempt: Int, val reason: String) : SideEvent
     data class ProviderChanged(val config: ProviderConfig) : SideEvent
-    data class Failed(val message: String) : SideEvent
+    data class Failed(val message: String, val recoverable: Boolean = false,
+        val limit: com.androidharness.app.llm.ProviderLimit? = null) : SideEvent
     data class Finished(val reason: String? = null) : SideEvent
 }
 

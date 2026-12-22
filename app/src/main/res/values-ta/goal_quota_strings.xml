@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">ஒதுக்கீட்டுக்காகக் காத்திருக்கிறது</string>
+    <string name="goal_quota_next_try">அடுத்த முயற்சி %1$s</string>
+    <string name="goal_quota_try_now">இப்போது முயல்க</string>
+    <string name="goal_quota_stop">நிறுத்து</string>
+    <string name="goal_quota_hint">சேவை வழங்குநரின் பயன்பாட்டு வரம்பை எட்டிவிட்டது. இலக்கு தானாகத் தொடரும், காத்திருப்பு சுற்றுகளைப் பயன்படுத்தாது.</string>
+    <string name="goal_quota_switch">ஒதுக்கீடு தீர்ந்தால் காத்திரு</string>
+    <string name="goal_quota_switch_hint">வரம்பு மீட்டமைக்கப்பட்டதும் தானாகத் தொடரும், அதிகபட்சம் 24 மணிநேரம்.</string>
+    <string name="goal_quota_status">ஒதுக்கீட்டுக்காகக் காத்திருக்கிறது. அடுத்த முயற்சி %1$s</string>
+    <string name="goal_quota_notice">பயன்பாட்டு வரம்பை எட்டியது. இலக்கு %1$s அன்று மீண்டும் முயலும்.</string>
+    <string name="goal_quota_too_long">வரம்பு 24 மணிநேரத்திற்கு மேல் நீடிப்பதால் இலக்கு நிறுத்தப்பட்டது. மீட்டமைந்ததும் தொடரவும்.</string>
+    <string name="goal_quota_app_closed">இலக்கு காத்திருந்தபோது செயலி மூடப்பட்டது. தொடர அரட்டையைத் திறக்கவும்.</string>
+</resources>

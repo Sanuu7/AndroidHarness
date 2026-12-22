@@ -76,11 +76,16 @@ class HarnessFreeLimitDeviceTest {
                             for (i in 0 until node.childCount) node.getChild(i)?.let { editable(it)?.let { match -> return match } }
                             return null
                         }
-                        val search = requireNotNull(instrumentation.uiAutomation.rootInActiveWindow?.let(::editable))
-                        assertTrue(search.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, android.os.Bundle().apply {
-                            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, target.name)
-                        }))
-                        instrumentation.waitForIdleSync()
+                        // The search field appears, and starts taking text, while the sheet is still opening.
+                        await("Search providers")
+                        val deadline = SystemClock.uptimeMillis() + 15_000
+                        while (find(target.name) == null && SystemClock.uptimeMillis() < deadline) {
+                            instrumentation.uiAutomation.rootInActiveWindow?.let(::editable)
+                                ?.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, android.os.Bundle().apply {
+                                    putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, target.name)
+                                })
+                            SystemClock.sleep(250)
+                        }
                         tap(target.name)
                         checkNotNull(withTimeoutOrNull(15_000) { vm.state.first { it.activeProviderId == target.id && !it.modelSelectionBusy } }) {
                             "Provider selection failed: active=${vm.state.value.activeProviderId}, expected=${target.id}, error=${vm.state.value.error}"
@@ -107,7 +112,7 @@ class HarnessFreeLimitDeviceTest {
         }
     }
 
-    @Test fun harnessFreeLimitsHideRecoveryCardsButOtherProvider429KeepsThem() {
+    @Test fun exhaustedFreeQuotaHidesRecoveryCardsButTemporaryLimitsAndOtherProvidersKeepThem() {
         val reason = mutableStateOf(HarnessFreeLimit.message(HarnessFreeLimit.Notice(HarnessFreeLimit.Kind.QUOTA)))
         val provider = mutableStateOf(HarnessProvider.config)
         var resumed = 0
@@ -125,20 +130,20 @@ class HarnessFreeLimitDeviceTest {
                 }
             } }
             await("Conversation remains available")
-            for (kind in listOf(HarnessFreeLimit.Kind.QUOTA, HarnessFreeLimit.Kind.TEMPORARY)) {
-                onMain { reason.value = HarnessFreeLimit.message(HarnessFreeLimit.Notice(kind)) }
-                instrumentation.waitForIdleSync()
-                assertNull(find(c.appContext.getString(com.androidharness.app.R.string.ui_resume_task)))
-                assertNull(find(c.appContext.getString(com.androidharness.app.R.string.ui_context_limits)))
-                assertNull(find(c.appContext.getString(com.androidharness.app.R.string.chat_continue_reply)))
-                assertNull(find(c.appContext.getString(com.androidharness.app.R.string.chat_response_interrupted)))
-                assertNull(find(reason.value))
-            }
+            val recovery = listOf(com.androidharness.app.R.string.ui_resume_task, com.androidharness.app.R.string.ui_context_limits,
+                com.androidharness.app.R.string.chat_continue_reply, com.androidharness.app.R.string.chat_response_interrupted)
+                .map { c.appContext.getString(it) }
+            recovery.forEach { assertNull(it, find(it)) }
+            assertNull(find(reason.value))
+            // A temporary limit clears within a minute or so, so resuming stays possible.
+            onMain { reason.value = HarnessFreeLimit.message(HarnessFreeLimit.Notice(HarnessFreeLimit.Kind.TEMPORARY)) }
+            await(reason.value)
+            recovery.forEach { await(it) }
             onMain {
                 reason.value = "HTTP 429: {\"error\":{\"code\":\"PROMOTION_MODEL_LIMIT_REACHED\",\"message\":\"Come back later\"}}"
             }
-            instrumentation.waitForIdleSync()
-            assertNull(find(c.appContext.getString(com.androidharness.app.R.string.ui_resume_task)))
+            // The cards were on screen a moment ago, so wait for them to leave.
+            recovery.forEach { awaitGone(it) }
             assertNull(find(reason.value))
             onMain {
                 provider.value = ProviderConfig("other", "Other provider", ProviderType.OPENAI_COMPAT, "https://example.com", "model")
@@ -154,25 +159,28 @@ class HarnessFreeLimitDeviceTest {
         }
     }
 
-    @Test fun largeTextTemporaryNoticeShowsOnlyTheReportedDelayAndWaitDismissesIt() {
+    @Test fun largeTextTemporaryNoticeShowsTheReportedDelayAndWaitResumesAfterIt() {
         val error = mutableStateOf<String?>(HarnessFreeLimit.message(
             HarnessFreeLimit.Notice(HarnessFreeLimit.Kind.TEMPORARY, 90)))
         var switches = 0
+        val waits = mutableListOf<Long?>()
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent {
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.5f)) {
                     HarnessTheme(ThemeMode.LIGHT, dynamicColor = false) {
                         val snackbar = remember { SnackbarHostState() }
                         ProviderFailureNotice("large-font", error.value, false, snackbar,
-                            onDismiss = { error.value = null }, onSwitchProvider = { switches++ })
+                            onDismiss = { error.value = null }, onSwitchProvider = { switches++ },
+                            onWaitAndResume = { waits += it })
                     }
                 }
             } }
             await("Harness free models are temporarily limited")
             await("The service suggests trying again in about 2 minutes.")
             screenshot("harness-free-quota-large-text")
-            tap("I’ll wait")
+            tap(c.appContext.getString(com.androidharness.app.R.string.harness_free_wait_resume))
             assertNull(error.value)
+            assertEquals(listOf<Long?>(90), waits)
             assertEquals(0, switches)
         }
     }
@@ -190,6 +198,13 @@ class HarnessFreeLimitDeviceTest {
         val deadline = SystemClock.uptimeMillis() + 15_000
         while (SystemClock.uptimeMillis() < deadline) { find(text)?.let { return it }; SystemClock.sleep(50) }
         error("Missing UI: $text")
+    }
+    private fun awaitGone(text: String) {
+        val deadline = SystemClock.uptimeMillis() + 5_000
+        while (find(text) != null) {
+            check(SystemClock.uptimeMillis() < deadline) { "Still on screen: $text" }
+            SystemClock.sleep(50)
+        }
     }
     private fun tap(text: String) {
         var node = await(text)

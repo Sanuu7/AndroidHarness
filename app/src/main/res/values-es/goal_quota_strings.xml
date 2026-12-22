@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">Esperando cuota</string>
+    <string name="goal_quota_next_try">Próximo intento %1$s</string>
+    <string name="goal_quota_try_now">Probar ahora</string>
+    <string name="goal_quota_stop">Detener</string>
+    <string name="goal_quota_hint">Se alcanzó el límite de uso del proveedor. El objetivo seguirá solo y la espera no consume turnos.</string>
+    <string name="goal_quota_switch">Esperar si se agota la cuota</string>
+    <string name="goal_quota_switch_hint">Continúa solo cuando se restablece el límite, hasta 24 horas.</string>
+    <string name="goal_quota_status">Esperando cuota. Próximo intento %1$s</string>
+    <string name="goal_quota_notice">Límite de uso alcanzado. El objetivo reintentará %1$s.</string>
+    <string name="goal_quota_too_long">El límite dura más de 24 horas, así que el objetivo se detuvo. Reanúdalo cuando se restablezca.</string>
+    <string name="goal_quota_app_closed">La app se cerró mientras este objetivo esperaba cuota. Abre el chat para reanudarlo.</string>
+</resources>
