@@ -143,7 +143,7 @@
     <string name="settings_search_github_title">GitHub sign in</string>
     <string name="settings_search_github_desc">GitHub · Connect account access for repositories</string>
     <string name="settings_search_web_title">Web search backend</string>
-    <string name="settings_search_web_desc">Web search · Public engines and nine search APIs, used together</string>
+    <string name="settings_search_web_desc">Web search · Public engines and eleven search APIs, used together</string>
     <string name="settings_search_mcp_title">MCP servers</string>
     <string name="settings_search_mcp_desc">Connected tools · Add and configure MCP integrations</string>
     <string name="settings_search_add_workspace_title">Add workspace</string>

@@ -228,6 +228,38 @@ internal object ExaSearchParser {
     }.toMap()
 }
 
+/**
+ * Keenable (api.keenable.ai): its own index searched by meaning, key in X-API-Key.
+ * The mode is left out so the default set on the user's account applies.
+ */
+internal class KeenableApiBackend(keys: List<String>) : KeyedSearchBackend(keys) {
+    override val label = "Keenable"
+
+    override fun request(key: String, query: String, count: Int, options: SearchOptions): Request =
+        Request.Builder()
+            .url("https://api.keenable.ai/v1/search")
+            .header("X-API-Key", key)
+            .post(buildJsonObject {
+                put("query", query)
+                put("max_results", count.coerceIn(1, 50))
+                // Without a cap each snippet can run to several thousand characters.
+                put("snippet_max_length", 500)
+                // Cards are pages Keenable writes itself. Their links stop working after a day, so they cannot be cited.
+                put("disable_cards", true)
+                when (options.freshness) {
+                    "day" -> "1d"; "week" -> "7d"; "month" -> "1mo"; "year" -> "1y"; else -> null
+                }?.let { put("published_after", it) }
+            }.toBody())
+            .build()
+
+    override fun parse(body: String) = KeenableSearchParser.parse(body)
+}
+
+internal object KeenableSearchParser {
+    fun parse(body: String): List<WebSearchResult> =
+        parseObject(body)?.get("results").arr()?.mapNotNull { it.obj()?.result("title", "url", "snippet", date = "published_at") }.orEmpty()
+}
+
 /** LangSearch (api.langsearch.com): free web search, bearer key. */
 internal class LangSearchApiBackend(keys: List<String>) : KeyedSearchBackend(keys) {
     override val label = "LangSearch"

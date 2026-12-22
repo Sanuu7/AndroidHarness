@@ -81,6 +81,7 @@ private fun descriptionFor(id: String): Int = when (id) {
     "tavily" -> R.string.ws_desc_tavily
     "linkup" -> R.string.ws_desc_linkup
     "exa" -> R.string.ws_desc_exa
+    "keenable" -> R.string.ws_desc_keenable
     "langsearch" -> R.string.ws_desc_langsearch
     "jina" -> R.string.ws_desc_jina
     "firecrawl" -> R.string.ws_desc_firecrawl

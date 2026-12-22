@@ -61,7 +61,7 @@ You can start for free with the built-in provider, which needs no account, or ru
 - **Free to start.** The built-in keyless provider works without sign-up, and local GGUF models run offline. Cloud API keys and ChatGPT accounts are optional.
 - **Free speech.** Edge speech is built in with no key, more than 300 Microsoft voices and a sample for each. Groq, OpenAI, ElevenLabs, Deepgram, Cartesia and AssemblyAI can listen, speak or both.
 - **Many providers.** Anthropic, Google Gemini, ChatGPT accounts, any OpenAI-compatible endpoint, and fallback chains that switch models when one fails.
-- **Research that reads.** Turn on any of eleven search providers; the agent picks one, falls through failures, reads the top pages and returns passages. Shaky statements can be flagged, and a question can be re-run deeper.
+- **Research that reads.** Turn on any of twelve search providers; the agent picks one, falls through failures, reads the top pages and returns passages. Shaky statements can be flagged, and a question can be re-run deeper.
 - **Plugins, skills and MCP.** Install plugins from npm, GitHub, Claude marketplaces, archives or a folder on the phone, and the agent can manage them when you ask. Plugin commands, binaries and language servers run like Claude Code, and MCP servers connect over stdio or HTTP.
 - **Built for long runs.** A foreground service, resume cards, a saved message queue and optional auto-continue keep work safe when the screen turns off or the connection drops.
 - **Safe by default.** The agent stays inside the workspace, sensitive actions ask for approval, phone control is approved once per chat while destructive changes ask every time, and every change can be reviewed as a diff and undone.
@@ -100,7 +100,7 @@ A short tour of what the app can do. The complete list, with every detail, is in
 - Scheduled automations that run prompts daily, hourly or on demand.
 
 **Chat**
-- Web research across eleven providers, with the top pages read for passages, cited sources, claim checks and adjustable depth.
+- Web research across twelve providers, with the top pages read for passages, cited sources, claim checks and adjustable depth.
 - Reminders, alarms and timers, photo paste, a single attachment tray and a full-screen gallery.
 - Personal Chat agents with their own instructions, model, tools and knowledge files.
 - Rich answers with tables, charts, diagrams, images and interactive previews.

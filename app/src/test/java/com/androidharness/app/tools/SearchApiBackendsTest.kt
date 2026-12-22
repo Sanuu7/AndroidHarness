@@ -29,6 +29,7 @@ class SearchApiBackendsTest {
         assertTrue(searchBackendFor(SearchApiConfig(" SerpApi ", "k")) is SerpApiBackend)
         assertTrue(searchBackendFor(SearchApiConfig("linkup", "k")) is LinkupApiBackend)
         assertTrue(searchBackendFor(SearchApiConfig("exa", "k")) is ExaApiBackend)
+        assertTrue(searchBackendFor(SearchApiConfig("keenable", "k")) is KeenableApiBackend)
         assertTrue(searchBackendFor(SearchApiConfig("langsearch", "k")) is LangSearchApiBackend)
         assertTrue(searchBackendFor(SearchApiConfig("jina", "k")) is JinaApiBackend)
         assertTrue(searchBackendFor(SearchApiConfig("firecrawl", "k")) is FirecrawlApiBackend)
@@ -134,6 +135,28 @@ class SearchApiBackendsTest {
         assertEquals(setOf("https://a.example"), ExaSearchParser.pages(response).keys)
     }
 
+    @Test fun `keenable caps snippets, leaves out cards, maps freshness and parses results`() {
+        val backend = KeenableApiBackend(listOf("k"))
+        val request = backend.request("k", "q", 80, SearchOptions(freshness = "week", country = "us", language = "en"))
+        assertEquals("https://api.keenable.ai/v1/search", request.url.toString())
+        assertEquals("k", request.header("X-API-Key"))
+        val body = bodyOf(request)
+        // Keenable refuses a request with a field it does not know, so the exact set matters.
+        assertEquals(setOf("query", "max_results", "snippet_max_length", "disable_cards", "published_after"), body.keys)
+        assertEquals("50", body["max_results"]!!.jsonPrimitive.content)
+        assertEquals("true", body["disable_cards"]!!.jsonPrimitive.content)
+        assertEquals("7d", body["published_after"]!!.jsonPrimitive.content)
+        assertEquals("1mo", bodyOf(backend.request("k", "q", 5, SearchOptions(freshness = "month")))["published_after"]!!.jsonPrimitive.content)
+        assertNull(bodyOf(backend.request("k", "q", 5, SearchOptions()))["published_after"])
+        val results = KeenableSearchParser.parse("""{"query":"q","mode":"pro","results":[
+            {"title":"K","url":"https://k.example","snippet":"First line.\n\nSecond line.","published_at":"2026-04-05T06:07:08Z","acquired_at":"2026-04-06T00:00:00Z"},
+            {"title":"Undated","url":"https://u.example","acquired_at":"2026-04-06T00:00:00Z"},
+            {"title":"No url"}],"usage":{"sku":"search.pro","amount":1}}""")
+        assertEquals(WebSearchResult("K", "https://k.example", "First line. Second line.", "2026-04-05"), results[0])
+        assertEquals(WebSearchResult("Undated", "https://u.example", ""), results[1])
+        assertEquals(2, results.size)
+    }
+
     @Test fun `langsearch maps freshness, parses pages and reports an error code in the body`() {
         val body = bodyOf(LangSearchApiBackend(listOf("k")).request("k", "q", 80, SearchOptions(freshness = "year")))
         assertEquals("oneYear", body["freshness"]!!.jsonPrimitive.content)
@@ -181,7 +204,7 @@ class SearchApiBackendsTest {
 
     @Test fun `parsers return nothing for broken bodies`() {
         listOf<(String) -> List<WebSearchResult>>(
-            SerperSearchParser::parse, SerpApiSearchParser::parse, LinkupSearchParser::parse, ExaSearchParser::parse, LangSearchParser::parse,
+            SerperSearchParser::parse, SerpApiSearchParser::parse, LinkupSearchParser::parse, ExaSearchParser::parse, KeenableSearchParser::parse, LangSearchParser::parse,
             JinaSearchParser::parse, FirecrawlSearchParser::parse, MarginaliaSearchParser::parse,
         ).forEach { parse ->
             assertEquals(emptyList<WebSearchResult>(), parse("not json"))

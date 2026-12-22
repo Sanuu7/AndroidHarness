@@ -20,6 +20,7 @@ class SecretRedactorTest {
     private val openaiService = "sk-svcacct-" + filler
     private val groq = "gsk_" + filler
     private val tavily = "tvly-dev-" + filler
+    private val keenable = "keen_" + filler
     private val gitlab = "glpat-" + filler
     private val stripe = "sk_live_" + filler
     private val telegram = "1234567890:" + filler
@@ -102,11 +103,12 @@ class SecretRedactorTest {
             GITLAB=$gitlab
             STRIPE=$stripe
             SLACK=$slack
+            KEENABLE=$keenable
             HF=$huggingFace
             TG=$telegram
         """.trimIndent()
         val out = SecretRedactor.redact(raw)
-        for (secret in listOf(groq, tavily, xai, gitlab, stripe, slack, huggingFace, telegram)) {
+        for (secret in listOf(groq, tavily, keenable, xai, gitlab, stripe, slack, huggingFace, telegram)) {
             assertFalse("leaked: $secret", out.contains(secret))
         }
     }

@@ -113,6 +113,7 @@ internal fun searchBackendFor(config: SearchApiConfig?): SearchBackend? =
                 "serpapi" -> SerpApiBackend(keys)
                 "linkup" -> LinkupApiBackend(keys)
                 "exa" -> ExaApiBackend(keys)
+                "keenable" -> KeenableApiBackend(keys)
                 "langsearch" -> LangSearchApiBackend(keys)
                 "jina" -> JinaApiBackend(keys)
                 "firecrawl" -> FirecrawlApiBackend(keys)
