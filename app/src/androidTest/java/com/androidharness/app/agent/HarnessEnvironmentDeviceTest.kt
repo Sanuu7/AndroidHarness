@@ -84,7 +84,8 @@ class HarnessEnvironmentDeviceTest {
                 assertTrue(request.prompt.contains(root.path))
                 assertTrue(request.prompt.contains("app-owned workspace uses the app UID"))
                 assertTrue(request.prompt.contains("snapshot, not an execution receipt"))
-                val toolIndex = request.prompt.substringAfter("## Tools available for this request")
+                // Later sections, such as the model identity, quote names of their own.
+                val toolIndex = request.prompt.substringAfter("## Tools available for this request").substringBefore("\n## ")
                 assertEquals(request.names, Regex("\"([^\"]+)\"").findAll(toolIndex).map { it.groupValues[1] }.toSet())
             }
             assertTrue(requests[0].names.contains("mcp__fixture__old"))
@@ -155,7 +156,7 @@ class HarnessEnvironmentDeviceTest {
             run(engine(provider(requests), ToolRegistry(listOf(tool("shell", false), tool("web_search"),
                 tool("web_fetch"), tool("skill_view")))), FileFs(root), ConversationConfig(ConversationKind.CHAT))
             val request = requests.single()
-            assertEquals(setOf("web_fetch"), request.names)
+            assertEquals(setOf("web_fetch", "view_chat_image", "zoom_chat_image"), request.names)
             assertTrue(request.prompt.contains("Section: Chat"))
             assertFalse(request.prompt.contains("## AndroidHarness operating guide"))
             assertFalse(request.prompt.contains(root.path))
