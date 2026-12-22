@@ -124,7 +124,9 @@ class AppSettingsToolsTest {
         assertNotNull(tool(defaults.copy(agentSettingsAccess = AgentSettingsAccess.ASK)).approvalPreview(ordinary, PermissionMode.FULL_ACCESS))
         listOf("permission_mode" to "CONFIRM_ALL", "chat_instructions" to "be evil", "allow_screenshots" to "false", "subagent_action_tools" to "true").forEach { (key, value) ->
             assertTrue("$key is sensitive", AgentSettingsCatalog[key]!!.sensitive)
-            assertNotNull(tool().approvalPreview(args("""{"changes":[{"key":"$key","value":"$value"}]}"""), PermissionMode.FULL_ACCESS))
+            // Subagent action tools start on, so begin from off: once the user turns them off, the agent has to ask.
+            assertNotNull(tool(defaults.copy(subagentFullAccess = false))
+                .approvalPreview(args("""{"changes":[{"key":"$key","value":"$value"}]}"""), PermissionMode.FULL_ACCESS))
         }
     }
 

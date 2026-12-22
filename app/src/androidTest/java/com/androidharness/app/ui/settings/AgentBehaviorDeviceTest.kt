@@ -100,7 +100,7 @@ class AgentBehaviorDeviceTest {
         }
         launch(state, dark = true, fontScale = 1f, subagents = true).use {
             click("Subagent action tools")
-            awaitCondition { state.value.subagentFullAccess }
+            awaitCondition { !state.value.subagentFullAccess }
         }
     }
 

@@ -223,7 +223,7 @@ class HarnessEnvironmentDeviceTest {
         val root = File(c.appContext.cacheDir, "nested-environment-${System.nanoTime()}").apply { mkdirs() }
         val requests = mutableListOf<Request>()
         val fixture = provider(requests) { round -> when (round) {
-            1 -> listOf(StreamEvent.ToolCallReady(ToolCallData("task-fixture", "task", "{\"prompt\":\"Inspect environment\"}")), StreamEvent.Done("tool_calls"))
+            1 -> listOf(StreamEvent.ToolCallReady(ToolCallData("task-fixture", "task", "{\"prompt\":\"Inspect environment\",\"read_only\":true}")), StreamEvent.Done("tool_calls"))
             else -> listOf(StreamEvent.TextDelta("Environment checked"), StreamEvent.Done("stop"))
         } }
         try {

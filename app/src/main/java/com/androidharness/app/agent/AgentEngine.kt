@@ -1186,18 +1186,13 @@ class AgentEngine(
                 while (ordinaryIndex < calls.size && calls[ordinaryIndex].name == "task") {
                     subagentCalls += calls[ordinaryIndex++]
                 }
-                // FlowCollector.emit is not concurrency-safe; parallel subagents
-                // share one mutex-protected emitter.
-                val emitLock = Mutex()
-                val serialEmit: suspend (AgentEvent) -> Unit = { event ->
-                    emitLock.withLock { emit(event) }
-                }
+                val serialEmit = sharedEmitter(emit)
                 subagentCalls.forEach { call -> emit(AgentEvent.ToolStarted(call)) }
                 android.util.Log.d(
                     "HarnessSpawn",
                     "batch of ${subagentCalls.size} task call(s): ${subagentCalls.map { it.id }}",
                 )
-                coroutineScope {
+                withContext(SubagentActionLock()) {
                     subagentCalls.map { call ->
                         async {
                             android.util.Log.d("HarnessSpawn", "task ${call.id} START ${System.currentTimeMillis()}")
@@ -1219,8 +1214,7 @@ class AgentEngine(
                     group += calls[ordinaryIndex++]
                 }
                 group.forEach { emit(AgentEvent.ToolStarted(it)) }
-                val emitLock = Mutex()
-                val serialEmit: suspend (AgentEvent) -> Unit = { event -> emitLock.withLock { emit(event) } }
+                val serialEmit = sharedEmitter(emit)
                 coroutineScope {
                     group.map { call ->
                         async {
@@ -1662,7 +1656,7 @@ class AgentEngine(
             )
         }
 
-        // task spawns a nested read-only agent; handled here, never executed.
+        // task spawns a nested agent; handled here, never executed.
         if (call.name == "task") {
             // The schema already hides the tool; this covers a call that was in flight when the switch turned off.
             if (!cavemanSettings().subagentsEnabled) return ToolResult(false, SUBAGENTS_OFF_MESSAGE)
@@ -1676,6 +1670,10 @@ class AgentEngine(
             if (background && (subagentRuns == null || !cavemanSettings().backgroundSubagents)) {
                 return ToolResult(false, "Background delegation is disabled. The user can enable Allow background delegation in Sub-Agent settings. Use a foreground task instead.")
             }
+            if (background && mode == PermissionMode.CONFIRM_ALL) return ToolResult(false, BACKGROUND_NEEDS_APPROVALS)
+            val access = SubagentAccess.of(agentMode, background,
+                readOnlyRequested = args["read_only"]?.jsonPrimitive?.booleanOrNull == true,
+                actionToolsOn = cavemanSettings().subagentFullAccess)
             val childContext = try { args["agent"]?.jsonPrimitive?.contentOrNull?.takeIf(String::isNotBlank)?.let { runConfig?.child(it) } ?: runConfig }
                 catch (e: IllegalArgumentException) { return ToolResult(false, e.message ?: "Unknown agent.") }
             val requestedModel = args["model"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
@@ -1700,7 +1698,7 @@ class AgentEngine(
                     val fullPrompt = start?.instructions?.takeIf(String::isNotBlank)?.let { "$prompt\n\n$it" } ?: prompt
                     val outcome = runSubagent(fullPrompt, title, call.id, connection.config, connection.apiKey, workspace, requestOptions, events,
                         registry, mode, sessionAllowedTools, sessionId, turnId,
-                        actionTools = !background && agentMode == AgentMode.ACT && cavemanSettings().subagentFullAccess)
+                        access, background)
                     if (!hooked) outcome else {
                         val stop = childContext!!.fire(com.androidharness.app.config.HookEvents.SUBAGENT_STOP, hookEvent)
                         stop.messages.forEach { events(AgentEvent.Notice(it)) }
@@ -2218,11 +2216,8 @@ class AgentEngine(
     private fun subagentTools(
         registry: com.androidharness.app.tools.ToolRegistry,
         ctx: ToolContext,
-        actionTools: Boolean,
-    ): List<com.androidharness.app.llm.ToolSchema> =
-        registry.schemas(readOnlyOnly = !actionTools, context = ctx).filter {
-            it.name != "ask_user" && it.name != "task" && it.name != "remember" && !it.name.startsWith("subagent_")
-        }
+        access: SubagentAccess,
+    ): List<com.androidharness.app.llm.ToolSchema> = registry.forSubagent(access).schemas(context = ctx)
 
     /**
      * Runs a nested agent to answer [prompt] and returns its final
@@ -2247,8 +2242,10 @@ class AgentEngine(
         sessionAllowedTools: MutableSet<String>,
         sessionId: String,
         turnId: String,
-        actionTools: Boolean,
+        access: SubagentAccess,
+        background: Boolean,
     ): ToolResult {
+        val childMode = if (access.canAct) AgentMode.ACT else AgentMode.PLAN
         var config = config
         suspend fun step(line: String) = emitEvent(AgentEvent.SubagentStep(parentCallId, line))
         emitEvent(AgentEvent.ProviderUsed(config.id))
@@ -2260,14 +2257,17 @@ class AgentEngine(
         // reply style applies here too. Code, paths and quoted errors stay exact.
         val caveman = cavemanSettings()
         val system = com.androidharness.app.caveman.CavemanPolicy.apply(
-            (if (actionTools) {
-                "You are a coding subagent inside a coding harness. You may edit files and run tools " +
-                    "to complete the delegated task, under the parent run's permission mode. "
+            (if (access.canAct) {
+                "You are a coding subagent inside a coding harness. You may edit files and run tools, " +
+                    "including plugin and MCP tools, to complete the delegated task under the parent run's permission mode. " +
+                    "Other subagents may be changing the same workspace, so stay within your task and read a file again right before you edit it. " +
+                    "If the task only asks a question, change nothing. "
             } else {
                 "You are a read-only research subagent inside a coding harness. " +
                     "Explore the workspace with the tools you have (read_file, list_dir, " +
                     "search_files, grep, file_info, web_fetch/search, and CodeGraph when available) to answer the task. " +
-                    "You must not modify anything. "
+                    "You must not modify anything, because ${access.why}. " +
+                    "If the task needs a change, say exactly what to change in your final answer. "
             }) +
                 "You cannot ask questions or spawn subagents; if something " +
                 "is ambiguous, state your assumption and continue. " +
@@ -2313,9 +2313,16 @@ class AgentEngine(
                     emitEvent(AgentEvent.SubagentPreview(parentCallId, text.takeLast(360).toString()))
                 }
             }
-            val subTools = subagentTools(registry.filter { runConfig?.denies(it) != true && (runConfig == null || com.androidharness.app.config.ConfigToolPolicy.permission(runConfig.config, it, permissionMode) != "deny") }, ctx, actionTools)
+            val allowedTools = subagentTools(registry.filter { runConfig?.denies(it) != true && (runConfig == null || com.androidharness.app.config.ConfigToolPolicy.permission(runConfig.config, it, permissionMode) != "deny") }, ctx, access)
+            // Same on-demand loading as the main agent, so inherited plugin and MCP tools do not fill every request.
+            val split = if (caveman.deferTools) DeferredTools.split(allowedTools, history, chat = false) else null
+            val deferred = split?.deferred.orEmpty()
+            val subTools = split?.attached ?: allowedTools
+            val requestRegistry = registry.without(setOf(com.androidharness.app.tools.ToolSearchTool.NAME))
+                .withExtra(if (deferred.isEmpty()) emptyList() else listOf(com.androidharness.app.tools.ToolSearchTool(deferred)))
             val liveSystem = system + (runConfig?.config?.prompt(runConfig.agent) ?: "") + runtimeEnvironment(workspace, sessionId,
-                if (actionTools) AgentMode.ACT else AgentMode.PLAN, permissionMode, subTools) +
+                childMode, permissionMode, subTools) +
+                DeferredTools.index(deferred) +
                 modelIdentity(config, requestOptions.modelCatalogs)
             val managedFallback = kotlin.coroutines.coroutineContext[com.androidharness.app.llm.FallbackRun]?.policy()?.enabled == true
 
@@ -2430,17 +2437,20 @@ class AgentEngine(
             // Verify the allowed tool set even when a provider invents a call.
             for (call in calls) {
                 step(describeToolCall(call))
-                val tool = registry.get(call.name)
+                val tool = requestRegistry.get(call.name)
                 val subStartedAt = System.currentTimeMillis()
-                val result = if (tool == null || (!actionTools && !tool.isReadOnly) ||
-                    call.name == "ask_user" || call.name == "task" || call.name.startsWith("subagent_") || !WorkspaceToolRouting.available(tool, ctx)
-                ) {
-                    ToolResult(false, "${call.name} is not available to subagents.")
+                val refusal = access.refusal(call.name, tool)
+                    ?: if (WorkspaceToolRouting.available(tool!!, ctx)) null else "${call.name} is not available in this workspace right now."
+                val result = if (refusal != null) {
+                    ToolResult(false, refusal)
                 } else {
-                    val executed = executeWithPermission(
+                    val childEmit: suspend (AgentEvent) -> Unit = { event -> if (event !is AgentEvent.ToolMessageCommitted) emitEvent(event) }
+                    suspend fun execute(emit: suspend (AgentEvent) -> Unit) = executeWithPermission(
                         call, permissionMode, sessionAllowedTools, workspace, sessionId, turnId,
-                        if (actionTools) AgentMode.ACT else AgentMode.PLAN, requestOptions, config, apiKey, registry, null, { event -> if (event !is AgentEvent.ToolMessageCommitted) emitEvent(event) },
+                        childMode, requestOptions, config, apiKey, requestRegistry, null, emit,
                     )
+                    val executed = if (background) withoutAsking(call.name, childEmit, ::execute)
+                        else inSubagentOrder(tool!!) { execute(childEmit) }
                     val elapsedMs = System.currentTimeMillis() - subStartedAt
                     if (executed.output.length < 100_000) {
                         val secs = elapsedMs / 1000.0
@@ -2743,7 +2753,7 @@ Rules:
 - Text files follow the POSIX convention: the last line ends with a newline terminator. When patching or editing, never add an extra empty line for the file's final newline.
 - When reporting file properties like newlines or byte counts, verify with a byte check (file_info or shell tail -c 3 | xxd) rather than inferring from line counts.
 - For Android logs, exceptions, or app crash investigations, use read_logcat instead of raw shell logcat commands. It supports level, tag, package_name, and buffer filtering.
-${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output would flood this conversation (finding all usages, mapping a codebase, comparing many files), delegate to the task tool: it runs a read-only subagent and returns only the final answer. When several independent explorations are needed, issue ALL task calls in the SAME message: they run concurrently." else "- Subagents are turned off by the user, so there is no task tool. Explore and do the work yourself, and do not offer to delegate."}
+${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output would flood this conversation (finding all usages, mapping a codebase, comparing many files), delegate to the task tool with read_only true: the subagent explores and returns only its final answer. When several independent explorations are needed, issue ALL task calls in the SAME message: they run concurrently." else "- Subagents are turned off by the user, so there is no task tool. Explore and do the work yourself, and do not offer to delegate."}
 
 """.trim()
         )

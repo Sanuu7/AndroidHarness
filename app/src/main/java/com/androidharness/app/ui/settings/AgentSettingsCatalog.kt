@@ -368,7 +368,8 @@ internal object AgentSettingsCatalog {
             R.string.subagents_enable_title, "subagent sub-agent subagents disable off turn off delegate task parallel", userOnlyValues = setOf("true"),
             read = { it.subagentsEnabled.toString() }, write = { r, v -> r.setSubagentsEnabled(bool(v)) }),
         AgentSetting("subagent_action_tools", R.string.settings_search_subagent_tools_title, SettingsPage.SUBAGENT, SettingKind.Toggle,
-            "Let subagents edit files and run commands in Act mode.", R.string.settings_anchor_subagent_tools, "subagent edit commands", sensitive = true,
+            "Let subagents use the main agent's tools in Act mode, including edits, commands, plugins and MCP, under the same permission mode. " +
+                "Off keeps them read-only. Background subagents are always read-only.", R.string.settings_anchor_subagent_tools, "subagent edit commands plugin mcp permission", sensitive = true,
             read = { it.subagentFullAccess.toString() }, write = { r, v -> r.setSubagentFullAccess(bool(v)) }),
         AgentSetting("background_subagents", R.string.subagents_allow_background, SettingsPage.SUBAGENT, SettingKind.Toggle,
             "Allow read-only subagents to keep working in the background.", keywords = "subagent background delegation",

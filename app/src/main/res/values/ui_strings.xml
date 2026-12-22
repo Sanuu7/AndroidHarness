@@ -980,7 +980,7 @@
     <string name="ui_selected_provider_unavailable">"Selected provider unavailable"</string>
     <string name="ui_choose_a_provider_and_model_for_all">"Choose a provider and model for all subagents. The main agent keeps its current model."</string>
     <string name="ui_no_api_key_for_this_provider">"No API key for this provider"</string>
-    <string name="ui_let_subagents_edit_and_run_commands_in">"Let subagents edit and run commands in Act mode. They follow your permissions; Plan stays read-only."</string>
+    <string name="ui_let_subagents_edit_and_run_commands_in">"Subagents can edit files, run commands and use plugins and MCP tools in Act mode, under your permissions. Plan mode and background subagents stay read-only."</string>
     <string name="ui_share_troubleshooting_report">"Share troubleshooting report"</string>
     <string name="ui_choose_a_provider_to_use_the_assistant">"Choose a provider to use the assistant."</string>
     <string name="ui_storage_access_required">"Storage access · required"</string>

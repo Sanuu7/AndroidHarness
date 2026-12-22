@@ -74,8 +74,8 @@ PHASE 6: NETWORK (checks 17-18)
 
 PHASE 7: PARALLELISM (checks 19-21)
 19. Two task() subagents in ONE block, each reading/analyzing files in asstest/: both complete,
-    return factual excerpts/conclusions, consistent workspace view. Subagents are read-only
-    by design (they have read_file/grep/search_files, not write_file).
+    return factual excerpts/conclusions, consistent workspace view. Start both with
+    read_only true; they then have read_file/grep/search_files, not write_file.
 20. Same-path last-writer-wins: two sequential write_file calls to the same path; the file
     ends holding exactly the second content (no interleaving or corruption).
 21. shell_background: start `for i in 1 2 3; do echo tick$i; sleep 1; done`; bg_list shows
