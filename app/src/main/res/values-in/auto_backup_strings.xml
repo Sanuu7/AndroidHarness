@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">Cadangan otomatis</string>
+    <string name="auto_backup_desc">Simpan semua chat ke folder di ponsel ini sekali sehari. Pulihkan dengan tombol Pulihkan di atas.</string>
+    <string name="auto_backup_folder">Folder</string>
+    <string name="auto_backup_time">Waktu</string>
+    <string name="auto_backup_keep">Cadangan yang disimpan</string>
+    <string name="auto_backup_keep_desc">Cadangan otomatis lama dihapus setelah yang baru tersimpan. File lain di folder tidak disentuh.</string>
+    <string name="auto_backup_last">Cadangan terakhir: %1$s</string>
+    <string name="auto_backup_never">Belum ada cadangan otomatis</string>
+    <string name="auto_backup_next">Cadangan berikutnya: %1$s</string>
+    <string name="auto_backup_working">Mencadangkan…</string>
+    <string name="auto_backup_waiting">Menunggu mulai</string>
+    <string name="auto_backup_now">Cadangkan sekarang</string>
+    <string name="auto_backup_background_off">Jalan di latar belakang mati, jadi cadangan yang jatuh tempo menunggu hingga Anda membuka aplikasi.</string>
+    <string name="auto_backup_note">File tidak dienkripsi, jadi siapa pun yang membuka folder dapat membaca chat Anda. Pengaturan, kunci API, dan file workspace tidak disertakan. Android mungkin memulai sedikit terlambat.</string>
+    <string name="auto_backup_private_folder">Folder ini terhapus bersama aplikasi. Pilih folder di penyimpanan bersama.</string>
+    <string name="auto_backup_failed_title">Cadangan chat gagal</string>
+    <string name="auto_backup_error_folder">Folder cadangan tidak dapat dibuka. Mungkin sudah dipindahkan atau dihapus. Pilih folder lagi.</string>
+    <string name="auto_backup_error_timeout">Android menghentikan cadangan karena terlalu lama. Gunakan Cadangkan untuk menyimpan lebih sedikit chat atau tanpa gambar.</string>
+    <string name="auto_backup_error_other">Cadangan tidak dapat disimpan: %1$s</string>
+</resources>

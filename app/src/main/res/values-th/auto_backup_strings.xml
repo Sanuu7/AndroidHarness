@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">สำรองข้อมูลอัตโนมัติ</string>
+    <string name="auto_backup_desc">บันทึกแชททั้งหมดไปยังโฟลเดอร์บนเครื่องนี้วันละครั้ง กู้คืนได้ด้วยปุ่มกู้คืนด้านบน</string>
+    <string name="auto_backup_folder">โฟลเดอร์</string>
+    <string name="auto_backup_time">เวลา</string>
+    <string name="auto_backup_keep">จำนวนไฟล์สำรองที่เก็บไว้</string>
+    <string name="auto_backup_keep_desc">ไฟล์สำรองอัตโนมัติเก่าจะถูกลบหลังจากบันทึกไฟล์ใหม่ ไฟล์อื่นในโฟลเดอร์จะไม่ถูกแตะต้อง</string>
+    <string name="auto_backup_last">สำรองล่าสุด: %1$s</string>
+    <string name="auto_backup_never">ยังไม่มีการสำรองอัตโนมัติ</string>
+    <string name="auto_backup_next">สำรองครั้งถัดไป: %1$s</string>
+    <string name="auto_backup_working">กำลังสำรองข้อมูล…</string>
+    <string name="auto_backup_waiting">รอเริ่มทำงาน</string>
+    <string name="auto_backup_now">สำรองข้อมูลตอนนี้</string>
+    <string name="auto_backup_background_off">ปิดการทำงานเบื้องหลังไว้ การสำรองที่ถึงกำหนดจะรอจนกว่าคุณจะเปิดแอป</string>
+    <string name="auto_backup_note">ไฟล์ไม่ได้เข้ารหัส ผู้ที่เปิดโฟลเดอร์ได้จะอ่านแชทของคุณได้ ไม่รวมการตั้งค่า คีย์ API และไฟล์พื้นที่ทำงาน Android อาจเริ่มช้ากว่ากำหนดเล็กน้อย</string>
+    <string name="auto_backup_private_folder">โฟลเดอร์นี้จะถูกลบพร้อมกับแอป โปรดเลือกโฟลเดอร์ในพื้นที่จัดเก็บที่ใช้ร่วมกัน</string>
+    <string name="auto_backup_failed_title">สำรองแชทไม่สำเร็จ</string>
+    <string name="auto_backup_error_folder">ไม่สามารถเปิดโฟลเดอร์สำรองได้ อาจถูกย้ายหรือลบ โปรดเลือกใหม่</string>
+    <string name="auto_backup_error_timeout">Android หยุดการสำรองเนื่องจากใช้เวลานานเกินไป ให้สำรองแชทน้อยลงหรือไม่รวมรูปภาพ</string>
+    <string name="auto_backup_error_other">ไม่สามารถบันทึกไฟล์สำรอง: %1$s</string>
+</resources>

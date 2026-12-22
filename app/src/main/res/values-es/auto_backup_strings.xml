@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">Copia automática</string>
+    <string name="auto_backup_desc">Guarda todos los chats en una carpeta de este teléfono una vez al día. Restáuralos con el botón Restaurar de arriba.</string>
+    <string name="auto_backup_folder">Carpeta</string>
+    <string name="auto_backup_time">Hora</string>
+    <string name="auto_backup_keep">Copias a conservar</string>
+    <string name="auto_backup_keep_desc">Las copias automáticas antiguas se borran tras guardar una nueva. Otros archivos de la carpeta nunca se tocan.</string>
+    <string name="auto_backup_last">Última copia: %1$s</string>
+    <string name="auto_backup_never">Aún no hay copias automáticas</string>
+    <string name="auto_backup_next">Próxima copia: %1$s</string>
+    <string name="auto_backup_working">Haciendo copia…</string>
+    <string name="auto_backup_waiting">Esperando para iniciar</string>
+    <string name="auto_backup_now">Copiar ahora</string>
+    <string name="auto_backup_background_off">La ejecución en segundo plano está desactivada, así que una copia pendiente espera hasta que abras la app.</string>
+    <string name="auto_backup_note">El archivo no está cifrado, así que cualquiera que abra la carpeta puede leer tus chats. No se incluyen ajustes, claves API ni archivos de espacios de trabajo. Android puede iniciarla algo tarde.</string>
+    <string name="auto_backup_private_folder">Esta carpeta se elimina junto con la app. Elige una carpeta en el almacenamiento compartido.</string>
+    <string name="auto_backup_failed_title">Falló la copia de chats</string>
+    <string name="auto_backup_error_folder">No se puede abrir la carpeta de copias. Puede haberse movido o eliminado. Elígela de nuevo.</string>
+    <string name="auto_backup_error_timeout">Android detuvo la copia porque tardó demasiado. Usa Hacer copia para guardar menos chats o sin imágenes.</string>
+    <string name="auto_backup_error_other">No se pudo guardar la copia: %1$s</string>
+</resources>

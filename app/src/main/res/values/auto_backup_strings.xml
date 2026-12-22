@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">Automatic backup</string>
+    <string name="auto_backup_desc">Save all chats to a folder on this phone once a day. Restore them with the Restore button above.</string>
+    <string name="auto_backup_folder">Folder</string>
+    <string name="auto_backup_time">Time</string>
+    <string name="auto_backup_keep">Backups to keep</string>
+    <string name="auto_backup_keep_desc">Older automatic backups are deleted after a new one is saved. Other files in the folder are never touched.</string>
+    <string name="auto_backup_last">Last backup: %1$s</string>
+    <string name="auto_backup_never">No automatic backup yet</string>
+    <string name="auto_backup_next">Next backup: %1$s</string>
+    <string name="auto_backup_working">Backing up…</string>
+    <string name="auto_backup_waiting">Waiting to start</string>
+    <string name="auto_backup_now">Back up now</string>
+    <string name="auto_backup_background_off">Run in background is off, so a backup that is due waits until you open the app.</string>
+    <string name="auto_backup_note">The file is not encrypted, so anyone who can open the folder can read your chats. Settings, API keys and workspace files are not included. Android may start a backup a little late.</string>
+    <string name="auto_backup_private_folder">This folder is deleted together with the app. Choose a folder in shared storage instead.</string>
+    <string name="auto_backup_failed_title">Chat backup failed</string>
+    <string name="auto_backup_error_folder">The backup folder can\'t be opened. It may have been moved or deleted. Choose the folder again.</string>
+    <string name="auto_backup_error_timeout">Android stopped the backup because it took too long. Use Back up to save fewer chats, or leave out images.</string>
+    <string name="auto_backup_error_other">The backup could not be saved: %1$s</string>
+</resources>

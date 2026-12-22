@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">نسخ احتياطي تلقائي</string>
+    <string name="auto_backup_desc">حفظ كل الدردشات في مجلد على هذا الهاتف مرة يوميًا. يمكن استعادتها بزر الاستعادة أعلاه.</string>
+    <string name="auto_backup_folder">المجلد</string>
+    <string name="auto_backup_time">الوقت</string>
+    <string name="auto_backup_keep">عدد النسخ المحفوظة</string>
+    <string name="auto_backup_keep_desc">تُحذف النسخ التلقائية الأقدم بعد حفظ نسخة جديدة. لا تُلمس الملفات الأخرى في المجلد.</string>
+    <string name="auto_backup_last">آخر نسخة: %1$s</string>
+    <string name="auto_backup_never">لا توجد نسخة تلقائية بعد</string>
+    <string name="auto_backup_next">النسخة التالية: %1$s</string>
+    <string name="auto_backup_working">جارٍ النسخ الاحتياطي…</string>
+    <string name="auto_backup_waiting">بانتظار البدء</string>
+    <string name="auto_backup_now">النسخ الآن</string>
+    <string name="auto_backup_background_off">التشغيل في الخلفية متوقف، لذلك ستنتظر النسخة المستحقة حتى تفتح التطبيق.</string>
+    <string name="auto_backup_note">الملف غير مشفّر، لذا يمكن لأي شخص يفتح المجلد قراءة دردشاتك. الإعدادات ومفاتيح API وملفات مساحة العمل غير مشمولة. قد يبدأ Android النسخ متأخرًا قليلًا.</string>
+    <string name="auto_backup_private_folder">يُحذف هذا المجلد مع التطبيق. اختر مجلدًا في التخزين المشترك بدلًا من ذلك.</string>
+    <string name="auto_backup_failed_title">فشل نسخ الدردشات احتياطيًا</string>
+    <string name="auto_backup_error_folder">لا يمكن فتح مجلد النسخ. ربما نُقل أو حُذف. اختر المجلد مجددًا.</string>
+    <string name="auto_backup_error_timeout">أوقف Android النسخ لأنه استغرق وقتًا طويلًا. استخدم النسخ الاحتياطي لحفظ دردشات أقل أو استبعاد الصور.</string>
+    <string name="auto_backup_error_other">تعذر حفظ النسخة: %1$s</string>
+</resources>

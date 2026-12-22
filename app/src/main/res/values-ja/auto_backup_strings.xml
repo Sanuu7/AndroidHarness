@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">自動バックアップ</string>
+    <string name="auto_backup_desc">すべてのチャットを1日1回この端末のフォルダに保存します。上の復元ボタンで戻せます。</string>
+    <string name="auto_backup_folder">フォルダ</string>
+    <string name="auto_backup_time">時刻</string>
+    <string name="auto_backup_keep">保持するバックアップ数</string>
+    <string name="auto_backup_keep_desc">新しいバックアップの保存後に古い自動バックアップを削除します。他のファイルには触れません。</string>
+    <string name="auto_backup_last">前回のバックアップ: %1$s</string>
+    <string name="auto_backup_never">まだ自動バックアップはありません</string>
+    <string name="auto_backup_next">次回のバックアップ: %1$s</string>
+    <string name="auto_backup_working">バックアップ中…</string>
+    <string name="auto_backup_waiting">開始待ち</string>
+    <string name="auto_backup_now">今すぐバックアップ</string>
+    <string name="auto_backup_background_off">バックグラウンド実行がオフのため、予定時刻を過ぎたバックアップはアプリを開くまで待機します。</string>
+    <string name="auto_backup_note">ファイルは暗号化されないため、フォルダを開ける人はチャットを読めます。設定・APIキー・ワークスペースファイルは含まれません。Android の都合で開始が少し遅れる場合があります。</string>
+    <string name="auto_backup_private_folder">このフォルダはアプリと一緒に削除されます。共有ストレージのフォルダを選んでください。</string>
+    <string name="auto_backup_failed_title">チャットのバックアップに失敗しました</string>
+    <string name="auto_backup_error_folder">バックアップフォルダを開けません。移動または削除された可能性があります。選び直してください。</string>
+    <string name="auto_backup_error_timeout">時間がかかりすぎたため Android がバックアップを停止しました。手動バックアップでチャット数を減らすか画像を除外してください。</string>
+    <string name="auto_backup_error_other">バックアップを保存できませんでした: %1$s</string>
+</resources>

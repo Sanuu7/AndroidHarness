@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">स्वचालित बैकअप</string>
+    <string name="auto_backup_desc">दिन में एक बार सभी चैट को इस फ़ोन के फ़ोल्डर में सहेजें। ऊपर के रिस्टोर बटन से पुनर्स्थापित करें।</string>
+    <string name="auto_backup_folder">फ़ोल्डर</string>
+    <string name="auto_backup_time">समय</string>
+    <string name="auto_backup_keep">रखने के लिए बैकअप</string>
+    <string name="auto_backup_keep_desc">नया बैकअप सहेजे जाने के बाद पुराने स्वचालित बैकअप हट जाते हैं। फ़ोल्डर की अन्य फ़ाइलों को छुआ नहीं जाता।</string>
+    <string name="auto_backup_last">पिछला बैकअप: %1$s</string>
+    <string name="auto_backup_never">अभी तक कोई स्वचालित बैकअप नहीं</string>
+    <string name="auto_backup_next">अगला बैकअप: %1$s</string>
+    <string name="auto_backup_working">बैकअप हो रहा है…</string>
+    <string name="auto_backup_waiting">शुरू होने की प्रतीक्षा</string>
+    <string name="auto_backup_now">अभी बैकअप लें</string>
+    <string name="auto_backup_background_off">बैकग्राउंड में चलना बंद है, इसलिए देय बैकअप ऐप खोलने तक प्रतीक्षा करता है।</string>
+    <string name="auto_backup_note">फ़ाइल एन्क्रिप्टेड नहीं है, इसलिए फ़ोल्डर खोल सकने वाला कोई भी व्यक्ति आपकी चैट पढ़ सकता है। सेटिंग्स, API कुंजियाँ और वर्कस्पेस फ़ाइलें शामिल नहीं हैं। Android बैकअप थोड़ी देर से शुरू कर सकता है।</string>
+    <string name="auto_backup_private_folder">यह फ़ोल्डर ऐप के साथ ही मिट जाता है। साझा स्टोरेज में कोई फ़ोल्डर चुनें।</string>
+    <string name="auto_backup_failed_title">चैट बैकअप विफल रहा</string>
+    <string name="auto_backup_error_folder">बैकअप फ़ोल्डर खुल नहीं रहा। शायद इसे हटा या स्थानांतरित कर दिया गया है। फिर से चुनें।</string>
+    <string name="auto_backup_error_timeout">ज़्यादा समय लगने के कारण Android ने बैकअप रोक दिया। कम चैट सहेजें या चित्र छोड़ दें।</string>
+    <string name="auto_backup_error_other">बैकअप सहेजा नहीं जा सका: %1$s</string>
+</resources>

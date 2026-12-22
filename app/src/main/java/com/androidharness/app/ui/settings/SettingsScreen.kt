@@ -596,6 +596,7 @@ private fun SettingsScreenContent(
                         SettingsPage.BACKUP -> {
                             SettingsBackupSection(container)
                             ChatsBackupSection(container)
+                            AutoBackupSection(container, settings)
                         }
                         SettingsPage.UPDATES -> UpdatesCard(container)
                         SettingsPage.SYNC -> com.androidharness.app.ui.transfer.SyncSettingsSection(container)

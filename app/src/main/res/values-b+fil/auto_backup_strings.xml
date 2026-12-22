@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">Awtomatikong backup</string>
+    <string name="auto_backup_desc">I-save ang lahat ng chat sa isang folder sa teleponong ito minsan isang araw. I-restore gamit ang Restore button sa itaas.</string>
+    <string name="auto_backup_folder">Folder</string>
+    <string name="auto_backup_time">Oras</string>
+    <string name="auto_backup_keep">Mga backup na itatabi</string>
+    <string name="auto_backup_keep_desc">Binubura ang mga lumang awtomatikong backup pagkatapos ma-save ang bago. Hindi ginagalaw ang ibang file sa folder.</string>
+    <string name="auto_backup_last">Huling backup: %1$s</string>
+    <string name="auto_backup_never">Wala pang awtomatikong backup</string>
+    <string name="auto_backup_next">Susunod na backup: %1$s</string>
+    <string name="auto_backup_working">Nagba-backup…</string>
+    <string name="auto_backup_waiting">Naghihintay magsimula</string>
+    <string name="auto_backup_now">Mag-backup ngayon</string>
+    <string name="auto_backup_background_off">Naka-off ang background running kaya maghihintay ang nakatakdang backup hanggang buksan mo ang app.</string>
+    <string name="auto_backup_note">Hindi naka-encrypt ang file kaya mababasa ng sinumang makakabukas ng folder ang iyong mga chat. Hindi kasama ang settings, API keys at workspace files. Maaaring bahagyang ma-late ang Android.</string>
+    <string name="auto_backup_private_folder">Binubura ang folder na ito kasama ng app. Pumili ng folder sa shared storage.</string>
+    <string name="auto_backup_failed_title">Nabigo ang backup ng chat</string>
+    <string name="auto_backup_error_folder">Hindi mabuksan ang backup folder. Baka nailipat o nabura ito. Piliin ulit ang folder.</string>
+    <string name="auto_backup_error_timeout">Pinahinto ng Android ang backup dahil masyadong matagal. Mag-save ng mas kaunting chat o alisin ang mga larawan.</string>
+    <string name="auto_backup_error_other">Hindi na-save ang backup: %1$s</string>
+</resources>

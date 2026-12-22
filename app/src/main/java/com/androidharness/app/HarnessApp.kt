@@ -231,6 +231,7 @@ class AppContainer(val appContext: Context) {
             com.androidharness.app.data.ConversationConfig.decode(destination.conversationJson), settings.settings.first())
     }
     val chatBackup by lazy { ChatBackupManager(db, appContext, workspace) }
+    val autoBackup by lazy { com.androidharness.app.data.AutoBackup(this) }
     val snippets = com.androidharness.app.data.SnippetRepository(db.dao())
 
     val sshConnections = com.androidharness.app.workspace.SshConnections(keys)
@@ -502,6 +503,7 @@ class AppContainer(val appContext: Context) {
         }, onAvailable = {
             telegram.restoreIfEnabled()
             runCatching { automation.startWaiting() }
+            runCatching { autoBackup.startWaiting() }
         })
         kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             var known: com.androidharness.app.automation.AutomationPolicy? = null

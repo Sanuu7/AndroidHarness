@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">پشتیبان‌گیری خودکار</string>
+    <string name="auto_backup_desc">ذخیره همه گفتگوها در پوشه‌ای روی این گوشی روزی یک‌بار. با دکمه بازیابی بالا قابل بازگردانی است.</string>
+    <string name="auto_backup_folder">پوشه</string>
+    <string name="auto_backup_time">زمان</string>
+    <string name="auto_backup_keep">تعداد پشتیبان‌های نگهداری‌شده</string>
+    <string name="auto_backup_keep_desc">پشتیبان‌های خودکار قدیمی‌تر پس از ذخیره نسخه جدید حذف می‌شوند. فایل‌های دیگر پوشه دست نمی‌خورند.</string>
+    <string name="auto_backup_last">آخرین پشتیبان: %1$s</string>
+    <string name="auto_backup_never">هنوز پشتیبان خودکاری گرفته نشده</string>
+    <string name="auto_backup_next">پشتیبان بعدی: %1$s</string>
+    <string name="auto_backup_working">در حال پشتیبان‌گیری…</string>
+    <string name="auto_backup_waiting">در انتظار شروع</string>
+    <string name="auto_backup_now">پشتیبان‌گیری اکنون</string>
+    <string name="auto_backup_background_off">اجرا در پس‌زمینه خاموش است، بنابراین پشتیبان سررسیدشده تا باز کردن برنامه صبر می‌کند.</string>
+    <string name="auto_backup_note">فایل رمزگذاری نشده است، بنابراین هر کسی که به پوشه دسترسی داشته باشد می‌تواند گفتگوها را بخواند. تنظیمات، کلیدهای API و فایل‌های فضای کاری شامل نمی‌شوند. اندروید ممکن است کمی دیرتر شروع کند.</string>
+    <string name="auto_backup_private_folder">این پوشه همراه با برنامه حذف می‌شود. پوشه‌ای در حافظه مشترک انتخاب کنید.</string>
+    <string name="auto_backup_failed_title">پشتیبان‌گیری گفتگوها ناموفق بود</string>
+    <string name="auto_backup_error_folder">پوشه پشتیبان باز نمی‌شود. ممکن است جابه‌جا یا حذف شده باشد. دوباره انتخابش کنید.</string>
+    <string name="auto_backup_error_timeout">اندروید پشتیبان‌گیری را به‌دلیل طولانی شدن متوقف کرد. با پشتیبان‌گیری دستی گفتگوهای کمتری ذخیره کنید یا تصاویر را کنار بگذارید.</string>
+    <string name="auto_backup_error_other">ذخیره پشتیبان ممکن نشد: %1$s</string>
+</resources>
