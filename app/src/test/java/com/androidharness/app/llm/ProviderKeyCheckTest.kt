@@ -68,6 +68,11 @@ class ProviderKeyCheckTest {
         assertEquals(true, json["stream"]!!.jsonPrimitive.boolean)
         val messages = json["messages"]!!.jsonArray
         assertEquals("system", messages[0].jsonObject["role"]!!.jsonPrimitive.content)
+        val system = messages[0].jsonObject["content"]!!.jsonPrimitive.content
+        val envStart = system.indexOf("<env>")
+        val workingDir = system.indexOf("Working directory:", envStart)
+        val envEnd = system.indexOf("</env>", workingDir)
+        assertTrue(envStart >= 0 && workingDir > envStart && envEnd > workingDir)
         assertEquals("user", messages[1].jsonObject["role"]!!.jsonPrimitive.content)
         assertEquals(setOf("bash", "read"),
             json["tools"]!!.jsonArray.map { it.jsonObject["function"]!!.jsonObject["name"]!!.jsonPrimitive.content }.toSet())

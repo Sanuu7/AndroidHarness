@@ -128,6 +128,11 @@ class HarnessCatalogTest {
             request.body!!.writeTo(buffer)
             val body = Json.parseToJsonElement(buffer.readUtf8()).jsonObject
             assertEquals(true, body["stream"]!!.jsonPrimitive.boolean)
+            val system = body["messages"]!!.jsonArray[0].jsonObject["content"]!!.jsonPrimitive.content
+            val envStart = system.indexOf("<env>")
+            val workingDir = system.indexOf("Working directory:", envStart)
+            val envEnd = system.indexOf("</env>", workingDir)
+            assertTrue(envStart >= 0 && workingDir > envStart && envEnd > workingDir)
             assertEquals(setOf("bash", "read"),
                 body["tools"]!!.jsonArray.map { it.jsonObject["function"]!!.jsonObject["name"]!!.jsonPrimitive.content }.toSet())
             // The app has no tools to execute here, so the stubs are pinned to none.

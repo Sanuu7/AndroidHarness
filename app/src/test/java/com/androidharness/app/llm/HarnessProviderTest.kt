@@ -212,6 +212,19 @@ class HarnessProviderTest {
         assertFalse(HarnessProvider.isZenFree(zen.copy(model = "deepseek-v4.1-flash")))
     }
 
+    @Test fun freeLaneEnvironmentBlockIsAppendedOnlyWhenMissing() {
+        val plain = "You are a helpful assistant."
+        val gated = HarnessProvider.withFreeLaneEnvironment(plain)
+        assertTrue(gated.startsWith(plain))
+        val start = gated.indexOf("<env>")
+        val workingDir = gated.indexOf("Working directory:", start)
+        val end = gated.indexOf("</env>", workingDir)
+        assertTrue(start >= 0 && workingDir > start && end > workingDir)
+        // Already-compliant prompts are preserved verbatim.
+        assertEquals(gated, HarnessProvider.withFreeLaneEnvironment(gated))
+        assertEquals(HarnessProvider.ZEN_FREE_ENV_BLOCK, HarnessProvider.withFreeLaneEnvironment(""))
+    }
+
     @Test fun freeLaneGateRepairsToolLists() {
         val empty = HarnessProvider.freeLaneGate(emptyList())
         assertNotNull(empty)

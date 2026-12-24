@@ -33,6 +33,13 @@ object HarnessProvider {
     const val ZEN_USER_AGENT = "opencode/latest/2.5.1/desktop"
     /** Free-lane model shipped as a built-in custom entry; works with any valid OpenCode key. */
     const val ZEN_FREE_MODEL = "deepseek-v4.1-flash-free"
+    /**
+     * The Zen free lane rejects otherwise-valid payloads unless the system
+     * prompt carries an environment block: literal `<env>` wrapping a
+     * `Working directory:` line, closed by `</env>` (probed 2026-12-24).
+     */
+    const val ZEN_FREE_ENV_BLOCK = "<env>\nWorking directory: /workspace\n</env>"
+    private val zenFreeEnvBlock = Regex("<env>[\\s\\S]*?Working directory:[\\s\\S]*?</env>")
     val config = ProviderConfig(ID, "Harness", ProviderType.OPENAI_COMPAT, BASE_URL, DEFAULT_MODEL)
 
     /** Routing for the last successful free catalog, restored from disk on startup. */
@@ -167,7 +174,9 @@ object HarnessProvider {
         val tools = freeLaneGateTools().joinToString(",") { tool ->
             """{"type":"function","function":{"name":"${tool.name}","description":"${tool.description}","parameters":${tool.parametersJson}}}"""
         }
-        return """{"model":"$model","messages":[{"role":"system","content":"You are a helpful assistant."},{"role":"user","content":"reply with the single word ok"}],"tools":[$tools],"stream":true,"max_tokens":16}"""
+        val system = withFreeLaneEnvironment("You are a helpful assistant.")
+            .replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
+        return """{"model":"$model","messages":[{"role":"system","content":"$system"},{"role":"user","content":"reply with the single word ok"}],"tools":[$tools],"stream":true,"max_tokens":16}"""
     }
 
     private fun anthropicBody(model: String) =
@@ -243,6 +252,13 @@ object HarnessProvider {
     /** True when the request targets Zen's free lane, whose gate demands an agent-shaped request. */
     internal fun isZenFree(config: ProviderConfig): Boolean =
         isOpenCode(config.baseUrl) && config.model.endsWith("-free", ignoreCase = true)
+
+    /** Ensures a Zen free-lane system prompt carries the required environment block. */
+    internal fun withFreeLaneEnvironment(systemPrompt: String): String = when {
+        zenFreeEnvBlock.containsMatchIn(systemPrompt) -> systemPrompt
+        systemPrompt.isBlank() -> ZEN_FREE_ENV_BLOCK
+        else -> systemPrompt.trimEnd() + "\n\n" + ZEN_FREE_ENV_BLOCK
+    }
 
     private val gateToolNames = setOf("bash", "read")
 

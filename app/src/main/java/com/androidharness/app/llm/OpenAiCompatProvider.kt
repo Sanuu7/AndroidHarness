@@ -194,6 +194,8 @@ class OpenAiCompatProvider(
                     append(systemNotes.joinToString("\n\n"))
                 }
             val history = normalized.filter { it.role != Role.SYSTEM }
+            val zenFree = HarnessProvider.isZenFree(config)
+            val gatedSystemPrompt = if (zenFree) HarnessProvider.withFreeLaneEnvironment(fullSystemPrompt) else fullSystemPrompt
             putJsonArray("messages") {
                 if ("openrouter.ai" in host && (config.model.contains("claude", true) || config.model.contains("anthropic", true))) {
                     add(buildJsonObject {
@@ -201,7 +203,7 @@ class OpenAiCompatProvider(
                         putJsonArray("content") {
                             add(buildJsonObject {
                                 put("type", "text")
-                                put("text", fullSystemPrompt)
+                                put("text", gatedSystemPrompt)
                                 putJsonObject("cache_control") { put("type", "ephemeral") }
                             })
                         }
@@ -209,7 +211,7 @@ class OpenAiCompatProvider(
                 } else {
                     add(buildJsonObject {
                         put("role", "system")
-                        put("content", fullSystemPrompt)
+                        put("content", gatedSystemPrompt)
                     })
                 }
                 val closeUps = mutableListOf<com.androidharness.app.core.ImageData>()
@@ -240,7 +242,7 @@ class OpenAiCompatProvider(
             // array is empty or carries no valid bash/read entry; repair it the
             // way opencode2dsh does, including its tool_choice:"none" guard so
             // the model never reaches for a stub the app cannot execute.
-            val gated = if (HarnessProvider.isZenFree(config)) HarnessProvider.freeLaneGate(tools) else null
+            val gated = if (zenFree) HarnessProvider.freeLaneGate(tools) else null
             val requestTools = gated?.tools ?: tools
             if (requestTools.isNotEmpty()) {
                 putJsonArray("tools") {

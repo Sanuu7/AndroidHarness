@@ -85,7 +85,7 @@ object ProviderKeyCheck {
                     putJsonArray("messages") {
                         if (zenFree) add(buildJsonObject {
                             put("role", "system")
-                            put("content", "You are a helpful assistant.")
+                            put("content", HarnessProvider.withFreeLaneEnvironment("You are a helpful assistant."))
                         })
                         add(userMessage())
                     }
