@@ -72,4 +72,24 @@ class ImageInspectionDeliveryTest {
         assertTrue(omitted.text.startsWith("Page contents"))
         assertEquals(JsonNull, ImageInspectionDelivery.envelope(omitted.text)?.body?.get("attached_image"))
     }
+
+    @Test fun cappingABigScreenshotPageKeepsTheEnvelopeParsable() {
+        val screenshot = original.copy(toolName = "browser_read", toolCallId = "read-1",
+            text = "page text ".repeat(6000) + "\n[screenshot result; page text read successfully]\n" + original.text + "\n[took 1.2s]")
+        val capped = ContextHygiene.capToolForModel(screenshot, maxChars = 4_000)
+        assertTrue(capped.text.length <= 4_000)
+        assertTrue(capped.text.contains("read_tool_output"))
+        assertTrue(capped.text.endsWith("\n[took 1.2s]"))
+        val envelope = ImageInspectionDelivery.envelope(capped.text)
+        assertNotNull(envelope)
+        assertEquals("img_logo", envelope!!.body.getValue("image_id").jsonPrimitive.content)
+        assertTrue(envelope.body.getValue("image_attached").jsonPrimitive.boolean)
+        assertEquals(capped, ContextHygiene.capToolForModel(capped, maxChars = 4_000))
+    }
+
+    @Test fun anImageOnlyEnvelopeIsNeverCutInHalf() {
+        val huge = original.copy(text = "{\"ok\":true,\"image_attached\":true,\"pad\":\"" + "x".repeat(6000) + "\"}")
+        val capped = ContextHygiene.capToolForModel(huge, maxChars = 1_000)
+        assertEquals(huge.text, capped.text)
+    }
 }

@@ -15,8 +15,9 @@ import org.junit.Test
 /**
  * Strict chat templates (Qwen3.5/3.6 on SGLang/vLLM) reject any request with a
  * role=system message after index 0. These tests pin the wire shape produced by
- * [OpenAiCompatProvider.buildRequestBody]: exactly one system message, at index 0,
- * with mid-history system notes folded into its text.
+ * [OpenAiCompatProvider.buildRequestBody]: exactly one system message at index 0;
+ * mid-history system notes stay in chronological order as user-role context
+ * messages instead of being folded into (and rewriting) the leading prompt.
  */
 class OpenAiCompatSystemHoistTest {
 
@@ -33,7 +34,7 @@ class OpenAiCompatSystemHoistTest {
         body["messages"]!!.jsonArray.map { it.jsonObject["role"]!!.jsonPrimitive.content }
 
     @Test
-    fun `system notes from history are folded into the leading prompt`() {
+    fun `system notes merges into the adjacent user context in place`() {
         val body = provider.buildRequestBody(
             config,
             "You are a test assistant.",
@@ -51,8 +52,10 @@ class OpenAiCompatSystemHoistTest {
         assertEquals("system", roles.first())
         assertEquals(listOf("user", "assistant", "user"), roles.drop(1))
         val leading = body["messages"]!!.jsonArray[0].jsonObject["content"]!!.jsonPrimitive.content
-        assertTrue(leading.startsWith("You are a test assistant."))
-        assertTrue(leading.contains("Compacted earlier: discussed the reactor."))
+        assertEquals("You are a test assistant.", leading)
+        val mergedUser = body["messages"]!!.jsonArray[3].jsonObject
+        assertEquals("user", mergedUser["role"]!!.jsonPrimitive.content)
+        assertEquals("Compacted earlier: discussed the reactor.\n\ngo", mergedUser["content"]!!.jsonPrimitive.content)
     }
 
     @Test

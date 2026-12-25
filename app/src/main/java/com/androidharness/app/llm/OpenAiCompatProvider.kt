@@ -178,22 +178,15 @@ class OpenAiCompatProvider(
             }
             // Strict chat templates (Qwen3.5/3.6 on SGLang/vLLM) reject any
             // role=system message after index 0 with "System message must be
-            // at the beginning." History can legitimately carry system notes
-            // (compaction summaries, run notices), so fold them into the
-            // leading prompt and keep exactly one system message, at index 0.
+            // at the beginning." History can legitimately carry app context
+            // notes (compaction summaries, saved memory, run notices); keep
+            // them in their chronological position as user-role context
+            // messages instead of folding them into the system prompt. Folding
+            // into the head rewrites the cached prefix whenever one arrives.
             val normalized = CompatHistory.normalize(messages).map {
                 com.androidharness.app.tools.ImageInspectionDelivery.update(it, it.imageData)
             }
-            val systemNotes = normalized
-                .filter { it.role == Role.SYSTEM }
-                .mapNotNull { it.text.takeIf { text -> text.isNotBlank() } }
-            val fullSystemPrompt = if (systemNotes.isEmpty()) systemPrompt
-                else buildString {
-                    if (systemPrompt.isNotBlank()) append(systemPrompt.trimEnd())
-                    append("\n\n[Notes recorded by the app earlier in this conversation]\n")
-                    append(systemNotes.joinToString("\n\n"))
-                }
-            val history = normalized.filter { it.role != Role.SYSTEM }
+            val history = mergeAdjacentUserContexts(normalized.filter { it.role != Role.SYSTEM || it.text.isNotBlank() })
             putJsonArray("messages") {
                 if ("openrouter.ai" in host && (config.model.contains("claude", true) || config.model.contains("anthropic", true))) {
                     add(buildJsonObject {
@@ -201,7 +194,7 @@ class OpenAiCompatProvider(
                         putJsonArray("content") {
                             add(buildJsonObject {
                                 put("type", "text")
-                                put("text", fullSystemPrompt)
+                                put("text", systemPrompt)
                                 putJsonObject("cache_control") { put("type", "ephemeral") }
                             })
                         }
@@ -209,7 +202,7 @@ class OpenAiCompatProvider(
                 } else {
                     add(buildJsonObject {
                         put("role", "system")
-                        put("content", fullSystemPrompt)
+                        put("content", systemPrompt)
                     })
                 }
                 val closeUps = mutableListOf<com.androidharness.app.core.ImageData>()
@@ -495,6 +488,32 @@ class OpenAiCompatProvider(
         return JsonArray(blocks.values.map(::JsonObject))
     }
 
+    /**
+     * Some strict chat templates require alternating roles. Context notes
+     * serialize as user-role messages; fold consecutive user/user-note texts
+     * into one user message so a note after the prompt or after tool results
+     * does not produce two adjacent user turns.
+     */
+    private fun mergeAdjacentUserContexts(messages: List<ChatMessage>): List<ChatMessage> {
+        val out = ArrayList<ChatMessage>(messages.size)
+        for (m in messages) {
+            val last = out.lastOrNull()
+            val userLike = m.role == Role.USER || m.role == Role.SYSTEM
+            val lastUserLike = last != null && (last.role == Role.USER || last.role == Role.SYSTEM)
+            if (userLike && lastUserLike && m.toolCallId == null && last!!.toolCallId == null) {
+                val prev = last!!
+                out[out.lastIndex] = prev.copy(
+                    role = Role.USER,
+                    text = listOf(prev.text, m.text).filter { it.isNotEmpty() }.joinToString("\n\n"),
+                    imageData = prev.imageData + m.imageData,
+                )
+            } else {
+                out += m
+            }
+        }
+        return out
+    }
+
     private fun serializeMessage(m: ChatMessage, config: ProviderConfig): JsonObject = when (m.role) {
         Role.USER -> buildJsonObject {
             put("role", "user")
@@ -569,7 +588,9 @@ class OpenAiCompatProvider(
         }
 
         Role.SYSTEM -> buildJsonObject {
-            put("role", "system")
+            // Keep app context notes in place; strict chat templates only allow
+            // the real system prompt at index 0.
+            put("role", "user")
             put("content", m.text)
         }
     }

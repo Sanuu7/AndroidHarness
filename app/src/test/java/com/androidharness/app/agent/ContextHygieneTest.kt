@@ -136,4 +136,40 @@ class ContextHygieneTest {
         // Text is preserved
         assertEquals("result 1", out[0].text)
     }
+
+    @Test
+    fun `new tool results never rewrite earlier tool text`() {
+        val old = ChatMessage(Role.TOOL, "x".repeat(40_000), toolCallId = "old", toolName = "read_file")
+        val before = ContextHygiene.stabilizeForModel(listOf(old)).single()
+        val later = ContextHygiene.stabilizeForModel(
+            listOf(old, ChatMessage(Role.USER, "next"), ChatMessage(Role.TOOL, "fresh", toolCallId = "n", toolName = "grep")),
+        )
+        assertEquals(before.text, later.first().text)
+        assertTrue(before.text.length <= ContextHygiene.MODEL_TOOL_CHARS)
+        assertTrue(before.text.contains("read_tool_output"))
+    }
+
+    @Test
+    fun `stabilized tool history is idempotent`() {
+        val history = listOf(
+            ChatMessage(Role.TOOL, "y".repeat(30_000), toolCallId = "a", toolName = "shell"),
+            ChatMessage(Role.USER, "ok"),
+            ChatMessage(Role.TOOL, "short", toolCallId = "b", toolName = "grep"),
+        )
+        val once = ContextHygiene.stabilizeForModel(history)
+        assertEquals(once, ContextHygiene.stabilizeForModel(once))
+    }
+
+    @Test
+    fun `forModel keeps old tool text identical after appending more tools`() {
+        val big = "z".repeat(30_000)
+        val first = listOf(
+            ChatMessage(Role.USER, "start"),
+            ChatMessage(Role.TOOL, big, toolCallId = "t1", toolName = "read_file"),
+        )
+        val second = first + ChatMessage(Role.USER, "again") +
+            ChatMessage(Role.TOOL, "new output", toolCallId = "t2", toolName = "grep")
+        assertEquals(ContextHygiene.forModel(first).first { it.toolCallId == "t1" }.text,
+            ContextHygiene.forModel(second).first { it.toolCallId == "t1" }.text)
+    }
 }

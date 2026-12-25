@@ -7,6 +7,7 @@ import com.androidharness.app.llm.jsonArrayOrAbsent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.booleanOrNull
@@ -270,6 +271,30 @@ class GeminiProvider(
                 }
             }
         }
-        return out
+        return mergeAdjacentUserMessages(out)
+    }
+
+    /**
+     * Gemini requires alternating user/model turns; context notes and tool
+     * results serialize as user content, so merge adjacent user messages by
+     * concatenating their parts instead of emitting two user turns in a row.
+     */
+    private fun mergeAdjacentUserMessages(messages: List<JsonObject>): List<JsonObject> {
+        val merged = ArrayList<JsonObject>(messages.size)
+        for (msg in messages) {
+            val role = msg["role"]?.jsonPrimitive?.contentOrNull
+            val last = merged.lastOrNull()
+            if (role == "user" && last != null && last["role"]?.jsonPrimitive?.contentOrNull == "user") {
+                val prevParts = last["parts"] as? JsonArray ?: JsonArray(emptyList())
+                val nextParts = msg["parts"] as? JsonArray ?: JsonArray(emptyList())
+                merged[merged.lastIndex] = buildJsonObject {
+                    put("role", "user")
+                    put("parts", JsonArray(prevParts + nextParts))
+                }
+            } else {
+                merged += msg
+            }
+        }
+        return merged
     }
 }
