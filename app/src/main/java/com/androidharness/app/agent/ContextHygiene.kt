@@ -16,6 +16,15 @@ object ContextHygiene {
     const val STALE_TOOL_CHARS = 4_000
 
     /**
+     * Fixed model-facing cap per tool result. It depends only on the message
+     * itself, never on its position in the conversation: the same stored tool
+     * output becomes the same model text on every request. The full output
+     * stays in the DB and is reachable through read_tool_output. Image
+     * inspection results keep their JSON envelope (see ImageInspectionDelivery).
+     */
+    const val MODEL_TOOL_CHARS = 32_000
+
+    /**
      * Maximum number of recent images to keep in model context across the
      * older conversation. Every image in the newest tool batch is additionally
      * retained for the next request so a fresh inspection is never silently dropped.
@@ -130,8 +139,24 @@ object ContextHygiene {
             it.role == Role.SYSTEM && it.text.startsWith(AgentEngine.COMPACTION_PREFIX)
         }
         val sliced = if (lastSummary >= 0) history.subList(lastSummary, history.size) else history
-        return shrinkToolResults(sliced).map(Steering::forModel)
+        // Keep only the image budget positional; tool text is capped by its own
+        // content so older messages are never rewritten as newer ones arrive.
+        return stabilizeForModel(shrinkToolResults(sliced, maxChars = Int.MAX_VALUE)).map(Steering::forModel)
     }
+
+    /** Deterministic model view of one tool result; safe to call on every request. */
+    fun capToolForModel(message: ChatMessage, maxChars: Int = MODEL_TOOL_CHARS): ChatMessage =
+        if (message.role == Role.TOOL && message.text.length > maxChars)
+            message.copy(text = com.androidharness.app.tools.ImageInspectionDelivery.capForModel(message.text, maxChars, message.toolCallId)
+                ?: truncate(message.text, maxChars, message.toolCallId))
+        else message
+
+    /**
+     * Prefix-stable tool cap: every message is capped by its own length, not by
+     * recency, so appending a tool result leaves all earlier tool text unchanged.
+     */
+    fun stabilizeForModel(history: List<ChatMessage>, maxChars: Int = MODEL_TOOL_CHARS): List<ChatMessage> =
+        history.map { capToolForModel(it, maxChars) }
 
     private fun truncate(text: String, maxChars: Int, toolCallId: String?): String {
         val recovery = toolCallId?.let { " Use read_tool_output with tool_call_id=${kotlinx.serialization.json.JsonPrimitive(it)} and offset/limit to retrieve omitted text." }.orEmpty()

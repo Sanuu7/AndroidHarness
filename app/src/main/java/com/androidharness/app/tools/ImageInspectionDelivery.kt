@@ -18,6 +18,38 @@ internal object ImageInspectionDelivery {
         return Envelope(prefix, body)
     }
 
+    /**
+     * Content-only truncation for image inspection results. The JSON envelope
+     * and any trailing [took Xs] line are kept byte-for-byte so the app can
+     * still parse attachment delivery; only page text before the screenshot
+     * marker is shortened. Returns null for non-envelope text, and returns the
+     * text unchanged when the envelope alone leaves no safe page budget.
+     */
+    fun capForModel(text: String, maxChars: Int, toolCallId: String?): String? {
+        if (text.length <= maxChars) return text
+        val prefixEnd = text.indexOf(marker).takeIf { it >= 0 }?.let { it + marker.length }
+        val prefix = if (prefixEnd != null) text.substring(0, prefixEnd) else ""
+        val rest = text.removePrefix(prefix)
+        val cut = rest.indexOf("\n[took ").takeIf { it >= 0 } ?: rest.length
+        val jsonText = rest.substring(0, cut)
+        val suffix = rest.substring(cut)
+        val parsed = runCatching { Json.parseToJsonElement(jsonText) as? JsonObject }.getOrNull()
+            ?.takeIf { "image_attached" in it } ?: return null
+        // Image-only result (no page text before the marker): never alter the envelope.
+        if (prefixEnd == null) return text
+        val pageText = if (prefix.endsWith(marker)) prefix.removeSuffix(marker) else prefix
+        val overhead = marker.length + jsonText.length + suffix.length
+        val budget = maxChars - overhead
+        if (budget < 256) return text
+        val recovery = toolCallId?.let { " Use read_tool_output with tool_call_id=${JsonPrimitive(it)} and offset/limit to retrieve omitted text." }.orEmpty()
+        val omitted = (pageText.length - budget).coerceAtLeast(0)
+        val noteMarker = "\n[truncated $omitted chars of page text.$recovery]\n"
+        val keep = ((budget - noteMarker.length) / 2).coerceAtLeast(64)
+        if (keep * 2 + noteMarker.length > budget) return text
+        val capped = pageText.take(keep) + noteMarker + pageText.takeLast(keep)
+        return capped + marker + jsonText + suffix
+    }
+
     fun update(message: ChatMessage, data: List<ImageData>, error: String = "attachment_unavailable",
         note: String = "No image bytes could be attached. A saved-image reference alone is not visual evidence."): ChatMessage {
         if (message.role != Role.TOOL || message.toolName !in setOf("view_chat_image", "zoom_chat_image", "browser_read"))

@@ -445,7 +445,44 @@ class AnthropicProvider(
                 }
             }
         }
-        return out
+        return mergeAdjacentUserMessages(out)
+    }
+
+    /**
+     * The Messages API requires user/assistant alternation and rejects two
+     * consecutive user messages. Context notes and tool results serialize as
+     * user content, so merge adjacent user messages into one content array.
+     * This preserves the exact text while keeping earlier turns untouched.
+     */
+    private fun mergeAdjacentUserMessages(messages: List<JsonObject>): List<JsonObject> {
+        val merged = ArrayList<JsonObject>(messages.size)
+        for (msg in messages) {
+            val role = msg["role"]?.jsonPrimitive?.contentOrNull
+            val last = merged.lastOrNull()
+            if (role == "user" && last != null && last["role"]?.jsonPrimitive?.contentOrNull == "user") {
+                val blocks = buildJsonArray {
+                    fun addContent(content: JsonElement?) {
+                        when (content) {
+                            is JsonArray -> content.forEach { add(it) }
+                            is JsonPrimitive -> add(buildJsonObject {
+                                put("type", "text")
+                                put("text", content.content)
+                            })
+                            else -> Unit
+                        }
+                    }
+                    addContent(last["content"])
+                    addContent(msg["content"])
+                }
+                merged[merged.lastIndex] = buildJsonObject {
+                    put("role", "user")
+                    put("content", blocks)
+                }
+            } else {
+                merged += msg
+            }
+        }
+        return merged
     }
 
     internal fun buildRequest(
