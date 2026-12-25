@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">ลบข้อความ</string>
+    <string name="chat_delete_title">ลบข้อความนี้หรือไม่</string>
+    <string name="chat_delete_body">ข้อความของคุณและคำตอบจะถูกลบ และเอเจนต์จะไม่เห็นอีก แชทที่เหลือยังคงอยู่และไฟล์ของคุณไม่เปลี่ยน การกระทำนี้เลิกทำไม่ได้</string>
+    <string name="chat_delete_done">ลบข้อความแล้ว</string>
+    <string name="chat_delete_failed">ไม่สามารถลบข้อความได้ โปรดลองอีกครั้ง</string>
+    <string name="chat_delete_busy">โปรดรอให้เอเจนต์ทำงานเสร็จก่อนลบข้อความ</string>
+    <string name="chat_delete_undo_label">ข้อความที่ถูกลบ</string>
+</resources>

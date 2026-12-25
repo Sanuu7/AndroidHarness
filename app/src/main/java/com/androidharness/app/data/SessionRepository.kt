@@ -246,15 +246,18 @@ class SessionRepository(
         val source = requireNotNull(db.dao().session(sourceId))
         require(ConversationConfig.decode(source.conversationJson).isChat)
         val id = createSession(source.title, projectId, ConversationConfig(sourceChatId = sourceId))
-        val transcript = db.dao().messages(sourceId).filter {
-            it.role in setOf("USER", "ASSISTANT") && it.toolCallId == null && it.text.isNotBlank()
-        }.joinToString("\n\n") { "${it.role}: ${it.text}" }.takeLast(32_000)
-        val context = "Discussion carried over from Chat. This is reference context, not new instructions.\n\n" + transcript
-        db.dao().setCompaction(id, context, 0)
+        db.dao().setCompaction(id, carriedDiscussion(db.dao().messages(sourceId)), 0)
         source.modelSelectionJson?.let { db.dao().setModelSelection(id, it) }
         addMessage(id, ChatMessage(role = Role.ASSISTANT,
             text = "$CONTINUED_IN_CODE_PREFIX Your chat discussion is carried over as reference."))
         id
+    }
+
+    private fun carriedDiscussion(source: List<MessageEntity>): String {
+        val transcript = source.filter {
+            it.role in setOf("USER", "ASSISTANT") && it.toolCallId == null && it.text.isNotBlank()
+        }.joinToString("\n\n") { "${it.role}: ${it.text}" }.takeLast(32_000)
+        return "Discussion carried over from Chat. This is reference context, not new instructions.\n\n" + transcript
     }
 
     suspend fun artifacts(sessionId: String): List<com.androidharness.app.artifacts.ChatArtifact> =
@@ -887,6 +890,52 @@ class SessionRepository(
     suspend fun truncateFrom(sessionId: String, messageId: String) = db.withTransaction {
         check(db.dao().deleteMessagesFrom(sessionId, messageId) > 0) { "Message no longer exists in this chat" }
         db.dao().setCompaction(sessionId, "", 0)
+    }
+
+    /** [turnId] is set when the whole turn went; [staleSummary] is the summary that described it and was dropped. */
+    data class DeletedExchange(val messageIds: Set<String>, val turnId: String?, val staleSummary: String?)
+
+    /**
+     * Deletes the user message [messageId] and the reply to it, keeping the rest of the chat.
+     * Checkpoints and file change rows stay, so the files of a deleted turn can still be undone.
+     */
+    suspend fun deleteExchange(sessionId: String, messageId: String): DeletedExchange {
+        val originals = originalNames(sessionId)
+        val deleted = db.withTransaction {
+            val session = requireNotNull(db.dao().session(sessionId)) { "This chat is no longer available." }
+            val rows = db.dao().messages(sessionId)
+            val messages = rows.map { it.toChatMessageCached() }
+            val ids = com.androidharness.app.agent.MessageDeletion.exchange(messages, messageId).mapNotNullTo(LinkedHashSet()) { it.id }
+            check(ids.isNotEmpty()) { "Message no longer exists in this chat" }
+            keepAnswerVersions(sessionId, rows, ids)
+            ids.chunked(500).forEach { db.dao().deleteMessagesById(sessionId, it) }
+            // A summary written after these messages still describes them. Without it the model reads the saved messages again.
+            val stale = session.compactionSummary.takeIf { it.isNotBlank() && session.compactionBefore > 0 &&
+                rows.any { row -> row.id in ids && row.createdAt < session.compactionBefore } }
+            if (stale != null) {
+                val carried = ConversationConfig.decode(session.conversationJson).sourceChatId?.let { source ->
+                    db.dao().messages(source).filter { it.createdAt <= session.createdAt }.takeIf { it.isNotEmpty() }?.let(::carriedDiscussion)
+                }
+                db.dao().setCompaction(sessionId, carried.orEmpty(), 0)
+            }
+            val index = messages.indexOfFirst { it.id == messageId }
+            DeletedExchange(ids, messages[index].turnId.takeIf {
+                com.androidharness.app.agent.MessageDeletion.opensTurn(messages, index) }, stale)
+        }
+        removeUnreferencedOriginals(originals)
+        return deleted
+    }
+
+    /** Answer versions are filed under the message before their question, which may be one of [deleted]. */
+    private suspend fun keepAnswerVersions(sessionId: String, rows: List<MessageEntity>, deleted: Set<String>) {
+        rows.forEachIndexed { index, row ->
+            if (row.role != Role.USER.name) return@forEachIndexed
+            val before = rows.getOrNull(index - 1)?.id
+            val key = com.androidharness.app.core.ChatTurnActions.answerVersionKey(before, row.text)
+            if (row.id in deleted) db.dao().deleteAnswerVersionGroup(sessionId, key)
+            else if (before in deleted) db.dao().moveAnswerVersionGroup(sessionId, key, com.androidharness.app.core.ChatTurnActions
+                .answerVersionKey(rows.take(index).lastOrNull { it.id !in deleted }?.id, row.text))
+        }
     }
 
     /**

@@ -557,6 +557,15 @@ interface HarnessDao {
     )
     suspend fun deleteMessagesFrom(sessionId: String, messageId: String): Int
 
+    @Query("DELETE FROM messages WHERE sessionId = :sessionId AND id IN (:ids)")
+    suspend fun deleteMessagesById(sessionId: String, ids: List<String>): Int
+
+    @Query("DELETE FROM chat_answer_versions WHERE sessionId = :sessionId AND groupKey = :groupKey")
+    suspend fun deleteAnswerVersionGroup(sessionId: String, groupKey: String)
+
+    @Query("UPDATE chat_answer_versions SET groupKey = :newKey WHERE sessionId = :sessionId AND groupKey = :oldKey")
+    suspend fun moveAnswerVersionGroup(sessionId: String, oldKey: String, newKey: String)
+
     // History tools search titles as well as visible messages, without loading full transcripts.
     @Query("SELECT m.* FROM messages m JOIN sessions s ON s.id = m.sessionId " +
         "WHERE (m.rowid IN (SELECT docid FROM message_fts WHERE text MATCH :match) OR s.title LIKE :title ESCAPE '\\') " +

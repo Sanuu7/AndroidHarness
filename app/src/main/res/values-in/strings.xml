@@ -775,6 +775,8 @@
     <string name="chat_read_artifact">"Visual tersimpan dibaca"</string>
     <string name="chat_zooming_image">Mengamati gambar lebih dekat</string>
     <string name="chat_zoomed_image">Gambar diamati lebih dekat</string>
+    <string name="chat_reading_image_text">Membaca teks pada gambar</string>
+    <string name="chat_read_image_text">Teks pada gambar dibaca</string>
     <string name="chat_reading_text">"Membaca teks Anda"</string>
     <string name="chat_read_text">"Teks Anda dibaca"</string>
     <string name="chat_preparing_code_option">"Menyiapkan opsi Kode"</string>
@@ -795,6 +797,7 @@
     <string name="chat_github_failed">"Pembacaan GitHub gagal"</string>
     <string name="chat_tool_failed">"Aktivitas tidak tersedia"</string>
     <string name="chat_tool_result_failed">"Permintaan ini tidak berhasil. Sumber lain mungkin masih tersedia."</string>
+    <string name="tool_no_output">"Tidak ada keluaran"</string>
     <string name="chat_tool_result_empty">"Tidak ada tautan sumber yang dikembalikan."</string>
     <string name="chat_memory_saved">"Memori disimpan"</string>
     <string name="settings_group_chat_options">"Chat"</string>
@@ -1054,6 +1057,9 @@
     <string name="settings_search_auto_send_desc">Mengirim teks dikte otomatis setelah hening.</string>
     <string name="settings_voice_auto_send">Kirim otomatis</string>
     <string name="settings_voice_auto_send_desc">Mengirim prompt otomatis saat Anda berhenti berbicara, tanpa menunggu tombol kirim.</string>
+    <string name="settings_voice_mic_button">Tampilkan tombol mikrofon</string>
+    <string name="settings_voice_mic_button_desc">Biarkan mikrofon di samping tombol kirim. Saat nonaktif, mulai input suara dari menu +.</string>
+    <string name="composer_voice_input">Input suara</string>
     <string name="settings_voice_auto_send_show_in_plus">Tampilkan di menu +</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">Menyediakan tombol kirim otomatis di menu tombol + untuk beralih cepat.</string>
     <string name="settings_voice_auto_send_timeout">Durasi hening</string>
@@ -1138,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"Simpan lalu lanjutkan"</string>
     <string name="stream_writes_title">"Streaming penulisan file sebagai teks"</string>
     <string name="stream_writes_desc">"Beberapa server, termasuk beberapa model NVIDIA, hanya mengirim penulisan file setelah selesai. Untuk model tersebut, agen menulis file ke dalam balasannya agar Anda bisa melihatnya ditulis."</string>
+    <string name="defer_tools_title">"Muat alat saat dibutuhkan"</string>
+    <string name="defer_tools_desc">"Kirim hanya alat utama di setiap pesan dan sebutkan sisanya berdasarkan nama. AI memuat alat saat pertama kali membutuhkannya, sehingga menghemat beberapa ribu token per pesan. Matikan ini jika model terus mengatakan tidak bisa melakukan sesuatu yang seharusnya bisa."</string>
+    <string name="components_on_demand_title">"Muat tata letak jawaban saat dibutuhkan"</string>
+    <string name="components_on_demand_desc">"Detail tata letak jawaban yang jarang dipakai, seperti grafik, galeri, dan kartu profil, tidak disertakan di setiap pesan. AI mencarinya saat pertama kali memakai tata letak itu."</string>
     <string name="stream_writes_detected">"Model yang terdeteksi sejauh ini: %1$d"</string>
     <string name="stall_timeout_never">"Tidak pernah"</string>
     <string name="harness_free_wait_resume">"Tunggu dan lanjutkan"</string>
@@ -1341,4 +1351,6 @@
     <string name="goal_set">"Tujuan ditetapkan. Agen terus berjalan sampai pemeriksaan menyatakan selesai, hingga %1$d putaran. Ketuk bilah tujuan di atas kotak pesan untuk mengikutinya."</string>
     <string name="goal_cleared">"Tujuan dihapus."</string>
     <string name="goal_none">"Tidak ada tujuan di obrolan ini. Ketik /goal dan seperti apa selesainya, mis. /goal semua tes lulus."</string>
+    <string name="settings_agent_instructions_import">Impor AGENTS.md dari penyimpanan</string>
+    <string name="settings_agent_instructions_importing">Membaca file…</string>
 </resources>

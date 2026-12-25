@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">Xóa tin nhắn</string>
+    <string name="chat_delete_title">Xóa tin nhắn này?</string>
+    <string name="chat_delete_body">Tin nhắn của bạn và phần trả lời sẽ bị xóa, tác tử không còn thấy chúng nữa. Phần còn lại của cuộc trò chuyện và các tệp vẫn giữ nguyên. Không thể hoàn tác.</string>
+    <string name="chat_delete_done">Đã xóa tin nhắn</string>
+    <string name="chat_delete_failed">Không thể xóa tin nhắn. Hãy thử lại.</string>
+    <string name="chat_delete_busy">Hãy đợi tác tử hoàn thành trước khi xóa tin nhắn.</string>
+    <string name="chat_delete_undo_label">Tin nhắn đã xóa</string>
+</resources>

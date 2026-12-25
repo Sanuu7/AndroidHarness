@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"Cuba pasang semula"</string>
     <string name="ui_install_full_environment">"Pasang persekitaran penuh"</string>
     <string name="ui_install_linux_package">"Pasang pakej Linux?"</string>
+    <string name="pkg_remove_approval_title">"Buang pakej Linux?"</string>
     <string name="ui_approve_this_action">"Luluskan tindakan ini?"</string>
     <string name="ui_decline">"Tolak"</string>
     <string name="ui_deny">"Nafikan"</string>
@@ -437,7 +438,7 @@
     <string name="ui_last_completed_request">"Permintaan terakhir selesai: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"Cache-hit kos giliran ini"</string>
     <string name="ui_input_cost_this_turn">"Kos input giliran ini"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"Token input %1$s daripada %2$s disampaikan daripada cache"</string>
+    <string name="ui_cache_summary_tokens">"%1$s input · %2$s daripada cache"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"Anggaran bacaan cache sahaja, tidak termasuk output dan penulisan cache."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"Anggaran input tanpa cache dan penulisan cache, tidak termasuk output."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"Permintaan %1$s tidak melaporkan penggunaan cache; dikecualikan daripada kadar."</string>
@@ -1845,4 +1846,9 @@
     <string name="lms_field_prompt_threads">"Kelajuan membaca"</string>
     <string name="lms_field_prompt_threads_help">"Teras CPU semasa membaca mesej anda."</string>
     <string name="lms_unit_cores">"teras"</string>
+    <string name="ui_turn_input_tokens">%1$s token input</string>
+    <string name="ui_total_input_tokens">Jumlah token input</string>
+    <string name="ui_request_input_tokens">Permintaan %1$s · input %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s dicache</string>
+    <string name="ui_remove_model">Alih keluar model</string>
 </resources>

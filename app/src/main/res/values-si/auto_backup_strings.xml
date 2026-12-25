@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">ස්වයංක්‍රීය උපස්ථය</string>
+    <string name="auto_backup_desc">සියලු කතාබහ දිනකට වරක් මෙම දුරකථනයේ ෆෝල්ඩරයක සුරකියි. ඉහළ ප්‍රතිසාධන බොත්තමෙන් ප්‍රතිසාධනය කරන්න.</string>
+    <string name="auto_backup_folder">ෆෝල්ඩරය</string>
+    <string name="auto_backup_time">වේලාව</string>
+    <string name="auto_backup_keep">තබාගන්නා උපස්ථ ගණන</string>
+    <string name="auto_backup_keep_desc">නව උපස්ථයක් සුරැකි පසු පැරණි ස්වයංක්‍රීය උපස්ථ මකා දමයි. ෆෝල්ඩරයේ අනෙක් ගොනු ස්පර්ශ නොකරයි.</string>
+    <string name="auto_backup_last">අවසන් උපස්ථය: %1$s</string>
+    <string name="auto_backup_never">තවම ස්වයංක්‍රීය උපස්ථයක් නැත</string>
+    <string name="auto_backup_next">ඊළඟ උපස්ථය: %1$s</string>
+    <string name="auto_backup_working">උපස්ථ කරමින්…</string>
+    <string name="auto_backup_waiting">ආරම්භයට බලා සිටී</string>
+    <string name="auto_backup_now">දැන් උපස්ථ කරන්න</string>
+    <string name="auto_backup_background_off">පසුබිමේ ධාවනය අක්‍රිය නිසා නියමිත උපස්ථය යෙදුම විවෘත කරන තෙක් බලා සිටී.</string>
+    <string name="auto_backup_note">ගොනුව සංකේතනය කර නැති නිසා ෆෝල්ඩරයට ප්‍රවේශය ඇති ඕනෑම කෙනෙකුට කතාබහ කියවිය හැක. සැකසුම්, API යතුරු සහ වැඩබිම් ගොනු ඇතුළත් නොවේ. Android මදක් ප්‍රමාද වී ආරම්භ කළ හැක.</string>
+    <string name="auto_backup_private_folder">මෙම ෆෝල්ඩරය යෙදුම සමඟම මැකී යයි. බෙදාගත් ගබඩාවෙන් ෆෝල්ඩරයක් තෝරන්න.</string>
+    <string name="auto_backup_failed_title">කතාබහ උපස්ථය අසාර්ථකයි</string>
+    <string name="auto_backup_error_folder">උපස්ථ ෆෝල්ඩරය විවෘත කළ නොහැක. එය ගෙනගොස් හෝ මකා දමා තිබිය හැක. නැවත තෝරන්න.</string>
+    <string name="auto_backup_error_timeout">වැඩි වේලාවක් ගත වූ නිසා Android උපස්ථය නතර කළේය. අඩු කතාබහ ප්‍රමාණයක් සුරකින්න හෝ රූප ඉවත් කරන්න.</string>
+    <string name="auto_backup_error_other">උපස්ථය සුරැකිය නොහැකි විය: %1$s</string>
+</resources>

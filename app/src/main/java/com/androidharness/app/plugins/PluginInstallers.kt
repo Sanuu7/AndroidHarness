@@ -27,12 +27,31 @@ object PluginInstallers {
     /** Linux packages an installer command needs before it can start. */
     fun runtimesFor(command: String): List<String> = PluginRuntimes.forCommand(command).ifEmpty { listOf("nodejs", "npm") }
 
-    suspend fun run(runtime: PluginRuntime, command: String, workspace: File, output: (String) -> Unit = {}): File = withContext(Dispatchers.IO) {
+    suspend fun run(runtime: PluginRuntime, command: String, workspace: File, output: (String) -> Unit = {}): File {
         val project = File(workspace, "project").apply { mkdirs() }
-        val home = File(workspace, "home").apply { mkdirs() }
-        val cache = File(workspace, "cache").apply { mkdirs() }
-        val builder = runtime.process("cd ${quote(project.absolutePath)} && $command")
-        builder.directory(project)
+        val result = execute(runtime, command, project, TIMEOUT_MINUTES, home = File(workspace, "home"), cache = File(workspace, "cache"), output = output)
+        when (result.code) {
+            null -> error("The installer did not finish within $TIMEOUT_MINUTES minutes. Nothing was installed.")
+            0 -> Unit
+            else -> error("The installer exited with code ${result.code}. Nothing was installed.\n\n" + result.log.takeLast(2000))
+        }
+        listOf(".npm", ".cache", ".local/share/pnpm", ".bun").forEach { File(workspace, "home/$it").deleteRecursively() }
+        return workspace
+    }
+
+    /** What one command printed and its exit code; a null [code] means it ran out of time and was stopped. */
+    class Execution(val code: Int?, val log: String)
+
+    /**
+     * Runs [command] in [directory] with its own HOME and caches, so package managers neither prompt nor write
+     * into the user's home. The caches are deleted afterwards; [home] defaults to a folder next to [directory].
+     */
+    suspend fun execute(runtime: PluginRuntime, command: String, directory: File, timeoutMinutes: Long = TIMEOUT_MINUTES,
+        timeoutSeconds: Long = timeoutMinutes * 60, home: File = File(directory.parentFile, "home"), cache: File = File(directory.parentFile, "cache"),
+        environment: Map<String, String> = emptyMap(), output: (String) -> Unit = {}): Execution = withContext(Dispatchers.IO) {
+        home.mkdirs(); cache.mkdirs()
+        val builder = runtime.process("cd ${quote(directory.absolutePath)} && $command")
+        builder.directory(directory)
         builder.redirectErrorStream(true)
         builder.environment().apply {
             put("HOME", home.absolutePath); put("USERPROFILE", home.absolutePath)
@@ -41,6 +60,7 @@ object PluginInstallers {
             put("UV_CACHE_DIR", File(cache, "uv").absolutePath); put("PIP_CACHE_DIR", File(cache, "pip").absolutePath)
             put("npm_config_yes", "true"); put("npm_config_update_notifier", "false"); put("npm_config_fund", "false"); put("npm_config_audit", "false")
             put("CI", "1"); put("NO_COLOR", "1"); put("TERM", "dumb"); put("FORCE_COLOR", "0")
+            putAll(environment)
         }
         val process = builder.start()
         process.outputStream.close()
@@ -52,17 +72,13 @@ object PluginInstallers {
             } }
         }
         try {
-            val finished = runInterruptible { process.waitFor(TIMEOUT_MINUTES, TimeUnit.MINUTES) }
-            if (!finished) error("The installer did not finish within $TIMEOUT_MINUTES minutes. Nothing was installed.")
-            reader.join()
-            val code = process.exitValue()
-            if (code != 0) error("The installer exited with code $code. Nothing was installed.\n\n" + synchronized(log) { log.toString().takeLast(2000) })
+            val finished = runInterruptible { process.waitFor(timeoutSeconds, TimeUnit.SECONDS) }
+            if (finished) reader.join()
+            Execution(if (finished) process.exitValue() else null, synchronized(log) { log.toString() })
         } finally {
             if (process.isAlive) { process.destroy(); if (!process.waitFor(2, TimeUnit.SECONDS)) process.destroyForcibly() }
             reader.cancel()
+            cache.deleteRecursively()
         }
-        cache.deleteRecursively()
-        listOf(".npm", ".cache", ".local/share/pnpm", ".bun").forEach { File(home, it).deleteRecursively() }
-        workspace
     }
 }

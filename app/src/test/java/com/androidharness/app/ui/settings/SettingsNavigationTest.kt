@@ -58,8 +58,9 @@ class SettingsNavigationTest {
     }
 
     @Test
-    fun `automation search finds integrated GitHub presets and build shortcut stays removed`() {
-        assertEquals(listOf(SettingsPage.GITHUB), matchingSettingsPages("automation", settingsTestStrings()))
+    fun `automation search finds its settings and GitHub presets and build shortcut stays removed`() {
+        assertEquals(setOf(SettingsPage.GITHUB, SettingsPage.AUTOMATIONS), matchingSettingsPages("automation", settingsTestStrings()).toSet())
+        assertEquals(listOf(SettingsPage.AUTOMATIONS), matchingSettingsPages("quiet hours", settingsTestStrings()))
         assertTrue(matchingSettingsPages("build test", settingsTestStrings()).isEmpty())
     }
 
@@ -79,7 +80,7 @@ class SettingsNavigationTest {
             displayGroups.getValue(R.string.settings_group_integrations).map { it.page })
         assertEquals(listOf(SettingsPage.APPEARANCE, SettingsPage.LANGUAGE, SettingsPage.RUMBLE),
             displayGroups.getValue(R.string.settings_group_look_feel).map { it.page })
-        assertEquals(listOf(SettingsPage.PRIVACY, SettingsPage.BACKGROUND, SettingsPage.STORAGE),
+        assertEquals(listOf(SettingsPage.PRIVACY, SettingsPage.BACKGROUND, SettingsPage.AUTOMATIONS, SettingsPage.STORAGE),
             displayGroups.getValue(R.string.settings_group_device_privacy).map { it.page })
         assertEquals(SettingsPage.ABOUT, displayGroups.getValue(R.string.settings_group_help_about).last().page)
         // Each group is one contiguous run of the home list, so no group is split in two.

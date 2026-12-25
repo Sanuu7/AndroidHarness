@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">AI가 개선 사항 찾기</string>
+    <string name="goal_analysis_switch_hint">목록을 다 쓰면 별도 AI가 프로젝트를 살펴보고 새 목록을 작성합니다. 한 번만 실행되며 추가 토큰을 사용합니다.</string>
+    <string name="goal_analysis_list_hint">한 줄에 하나씩. AI가 더 찾기 전에 순서대로 각 항목에 한 턴씩 진행합니다.</string>
+    <string name="goal_analysis_list">진행할 개선 사항</string>
+    <string name="goal_analysis_pending">목표 달성 후 별도 AI가 개선 사항을 찾습니다</string>
+    <string name="goal_analysis_running">프로젝트 확인 중</string>
+    <string name="goal_analysis_state">분석 중</string>
+    <string name="goal_analysis_failed">프로젝트를 분석할 수 없습니다: %1$s</string>
+    <string name="goal_analysis_no_answer">AI가 목록을 반환하지 않았습니다</string>
+    <string name="goal_analysis_needs_approval">모두 확인이 켜져 있으면 파일 읽기에 승인이 필요합니다</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="other">개선 사항 %1$d개 남음</item>
+    </plurals>
+</resources>

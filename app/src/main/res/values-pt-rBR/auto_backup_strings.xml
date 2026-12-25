@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">Backup automático</string>
+    <string name="auto_backup_desc">Salva todos os chats em uma pasta neste celular uma vez por dia. Restaure com o botão Restaurar acima.</string>
+    <string name="auto_backup_folder">Pasta</string>
+    <string name="auto_backup_time">Horário</string>
+    <string name="auto_backup_keep">Backups a manter</string>
+    <string name="auto_backup_keep_desc">Backups automáticos antigos são apagados após salvar um novo. Outros arquivos da pasta nunca são tocados.</string>
+    <string name="auto_backup_last">Último backup: %1$s</string>
+    <string name="auto_backup_never">Nenhum backup automático ainda</string>
+    <string name="auto_backup_next">Próximo backup: %1$s</string>
+    <string name="auto_backup_working">Fazendo backup…</string>
+    <string name="auto_backup_waiting">Aguardando iniciar</string>
+    <string name="auto_backup_now">Fazer backup agora</string>
+    <string name="auto_backup_background_off">Executar em segundo plano está desligado, então o backup pendente espera você abrir o app.</string>
+    <string name="auto_backup_note">O arquivo não é criptografado, então quem abrir a pasta pode ler seus chats. Configurações, chaves de API e arquivos do workspace não entram. O Android pode iniciar um pouco tarde.</string>
+    <string name="auto_backup_private_folder">Esta pasta é apagada junto com o app. Escolha uma pasta no armazenamento compartilhado.</string>
+    <string name="auto_backup_failed_title">Falha no backup dos chats</string>
+    <string name="auto_backup_error_folder">A pasta de backup não pode ser aberta. Ela pode ter sido movida ou apagada. Escolha novamente.</string>
+    <string name="auto_backup_error_timeout">O Android parou o backup porque demorou demais. Use Fazer backup para salvar menos chats ou sem imagens.</string>
+    <string name="auto_backup_error_other">Não foi possível salvar o backup: %1$s</string>
+</resources>

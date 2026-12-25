@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">Naghihintay ng quota</string>
+    <string name="goal_quota_next_try">Susunod na subok %1$s</string>
+    <string name="goal_quota_try_now">Subukan ngayon</string>
+    <string name="goal_quota_stop">Ihinto</string>
+    <string name="goal_quota_hint">Naabot na ang limit ng provider. Kusang magpapatuloy ang goal at walang turn na nababawas habang naghihintay.</string>
+    <string name="goal_quota_switch">Maghintay kapag naubos ang quota</string>
+    <string name="goal_quota_switch_hint">Kusang magpapatuloy kapag na-reset ang limit, hanggang 24 oras.</string>
+    <string name="goal_quota_status">Naghihintay ng quota. Susunod na subok %1$s</string>
+    <string name="goal_quota_notice">Naabot ang limit ng paggamit. Susubok ulit ang goal %1$s.</string>
+    <string name="goal_quota_too_long">Mahigit 24 oras ang limit kaya huminto ang goal. Ipagpatuloy kapag na-reset na.</string>
+    <string name="goal_quota_app_closed">Isinara ang app habang naghihintay ng quota ang goal na ito. Buksan ang chat para ipagpatuloy.</string>
+</resources>

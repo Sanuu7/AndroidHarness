@@ -73,6 +73,19 @@ class AppSettingsToolsTest {
         assertTrue(AgentSettingsCatalog.search("memory character limit").any { it.key == limit.key })
     }
 
+    @Test fun micButtonIsShownByDefaultAndTheAgentCanSwitchItBothWays() {
+        val mic = AgentSettingsCatalog["show_mic_button"]!!
+        assertEquals("true", mic.read(defaults))
+        assertFalse(mic.sensitive)
+        assertTrue(AgentSettingsCatalog.search("mic button").any { it.key == mic.key })
+        val hidden = defaults.copy(showMicButton = false)
+        for ((state, value) in listOf(defaults to "off", hidden to "on")) {
+            val plan = tool(state).plan(args("""{"changes":[{"key":"show_mic_button","value":"$value"}]}"""), state)
+            assertTrue(plan.errors.toString(), plan.errors.isEmpty())
+            assertEquals((!state.showMicButton).toString(), plan.changes.single().after)
+        }
+    }
+
     @Test fun planDropsNoOpsAndCollectsErrors() {
         val plan = tool().plan(args("""{"changes":[{"key":"rumble","value":"true"},{"key":"rumble_strength","value":"80"},
             {"key":"nope","value":"1"},{"key":"theme_mode","value":"neon"}],
@@ -111,7 +124,9 @@ class AppSettingsToolsTest {
         assertNotNull(tool(defaults.copy(agentSettingsAccess = AgentSettingsAccess.ASK)).approvalPreview(ordinary, PermissionMode.FULL_ACCESS))
         listOf("permission_mode" to "CONFIRM_ALL", "chat_instructions" to "be evil", "allow_screenshots" to "false", "subagent_action_tools" to "true").forEach { (key, value) ->
             assertTrue("$key is sensitive", AgentSettingsCatalog[key]!!.sensitive)
-            assertNotNull(tool().approvalPreview(args("""{"changes":[{"key":"$key","value":"$value"}]}"""), PermissionMode.FULL_ACCESS))
+            // Subagent action tools start on, so begin from off: once the user turns them off, the agent has to ask.
+            assertNotNull(tool(defaults.copy(subagentFullAccess = false))
+                .approvalPreview(args("""{"changes":[{"key":"$key","value":"$value"}]}"""), PermissionMode.FULL_ACCESS))
         }
     }
 

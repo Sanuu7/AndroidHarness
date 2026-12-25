@@ -68,4 +68,8 @@
         <item quantity="many">Удалить %1$d навыков?</item>
         <item quantity="other">Удалить %1$d навыка?</item>
     </plurals>
+    <string name="sk_import">Импортировать навык</string>
+    <string name="sk_import_file">Импортировать файл Markdown</string>
+    <string name="sk_import_folder">Импортировать папку навыка</string>
+    <string name="sk_imported">Импортирован %1$s</string>
 </resources>

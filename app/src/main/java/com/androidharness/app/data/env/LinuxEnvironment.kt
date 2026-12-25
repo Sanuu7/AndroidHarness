@@ -80,6 +80,9 @@ object PackageIndex {
     }
 }
 
+/** Result of a package removal: what is gone, and why each other package stayed. */
+data class PackageRemoval(val removed: List<String>, val kept: Map<String, String>)
+
 /**
  * Termux packages ship absolute symlinks into their own build prefix
  * (/data/data/com.termux/files/usr/...); inside this app's prefix those
@@ -414,7 +417,7 @@ class LinuxEnvironmentManager(
     ) = withContext(Dispatchers.IO) {
         onProgress(PackageInstallStatus(wanted.toList()))
         installMutex.withLock {
-            if (AndroidBuildToolchain.repairLaunchers(prefix, installedPackages()) > 0) {
+            if (AndroidBuildToolchain.repairLaunchers(prefix, installedPackages()) + repairClang() > 0) {
                 invalidateExternalToolDeploy()
             }
             val empty = emptyPayloadPackages(wanted)
@@ -539,6 +542,7 @@ class LinuxEnvironmentManager(
         List<com.androidharness.app.data.storage.StorageCandidate>> {
         val installed = installedPackages().toSet()
         val required = requiredToolPackages()
+        installed.forEach { toolStore.adoptLinks(it) }
         val candidates = mutableListOf<com.androidharness.app.data.storage.StorageCandidate>()
         val protections = installed.associateWith { name ->
             toolStore.protection(name, installed, required) ?: toolStore.preview(name, installed, required)?.let { candidates += it; null }
@@ -558,15 +562,49 @@ class LinuxEnvironmentManager(
                 atomic.finishWrite(output)
             } catch (e: Exception) { atomic.failWrite(output); throw e }
         }
+        ClangToolchain.repair(prefix, installedPackages())
         invalidateExternalToolDeploy()
         ensureShims(force = true)
         return bytes
     }
 
-    suspend fun uninstallPackage(name: String): Boolean = withContext(Dispatchers.IO) {
-        if (name !in installedPackages()) return@withContext false
-        throw IllegalStateException("Shared packages require a cleanup preview. Open Settings → Storage → Shared to review recorded requirements, then Review cleanup. " +
-            (packageProtection(name) ?: "No recorded requirements remain."))
+    /**
+     * Removes [names] for [requester], with the same checks as the storage cleanup. Only the requester's own claim
+     * is given up, and it is restored when the package has to stay. Dependents in [names] go before what they need.
+     */
+    suspend fun removePackages(names: List<String>, requester: String): PackageRemoval = withContext(Dispatchers.IO) {
+        installMutex.withLock {
+            val removed = mutableListOf<String>()
+            val kept = linkedMapOf<String, String>()
+            val pending = names.distinct().toMutableList()
+            while (pending.isNotEmpty()) {
+                val records = toolStore.all()
+                val name = pending.firstOrNull { candidate ->
+                    pending.none { it != candidate && candidate in records[it]?.depends.orEmpty() }
+                } ?: pending.first()
+                pending -= name
+                if (!installedContains(name)) { kept[name] = "Not installed"; continue }
+                val claimed = requester in records[name]?.requirements.orEmpty()
+                try {
+                    toolStore.adoptLinks(name)
+                    if (claimed) toolStore.release(name, requester)
+                    val installed = installedPackages().toSet()
+                    val required = requiredToolPackages()
+                    val blocked = toolStore.protection(name, installed, required)
+                    val candidate = if (blocked == null) toolStore.preview(name, installed, required) else null
+                    if (candidate == null) {
+                        kept[name] = (blocked ?: com.androidharness.app.data.storage.PackageProtection(
+                            com.androidharness.app.data.storage.PackageBlock.CHANGED)).text
+                    } else {
+                        removeUnusedPackage(candidate)
+                        removed += name
+                    }
+                } catch (e: CancellationException) { throw e }
+                catch (e: Exception) { kept[name] = e.message ?: e.javaClass.simpleName }
+                finally { if (claimed && installedContains(name)) toolStore.require(listOf(name), requester) }
+            }
+            PackageRemoval(removed, kept)
+        }
     }
 
     private suspend fun installLocked(wanted: List<String>, onProgress: suspend (PackageInstallStatus) -> Unit): Result<Unit> {
@@ -649,6 +687,8 @@ class LinuxEnvironmentManager(
                     val installedPaths = extractDeb(debFile)
                     publish(PackageInstallPhase.CONFIGURING, pkg.name)
                     AndroidBuildToolchain.repairLaunchers(prefix, listOf(pkg.name))
+                    // Before the record, so it holds the wrappers as rewritten.
+                    if (pkg.name == ClangToolchain.PACKAGE) ClangToolchain.repair(prefix, installedPackages() + pkg.name)
                     recordPackageFiles(pkg, installedPaths)
                     debFile.delete()
                     // Never mark a package installed when unpacking it left no content behind.
@@ -686,13 +726,21 @@ class LinuxEnvironmentManager(
         installedContains(name) && BINARY_PROOF[name].orEmpty().any { File(prefix, it).isFile }
     }
 
+    /** Applies [ClangToolchain] and re-records the clang wrappers it rewrote. Caller holds the package lock. */
+    private suspend fun repairClang(installed: Collection<String> = installedPackages()): Int {
+        val changed = ClangToolchain.repair(prefix, installed)
+        runCatching { toolStore.restamp(ClangToolchain.PACKAGE, changed) }
+            .onFailure { if (it is CancellationException) throw it else Log.w(TAG, "Could not re-record the clang wrappers", it) }
+        return changed.size
+    }
+
     /** Captures the bytes actually extracted (including shebang/binary rewrites), never index size estimates. */
     internal suspend fun recordPackageFiles(pkg: PkgMeta, installedPaths: List<String>) {
         val ownership = mutableListOf<com.androidharness.app.data.storage.StorageStamp>()
         var complete = true
         installedPaths.distinct().forEach { path ->
             try {
-                val stamp = com.androidharness.app.data.storage.StorageFiles.snapshot(prefix, File(prefix, path)).single()
+                val stamp = com.androidharness.app.data.storage.StorageFiles.entry(prefix, File(prefix, path))
                 ownership += stamp.copy(path = path)
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { complete = false }
@@ -922,6 +970,9 @@ class LinuxEnvironmentManager(
             val (purged, shebangsRewritten) = purgeDeadTermuxShims()
             val shellPatched = repairGitShellPaths()
             val buildLaunchers = AndroidBuildToolchain.repairLaunchers(prefix, installedPackages())
+            val clangFixes = runCatching { installMutex.withLock { repairClang() } }
+                .onFailure { if (it is CancellationException) throw it else Log.w(TAG, "clang relocation failed", it) }
+                .getOrDefault(0)
             // Launch repair stays on the known toolchain checks. A package that
             // only fails the recorded-file check is repaired when someone asks
             // for it (pkg_install, Update), never by a silent download at start.
@@ -946,7 +997,7 @@ class LinuxEnvironmentManager(
                         "); will retry on next launch"
                 }
             }
-            if (relinked == 0 && purged == 0 && shebangsRewritten == 0 && shellPatched == 0 && buildLaunchers == 0 && healNote == null) {
+            if (relinked == 0 && purged == 0 && shebangsRewritten == 0 && shellPatched == 0 && buildLaunchers == 0 && clangFixes == 0 && healNote == null) {
                 return@withContext null
             }
             // The repair changed prefix content without necessarily changing the
@@ -973,6 +1024,10 @@ class LinuxEnvironmentManager(
                 if (buildLaunchers > 0) {
                     if (isNotEmpty()) append("; ")
                     append("repaired ").append(buildLaunchers).append(" Android compiler launcher(s)")
+                }
+                if (clangFixes > 0) {
+                    if (isNotEmpty()) append("; ")
+                    append("set up clang for this prefix (").append(clangFixes).append(" file(s))")
                 }
                 if (healNote != null) append(if (isEmpty()) "" else "; ").append(healNote)
             }.ifBlank { null }
@@ -1275,6 +1330,8 @@ class LinuxEnvironmentManager(
     fun ensureShims(force: Boolean = false) {
         runCatching {
             LocaleCommand.ensureInstalled(prefix)
+            // A changed script also has to reach the shell-tier copy.
+            if (PkgCommand.ensureInstalled(prefix)) stagingMarker.delete()
             val linker = linkerPath()
             val header = ShellShims.header(linker)
             val binDir = File(prefix, "bin")
@@ -1288,6 +1345,8 @@ class LinuxEnvironmentManager(
             val nodeBin = File(binDir, "node").takeIf { it.exists() }?.absolutePath
             val pythonBin = (File(binDir, "python3").takeIf { it.exists() }
                 ?: File(binDir, "python").takeIf { it.exists() })?.absolutePath
+            // Same condition processEnv uses to preload termux-exec.
+            val termuxExec = File(prefix, "lib/libtermux-exec-ld-preload.so").exists()
             val sb = StringBuilder()
             sb.append(header).append('\n')
 
@@ -1295,11 +1354,14 @@ class LinuxEnvironmentManager(
                 val isElf = file.isElf()
                 val shebang = if (isElf) null
                 else runCatching { file.bufferedReader().use { it.readLine() } }.getOrNull()?.trim()
-                ShellShims.line(file.name, file.absolutePath, isElf, shebang, linker, bash, nodeBin, pythonBin)
+                val viaExecHook = isElf && termuxExec && ShellShims.runsItselfAgain(file)
+                ShellShims.line(file.name, file.absolutePath, isElf, shebang, linker, bash, nodeBin, pythonBin, viaExecHook)
                     ?.let { sb.append(it) }
             }
 
-            binDir.listFiles()?.forEach { if (it.isFile || it.canonicalPath != it.absolutePath) addShim(it) }
+            binDir.listFiles()?.forEach {
+                if ((it.isFile || it.canonicalPath != it.absolutePath) && !ClangToolchain.isConfigFile(it.name)) addShim(it)
+            }
             File(prefix, "bin/applets").listFiles()?.forEach { addShim(it) }
             AndroidBuildToolchain.javaHome(prefix)?.let { home ->
                 File(home, "bin").listFiles()?.filter { it.isFile }?.forEach { addShim(it) }
@@ -1484,6 +1546,8 @@ class LinuxEnvironmentManager(
             val buildLaunchers = AndroidBuildToolchain.repairLaunchers(prefix, installedPackages())
             if (repairedBridges.first > 0 || repairedBridges.second > 0 || buildLaunchers > 0) stagingMarker.delete()
             LocaleCommand.ensureInstalled(prefix)
+            // A changed script also has to reach the shell-tier copy.
+            if (PkgCommand.ensureInstalled(prefix)) stagingMarker.delete()
             // Bug 5 fix: the safe.directory config must exist before the
             // prefix is tarred, or the deployed copy exports a missing file.
             runCatching { gitGlobalConfig() }
@@ -1664,7 +1728,7 @@ class LinuxEnvironmentManager(
             File("/system/bin/setsid").exists() -> "/system/bin/setsid"
             File("/usr/bin/setsid").exists() -> "/usr/bin/setsid"
             else -> null
-        }
+        }?.let { SetsidLaunch.argv(it) }
         val shBin = if (File("/system/bin/sh").exists()) "/system/bin/sh" else "sh"
         val linker = linkerPath()
         if (envAvailable && linker != null) {
@@ -1672,8 +1736,7 @@ class LinuxEnvironmentManager(
                 val bashPath = bashExecutable()!!.absolutePath
                 val binPath = File(prefix, "bin").absolutePath
                 val cmdList = if (setsid != null) {
-                    listOf(
-                        setsid,
+                    setsid + listOf(
                         shBin,
                         "-c",
                         "export PATH=\"$binPath:\$PATH\"; exec \"$linker\" \"$bashPath\" -c \"\$@\"",
@@ -1695,8 +1758,7 @@ class LinuxEnvironmentManager(
                 val bashPath = bashExecutable()!!.absolutePath
                 val binPath = File(prefix, "bin").absolutePath
                 val cmdList = if (setsid != null) {
-                    listOf(
-                        setsid,
+                    setsid + listOf(
                         shBin,
                         "-c",
                         "export PATH=\"$binPath:\$PATH\"; exec \"$bashPath\" -c \"\$@\"",
@@ -1714,7 +1776,7 @@ class LinuxEnvironmentManager(
             if (p != null) return p to ShellTier.LINUX
         }
         val toyboxCmd = if (setsid != null) {
-            listOf(setsid, "sh", "-c", command)
+            setsid + listOf("sh", "-c", command)
         } else {
             listOf("sh", "-c", command)
         }
@@ -2005,9 +2067,6 @@ class LinuxEnvironmentManager(
          * build makes the copy provably ours.
          */
         fun deployedBaseFor(packageName: String): String = "$TMP_ROOT/$packageName"
-
-        /** Where builds deployed before they were namespaced left their copy. */
-        const val LEGACY_TMP_PREFIX = "$TMP_ROOT/linux"
     }
 }
 
@@ -2021,9 +2080,14 @@ internal object ShellShims {
      * Bumped whenever the emitted lines change so existing installs
      * regenerate (ensureShims compares only this header line).
      */
-    const val HEADER = "# auto-generated by AndroidHarness (v4, locale and Java): do not edit"
+    const val HEADER = "# auto-generated by AndroidHarness (v5, clang through termux-exec): do not edit"
 
     fun header(linker: String?): String = if (linker == null) "$HEADER (direct exec)" else HEADER
+
+    private val selfExecuting = Regex("(clang|flang|flang-new)(-\\d+)?")
+
+    /** clang, cc, gcc, g++ and the rest all resolve to clang-<version>, which re-runs itself for -cc1. */
+    fun runsItselfAgain(file: File): Boolean = runCatching { selfExecuting.matches(file.canonicalFile.name) }.getOrDefault(false)
 
     /**
      * One shim: a bash function routing [name] through the dynamic [linker]
@@ -2035,6 +2099,13 @@ internal object ShellShims {
      * ("invalid option -- 'l'" for ls -la) and silenced echo and printf.
      * Non-ELF entries are scripts run under [bashPath], or the node/python
      * binary when their shebang asks for it and it exists.
+     * [viaExecHook] is for ELFs that run themselves again (clang for its
+     * -cc1 step). Started through the linker, /proc/self/exe names the
+     * linker, and termux-exec clears TERMUX_EXEC__PROC_SELF_EXE, which
+     * Termux's LLVM reads instead, when bash runs the linker by hand: clang
+     * then failed with 'expected absolute path: "-cc1"'. Such a shim runs
+     * the binary by path, so termux-exec starts it through the linker and
+     * exports its path.
      * Returns null when [name] is not a usable shell identifier.
      */
     fun line(
@@ -2046,6 +2117,7 @@ internal object ShellShims {
         bashPath: String,
         nodeBin: String?,
         pythonBin: String?,
+        viaExecHook: Boolean = false,
     ): String? {
         // Function names must be sane identifiers.
         if (!name.matches(Regex("[A-Za-z0-9_][A-Za-z0-9_.+:-]*"))) return null
@@ -2056,7 +2128,7 @@ internal object ShellShims {
             else -> bashPath
         }
         val target = q(entryPath)
-        val launch = if (linker != null) "command $linker" else "command"
+        val launch = if (linker != null && !(isElf && viaExecHook)) "command $linker" else "command"
         return if (isElf) {
             "$name() { $launch $target \"\$@\"; }\n"
         } else {

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">Waiting for quota</string>
+    <string name="goal_quota_next_try">Next try %1$s</string>
+    <string name="goal_quota_try_now">Try now</string>
+    <string name="goal_quota_stop">Stop</string>
+    <string name="goal_quota_hint">The provider\'s usage limit is reached. The goal goes on by itself, and waiting uses no turns.</string>
+    <string name="goal_quota_switch">Wait when quota runs out</string>
+    <string name="goal_quota_switch_hint">Goes on by itself once the limit resets, for up to 24 hours.</string>
+    <string name="goal_quota_status">Waiting for quota. Next try %1$s</string>
+    <string name="goal_quota_notice">Usage limit reached. The goal tries again %1$s.</string>
+    <string name="goal_quota_too_long">The usage limit lasts longer than 24 hours, so the goal stopped. Resume it once the limit resets.</string>
+    <string name="goal_quota_app_closed">The app was closed while this goal waited for quota. Open the chat to resume it.</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">Otomatik yedekleme</string>
+    <string name="auto_backup_desc">Tüm sohbetleri günde bir kez bu telefondaki bir klasöre kaydeder. Yukarıdaki Geri yükle düğmesiyle geri yüklenir.</string>
+    <string name="auto_backup_folder">Klasör</string>
+    <string name="auto_backup_time">Saat</string>
+    <string name="auto_backup_keep">Saklanacak yedekler</string>
+    <string name="auto_backup_keep_desc">Yeni yedek kaydedildikten sonra eski otomatik yedekler silinir. Klasördeki diğer dosyalara dokunulmaz.</string>
+    <string name="auto_backup_last">Son yedek: %1$s</string>
+    <string name="auto_backup_never">Henüz otomatik yedek yok</string>
+    <string name="auto_backup_next">Sonraki yedek: %1$s</string>
+    <string name="auto_backup_working">Yedekleniyor…</string>
+    <string name="auto_backup_waiting">Başlamak için bekliyor</string>
+    <string name="auto_backup_now">Şimdi yedekle</string>
+    <string name="auto_backup_background_off">Arka planda çalışma kapalı olduğu için zamanı gelen yedek uygulamayı açana kadar bekler.</string>
+    <string name="auto_backup_note">Dosya şifreli değildir; klasörü açabilen herkes sohbetlerinizi okuyabilir. Ayarlar, API anahtarları ve çalışma alanı dosyaları dahil değildir. Android yedeği biraz geç başlatabilir.</string>
+    <string name="auto_backup_private_folder">Bu klasör uygulama ile birlikte silinir. Paylaşılan depolamada bir klasör seçin.</string>
+    <string name="auto_backup_failed_title">Sohbet yedeklemesi başarısız</string>
+    <string name="auto_backup_error_folder">Yedek klasörü açılamıyor. Taşınmış veya silinmiş olabilir. Klasörü yeniden seçin.</string>
+    <string name="auto_backup_error_timeout">Çok uzun sürdüğü için Android yedeklemeyi durdurdu. Daha az sohbet kaydedin veya görselleri hariç tutun.</string>
+    <string name="auto_backup_error_other">Yedek kaydedilemedi: %1$s</string>
+</resources>

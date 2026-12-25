@@ -41,6 +41,14 @@ data class GoalState(
     val improveFocus: List<String> = emptyList(),
     /** Improvements the user wrote, one per pass, in order; each is used once and dropped. */
     val improveQueue: List<String> = emptyList(),
+    /** Once the list is used up, let a separate read-only pass look through the project and fill it again. */
+    val analyzeProject: Boolean = false,
+    /** What that pass found. It runs once, so it is null until then. */
+    val analysis: GoalAnalysis? = null,
+    /** Wait for a used-up provider limit to reset and go on, instead of stopping there. */
+    val waitForQuota: Boolean = true,
+    /** Set while the goal waits for its provider's limit to reset. */
+    val quotaWait: QuotaWait? = null,
 ) {
     @Serializable
     enum class Status { ACTIVE, BLOCKED, MET, LIMIT, PAUSED }
@@ -50,6 +58,9 @@ data class GoalState(
 
     /** Turns spent on the goal, counting the one that sent it. */
     val turnsUsed: Int get() = turns + 1
+
+    /** The project still has to be looked at for improvements. */
+    val pendingAnalysis: Boolean get() = analyzeProject && analysis == null
 
     /** Reached, and now spending its remaining turns on improvements. */
     val improving: Boolean get() = reachedAtTurn != null && status != Status.MET

@@ -16,13 +16,20 @@ import kotlinx.coroutines.flow.first
 
 class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        val result = attempt()
+        return if (result is Result.Retry && inputData.getBoolean("once", false)) Result.success() else result
+    }
+
+    private suspend fun attempt(): Result {
         val taskId = inputData.getString(KEY_TASK_ID) ?: return Result.failure()
         val app = applicationContext as? HarnessApp ?: return Result.failure()
-        if (!app.container.runtimePolicy.canRun()) return Result.retry()
         val manager = app.container.automation
         val task = manager.repository.task(taskId) ?: return Result.success()
         val scheduled = inputData.getBoolean("scheduled", false)
         if (scheduled && !task.enabled) return Result.success()
+        // Before anything visible: a held back run must not show a notification at night.
+        if (scheduled && manager.holdBack(taskId)) return Result.success()
+        if (!app.container.runtimePolicy.canRun()) return Result.retry()
         if (!manager.connection.value.allows(task)) return Result.retry()
         try {
             setForeground(getForegroundInfo())

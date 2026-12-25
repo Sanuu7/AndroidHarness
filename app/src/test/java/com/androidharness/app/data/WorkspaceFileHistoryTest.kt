@@ -105,4 +105,43 @@ class WorkspaceFileHistoryTest {
         assertTrue(error?.message.orEmpty(), error?.message.orEmpty().contains("size limit"))
         assertEquals("saved", fs.resolve("site.js").readText())
     }
+
+    /** One edit by [chat]: the copy before it, the write, and the copy after it. Returns the snapshot time. */
+    private suspend fun WorkspaceFileHistory.edit(chat: String, fs: FileFs, path: String, text: String): Long {
+        record(chat, fs, path, WorkspaceFileHistory.BEFORE_EDIT)
+        val at = System.currentTimeMillis()
+        Thread.sleep(2)
+        fs.resolve(path).writeText(text)
+        record(chat, fs, path, "after write_file")
+        Thread.sleep(2)
+        return at
+    }
+
+    @Test fun `only files another writer changed are reported`() = runBlocking {
+        val root = temp.newFolder("workspace")
+        val fs = FileFs(root)
+        val history = WorkspaceFileHistory(temp.newFolder("history"))
+        listOf("mine.txt", "shared.txt", "gone.txt").forEach { root.resolve(it).writeText("original") }
+        val since = listOf("mine.txt", "shared.txt", "gone.txt").associateWith { history.edit("a", fs, it, "from a") }
+        assertTrue(history.changedOutside("a", fs, since).isEmpty())
+        history.edit("b", fs, "shared.txt", "from b")
+        root.resolve("gone.txt").delete()
+        assertEquals(listOf("shared.txt"), history.changedOutside("a", fs, since))
+        // The other chat wrote last, so its own undo has nothing to ask about.
+        assertTrue(history.changedOutside("b", fs, mapOf("shared.txt" to System.currentTimeMillis())).isEmpty())
+        assertTrue(history.changedOutside("a", fs, mapOf("never-saved.txt" to 0L)).isEmpty())
+    }
+
+    @Test fun `an outside edit this chat wrote over later is still reported`() = runBlocking {
+        val root = temp.newFolder("workspace")
+        val fs = FileFs(root)
+        val history = WorkspaceFileHistory(temp.newFolder("history"))
+        root.resolve("shared.txt").writeText("original")
+        val first = history.edit("a", fs, "shared.txt", "a one")
+        history.edit("b", fs, "shared.txt", "a one, b")
+        val second = history.edit("a", fs, "shared.txt", "a one, b, a two")
+        assertEquals(listOf("shared.txt"), history.changedOutside("a", fs, mapOf("shared.txt" to first)))
+        // Undoing only the last turn brings the other chat's text back, so nothing is lost.
+        assertTrue(history.changedOutside("a", fs, mapOf("shared.txt" to second)).isEmpty())
+    }
 }

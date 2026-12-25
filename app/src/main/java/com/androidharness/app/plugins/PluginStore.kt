@@ -96,7 +96,7 @@ class PluginStore(private val root: File, private val onChanged: () -> Unit = {}
         require(prepared.root.renameTo(destination)) { "Cannot store plugin files. Nothing was changed." }
         val record = InstalledPlugin(old?.id ?: UUID.randomUUID().toString(), checked.name, checked.version, checked.description,
             prepared.origin, prepared.revision, scope, scopeLabel, dirName, prepared.digest, old?.enabled ?: true, format = checked.format,
-            projectOverrides = old?.projectOverrides.orEmpty(), autoUpdate = old?.autoUpdate ?: true)
+            projectOverrides = old?.projectOverrides.orEmpty(), autoUpdate = old?.autoUpdate ?: true, tools = old?.tools.orEmpty())
         try { write(records.filterNot { it.id == old?.id } + record) }
         catch (e: Exception) { destination.deleteRecursively(); throw e }
         record
@@ -138,6 +138,14 @@ class PluginStore(private val root: File, private val onChanged: () -> Unit = {}
     fun setAutoUpdate(id: String, enabled: Boolean) = synchronized(lock) {
         val records = read(); require(records.any { it.id == id }) { "Plugin no longer exists." }
         write(records.map { if (it.id == id) it.copy(autoUpdate = enabled) else it })
+    }
+    /** Records the state of the plugin's tools. Returns the updated record, or null when the plugin is gone. */
+    fun setTools(id: String, tools: List<PluginToolStatus>): InstalledPlugin? = synchronized(lock) {
+        val records = read()
+        val current = records.firstOrNull { it.id == id } ?: return@synchronized null
+        val updated = current.copy(tools = tools)
+        write(records.map { if (it.id == id) updated else it })
+        updated
     }
     /** Marks a successful update check, so Discover only offers updates that are newer than this one. */
     fun touchChecked(id: String, at: Long = System.currentTimeMillis()) = synchronized(lock) {

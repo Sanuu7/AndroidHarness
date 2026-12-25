@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"Reintentar instalación"</string>
     <string name="ui_install_full_environment">"Instalar entorno completo"</string>
     <string name="ui_install_linux_package">"¿Instalar paquete de Linux?"</string>
+    <string name="pkg_remove_approval_title">"¿Quitar paquete de Linux?"</string>
     <string name="ui_approve_this_action">"¿Aprobar esta acción?"</string>
     <string name="ui_decline">"Rechazar"</string>
     <string name="ui_deny">"Denegar"</string>
@@ -437,7 +438,7 @@
     <string name="ui_last_completed_request">"Última solicitud completada: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"Costo de cache-hit en esta ronda"</string>
     <string name="ui_input_cost_this_turn">"Costo de entrada en esta ronda"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"%1$s de %2$s tokens de entrada servidos desde caché"</string>
+    <string name="ui_cache_summary_tokens">"%1$s entrada · %2$s desde caché"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"Lecturas en caché estimadas solo, excluyendo salida y escrituras de caché."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"Entrada y escrituras de caché no en caché estimadas, excluyendo salida."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s solicitudes no informaron uso de caché; excluido del cálculo."</string>
@@ -1847,4 +1848,9 @@
     <string name="lms_field_prompt_threads">"Velocidad de lectura"</string>
     <string name="lms_field_prompt_threads_help">"Núcleos de CPU al leer tu mensaje."</string>
     <string name="lms_unit_cores">"núcleos"</string>
+    <string name="ui_turn_input_tokens">%1$s tokens de entrada</string>
+    <string name="ui_total_input_tokens">Tokens de entrada totales</string>
+    <string name="ui_request_input_tokens">Solicitud %1$s · entrada %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s en caché</string>
+    <string name="ui_remove_model">Quitar modelo</string>
 </resources>

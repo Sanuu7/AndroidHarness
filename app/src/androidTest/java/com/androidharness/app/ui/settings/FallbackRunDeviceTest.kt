@@ -84,6 +84,13 @@ class FallbackRunDeviceTest {
                     }
                     val lines = header.toString().split("\r\n")
                     val path = lines.first().split(" ")[1]
+                    // Local servers are asked for their context size before a run; this one does not offer it.
+                    if (path.endsWith("/props")) {
+                        it.getOutputStream().apply {
+                            write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray()); flush()
+                        }
+                        return@use
+                    }
                     paths += path
                     authorizations += lines.firstOrNull { line -> line.startsWith("Authorization:", true) }?.substringAfter(':')?.trim().orEmpty()
                     val size = lines.firstOrNull { line -> line.startsWith("Content-Length:", true) }?.substringAfter(':')?.trim()?.toIntOrNull() ?: 0

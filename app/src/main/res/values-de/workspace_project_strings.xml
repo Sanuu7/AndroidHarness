@@ -12,6 +12,17 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">Mehrere Ordner nutzen</string>
+    <string name="wp_both_title">Beide Ordner nutzen?</string>
+    <string name="wp_both_body">Dieser Chat hat Dateien in %1$s geändert, daher muss der Ordner für Rückgängig erhalten bleiben. Du kannst %1$s und %2$s in ein Projekt legen, damit dieser Chat beide nutzen kann.</string>
+    <string name="wp_both_confirm">Beide nutzen</string>
+    <string name="wp_shared_one">\"%1$s\" arbeitet ebenfalls in diesem Ordner. Beide Chats können dieselben Dateien ändern.</string>
+    <string name="wp_shared_many">%1$d weitere Chats arbeiten ebenfalls in diesem Ordner. Sie können dieselben Dateien ändern.</string>
+    <string name="wp_changed_files_title">Neuere Änderungen behalten?</string>
+    <string name="wp_changed_files_body">Diese Dateien wurden nach der Bearbeitung durch diesen Chat geändert, etwa durch einen anderen Chat, einen Befehl oder dich. Wiederherstellen ersetzt sie durch die ältere Version.</string>
+    <string name="wp_changed_files_keep">Diese Dateien behalten</string>
+    <string name="wp_changed_files_restore">Trotzdem wiederherstellen</string>
+    <string name="wp_changed_files_kept">Unverändert beibehaltene Dateien: %1$d.</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

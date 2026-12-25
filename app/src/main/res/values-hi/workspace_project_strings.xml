@@ -12,6 +12,17 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">कई फ़ोल्डर उपयोग करें</string>
+    <string name="wp_both_title">दोनों फ़ोल्डर उपयोग करें?</string>
+    <string name="wp_both_body">इस चैट ने %1$s में फ़ाइलें बदली हैं, इसलिए पूर्ववत के लिए वह फ़ोल्डर रखना ज़रूरी है। आप %1$s और %2$s को एक प्रोजेक्ट में रखकर दोनों का उपयोग कर सकते हैं।</string>
+    <string name="wp_both_confirm">दोनों फ़ोल्डर उपयोग करें</string>
+    <string name="wp_shared_one">\"%1$s\" भी इस फ़ोल्डर में काम कर रही है। दोनों चैट एक ही फ़ाइलें बदल सकती हैं।</string>
+    <string name="wp_shared_many">%1$d अन्य चैट भी इस फ़ोल्डर में काम कर रही हैं। वे एक ही फ़ाइलें बदल सकती हैं।</string>
+    <string name="wp_changed_files_title">नए बदलाव रखें?</string>
+    <string name="wp_changed_files_body">इस चैट के संपादन के बाद ये फ़ाइलें बदली हैं। यह किसी अन्य चैट, कमांड या आपसे हुआ होगा। पुनर्स्थापित करने से पहले वाला संस्करण आ जाएगा।</string>
+    <string name="wp_changed_files_keep">ये फ़ाइलें रखें</string>
+    <string name="wp_changed_files_restore">फिर भी पुनर्स्थापित करें</string>
+    <string name="wp_changed_files_kept">यथावत रखी गई फ़ाइलें: %1$d।</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

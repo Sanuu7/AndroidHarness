@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"Subukang muli ang pag-install"</string>
     <string name="ui_install_full_environment">"I-install ang buong kapaligiran"</string>
     <string name="ui_install_linux_package">"I-install ang Linux package?"</string>
+    <string name="pkg_remove_approval_title">"Alisin ang Linux package?"</string>
     <string name="ui_approve_this_action">"Aprubahan ang pagkilos na ito?"</string>
     <string name="ui_decline">"Tanggihan"</string>
     <string name="ui_deny">"Tanggihan"</string>
@@ -437,7 +438,7 @@
     <string name="ui_last_completed_request">"Huling nakumpletong kahilingan: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"Gastos ng cache-hit sa turn na ito"</string>
     <string name="ui_input_cost_this_turn">"Gastos ng input ngayong turn"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"%1$s ng %2$s input token na inihatid mula sa cache"</string>
+    <string name="ui_cache_summary_tokens">"%1$s input · %2$s mula sa cache"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"Tinantyang naka-cache na mga read lang, hindi kasama ang output at cache writes."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"Tinantyang hindi naka-cache na input at cache writes, hindi kasama ang output."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"Ang mga kahilingan ng %1$s ay hindi nag-ulat ng paggamit ng cache; hindi kasama sa rate."</string>
@@ -1847,4 +1848,9 @@
     <string name="lms_field_prompt_threads">"Bilis sa pagbasa"</string>
     <string name="lms_field_prompt_threads_help">"Mga core ng CPU habang binabasa ang mensahe mo."</string>
     <string name="lms_unit_cores">"core"</string>
+    <string name="ui_turn_input_tokens">%1$s input token</string>
+    <string name="ui_total_input_tokens">Kabuuang input token</string>
+    <string name="ui_request_input_tokens">Humiling ng %1$s · input %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s naka-cache</string>
+    <string name="ui_remove_model">Alisin ang modelo</string>
 </resources>

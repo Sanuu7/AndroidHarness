@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">Автобэкап</string>
+    <string name="auto_backup_desc">Сохранять все чаты в папку на телефоне раз в день. Восстанавливаются кнопкой «Восстановить» выше.</string>
+    <string name="auto_backup_folder">Папка</string>
+    <string name="auto_backup_time">Время</string>
+    <string name="auto_backup_keep">Сколько копий хранить</string>
+    <string name="auto_backup_keep_desc">Старые автоматические копии удаляются после сохранения новой. Другие файлы в папке не затрагиваются.</string>
+    <string name="auto_backup_last">Последняя копия: %1$s</string>
+    <string name="auto_backup_never">Автоматических копий ещё нет</string>
+    <string name="auto_backup_next">Следующая копия: %1$s</string>
+    <string name="auto_backup_working">Резервное копирование…</string>
+    <string name="auto_backup_waiting">Ожидание запуска</string>
+    <string name="auto_backup_now">Сохранить сейчас</string>
+    <string name="auto_backup_background_off">Работа в фоне выключена, поэтому копия подождёт, пока вы откроете приложение.</string>
+    <string name="auto_backup_note">Файл не зашифрован: любой, у кого есть доступ к папке, сможет прочитать чаты. Настройки, ключи API и файлы рабочих областей не включены. Android может запускать копирование с небольшой задержкой.</string>
+    <string name="auto_backup_private_folder">Эта папка удаляется вместе с приложением. Выберите папку в общем хранилище.</string>
+    <string name="auto_backup_failed_title">Не удалось сохранить копию чатов</string>
+    <string name="auto_backup_error_folder">Не удалось открыть папку копий. Возможно, её переместили или удалили. Выберите папку снова.</string>
+    <string name="auto_backup_error_timeout">Android остановил копирование, так как оно заняло слишком много времени. Используйте ручное копирование для меньшего числа чатов или без изображений.</string>
+    <string name="auto_backup_error_other">Не удалось сохранить копию: %1$s</string>
+</resources>

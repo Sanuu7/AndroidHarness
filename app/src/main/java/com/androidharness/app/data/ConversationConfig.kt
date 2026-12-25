@@ -45,7 +45,8 @@ data class ConversationConfig(
         ?: com.androidharness.app.core.ChatExperience.tools
 
     companion object {
-        const val MAX_INSTRUCTIONS_CHARS = 4_000
+        /** Large enough for a full house style guide, bounded to protect the prompt budget. */
+        const val MAX_INSTRUCTIONS_CHARS = 50_000
         private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
         fun decode(value: String?): ConversationConfig = if (value == null) ConversationConfig() else
             runCatching {

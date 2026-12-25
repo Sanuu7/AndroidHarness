@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.filterNotNull
@@ -216,6 +217,8 @@ data class ChatUiState(
     val goalSheetDraft: String? = null,
     /** Workspace .harness/mcp.json server names awaiting user approval before a run. */
     val pendingWorkspaceMcp: List<com.androidharness.app.tools.mcp.TrustPrompt>? = null,
+    /** Files an undo, edit or retry would replace although something else changed them; non-null while asking. */
+    val changedFiles: List<String>? = null,
     /** Fetched model catalogs per provider id. */
     val catalogs: Map<String, List<com.androidharness.app.llm.ModelEntry>> = emptyMap(),
     /** Precomputed human-readable activity line (computed in the ViewModel, never in composition). */
@@ -227,6 +230,8 @@ data class ChatUiState(
     val installingEnvironment: com.androidharness.app.agent.EnvironmentRequest? = null,
     val shizukuState: com.androidharness.app.data.env.ShizukuState =
         com.androidharness.app.data.env.ShizukuState.NOT_INSTALLED,
+    /** Open "improve prompt" preview; null while its sheet is closed. */
+    val promptImprovement: PromptImprovementUi? = null,
 ) {
     val activeProvider: ProviderConfig?
         get() = when {
@@ -319,6 +324,15 @@ class ChatViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val workspaceFs = sessionIdFlow.flatMapLatest { c.workspace.forChat(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /** Other Code chats working in this chat's folders right now, as id to title. */
+    val chatsSharingWorkspace: kotlinx.coroutines.flow.StateFlow<List<Pair<String, String>>> =
+        kotlinx.coroutines.flow.combine(sessionIdFlow, workspaceFs, c.runManager.runningSessionIds, c.sessions.sessions) { sid, fs, running, all ->
+            if (fs == null) emptyList() else all.filter { other ->
+                other.id != sid && other.id in running &&
+                    !com.androidharness.app.data.ConversationConfig.decode(other.conversationJson).isChat && c.runManager.worksIn(other.id, fs)
+            }.map { it.id to it.title }
+        }.distinctUntilChanged().flowOn(kotlinx.coroutines.Dispatchers.IO)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     private val webPreviewRefresh = MutableStateFlow(0L)
     val webPreviewAvailable = webPreviewAvailability(workspaceFs, state.map {
         WebPreviewInput(it.messages, it.streamingText, it.fileEditsByTurn.values.flatten().map { edit -> edit.relPath }.toSet())
@@ -357,6 +371,37 @@ class ChatViewModel(
     private var pendingMcpWorkspace: com.androidharness.app.workspace.WorkspaceFs? = null
     private var pendingConfigFingerprint: String? = null
     private var startingRun = false
+    /** The undo or resend waiting on the changed files dialog, and the edit to reopen if it is cancelled. */
+    private var pendingRestore: (suspend (com.androidharness.app.agent.RunManager.ChangedFilesChoice) -> String?)? = null
+    private var pendingRestorePaths: Set<String> = emptySet()
+    private var resentEdit: Pair<MessageEditDraft, Set<String>>? = null
+
+    private suspend fun askAboutChangedFiles(paths: List<String>,
+        then: suspend (com.androidharness.app.agent.RunManager.ChangedFilesChoice) -> String?) {
+        val fs = runCatching { chatWorkspace() }.getOrNull() as? com.androidharness.app.workspace.ChatWorkspaceFs
+        pendingRestorePaths = paths.toSet()
+        pendingRestore = then
+        _state.update { it.copy(changedFiles = paths.map { path -> fs?.displayPathFor(path) ?: path }) }
+    }
+
+    /** Carries on with the paused undo or resend. Returns text for the snackbar, if there is any. */
+    suspend fun resolveChangedFiles(keep: Boolean): String? {
+        val action = pendingRestore ?: return null
+        val choice = com.androidharness.app.agent.RunManager.ChangedFilesChoice(pendingRestorePaths, keep)
+        pendingRestore = null
+        _state.update { it.copy(changedFiles = null) }
+        return action(choice)
+    }
+
+    fun cancelChangedFiles() {
+        pendingRestore = null
+        resentEdit?.let { (draft, images) ->
+            editAddedImages.addAll(images)
+            _state.update { it.copy(editDraft = draft) }
+        }
+        resentEdit = null
+        _state.update { it.copy(changedFiles = null) }
+    }
 
     /**
      * User answered the workspace tools dialog: ticked items are allowed, the rest
@@ -418,6 +463,8 @@ class ChatViewModel(
 
     private var heldStream: HeldStream? = null
     private var compactionJob: kotlinx.coroutines.Job? = null
+    private var improveJob: kotlinx.coroutines.Job? = null
+    private var improveGeneration = 0
 
     /** The open /btw sheet; held apart from [state] so its token stream redraws only the sheet. */
     private val _sideThread = MutableStateFlow<SideThreadUi?>(null)
@@ -972,12 +1019,18 @@ class ChatViewModel(
         }
 
         val agentText = resolved.agentText ?: return false
-        val command = resolved.command
-        if (command != null && (com.androidharness.app.skills.CommandTemplate.shellCommands(agentText).isNotEmpty() ||
-                com.androidharness.app.skills.CommandTemplate.fileReferences(agentText).isNotEmpty())) {
+        val needsFilling = resolved.skills.any { part -> part.command != null &&
+            (com.androidharness.app.skills.CommandTemplate.shellCommands(part.text).isNotEmpty() ||
+                com.androidharness.app.skills.CommandTemplate.fileReferences(part.text).isNotEmpty()) }
+        if (needsFilling) {
             // !`shell` lines and @file references are filled in first, as Claude Code does before the model sees the command.
+            // Each command is filled in on its own, so its allowed-tools never cover another skill's text.
             viewModelScope.launch {
-                val expanded = runCatching { expandCommand(agentText, command) }.getOrElse { e ->
+                val expanded = runCatching {
+                    SlashCommands.skillsMessage(resolved.skills.map { part ->
+                        part.command?.let { part.copy(text = expandCommand(part.text, it)) } ?: part
+                    }, resolved.instruction)
+                }.getOrElse { e ->
                     if (e is kotlinx.coroutines.CancellationException) throw e
                     _state.update { it.copy(error = e.message) }; return@launch
                 }
@@ -1064,6 +1117,8 @@ class ChatViewModel(
         val keepImproving: Boolean = false,
         val improveFocus: List<String> = emptyList(),
         val improveQueue: List<String> = emptyList(),
+        val waitForQuota: Boolean = true,
+        val analyzeProject: Boolean = false,
     )
 
     /** Saves the goal with its options and budget, then sends the kickoff as the next turn. */
@@ -1082,6 +1137,8 @@ class ChatViewModel(
                     keepImproving = draft.keepImproving,
                     improveFocus = draft.improveFocus,
                     improveQueue = draft.improveQueue,
+                    analyzeProject = draft.analyzeProject,
+                    waitForQuota = draft.waitForQuota,
                 )
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     c.runManager.controls.update(sid) { it.copy(goal = goal, limits = draft.limits) }
@@ -1106,8 +1163,18 @@ class ChatViewModel(
         }
     }
 
-    /** The current turn finishes; no check or new goal turn follows until the goal is resumed. */
-    fun pauseGoal() = updateGoal({ it.copy(status = com.androidharness.app.agent.GoalState.Status.PAUSED) })
+    /** The current turn finishes; no check or new goal turn follows until the goal is resumed. Also ends a wait for quota. */
+    fun pauseGoal() = updateGoal({ it.copy(status = com.androidharness.app.agent.GoalState.Status.PAUSED, quotaWait = null) })
+
+    /** Ends a goal's wait for quota early, with the model the chat shows now. */
+    fun tryQuotaNow() {
+        val sid = sessionId ?: return
+        viewModelScope.launch {
+            try { c.runManager.tryQuotaNow(sid, newlyChosenProvider(c.runManager.controls.flow(sid).value)) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { _state.update { it.copy(error = e.message) } }
+        }
+    }
 
     /**
      * Resumes a paused, blocked or stopped goal, optionally with [extraTurns] more, and
@@ -1139,9 +1206,16 @@ class ChatViewModel(
     /** Chats whose goal check is running; an active goal outside these and outside a run has stopped. */
     val goalCheckSessionIds: kotlinx.coroutines.flow.StateFlow<Set<String>> get() = c.runManager.goalCheckSessionIds
 
-    /** Changes what the improvement passes focus on and the user's own list, without starting anything. */
-    fun setGoalImprovements(focus: List<String>, queue: List<String>) = updateGoal({
-        it.copy(improveFocus = focus, improveQueue = queue)
+    /** Chats whose project is being looked through for improvements, with the file being read. */
+    val goalAnalyses: kotlinx.coroutines.flow.StateFlow<Map<String, String>> get() = c.runManager.goalAnalyses
+
+    /**
+     * Changes what the improvement passes focus on and their list, without starting anything.
+     * Switching the project analysis on again lets it run once more.
+     */
+    fun setGoalImprovements(focus: List<String>, queue: List<String>, analyze: Boolean) = updateGoal({
+        it.copy(improveFocus = focus, improveQueue = queue, analyzeProject = analyze,
+            analysis = if (analyze && !it.analyzeProject) null else it.analysis)
     })
 
     /** Raises the turn limit of a goal that is still running, without starting anything. */
@@ -1168,7 +1242,20 @@ class ChatViewModel(
             // Queue the expanded text for this chat's successful Run finished event.
             // Local slash commands never reach here, so /cost /skills /clear keep working mid-run.
             val target = SlashCommands.dispatchTarget(isRunning = true, agentText = agentText)
-            c.runManager.inject(sid, target.text, steering)
+            // Attachments ride with the queued message: files become the same trailing blocks a
+            // normal send appends, images stay as references until the queued turn starts.
+            val files = pendingFileAttachments.toList()
+            val images = pendingAttachments.toList()
+            val payload = FileAttachments.buildMessageSuffix(files)
+                .takeIf { it.isNotEmpty() }
+                ?.let { suffix -> if (target.text.isBlank()) suffix else "${target.text}\n\n$suffix" }
+                ?: target.text
+            if (images.isNotEmpty() || files.isNotEmpty()) {
+                pendingAttachments.clear()
+                pendingFileAttachments.clear()
+                _state.update { it.copy(attachments = emptyList(), fileAttachments = emptyList()) }
+            }
+            c.runManager.inject(sid, payload, steering, images)
             return true
         }
         return startRun(agentText)
@@ -1176,6 +1263,8 @@ class ChatViewModel(
 
     fun cancelQueuedMessage() {
         val sid = sessionId ?: return
+        // Cancelling drops the whole queue; release the image copies held by those messages.
+        _state.value.taskControl.queue.forEach { q -> q.images.forEach { c.images.delete(it.name) } }
         c.runManager.cancelQueued(sid)
     }
 
@@ -1185,7 +1274,14 @@ class ChatViewModel(
      */
     fun steerQueuedMessage() { _state.value.taskControl.queue.firstOrNull()?.let { sendQueuedNow(it.id) } }
 
-    fun editQueued(id: String, text: String) { sessionId?.let { c.runManager.editQueued(it, id, text) } }
+    fun editQueued(id: String, text: String) {
+        sessionId?.let { c.runManager.editQueued(it, id, text) }
+    }
+
+    fun removeQueued(id: String) {
+        sessionId?.let { sid -> c.runManager.removeQueued(sid, id) { images -> images.forEach { c.images.delete(it.name) } } }
+    }
+
     fun moveQueued(id: String, offset: Int) { sessionId?.let { c.runManager.moveQueued(it, id, offset) } }
 
     fun sendQueuedNow(id: String) {
@@ -1201,9 +1297,22 @@ class ChatViewModel(
                 }
                 val record = c.runManager.controls.flow(sid).value
                 val queued = record.queue.firstOrNull() ?: return@launch
-                startRun(queued.text, queuedPromptId = queued.id)
+                startRun(queued.text, queuedPromptId = queued.id, queuedImages = queued.images)
             } catch (e: Exception) { _state.update { it.copy(error = e.message) } }
             finally { steering = false }
+        }
+    }
+
+    /** The provider and model the chat shows, when they differ from what [record]'s run used. */
+    private suspend fun newlyChosenProvider(record: com.androidharness.app.agent.TaskRecord): ProviderConfig? {
+        val current = _state.value
+        val target = current.modelSelectionTarget
+        val chosen = current.providers.firstOrNull { it.id == current.selectedProviderIdFor(target) }
+            ?.let { it.copy(model = current.selectedModelFor(target) ?: it.model) } ?: return null
+        val resolvedModel = runCatching { c.providers.resolveHarnessConfig(chosen).model }.getOrNull()
+        return chosen.takeIf {
+            !ResumeSelection.matches(chosen, resolvedModel, record.provider) &&
+                !ResumeSelection.matches(chosen, resolvedModel, record.fallbackPrimary)
         }
     }
 
@@ -1213,16 +1322,8 @@ class ChatViewModel(
         // pause replaces the saved one, whatever stopped the task (#118), so a quota or
         // 429 on the old provider is not retried forever. An untouched selection still
         // matches the saved run or its fallback primary, and keeps its recovery as is.
-        val current = _state.value
-        val target = current.modelSelectionTarget
-        val chosen = current.providers.firstOrNull { it.id == current.selectedProviderIdFor(target) }
-            ?.let { it.copy(model = current.selectedModelFor(target) ?: it.model) }
-        if (chosen != null) {
-            val resolvedModel = runCatching { c.providers.resolveHarnessConfig(chosen).model }.getOrNull()
-            if (!ResumeSelection.matches(chosen, resolvedModel, record.provider) &&
-                !ResumeSelection.matches(chosen, resolvedModel, record.fallbackPrimary)) {
-                record = c.runManager.controls.update(sid) { it.copy(provider = chosen, fallbackPrimary = null) }
-            }
+        newlyChosenProvider(record)?.let { chosen ->
+            record = c.runManager.controls.update(sid) { it.copy(provider = chosen, fallbackPrimary = null) }
         }
         val provider = record.provider ?: _state.value.activeProvider
             ?.takeIf { it.id == com.androidharness.app.llm.HarnessProvider.ID }
@@ -1598,7 +1699,9 @@ class ChatViewModel(
 
     /** Resends the edit. The draft stays open if the run could not start, so nothing picked is lost. */
     fun resendEdit(message: ChatMessage, text: String) {
+        val draft = _state.value.editDraft
         if (!editAndResend(message, text)) return
+        resentEdit = draft?.let { it to editAddedImages.toSet() }
         editAddedImages.clear()
         _state.update { it.copy(editDraft = null) }
     }
@@ -1866,6 +1969,9 @@ class ChatViewModel(
         replacement: ChatMessage? = null,
         retryModel: com.androidharness.app.data.ModelShortcut? = null,
         searchDepth: com.androidharness.app.data.SearchDepth? = null,
+        /** Images stored with a queued prompt; null for a normal send from the composer. */
+        queuedImages: List<ImageRef>? = null,
+        changedFiles: com.androidharness.app.agent.RunManager.ChangedFilesChoice? = null,
     ): Boolean {
         if (selectingAnswerVersion || startingRun || compactionJob?.isActive == true || !_state.value.conversationReady || _state.value.conversationSaving) return false
         if (replacement == null) attachmentBlockReason()?.let { reason -> _state.update { it.copy(error = reason) }; return false }
@@ -1938,13 +2044,14 @@ class ChatViewModel(
             return false
         }
 
-        val imageRefs = replacement?.images ?: pendingAttachments.toList()
-        val fileItems = if (replacement == null) pendingFileAttachments.toList() else emptyList()
-        if (replacement == null) {
+        val imageRefs = replacement?.images ?: queuedImages ?: pendingAttachments.toList()
+        val composerAttachments = replacement == null && queuedImages == null
+        val fileItems = if (composerAttachments) pendingFileAttachments.toList() else emptyList()
+        if (composerAttachments) {
             pendingAttachments.clear()
             pendingFileAttachments.clear()
         }
-        _state.update { if (replacement == null) it.copy(attachments = emptyList(), fileAttachments = emptyList(), error = null)
+        _state.update { if (composerAttachments) it.copy(attachments = emptyList(), fileAttachments = emptyList(), error = null)
             else it.copy(error = null) }
         // File attachments ride after the user's text as model-readable blocks.
         val payload = FileAttachments.buildMessageSuffix(fileItems)
@@ -2032,7 +2139,9 @@ class ChatViewModel(
                     replacementMessageId = replacement?.id,
                     allowModelFallback = s0.sameModelAcrossChats && retryChoice == null,
                     searchDepthOverride = searchDepth,
+                    changedFiles = changedFiles,
                 )
+                resentEdit = null
                 if (sessionId == null) {
                     sessionId = sid
                     sessionIdFlow.value = sid
@@ -2043,7 +2152,14 @@ class ChatViewModel(
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
+            } catch (e: com.androidharness.app.agent.RunManager.ChangedFilesException) {
+                askAboutChangedFiles(e.paths) { choice ->
+                    startRun(text, workspaceMcpGate = false, replacement = replacement, retryModel = retryModel,
+                        searchDepth = searchDepth, changedFiles = choice)
+                    null
+                }
             } catch (e: Exception) {
+                resentEdit = null
                 _state.update { it.copy(error = e.message ?: c.appContext.getString(R.string.ui_could_not_start_the_message)) }
             } finally {
                 startingRun = false
@@ -2436,9 +2552,14 @@ class ChatViewModel(
     suspend fun undoTurns(): List<Pair<String, ChatMessage>> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val sid = sessionId ?: return@withContext emptyList()
         val messages = c.sessions.messages(sid)
+        val deletedAt = c.checkpoints.turnsOrdered(sid).filterNot { com.androidharness.app.data.CheckpointStore.isUndo(it.turnId) }
+            .associate { it.turnId to it.firstAt }
         _state.value.turnsWithCheckpoints.mapNotNull { tid ->
             val message = messages.lastOrNull { it.turnId == tid && it.role == Role.ASSISTANT && it.toolCallId == null }
                 ?: messages.firstOrNull { it.turnId == tid }
+                // The message was deleted, but the files it changed can still be put back.
+                ?: deletedAt[tid]?.let { at -> ChatMessage(role = Role.ASSISTANT,
+                    text = c.appContext.getString(R.string.chat_delete_undo_label), createdAt = at) }
             message?.let { tid to it }
         }.sortedByDescending { it.second.createdAt }
     }
@@ -2477,7 +2598,7 @@ class ChatViewModel(
         }.sortedBy { it.relPath }
 
         val msgs = runCatching { c.sessions.messages(sid) }.getOrDefault(emptyList())
-        val boundary = msgs.indexOfFirst { it.turnId == turnId && it.role != Role.USER }
+        val boundary = com.androidharness.app.agent.MessageDeletion.undoBoundary(msgs, affected)
         val messagesDeleted = if (boundary >= 0) msgs.size - boundary else 0
 
         return RewindPreview(files, messagesDeleted, affected.size)
@@ -2486,15 +2607,23 @@ class ChatViewModel(
     /**
      * Performs the confirmed undo: files back to their pre-turn state, the
      * chat rolled back to before this turn's agent output, derived stats
-     * refreshed. Returns a user-facing summary for the snackbar.
+     * refreshed. Returns a user-facing summary for the snackbar, or null while
+     * the user is asked about files something else has changed.
      */
-    suspend fun performRewind(turnId: String): String {
+    suspend fun performRewind(turnId: String, changedFiles: com.androidharness.app.agent.RunManager.ChangedFilesChoice? = null): String? {
         val sid = sessionId ?: return c.appContext.getString(R.string.ui_no_active_chat)
         if (_state.value.busy || sid in c.runManager.runningSessionIds.value) {
             return c.appContext.getString(R.string.ui_stop_the_running_agent_first)
         }
-        val summary = runCatching { c.runManager.rewindFromTurn(sid, turnId) }
-            .getOrElse { e -> return c.appContext.getString(R.string.ui_rewind_failed, (e.message).toString()) }
+        val summary = runCatching { c.runManager.rewindFromTurn(sid, turnId, changedFiles) }
+            .getOrElse { e ->
+                if (e is com.androidharness.app.agent.RunManager.ChangedFilesException) {
+                    resentEdit = null
+                    askAboutChangedFiles(e.paths) { choice -> performRewind(turnId, choice) }
+                    return null
+                }
+                return c.appContext.getString(R.string.ui_rewind_failed, (e.message).toString())
+            }
         _state.update { it.copy(turnsWithCheckpoints = refreshCheckpoints(sid)) }
         return when {
             summary.filesFailed > 0 ->
@@ -2503,7 +2632,8 @@ class ChatViewModel(
             summary.filesTouched == 0 && summary.messagesDeleted == 0 -> "Nothing to rewind for that turn."
             else ->
                 c.appContext.getString(R.string.ui_undo_complete_file_s_restored, (summary.filesRestored).toString()) +
-                    c.appContext.getString(R.string.ui_message_s_removed, (summary.messagesDeleted).toString())
+                    c.appContext.getString(R.string.ui_message_s_removed, (summary.messagesDeleted).toString()) +
+                    (if (summary.filesKept > 0) " " + c.appContext.getString(R.string.wp_changed_files_kept, summary.filesKept) else "")
         }
     }
 
@@ -2517,6 +2647,20 @@ class ChatViewModel(
         // A photo-only message is resent with blank text, as it was first sent.
         if (sessionId == null || message.id == null || message.role != Role.USER || newText.isBlank() && message.images.isEmpty()) return false
         return startRun(newText, replacement = message, retryModel = retryModel, searchDepth = searchDepth)
+    }
+
+    /** Deletes a sent message and its reply without touching files. Returns what to tell the user. */
+    suspend fun deleteMessage(message: ChatMessage): String? {
+        val sid = sessionId ?: return null
+        val id = message.id ?: return null
+        if (_state.value.busy || startingRun || steering || selectingAnswerVersion || compactionJob?.isActive == true)
+            return c.appContext.getString(R.string.chat_delete_busy)
+        return try {
+            c.runManager.deleteExchange(sid, id)
+            if (_state.value.editDraft?.message?.id == id) cancelEdit()
+            c.appContext.getString(R.string.chat_delete_done)
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) { e.message ?: c.appContext.getString(R.string.chat_delete_failed) }
     }
 
     /** Answers the latest question again with Deep search, kept as a new answer version; the saved depth is unchanged. */
@@ -2572,6 +2716,99 @@ class ChatViewModel(
             if (config.draftText == text) return@launch
             runCatching { c.sessions.saveConversation(sid, config.copy(draftText = text)) }
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Prompt improvement
+    // ------------------------------------------------------------------
+
+    /**
+     * Rewrites [draft] into a clearer prompt for review. The composer keeps its
+     * text until the user accepts, so a rewrite that drifts costs one glance.
+     */
+    fun improvePrompt(draft: String) {
+        val text = draft.trim()
+        if (text.isEmpty()) return
+        if (text.startsWith("/")) {
+            _state.update { it.copy(error = c.appContext.getString(R.string.prompt_improve_slash)) }
+            return
+        }
+        if (text.length > com.androidharness.app.agent.PromptImprover.MAX_INPUT_CHARS) {
+            _state.update { it.copy(promptImprovement = PromptImprovementUi(
+                original = draft, error = c.appContext.getString(R.string.prompt_improve_too_long))) }
+            return
+        }
+        val generation = ++improveGeneration
+        val sid = sessionId
+        improveJob?.cancel()
+        _state.update { it.copy(promptImprovement = PromptImprovementUi(original = draft, busy = true)) }
+        improveJob = viewModelScope.launch {
+            try {
+                val settings = c.settings.settings.first()
+                if (!settings.promptImproveEnabled) {
+                    if (generation == improveGeneration) _state.update { it.copy(promptImprovement = null) }
+                    return@launch
+                }
+                val provider = providerForPromptImprovement(_state.value, settings)
+                    ?: error(c.appContext.getString(R.string.prompt_improve_no_model))
+                val key = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    if (provider.id == com.androidharness.app.llm.HarnessProvider.ID) c.providers.harnessApiKey()
+                    else provider.effectiveApiKey(c.providers.apiKey(provider.id))
+                }
+                check(key.isNotBlank() || com.androidharness.app.local.LocalModelCatalog.isLocal(provider.id)) {
+                    c.appContext.getString(R.string.prompt_improve_no_key)
+                }
+                val improved = com.androidharness.app.agent.PromptImprover.improve(
+                    c.routedProvider(), provider, key, text, settings.promptImproveStyle,
+                    settings.promptImproveInstructions, settings.promptImproveReplaceInstructions)
+                if (generation != improveGeneration) return@launch
+                if (sessionId != sid) { _state.update { it.copy(promptImprovement = null) }; return@launch }
+                _state.update { s ->
+                    s.copy(promptImprovement = s.promptImprovement?.copy(improved = improved, busy = false, error = null))
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (generation != improveGeneration) return@launch
+                if (sessionId != sid) { _state.update { it.copy(promptImprovement = null) }; return@launch }
+                _state.update { s ->
+                    s.copy(promptImprovement = s.promptImprovement?.copy(busy = false,
+                        error = e.message ?: c.appContext.getString(R.string.prompt_improve_error)))
+                }
+            }
+        }
+    }
+
+    /** The configured provider and model, else the chat's own; null when none is usable. */
+    private fun providerForPromptImprovement(
+        state: ChatUiState,
+        settings: com.androidharness.app.data.AppSettings,
+    ): com.androidharness.app.llm.ProviderConfig? {
+        val chat = state.activeProvider?.let { it.copy(model = state.effectiveModel ?: it.model) }
+        val configured = settings.promptImproveProviderId?.let { id -> state.providers.firstOrNull { it.id == id } }
+        return configured?.copy(model = settings.promptImproveModel?.takeIf { it.isNotBlank() } ?: configured.model)
+            ?: chat
+    }
+
+    /** Retries the open rewrite on the same draft. */
+    fun retryPromptImprovement() {
+        _state.value.promptImprovement?.let { improvePrompt(it.original) }
+    }
+
+    /** Hands the accepted rewrite to the composer and closes the sheet. */
+    fun acceptPromptImprovement(): String? {
+        val preview = _state.value.promptImprovement ?: return null
+        if (!preview.ready) return null
+        improveGeneration++
+        improveJob?.cancel()
+        _state.update { it.copy(promptImprovement = null) }
+        return preview.improved
+    }
+
+    fun dismissPromptImprovement() {
+        improveGeneration++
+        improveJob?.cancel()
+        _state.update { it.copy(promptImprovement = null) }
     }
 
     /** Find-in-conversation hits, oldest first, for the in-chat search bar. */

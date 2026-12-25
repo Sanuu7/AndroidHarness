@@ -60,6 +60,8 @@ stateDiagram-v2
 
 **Auto-continue.** `RunFollowUps.next` runs only after the job completes, under the run-start mutex. It refuses if the run id is stale or already handled. A completed run with `finishedNotification` and `"idle"` status sends the first queued prompt. Otherwise continuation needs `recoverableInterruption`, status `"paused"` or `"interrupted"`, `autoContinue` on, and attempts below `autoContinueLimit` coerced to 1 through 5. It increments and persists attempts before returning `Continue` (lines 30 to 46). `RunManager` delays the successor by `RetryPolicy.delayMs(attempts + 1)` for recoverable interruptions (line 734), then starts a new run with `resume = true` and the previous provider. If starting fails, the chat is set to `"paused"` with an explanatory reason and a notification is posted (lines 750 to 755).
 
+**Waiting for quota.** A goal that hits a usage limit waits instead of stopping, unless its `waitForQuota` is off. `providerLimit` decides whether waiting can help: rejected keys, empty credits and oversized requests do not count. `QuotaWaits.plan` picks the next try from the provider's own reset time, or 5, 10, 20, 40 and then 60 minutes, and gives up when the wait would pass 24 hours. The wait is saved as `GoalState.quotaWait` and runs inside the chat's follow-up job (`RunManager.awaitQuota`), so a stop, a pause, a deleted chat or a new message ends it. It holds no wake lock: `QuotaAlarm` wakes the phone for each try. The try is a normal resume of the same turn, so it uses no goal turns and no auto-continue attempts. A goal check that was refused is waited for the same way. `QuotaWaits.enter` lets one chat at a time try a provider. A wait does not survive the process; the goal then shows as stopped and is resumed by hand.
+
 **Queued messages.** `inject` persists a `QueuedPrompt` through `TaskControlStore` on a tracked lazy job (lines 1204 to 1216). `steeringInbox` reads the queue only in `SteeringMode.AH_AUTO`, saves each message under `Steering.messageId(promptId)` before removing it from the queue, and returns the messages (lines 1180 to 1194). `dropDeliveredSteering` removes any queue entries whose steering id is already saved, so a crash between save and dequeue cannot double-send (lines 1196 to 1202).
 
 ## Verify Before Recovery
@@ -119,6 +121,9 @@ Sources: [app/src/main/java/com/androidharness/app/agent/RunManager.kt](../app/s
 - `app/src/main/java/com/androidharness/app/agent/RunManager.kt`
 - `app/src/main/java/com/androidharness/app/agent/RunCompletionStore.kt`
 - `app/src/main/java/com/androidharness/app/agent/RunFollowUps.kt`
+- `app/src/main/java/com/androidharness/app/agent/QuotaWaits.kt`
+- `app/src/main/java/com/androidharness/app/agent/QuotaAlarm.kt`
+- `app/src/main/java/com/androidharness/app/llm/ProviderLimit.kt`
 - `app/src/main/java/com/androidharness/app/agent/TaskControl.kt`
 - `app/src/main/java/com/androidharness/app/agent/KeepaliveTracker.kt`
 - `app/src/main/java/com/androidharness/app/agent/VerificationEvidence.kt`

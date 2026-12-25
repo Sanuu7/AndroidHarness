@@ -54,6 +54,37 @@ internal class SharedToolStore(private val root: File, private val prefix: File)
         val next = records + (record.name to record)
         write(recordsFile, json.encodeToString(next.values.toList())); records = next
     }
+    /**
+     * Records the current state of [paths] for [name], after the app itself rewrote files the package owns (a
+     * relocation fix). Paths the record does not list are ignored, and so is a package without a record.
+     */
+    suspend fun restamp(name: String, paths: Collection<String>) {
+        val record = all()[name] ?: return
+        if (record.files.none { it.path in paths }) return
+        val files = record.files.map { stamp ->
+            if (stamp.path !in paths) stamp
+            else StorageFiles.entry(prefix, File(prefix, stamp.path)).copy(path = stamp.path)
+        }
+        put(record.copy(files = files))
+    }
+    /**
+     * Older builds could not record symlinks, which most packages ship, and so kept those packages forever.
+     * Completes such a record when every path it lacks is a link in the prefix; anything else stays unverified.
+     */
+    suspend fun adoptLinks(name: String) {
+        val record = all()[name]?.takeIf { !it.complete } ?: return
+        val known = record.files.mapTo(HashSet()) { it.path }
+        val missing = record.ownedPaths.distinct().filter { it !in known }
+        if (missing.isEmpty()) return
+        val links = missing.map { path ->
+            val file = File(prefix, path)
+            if (!Files.isSymbolicLink(file.toPath()) || !StorageFiles.containedEntry(prefix, file)) return
+            StorageFiles.entry(prefix, file).copy(path = path)
+        }
+        put(record.copy(files = record.files + links, complete = true))
+    }
+    /** Whether something is at [file], a dangling link included. */
+    private fun present(file: File) = Files.exists(file.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)
     @Synchronized fun require(names: List<String>, owner: String) {
         names.forEach { name -> records[name]?.let { put(it.copy(requirements = it.requirements + owner)) } }
     }
@@ -90,7 +121,7 @@ internal class SharedToolStore(private val root: File, private val prefix: File)
         val all = all()
         return installed.filter { name ->
             all[name]?.files.orEmpty().any { stamp ->
-                !stamp.directory && !isDocumentation(stamp.path) && !File(prefix, stamp.path).exists()
+                !stamp.directory && !isDocumentation(stamp.path) && !present(File(prefix, stamp.path))
             }
         }
     }
@@ -101,7 +132,7 @@ internal class SharedToolStore(private val root: File, private val prefix: File)
      * with real content means its payload never landed: a metapackage ships only a copyright link.
      */
     fun payloadFileCount(name: String): Int? =
-        all()[name]?.files?.count { !it.directory }
+        all()[name]?.files?.count { !it.directory && !it.isLink }
 
     private fun isDocumentation(path: String): Boolean =
         DOC_DIRS.any { path.startsWith(it) }
@@ -119,8 +150,8 @@ internal class SharedToolStore(private val root: File, private val prefix: File)
 
     private suspend fun unchanged(record: ManagedTool): Boolean = record.files.all { stamp ->
         val file = File(prefix, stamp.path)
-        if (!StorageFiles.contained(prefix, file)) return@all false
-        val actual = try { StorageFiles.snapshot(prefix, file).single().copy(path = stamp.path) }
+        if (!StorageFiles.containedEntry(prefix, file)) return@all false
+        val actual = try { StorageFiles.entry(prefix, file).copy(path = stamp.path) }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (_: Exception) { null }
         actual == stamp
@@ -137,8 +168,8 @@ internal class SharedToolStore(private val root: File, private val prefix: File)
         try {
             for (stamp in record.files) {
                 val source = File(prefix, stamp.path)
-                check(StorageFiles.contained(prefix, source)) { "Package path changed." }
-                check(StorageFiles.snapshot(prefix, source).single().copy(path = stamp.path) == stamp) { "Package files changed." }
+                check(StorageFiles.containedEntry(prefix, source)) { "Package path changed." }
+                check(StorageFiles.entry(prefix, source).copy(path = stamp.path) == stamp) { "Package files changed." }
                 val destination = File(quarantine, stamp.path)
                 destination.parentFile!!.mkdirs()
                 Files.move(source.toPath(), destination.toPath(), ATOMIC_MOVE)
@@ -158,11 +189,11 @@ internal class SharedToolStore(private val root: File, private val prefix: File)
         for (stamp in record.files) {
             check(stamp.path.isNotEmpty() && !File(stamp.path).isAbsolute && stamp.path.split('/', '\\').none { it == ".." || it == "." }) { "Invalid package recovery path." }
             val saved = File(quarantine, stamp.path)
-            check(StorageFiles.contained(root, saved)) { "Package recovery storage changed." }
-            if (!saved.exists()) continue
+            check(StorageFiles.containedEntry(root, saved)) { "Package recovery storage changed." }
+            if (!present(saved)) continue
             if (record.name in installed) {
                 val destination = File(prefix, stamp.path)
-                check(StorageFiles.contained(prefix, destination) && !destination.exists()) { "Package recovery path is occupied." }
+                check(StorageFiles.containedEntry(prefix, destination) && !present(destination)) { "Package recovery path is occupied." }
                 destination.parentFile!!.mkdirs()
                 Files.move(saved.toPath(), destination.toPath(), ATOMIC_MOVE)
             } else check(saved.delete()) { "Could not finish package removal." }

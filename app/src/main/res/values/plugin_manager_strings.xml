@@ -159,4 +159,16 @@
     <string name="pm_scope_locked_hint">Updates stay where the plugin is already installed</string>
     <string name="pm_source">Source</string>
     <string name="pm_included">What\'s included</string>
+    <string name="pm_tools">Command-line tools</string>
+    <string name="pm_tools_hint">Installing the plugin also builds these tools from its source with the command shown. That runs the tool\'s own build steps and may download its dependencies. Their commands are then available in the agent\'s shell.</string>
+    <string name="pm_tools_not_ready">Command-line tool not ready: %1$s</string>
+    <string name="pm_tools_ready_notice">Command-line tools ready: %1$s</string>
+    <string name="pm_tools_failed_notice">These command-line tools could not be installed: %1$s. Open Details to see why and try again.</string>
+    <string name="pm_tool_ready">Ready</string>
+    <string name="pm_tool_failed">Failed</string>
+    <string name="pm_tool_missing">Not installed</string>
+    <string name="pm_tool_outdated">Older version</string>
+    <string name="pm_tool_install">Install</string>
+    <string name="pm_tool_reinstall">Install again</string>
+    <string name="pm_tool_installing">Installing %1$s</string>
 </resources>

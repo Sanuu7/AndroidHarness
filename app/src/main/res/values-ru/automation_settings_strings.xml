@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">Автоматизации</string>
+    <string name="automation_settings_desc">Пропущенные запуски и тихие часы</string>
+    <string name="automation_missed_title">Если запуск пропущен</string>
+    <string name="automation_missed_desc">Ежедневный запуск считается пропущенным через 1 час, ежечасный через 15 минут.</string>
+    <string name="automation_missed_run">Запустить при возможности</string>
+    <string name="automation_missed_skip">Пропустить</string>
+    <string name="automation_quiet_title">Тихие часы</string>
+    <string name="automation_quiet_desc">Запланированные в это время запуски ждут окончания периода.</string>
+    <string name="automation_quiet_desc_skip">Запланированные в это время запуски пропускаются.</string>
+    <string name="automation_quiet_start">Начало</string>
+    <string name="automation_quiet_end">Конец</string>
+    <string name="automation_quiet_same">Начало и конец должны различаться.</string>
+    <string name="automation_settings_note">Эти настройки действуют для ежечасных и ежедневных задач. Разовые задачи и ручной запуск выполняются всегда, а начатые не останавливаются.</string>
+    <string name="automation_quiet_task_waits">Это время попадает в тихие часы. Запуск перенесён на %1$s.</string>
+    <string name="automation_quiet_task_skipped">Это время попадает в тихие часы, поэтому запуск будет пропущен.</string>
+</resources>

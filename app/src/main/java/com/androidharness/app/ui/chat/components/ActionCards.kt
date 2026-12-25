@@ -73,6 +73,7 @@ import com.androidharness.app.ui.common.TextButton
  * you, the card itself lifts to a brighter tonal surface with roomy corners,
  * and the actions sit as pill buttons on the right.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActionCard(
     title: String,
@@ -93,9 +94,11 @@ private fun ActionCard(
             Spacer(Modifier.height(12.dp))
             content()
             Spacer(Modifier.height(16.dp))
-            Row(
+            // Wraps instead of squeezing the last button on narrow screens, with large text or longer translations.
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 actions()
@@ -119,6 +122,7 @@ internal fun ApprovalCard(
     }
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val isPkg = approval.call.name == "pkg_install" || approval.call.name == com.androidharness.app.tools.AndroidSdkInstallTool.NAME
+    val isPkgRemove = approval.call.name == "pkg_remove"
     val isPullRequest = approval.call.name == "github_create_pull_request"
     // A schedule is approved one at a time, so there is no "Always" for it.
     val isReminder = approval.call.name in com.androidharness.app.tools.ReminderTools.confirmed
@@ -130,6 +134,7 @@ internal fun ApprovalCard(
     ActionCard(
         title = when {
             isPkg -> uiContext.getString(R.string.ui_install_linux_package)
+            isPkgRemove -> uiContext.getString(R.string.pkg_remove_approval_title)
             isPullRequest -> uiContext.getString(R.string.pr_approval_title)
             isReminder -> uiContext.getString(when (approval.call.name) {
                 com.androidharness.app.tools.ReminderTools.ALARM -> R.string.alarm_approval_title
@@ -142,7 +147,7 @@ internal fun ApprovalCard(
             else -> uiContext.getString(R.string.ui_approve_this_action)
         },
         icon = when {
-            isPkg -> Icons.Outlined.Inventory2
+            isPkg || isPkgRemove -> Icons.Outlined.Inventory2
             isPullRequest -> Icons.Outlined.Merge
             isReminder -> Icons.Outlined.Alarm
             isSchedule -> Icons.Outlined.Schedule
@@ -153,7 +158,7 @@ internal fun ApprovalCard(
         iconTint = if (isRiskyPhone) scheme.error else if (isPkg) scheme.tertiary else scheme.primary,
         actions = {
             TextButton(onClick = onDeny) { Text(if (isPkg) uiContext.getString(R.string.ui_decline) else uiContext.getString(R.string.ui_deny)) }
-            if (!isPkg && !isSchedule && !isPhone) {
+            if (!isPkg && !isPkgRemove && !isSchedule && !isPhone) {
                 // Only approvals that are safe to keep are saved, anything else lasts for this run.
                 val saved = com.androidharness.app.agent.GrantPolicy.canSave(approval.grantKey)
                 FilledTonalButton(onClick = { onApprove(true) }) {
@@ -226,7 +231,7 @@ internal fun ApprovalCard(
         approval.diffPreview?.let { preview ->
             if (preview.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))
-                if (isPkg) {
+                if (isPkg || isPkgRemove) {
                     CodePanel(preview)
                 } else {
                     DiffView(preview)

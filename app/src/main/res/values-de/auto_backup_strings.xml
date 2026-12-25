@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">Automatisches Backup</string>
+    <string name="auto_backup_desc">Speichert alle Chats einmal täglich in einem Ordner auf diesem Handy. Über Wiederherstellen oben wiederherstellbar.</string>
+    <string name="auto_backup_folder">Ordner</string>
+    <string name="auto_backup_time">Uhrzeit</string>
+    <string name="auto_backup_keep">Behaltene Backups</string>
+    <string name="auto_backup_keep_desc">Ältere automatische Backups werden nach dem Speichern eines neuen gelöscht. Andere Dateien im Ordner bleiben unberührt.</string>
+    <string name="auto_backup_last">Letztes Backup: %1$s</string>
+    <string name="auto_backup_never">Noch kein automatisches Backup</string>
+    <string name="auto_backup_next">Nächstes Backup: %1$s</string>
+    <string name="auto_backup_working">Backup läuft…</string>
+    <string name="auto_backup_waiting">Wartet auf Start</string>
+    <string name="auto_backup_now">Jetzt sichern</string>
+    <string name="auto_backup_background_off">Hintergrundausführung ist aus, daher wartet ein fälliges Backup bis zum Öffnen der App.</string>
+    <string name="auto_backup_note">Die Datei ist nicht verschlüsselt; jeder mit Zugriff auf den Ordner kann deine Chats lesen. Einstellungen, API-Schlüssel und Workspace-Dateien sind nicht enthalten. Android startet Backups manchmal leicht verspätet.</string>
+    <string name="auto_backup_private_folder">Dieser Ordner wird zusammen mit der App gelöscht. Wähle einen Ordner im gemeinsamen Speicher.</string>
+    <string name="auto_backup_failed_title">Chat-Backup fehlgeschlagen</string>
+    <string name="auto_backup_error_folder">Der Backup-Ordner lässt sich nicht öffnen. Er wurde evtl. verschoben oder gelöscht. Wähle ihn erneut aus.</string>
+    <string name="auto_backup_error_timeout">Android hat das Backup abgebrochen, weil es zu lange dauerte. Sichere weniger Chats oder lasse Bilder weg.</string>
+    <string name="auto_backup_error_other">Backup konnte nicht gespeichert werden: %1$s</string>
+</resources>

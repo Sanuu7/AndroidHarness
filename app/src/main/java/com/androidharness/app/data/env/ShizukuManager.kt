@@ -115,6 +115,18 @@ class ShizukuManager(
 
     fun isDeployInProgress(): Boolean = deploying
 
+    /**
+     * Tag of a copy that was freshly extracted and still failed [smokeTest].
+     * Extracting the same bytes again cannot help, and a full untar per
+     * command would stall every privileged call, so that tag is not retried;
+     * a new package set or re-staged tarball gives a new tag and a new try.
+     */
+    @Volatile private var brokenTag: String? = null
+
+    /** Why the last deploy produced a copy that does not run, for status and notes. */
+    @Volatile var deployFailure: String? = null
+        private set
+
     @Volatile private var deployCheckForced = false
 
     /**
@@ -492,7 +504,7 @@ class ShizukuManager(
             val client = activeCompat() ?: return@withContext null
             if (expectedUid != null && client.uid != expectedUid) return@withContext null
             try {
-                client.request(CompatRequest(0, "exec", cmd.toList(), withDeployPaths(env).toList(), dir,
+                client.request(CompatRequest(0, "exec", cmd.toList(), withDeployPaths(env)?.toList(), dir,
                     maxBytes = maxBytes, timeoutMs = timeoutMs))
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
@@ -505,19 +517,24 @@ class ShizukuManager(
     }
 
     /**
-     * Adds this build's deployed paths to the environment of every privileged
+     * Adds this build's deployed paths to the environment of a toolchain
      * command. The service runs inside Shizuku's process and has no way to know
      * which build called it, so it takes these from the request rather than
-     * assuming the legacy shared directory, which another installed build may
-     * well have deployed over.
+     * assuming a shared directory another installed build may have deployed
+     * over.
+     *
+     * A null [env] marks a system-tools script (the UID probe, the deploy, the
+     * auth sync, logcat) and stays null: prepending the deployed bin there made
+     * `id -u` and `mkdir` resolve to the deployed copy, so one broken copy
+     * failed every identity check and blocked its own repair (#189).
      */
-    private fun withDeployPaths(env: Array<String>?): Array<String> {
+    private fun withDeployPaths(env: Array<String>?): Array<String>? {
+        if (env == null) return null
         val extra = arrayOf(
             "HARNESS_TMP_PREFIX=$tmpBase/linux",
             "HARNESS_TMP_LIB=$tmpBase/linux/lib",
             "HARNESS_TMP_BIN=$tmpBase/linux/bin",
         )
-        if (env == null) return extra
         val kept = env.filterNot { entry ->
             extra.any { it.substringBefore('=') == entry.substringBefore('=') }
         }
@@ -597,16 +614,22 @@ class ShizukuManager(
             "mkdir -p \"$base/linux/etc/tls\" && cp \"${caSource.absolutePath}\" " +
                 "\"$base/linux/etc/tls/cacert.pem\" && "
         } else ""
+        val smoke = DeployedCopyCheck.script("$base/linux")
         val check = runPrivileged(
-            arrayOf("/system/bin/sh", "-c", "test -x \"$base/linux/bin/bash\" && cat \"$base/.harness-hash\""),
+            arrayOf("/system/bin/sh", "-c", "test -x \"$base/linux/bin/bash\" && $smoke && cat \"$base/.harness-hash\""),
             env = null, dir = null, timeoutMs = 15_000, maxBytes = 2_000,
         ) ?: return false
         if (check.exitCode == 0 && check.output.trim() == tag) {
             tmpPrefixDeployed = true
             deployedTag = tag
             deployCheckForced = false
+            brokenTag = null
+            deployFailure = null
             return true
         }
+        // These exact bytes were already extracted and did not run: another
+        // untar cannot fix them, and would stall every privileged command.
+        if (tag == brokenTag) return false
         deploying = true
         try {
             val script = buildString {
@@ -627,6 +650,7 @@ class ShizukuManager(
                     "\"$base/linux/etc/gitconfig\" 2>/dev/null; ")
                 append("echo '$tag' > \"$base/.harness-hash\" && ")
                 append("test -x \"$base/linux/bin/bash\" && ")
+                append("$smoke && ")
                 append("echo DEPLOY_OK")
             }
             val r = runPrivileged(
@@ -640,6 +664,14 @@ class ShizukuManager(
             if (ok) {
                 tmpPrefixDeployed = true
                 deployedTag = tag
+                brokenTag = null
+                deployFailure = null
+            } else if (r != null) {
+                val broken = DeployedCopyCheck.failure(r.stderr)
+                if (broken != null) brokenTag = tag
+                deployFailure = broken
+                    ?: "exit ${r.exitCode}: ${r.stderr.ifBlank { r.output }.trim().take(300)}"
+                android.util.Log.e("ShizukuManager", "shell-tier deploy failed: $deployFailure")
             }
             deployCheckForced = false
             return ok
@@ -666,11 +698,14 @@ class ShizukuManager(
         if (tmpPrefixDeployed && !deployCheckForced &&
             (expectedTag == null || deployedTag == expectedTag)
         ) return true
+        // Known not to run; ensureTmpPrefix decides whether a redeploy can help.
+        if (expectedTag != null && expectedTag == brokenTag) return false
         val base = tmpBase
+        val smoke = DeployedCopyCheck.script("$base/linux")
         val script = if (expectedTag != null) {
-            "test -x \"$base/linux/bin/bash\" && cat \"$base/.harness-hash\""
+            "test -x \"$base/linux/bin/bash\" && $smoke && cat \"$base/.harness-hash\""
         } else {
-            "test -x \"$base/linux/bin/bash\" && echo OK"
+            "test -x \"$base/linux/bin/bash\" && $smoke && echo OK"
         }
         val r = runPrivileged(
             arrayOf("/system/bin/sh", "-c", script),
@@ -725,7 +760,7 @@ class ShizukuManager(
             val client = activeCompat() ?: return@withContext null
             if (expectedUid != null && client.uid != expectedUid) return@withContext null
             try { client.request(CompatRequest(0, "spawn", cmd.toList(),
-                withDeployPaths(env).toList(), dir, logPath)).toIntOrNull() ?: -1 }
+                withDeployPaths(env)?.toList(), dir, logPath)).toIntOrNull() ?: -1 }
             catch (e: CancellationException) { throw e }
             catch (_: Exception) { -1 } // Dispatch was attempted; never replay under another UID.
         }

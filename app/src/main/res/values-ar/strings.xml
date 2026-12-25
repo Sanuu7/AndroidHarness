@@ -780,6 +780,8 @@
     <string name="chat_read_artifact">"قُرئ عرض مرئي محفوظ"</string>
     <string name="chat_zooming_image">جارٍ إلقاء نظرة أقرب على الصورة</string>
     <string name="chat_zoomed_image">تمت معاينة الصورة عن قرب</string>
+    <string name="chat_reading_image_text">"جارٍ قراءة النص في الصورة"</string>
+    <string name="chat_read_image_text">"قُرئ النص في الصورة"</string>
     <string name="chat_reading_text">"جارٍ قراءة نصك"</string>
     <string name="chat_read_text">"قُرئ نصك"</string>
     <string name="chat_preparing_code_option">"جارٍ إعداد خيار الكود"</string>
@@ -800,6 +802,7 @@
     <string name="chat_github_failed">"فشلت قراءة GitHub"</string>
     <string name="chat_tool_failed">"النشاط غير متاح"</string>
     <string name="chat_tool_result_failed">"لم ينجح هذا الطلب. قد تظل مصادر أخرى متاحة."</string>
+    <string name="tool_no_output">"لا توجد مخرجات"</string>
     <string name="chat_tool_result_empty">"لم تُعد أي روابط مصادر."</string>
     <string name="chat_memory_saved">"حُفظت الذاكرة"</string>
     <string name="settings_group_chat_options">"دردشة"</string>
@@ -1069,6 +1072,9 @@
     <string name="settings_search_auto_send_desc">يرسل النص المملى تلقائيًا بعد الصمت.</string>
     <string name="settings_voice_auto_send">الإرسال التلقائي</string>
     <string name="settings_voice_auto_send_desc">يرسل الطلب تلقائيًا عند التوقف عن الكلام دون انتظار زر الإرسال.</string>
+    <string name="settings_voice_mic_button">إظهار زر الميكروفون</string>
+    <string name="settings_voice_mic_button_desc">إبقاء الميكروفون بجانب زر الإرسال. عند إيقافه، يبدأ الإدخال الصوتي من قائمة +.</string>
+    <string name="composer_voice_input">الإدخال الصوتي</string>
     <string name="settings_voice_auto_send_show_in_plus">إظهار في قائمة +</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">يوفر مفتاح الإرسال التلقائي في قائمة زر + للتبديل السريع.</string>
     <string name="settings_voice_auto_send_timeout">مدة الصمت</string>
@@ -1158,6 +1164,10 @@
     <string name="stall_timeout_save_resume">"احفظ واستأنف"</string>
     <string name="stream_writes_title">"بث كتابة الملفات كنص"</string>
     <string name="stream_writes_desc">"بعض الخوادم، ومنها عدة نماذج NVIDIA، لا ترسل استدعاء كتابة الملف إلا بعد اكتماله. مع تلك النماذج يكتب الوكيل الملف داخل رده لترى كيف يُكتب."</string>
+    <string name="defer_tools_title">"تحميل الأدوات عند الحاجة"</string>
+    <string name="defer_tools_desc">"أرسل الأدوات الأساسية فقط مع كل رسالة واذكر البقية بأسمائها. يحمّل الذكاء الاصطناعي الأداة عندما يحتاجها أول مرة، وهذا يوفر عدة آلاف من الرموز في كل رسالة. أوقف هذا الخيار إذا ظل نموذج يقول إنه لا يستطيع فعل شيء يُفترض أن يستطيعه."</string>
+    <string name="components_on_demand_title">"تحميل تخطيطات الإجابة عند الحاجة"</string>
+    <string name="components_on_demand_desc">"أبقِ تفاصيل تخطيطات الإجابة الأقل استخدامًا، مثل المخططات والمعارض وبطاقات الملفات الشخصية، خارج كل رسالة. يبحث الذكاء الاصطناعي عن التخطيط أول مرة يستخدمه."</string>
     <string name="stream_writes_detected">"النماذج المكتشفة حتى الآن: %1$d"</string>
     <string name="stall_timeout_never">"أبدًا"</string>
     <string name="harness_free_wait_resume">"انتظر ثم تابع"</string>
@@ -1406,4 +1416,6 @@
     <string name="goal_set">"تم تعيين الهدف. يستمر الوكيل حتى تقول مراجعة إنه انتهى، حتى %1$d جولة. اضغط شريط الهدف فوق مربع الرسالة لمتابعته."</string>
     <string name="goal_cleared">"تم مسح الهدف."</string>
     <string name="goal_none">"لا هدف في هذه الدردشة. اكتب /goal وما يعنيه الانتهاء، مثل /goal نجاح كل الاختبارات."</string>
+    <string name="settings_agent_instructions_import">استيراد AGENTS.md من التخزين</string>
+    <string name="settings_agent_instructions_importing">جارٍ قراءة الملف…</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">Supprimer le message</string>
+    <string name="chat_delete_title">Supprimer ce message ?</string>
+    <string name="chat_delete_body">Votre message et sa réponse sont supprimés et l\'agent ne les voit plus. Le reste du chat est conservé et vos fichiers ne changent pas. Action irréversible.</string>
+    <string name="chat_delete_done">Message supprimé</string>
+    <string name="chat_delete_failed">Impossible de supprimer le message. Réessayez.</string>
+    <string name="chat_delete_busy">Attendez que l\'agent ait terminé avant de supprimer un message.</string>
+    <string name="chat_delete_undo_label">Message supprimé</string>
+</resources>

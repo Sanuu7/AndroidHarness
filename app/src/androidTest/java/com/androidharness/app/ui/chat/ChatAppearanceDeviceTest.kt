@@ -62,7 +62,7 @@ class ChatAppearanceDeviceTest {
                         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
                             Text("Wallpaper colors", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                             androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                            MessageComposer(false, TextFieldValue("Make the spacing clearer"), null, {}, {}, {}, {}, {}, {})
+                            MessageComposer(false, TextFieldValue("Make the spacing clearer"), emptyList(), {}, {}, {}, {}, {}, {})
                         }
                     }
                 }
@@ -172,8 +172,8 @@ class ChatAppearanceDeviceTest {
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent { HarnessTheme { ChatAppearance {
                 Column(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
-                    MessageComposer(busy = busy.value, value = value.value, attachedSkill = null,
-                        onValueChange = { value.value = it }, onClearSkill = {}, onSend = { sent.incrementAndGet() },
+                    MessageComposer(busy = busy.value, value = value.value, attachedSkills = emptyList(),
+                        onValueChange = { value.value = it }, onRemoveSkill = {}, onSend = { sent.incrementAndGet() },
                         onStop = { stopped.incrementAndGet() }, onAttachImage = { images.incrementAndGet() }, onAttachFile = {},
                         onToggleInbuiltVoice = { voice.incrementAndGet() }, attachments = { Text("sample.kt") })
                 }

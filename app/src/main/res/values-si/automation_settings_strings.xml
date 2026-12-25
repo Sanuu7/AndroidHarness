@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">ස්වයංක්‍රීයකරණ</string>
+    <string name="automation_settings_desc">මඟ හැරුණු ධාවන සහ නිශ්ශබ්ද පැය</string>
+    <string name="automation_missed_title">ධාවනයක් මඟ හැරුණහොත්</string>
+    <string name="automation_missed_desc">දෛනික ධාවනයක් පැය 1කින්ද පැයකට වරක් ධාවනයක් මිනිත්තු 15කින්ද මඟ හැරුණු ලෙස සැලකේ.</string>
+    <string name="automation_missed_run">හැකි විට ධාවනය කරන්න</string>
+    <string name="automation_missed_skip">මඟ හරින්න</string>
+    <string name="automation_quiet_title">නිශ්ශබ්ද පැය</string>
+    <string name="automation_quiet_desc">මෙම කාලය තුළ යෙදුණු ධාවන එය අවසන් වන තෙක් බලා සිටී.</string>
+    <string name="automation_quiet_desc_skip">මෙම කාලය තුළ යෙදුණු ධාවන මඟ හරිනු ලැබේ.</string>
+    <string name="automation_quiet_start">ආරම්භය</string>
+    <string name="automation_quiet_end">අවසානය</string>
+    <string name="automation_quiet_same">ආරම්භය සහ අවසානය වෙනස් විය යුතුය.</string>
+    <string name="automation_settings_note">මෙම සැකසුම් පැයකට වරක් සහ දෛනික කාර්යයන්ට අදාළ වේ. එක් වරක් කාර්යයන් සහ දැන් ධාවනය කරන්න සැමවිටම ක්‍රියාත්මක වේ.</string>
+    <string name="automation_quiet_task_waits">මෙම වේලාව නිශ්ශබ්ද පැය තුළ පවතී. ඒ වෙනුවට %1$s ට ධාවනය වේ.</string>
+    <string name="automation_quiet_task_skipped">මෙම වේලාව නිශ්ශබ්ද පැය තුළ පවතින බැවින් එය මඟ හරිනු ලැබේ.</string>
+</resources>

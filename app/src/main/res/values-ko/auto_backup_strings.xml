@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">자동 백업</string>
+    <string name="auto_backup_desc">하루에 한 번 모든 채팅을 이 기기의 폴더에 저장합니다. 위의 복원 버튼으로 복구할 수 있습니다.</string>
+    <string name="auto_backup_folder">폴더</string>
+    <string name="auto_backup_time">시간</string>
+    <string name="auto_backup_keep">보관할 백업 수</string>
+    <string name="auto_backup_keep_desc">새 백업이 저장되면 오래된 자동 백업이 삭제됩니다. 폴더의 다른 파일은 건드리지 않습니다.</string>
+    <string name="auto_backup_last">마지막 백업: %1$s</string>
+    <string name="auto_backup_never">아직 자동 백업이 없습니다</string>
+    <string name="auto_backup_next">다음 백업: %1$s</string>
+    <string name="auto_backup_working">백업 중…</string>
+    <string name="auto_backup_waiting">시작 대기 중</string>
+    <string name="auto_backup_now">지금 백업</string>
+    <string name="auto_backup_background_off">백그라운드 실행이 꺼져 있어 예정된 백업은 앱을 열 때까지 대기합니다.</string>
+    <string name="auto_backup_note">파일은 암호화되지 않으므로 폴더에 접근할 수 있는 누구나 채팅을 읽을 수 있습니다. 설정, API 키, 작업공간 파일은 포함되지 않습니다. Android가 백업을 조금 늦게 시작할 수 있습니다.</string>
+    <string name="auto_backup_private_folder">이 폴더는 앱과 함께 삭제됩니다. 공유 저장소의 폴더를 선택하세요.</string>
+    <string name="auto_backup_failed_title">채팅 백업 실패</string>
+    <string name="auto_backup_error_folder">백업 폴더를 열 수 없습니다. 이동되었거나 삭제되었을 수 있습니다. 다시 선택하세요.</string>
+    <string name="auto_backup_error_timeout">시간이 너무 오래 걸려 Android가 백업을 중지했습니다. 채팅 수를 줄이거나 이미지를 제외하고 백업하세요.</string>
+    <string name="auto_backup_error_other">백업을 저장할 수 없습니다: %1$s</string>
+</resources>

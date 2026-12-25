@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"सहेजा गया दृश्य पढ़ें"</string>
     <string name="chat_zooming_image">"छवि को ध्यान से देख रहे हैं"</string>
     <string name="chat_zoomed_image">"छवि को ध्यान से देखा"</string>
+    <string name="chat_reading_image_text">"छवि में पाठ पढ़ रहा हूँ"</string>
+    <string name="chat_read_image_text">"छवि में पाठ पढ़ा"</string>
     <string name="chat_reading_text">"आपका पाठ पढ़ रहा हूँ"</string>
     <string name="chat_read_text">"अपना पाठ पढ़ें"</string>
     <string name="chat_preparing_code_option">"एक Code विकल्प तैयार किया जा रहा है"</string>
@@ -807,6 +809,7 @@
     <string name="chat_github_failed">"GitHub पढ़ना विफल रहा"</string>
     <string name="chat_tool_failed">"गतिविधि अनुपलब्ध"</string>
     <string name="chat_tool_result_failed">"यह अनुरोध सफल नहीं हुआ. अन्य स्रोत अभी भी उपलब्ध हो सकते हैं."</string>
+    <string name="tool_no_output">"कोई आउटपुट नहीं"</string>
     <string name="chat_tool_result_empty">"कोई स्रोत लिंक वापस नहीं किया गया."</string>
     <string name="chat_memory_saved">"मेमोरी सहेजी गई"</string>
     <string name="settings_group_chat_options">"Chat"</string>
@@ -1057,6 +1060,9 @@
     <string name="settings_search_auto_send_desc">मौन के बाद बोला गया पाठ स्वतः भेजता है।</string>
     <string name="settings_voice_auto_send">स्वतः भेजें</string>
     <string name="settings_voice_auto_send_desc">बोलना बंद करते ही भेजें बटन की प्रतीक्षा किए बिना संदेश भेज देता है।</string>
+    <string name="settings_voice_mic_button">माइक बटन दिखाएँ</string>
+    <string name="settings_voice_mic_button_desc">भेजें बटन के पास माइक रखें। बंद होने पर + मेनू से वॉइस इनपुट शुरू करें।</string>
+    <string name="composer_voice_input">वॉइस इनपुट</string>
     <string name="settings_voice_auto_send_show_in_plus">+ मेनू में दिखाएँ</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">+ बटन मेनू में स्वतः भेजें स्विच देता है।</string>
     <string name="settings_voice_auto_send_timeout">मौन अवधि</string>
@@ -1142,6 +1148,10 @@
     <string name="stall_timeout_save_resume">"सहेजें और फिर शुरू करें"</string>
     <string name="stream_writes_title">"फ़ाइल लेखन टेक्स्ट के रूप में स्ट्रीम करें"</string>
     <string name="stream_writes_desc">"कुछ सर्वर, जिनमें कई NVIDIA मॉडल शामिल हैं, फ़ाइल लेखन तभी भेजते हैं जब वह पूरा हो जाता है। उन मॉडलों के लिए एजेंट फ़ाइल को अपने उत्तर में लिखता है, जिससे आप उसे लिखते हुए देख सकते हैं।"</string>
+    <string name="defer_tools_title">"ज़रूरत पड़ने पर टूल लोड करें"</string>
+    <string name="defer_tools_desc">"हर संदेश के साथ सिर्फ़ मुख्य टूल भेजें और बाकी को नाम से सूची में रखें। AI किसी टूल को पहली बार ज़रूरत पड़ने पर लोड करता है, जिससे हर संदेश में कई हज़ार टोकन बचते हैं। अगर कोई मॉडल बार-बार कहे कि वह ऐसा काम नहीं कर सकता जो उसे कर पाना चाहिए, तो इसे बंद करें।"</string>
+    <string name="components_on_demand_title">"ज़रूरत पड़ने पर उत्तर लेआउट लोड करें"</string>
+    <string name="components_on_demand_desc">"चार्ट, गैलरी और प्रोफ़ाइल कार्ड जैसे कम इस्तेमाल होने वाले उत्तर लेआउट का विवरण हर संदेश में न भेजें। AI किसी लेआउट को पहली बार इस्तेमाल करते समय उसे देख लेता है।"</string>
     <string name="stream_writes_detected">"अब तक पहचाने गए मॉडल: %1$d"</string>
     <string name="stall_timeout_never">"कभी नहीं"</string>
     <string name="harness_free_wait_resume">"प्रतीक्षा करें और जारी रखें"</string>
@@ -1354,4 +1364,6 @@
     <string name="goal_set">"लक्ष्य सेट हो गया। एजेंट तब तक चलता रहेगा जब तक कोई जाँच न कहे कि यह पूरा हो गया, अधिकतम %1$d बारियाँ। इसे ट्रैक करने के लिए संदेश बॉक्स के ऊपर लक्ष्य पट्टी दबाएँ।"</string>
     <string name="goal_cleared">"लक्ष्य हटा दिया गया।"</string>
     <string name="goal_none">"इस चैट में कोई लक्ष्य नहीं है। /goal और पूरा होने का मतलब लिखें, जैसे /goal सभी टेस्ट पास हों।"</string>
+    <string name="settings_agent_instructions_import">स्टोरेज से AGENTS.md आयात करें</string>
+    <string name="settings_agent_instructions_importing">फ़ाइल पढ़ी जा रही है…</string>
 </resources>

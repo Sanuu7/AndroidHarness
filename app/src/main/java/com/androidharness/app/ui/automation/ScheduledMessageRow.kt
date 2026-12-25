@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import com.androidharness.app.automation.AutomationConnection
 import com.androidharness.app.automation.AutomationStatus
 import com.androidharness.app.automation.AutomationTask
+import com.androidharness.app.automation.WAITING_FOR_QUIET_HOURS
+import com.androidharness.app.automation.waitsForQuietHours
 import java.text.DateFormat
 import java.util.Date
 
@@ -25,6 +27,7 @@ internal fun scheduleStatus(task: AutomationTask, connection: AutomationConnecti
         AutomationStatus.CANCELLED -> "Cancelled"
         else -> "Paused"
     }
+    task.waitsForQuietHours(now) -> WAITING_FOR_QUIET_HOURS
     task.lastStatus == AutomationStatus.QUEUED || task.nextRunAt?.let { it <= now } == true ->
         if (!connection.allows(task)) connection.waitingMessage(task) else task.lastMessage?.takeIf { it.startsWith("Waiting for this chat") } ?: "Waiting to start"
     task.nextRunAt != null -> "Scheduled ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(task.nextRunAt))}"

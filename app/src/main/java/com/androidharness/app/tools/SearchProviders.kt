@@ -42,6 +42,8 @@ object SearchProviders {
             "searches by meaning, not keywords; best for descriptive queries, similar sites, papers, companies and people"),
         Info("jina", "Jina", Kind.AI, "https://jina.ai/api-dashboard/key-manager",
             "returns full page text with results when pages will be read; good for deep reading"),
+        Info("keenable", "Keenable", Kind.AI, "https://app.keenable.ai/console/api-keys",
+            "independent index searched by meaning, with page extracts chosen for the query; good for plain-language questions and recent pages"),
         Info("langsearch", "LangSearch", Kind.AI, "https://langsearch.com/api-keys",
             "free general web search; good as an extra independent source"),
         Info("serpapi", "SerpApi", Kind.ENGINE, "https://serpapi.com/manage-api-key",

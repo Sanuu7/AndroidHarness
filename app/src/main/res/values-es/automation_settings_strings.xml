@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">Automatizaciones</string>
+    <string name="automation_settings_desc">Ejecuciones perdidas y horas de silencio</string>
+    <string name="automation_missed_title">Si se pierde una ejecución</string>
+    <string name="automation_missed_desc">Una ejecución diaria cuenta como perdida tras 1 hora y una por hora tras 15 minutos.</string>
+    <string name="automation_missed_run">Ejecutar cuando sea posible</string>
+    <string name="automation_missed_skip">Omitir</string>
+    <string name="automation_quiet_title">Horas de silencio</string>
+    <string name="automation_quiet_desc">Las ejecuciones programadas en este horario esperan hasta que termine.</string>
+    <string name="automation_quiet_desc_skip">Las ejecuciones programadas en este horario se omiten.</string>
+    <string name="automation_quiet_start">Inicio</string>
+    <string name="automation_quiet_end">Fin</string>
+    <string name="automation_quiet_same">La hora de inicio y fin deben ser diferentes.</string>
+    <string name="automation_settings_note">Estos ajustes se aplican a tareas por hora y diarias. Las tareas únicas y Ejecutar ahora siempre continúan, y una ejecución iniciada nunca se detiene.</string>
+    <string name="automation_quiet_task_waits">Esta hora está en tus horas de silencio. Se ejecutará a las %1$s.</string>
+    <string name="automation_quiet_task_skipped">Esta hora está en tus horas de silencio, así que se omitirá.</string>
+</resources>

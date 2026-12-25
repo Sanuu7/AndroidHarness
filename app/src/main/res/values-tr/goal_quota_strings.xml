@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">Kota bekleniyor</string>
+    <string name="goal_quota_next_try">Sonraki deneme %1$s</string>
+    <string name="goal_quota_try_now">Şimdi dene</string>
+    <string name="goal_quota_stop">Durdur</string>
+    <string name="goal_quota_hint">Sağlayıcının kullanım sınırına ulaşıldı. Hedef kendiliğinden devam eder, beklemek tur harcamaz.</string>
+    <string name="goal_quota_switch">Kota dolunca bekle</string>
+    <string name="goal_quota_switch_hint">Sınır sıfırlanınca kendiliğinden devam eder, en fazla 24 saat.</string>
+    <string name="goal_quota_status">Kota bekleniyor. Sonraki deneme %1$s</string>
+    <string name="goal_quota_notice">Kullanım sınırına ulaşıldı. Hedef %1$s zamanında yeniden deneyecek.</string>
+    <string name="goal_quota_too_long">Kullanım sınırı 24 saatten uzun sürüyor, hedef durduruldu. Sıfırlanınca devam ettirin.</string>
+    <string name="goal_quota_app_closed">Bu hedef kota beklerken uygulama kapatıldı. Devam etmek için sohbeti açın.</string>
+</resources>

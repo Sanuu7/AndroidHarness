@@ -12,6 +12,17 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">Gumamit ng ilang folder</string>
+    <string name="wp_both_title">Gamitin ang parehong folder?</string>
+    <string name="wp_both_body">Binago ng chat na ito ang mga file sa %1$s kaya kailangan nitong panatilihin ang folder na iyon para gumana ang undo. Puwede mong ilagay ang %1$s at %2$s sa isang proyekto para magamit pareho ng chat na ito.</string>
+    <string name="wp_both_confirm">Gamitin pareho</string>
+    <string name="wp_shared_one">Nagtatrabaho rin ang \"%1$s\" sa folder na ito. Puwedeng baguhin ng dalawang chat ang parehong file.</string>
+    <string name="wp_shared_many">%1$d pang chat ang nagtatrabaho rin sa folder na ito. Puwede nilang baguhin ang parehong file.</string>
+    <string name="wp_changed_files_title">Panatilihin ang mas bagong pagbabago?</string>
+    <string name="wp_changed_files_body">Nagbago ang mga file na ito pagkatapos i-edit ng chat na ito. Maaaring ibang chat, command o ikaw ang gumawa nito. Papalitan ng restore ang mga ito ng lumang bersyon.</string>
+    <string name="wp_changed_files_keep">Panatilihin ang mga file na ito</string>
+    <string name="wp_changed_files_restore">I-restore pa rin</string>
+    <string name="wp_changed_files_kept">Mga file na hindi binago: %1$d.</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

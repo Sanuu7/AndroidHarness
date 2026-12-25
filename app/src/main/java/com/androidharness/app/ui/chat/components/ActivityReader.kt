@@ -30,6 +30,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.androidharness.app.R
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.ToolOutputText
+import com.androidharness.app.core.ToolOutputView
 import com.androidharness.app.core.ToolCallData
 import com.androidharness.app.ui.chat.LocalChatDetailScroll
 import com.androidharness.app.ui.chat.rememberChatListState
@@ -107,7 +108,9 @@ internal fun ToolActivityReader(call: ToolCallData, result: ChatMessage?, onDism
             Json { prettyPrint = true }.encodeToString(kotlinx.serialization.json.JsonElement.serializer(), Json.parseToJsonElement(call.argumentsJson))
         }.getOrDefault(call.argumentsJson) }
     }
-    val text = if (output) result?.text.orEmpty() else input
+    val view = remember(result?.text, call.name) { result?.text?.takeIf { it.isNotEmpty() }?.let { ToolOutputView.of(call.name, it) } }
+    val clean = view?.plain(stringResource(R.string.ui_errors), stringResource(R.string.tool_no_output)).orEmpty()
+    val text = if (output) clean else input
     val chunks by produceState<List<String>>(emptyList(), text) { value = withContext(Dispatchers.Default) { ToolOutputText.chunks(text) } }
     val context = LocalContext.current
     var copied by remember(text) { mutableStateOf(false) }
@@ -116,9 +119,14 @@ internal fun ToolActivityReader(call: ToolCallData, result: ChatMessage?, onDism
             context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(call.name, text)); copied = true
         }) { Icon(Icons.Outlined.ContentCopy, stringResource(if (copied) R.string.chat_activity_copied else R.string.chat_activity_copy)) }
     }, tabs = {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             FilterChip(!output, { output = false }, label = { Text(stringResource(R.string.chat_activity_input)) })
             FilterChip(output, { output = true }, label = { Text(stringResource(R.string.chat_activity_output)) })
+            if (output && view != null) {
+                Spacer(Modifier.weight(1f))
+                Text(view.meta(), style = MaterialTheme.typography.labelMedium, fontFamily = HarnessMono,
+                    color = if (result?.isError == true) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }) {
         if (text.isEmpty()) item { Text(stringResource(R.string.chat_tool_result_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }

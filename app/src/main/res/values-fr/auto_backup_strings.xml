@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">Sauvegarde automatique</string>
+    <string name="auto_backup_desc">Enregistre tous les chats dans un dossier sur ce téléphone une fois par jour. Restaurez-les avec le bouton Restaurer ci-dessus.</string>
+    <string name="auto_backup_folder">Dossier</string>
+    <string name="auto_backup_time">Heure</string>
+    <string name="auto_backup_keep">Sauvegardes à conserver</string>
+    <string name="auto_backup_keep_desc">Les anciennes sauvegardes automatiques sont supprimées après l\'enregistrement d\'une nouvelle. Les autres fichiers ne sont jamais touchés.</string>
+    <string name="auto_backup_last">Dernière sauvegarde : %1$s</string>
+    <string name="auto_backup_never">Aucune sauvegarde automatique pour le moment</string>
+    <string name="auto_backup_next">Prochaine sauvegarde : %1$s</string>
+    <string name="auto_backup_working">Sauvegarde en cours…</string>
+    <string name="auto_backup_waiting">En attente de démarrage</string>
+    <string name="auto_backup_now">Sauvegarder maintenant</string>
+    <string name="auto_backup_background_off">L\'exécution en arrière-plan est désactivée, donc une sauvegarde attend l\'ouverture de l\'app.</string>
+    <string name="auto_backup_note">Le fichier n\'est pas chiffré : toute personne ayant accès au dossier peut lire vos chats. Paramètres, clés API et fichiers de workspace non inclus. Android peut démarrer un peu tard.</string>
+    <string name="auto_backup_private_folder">Ce dossier est supprimé avec l\'application. Choisissez un dossier dans le stockage partagé.</string>
+    <string name="auto_backup_failed_title">Échec de la sauvegarde des chats</string>
+    <string name="auto_backup_error_folder">Impossible d\'ouvrir le dossier de sauvegarde. Il a peut-être été déplacé ou supprimé. Choisissez-le à nouveau.</string>
+    <string name="auto_backup_error_timeout">Android a arrêté la sauvegarde car elle prenait trop de temps. Sauvegardez moins de chats ou excluez les images.</string>
+    <string name="auto_backup_error_other">Impossible d\'enregistrer la sauvegarde : %1$s</string>
+</resources>

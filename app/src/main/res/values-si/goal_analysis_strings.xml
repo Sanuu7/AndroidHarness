@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">AI හට වැඩිදියුණු කිරීම් සොයා ගැනීමට දෙන්න</string>
+    <string name="goal_analysis_switch_hint">ඔබේ ලැයිස්තුව අවසන් වූ පසු, වෙනම AI එකක් ව්‍යාපෘතිය පරීක්ෂා කර නව ලැයිස්තුවක් ලියයි. එක් වරක් ධාවනය වන අතර අමතර ටෝකන් භාවිතා කරයි.</string>
+    <string name="goal_analysis_list_hint">පේළියකට එකක්. AI තවත් සෙවීමට පෙර එකින් එක වෙනම වාරයක් ලබා ගනී.</string>
+    <string name="goal_analysis_list">කළ යුතු වැඩිදියුණු කිරීම්</string>
+    <string name="goal_analysis_pending">ඉලක්කයට ළඟා වූ පසු වෙනම AI එකක් ඒවා සොයයි</string>
+    <string name="goal_analysis_running">ව්‍යාපෘතිය පරීක්ෂා කරමින්</string>
+    <string name="goal_analysis_state">විශ්ලේෂණය</string>
+    <string name="goal_analysis_failed">ව්‍යාපෘතිය විශ්ලේෂණය කළ නොහැක: %1$s</string>
+    <string name="goal_analysis_no_answer">AI ලැයිස්තුවක් ලබා දුන්නේ නැත</string>
+    <string name="goal_analysis_needs_approval">සියල්ල තහවුරු කරන්න සක්‍රිය විට ගොනු කියවීමට ඔබේ අනුමැතිය අවශ්‍යයි</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="one">වැඩිදියුණු කිරීම් %1$dක් ඉතිරිය</item>
+        <item quantity="other">වැඩිදියුණු කිරීම් %1$dක් ඉතිරිය</item>
+    </plurals>
+</resources>

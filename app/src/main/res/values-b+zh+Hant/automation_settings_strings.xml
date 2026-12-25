@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">自動化</string>
+    <string name="automation_settings_desc">錯過執行與勿擾時段</string>
+    <string name="automation_missed_title">如果錯過執行</string>
+    <string name="automation_missed_desc">每日任務延遲超過 1 小時、每小時任務延遲超過 15 分鐘即視為錯過。</string>
+    <string name="automation_missed_run">盡可能執行</string>
+    <string name="automation_missed_skip">略過</string>
+    <string name="automation_quiet_title">勿擾時段</string>
+    <string name="automation_quiet_desc">此時間段內到期的執行會等待至時段結束。</string>
+    <string name="automation_quiet_desc_skip">此時間段內到期的執行會被略過。</string>
+    <string name="automation_quiet_start">開始</string>
+    <string name="automation_quiet_end">結束</string>
+    <string name="automation_quiet_same">開始和結束時間必須不同。</string>
+    <string name="automation_settings_note">這些設定適用於每小時和每日任務。一次性任務和立即執行始終執行，已開始的執行不會被停止。</string>
+    <string name="automation_quiet_task_waits">此時間處於勿擾時段內，將改為在 %1$s 執行。</string>
+    <string name="automation_quiet_task_skipped">此時間處於勿擾時段內，因此該次執行會被略過。</string>
+</resources>

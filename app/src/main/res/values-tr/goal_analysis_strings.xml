@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">Yapay zekâ iyileştirmeleri bulsun</string>
+    <string name="goal_analysis_switch_hint">Listeniz bittiğinde ayrı bir yapay zekâ projeyi inceler ve yeni bir liste yazar. Bir kez çalışır ve ek token kullanır.</string>
+    <string name="goal_analysis_list_hint">Her satıra bir madde. Yapay zekâ yenilerini aramadan önce her biri sırayla kendi turunda yapılır.</string>
+    <string name="goal_analysis_list">Yapılacak iyileştirmeler</string>
+    <string name="goal_analysis_pending">Hedefe ulaşıldığında ayrı bir yapay zekâ bunları arar</string>
+    <string name="goal_analysis_running">Proje inceleniyor</string>
+    <string name="goal_analysis_state">Analiz ediliyor</string>
+    <string name="goal_analysis_failed">Proje analiz edilemedi: %1$s</string>
+    <string name="goal_analysis_no_answer">yapay zekâ liste vermedi</string>
+    <string name="goal_analysis_needs_approval">Tümünü onayla açıkken dosya okumak onayınızı gerektirir</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="one">%1$d iyileştirme kaldı</item>
+        <item quantity="other">%1$d iyileştirme kaldı</item>
+    </plurals>
+</resources>

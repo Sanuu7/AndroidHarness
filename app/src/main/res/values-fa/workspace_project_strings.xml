@@ -12,6 +12,17 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">استفاده از چند پوشه</string>
+    <string name="wp_both_title">از هر دو پوشه استفاده شود؟</string>
+    <string name="wp_both_body">این گفتگو فایل‌هایی را در %1$s تغییر داده است، بنابراین برای کار کردن واگرد باید آن پوشه را نگه دارد. می‌توانید %1$s و %2$s را در یک پروژه قرار دهید تا این گفتگو از هر دو استفاده کند.</string>
+    <string name="wp_both_confirm">استفاده از هر دو</string>
+    <string name="wp_shared_one">\"%1$s\" نیز در این پوشه کار می‌کند. هر دو گفتگو می‌توانند فایل‌های یکسانی را تغییر دهند.</string>
+    <string name="wp_shared_many">%1$d گفتگوی دیگر نیز در این پوشه کار می‌کنند. ممکن است فایل‌های یکسانی را تغییر دهند.</string>
+    <string name="wp_changed_files_title">تغییرات جدیدتر حفظ شوند؟</string>
+    <string name="wp_changed_files_body">این فایل‌ها پس از ویرایش توسط این گفتگو تغییر کرده‌اند. ممکن است گفتگوی دیگر، یک دستور یا خودتان آن را تغییر داده باشید. بازگردانی، نسخه قبلی را جایگزین می‌کند.</string>
+    <string name="wp_changed_files_keep">حفظ این فایل‌ها</string>
+    <string name="wp_changed_files_restore">بازگردانی در هر حال</string>
+    <string name="wp_changed_files_kept">فایل‌های دست‌نخورده: %1$d.</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

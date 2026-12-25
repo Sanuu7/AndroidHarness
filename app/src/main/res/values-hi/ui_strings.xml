@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"पुनः स्थापित करने का प्रयास करें"</string>
     <string name="ui_install_full_environment">"पूर्ण वातावरण स्थापित करें"</string>
     <string name="ui_install_linux_package">"Linux पैकेज स्थापित करें?"</string>
+    <string name="pkg_remove_approval_title">"Linux पैकेज हटाएं?"</string>
     <string name="ui_approve_this_action">"इस कार्रवाई को मंजूरी दें?"</string>
     <string name="ui_decline">"अस्वीकार"</string>
     <string name="ui_deny">"इन्कार"</string>
@@ -437,7 +438,7 @@
     <string name="ui_last_completed_request">"अंतिम पूर्ण अनुरोध: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"कैश-हिट की कीमत इस मोड़ पर पड़ी"</string>
     <string name="ui_input_cost_this_turn">"इस मोड़ पर इनपुट लागत"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"%2$s इनपुट टोकन का %1$s कैश से परोसा गया"</string>
+    <string name="ui_cache_summary_tokens">"%1$s इनपुट · %2$s कैश से"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"आउटपुट और कैश राइट्स को छोड़कर अनुमानित कैश्ड रीड ओनली।"</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"आउटपुट को छोड़कर अनुमानित अनकैच्ड इनपुट और कैश राइट्स।"</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s अनुरोधों ने कैश उपयोग की रिपोर्ट नहीं दी; दर से बाहर रखा गया है."</string>
@@ -1847,4 +1848,9 @@
     <string name="lms_field_prompt_threads">"पढ़ने की गति"</string>
     <string name="lms_field_prompt_threads_help">"आपका संदेश पढ़ते समय CPU कोर।"</string>
     <string name="lms_unit_cores">"कोर"</string>
+    <string name="ui_turn_input_tokens">%1$s इनपुट टोकन</string>
+    <string name="ui_total_input_tokens">कुल इनपुट टोकन</string>
+    <string name="ui_request_input_tokens">अनुरोध %1$s · इनपुट %2$s</string>
+    <string name="ui_request_cached_tokens">%1$s कैश में</string>
+    <string name="ui_remove_model">मॉडल हटाएँ</string>
 </resources>

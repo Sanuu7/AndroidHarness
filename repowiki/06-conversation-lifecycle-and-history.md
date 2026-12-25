@@ -65,6 +65,16 @@ The UI never loads a whole session by default. `messageWindowStart` (lines 84 to
 
 Rewind can remove the whole loaded suffix. The collector detects `window.messages.isEmpty() && window.hasOlder` and resets the window start instead of leaving an empty list (lines 528 to 532).
 
+### Deleting one message
+
+Holding a sent message opens `MessageActionsSheet` with Copy, Edit, Retry, Undo file changes, and Delete. Delete asks for confirmation, then calls `RunManager.deleteExchange`, which takes `workspaceGuard`, refuses while the chat is working, and never touches files.
+
+- **What goes.** `MessageDeletion.exchange` picks the rows. The message that opened a turn takes the whole turn. A message sent while the agent worked takes only what followed it, up to the next user message. Tool calls and results stay paired, including a result saved under the next turn after an interruption.
+- **Summary.** `SessionRepository.deleteExchange` drops the compaction summary only when it was written after the deleted rows, so the model reads the remaining saved messages again. A summary or cutoff the user set by hand in the task controls is kept.
+- **Resume.** If the deleted turn was the saved task, its record returns to idle so Resume cannot save the prompt again.
+- **Answer versions.** Versions of a deleted question are removed. Versions of the next question are refiled, because their key includes the id of the message before it.
+- **Undo.** Checkpoints and `file_edits` rows stay. See [checkpoints](50-checkpoints-undo-and-file-history.md).
+
 ### Session listing and grouping
 
 The drawer reads `SessionRepository.sessions`, which is `db.dao().sessionsFlow()` ordered by `updatedAt DESC` (`Database.kt` lines 289 to 290). `AppNav` filters that list to the active `ConversationKind` before passing it to the sidebar (lines 453 to 460).

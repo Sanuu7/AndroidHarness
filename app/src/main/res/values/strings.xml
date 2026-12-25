@@ -43,6 +43,9 @@
     <string name="settings_page_voice_desc">Speech recognition, text-to-speech and voice providers</string>
     <string name="settings_voice_auto_send">Auto send</string>
     <string name="settings_voice_auto_send_desc">Send the prompt automatically once you stop speaking, without waiting for the send button.</string>
+    <string name="settings_voice_mic_button">Show mic button</string>
+    <string name="settings_voice_mic_button_desc">Keep the mic beside the send button. When off, start voice input from the + menu.</string>
+    <string name="composer_voice_input">Voice input</string>
     <string name="settings_voice_auto_send_show_in_plus">Show in + menu</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">Offer the Auto Send switch inside the + button menu for a quick toggle.</string>
     <string name="settings_voice_auto_send_timeout">Silence timeout</string>
@@ -140,7 +143,7 @@
     <string name="settings_search_github_title">GitHub sign in</string>
     <string name="settings_search_github_desc">GitHub · Connect account access for repositories</string>
     <string name="settings_search_web_title">Web search backend</string>
-    <string name="settings_search_web_desc">Web search · Public engines and nine search APIs, used together</string>
+    <string name="settings_search_web_desc">Web search · Public engines and eleven search APIs, used together</string>
     <string name="settings_search_mcp_title">MCP servers</string>
     <string name="settings_search_mcp_desc">Connected tools · Add and configure MCP integrations</string>
     <string name="settings_search_add_workspace_title">Add workspace</string>
@@ -282,6 +285,8 @@
     <string name="settings_agent_context_cap_subtitle">Sets the Code context limit. Chat uses up to 250K tokens.</string>
     <string name="settings_agent_tool_rounds_subtitle">How many tool rounds a run can take.</string>
     <string name="settings_agent_instructions_subtitle">View or edit the rules for your current workspace.</string>
+    <string name="settings_agent_instructions_import">Import AGENTS.md from storage</string>
+    <string name="settings_agent_instructions_importing">Reading file…</string>
     <string name="settings_agent_permission_subtitle">Choose when the agent asks for approval. Package installs always ask; remembered approvals skip repeat prompts.</string>
     <string name="settings_agent_context_cap_detail">A larger Code context keeps more history but uses more tokens. The model limit still applies. Chat uses up to 250K tokens.</string>
     <string name="settings_agent_tool_rounds_detail">A round can include several tool calls. Unlimited keeps going until the task finishes or you stop it.</string>
@@ -853,6 +858,8 @@
     <string name="chat_read_artifact">Read a saved visual</string>
     <string name="chat_zooming_image">Looking closely at the image</string>
     <string name="chat_zoomed_image">Looked closely at the image</string>
+    <string name="chat_reading_image_text">Reading the text in the image</string>
+    <string name="chat_read_image_text">Read the text in the image</string>
     <string name="chat_reading_text">Reading your text</string>
     <string name="chat_read_text">Read your text</string>
     <string name="chat_preparing_code_option">Preparing a Code option</string>
@@ -877,6 +884,7 @@
     <string name="chat_github_failed">GitHub read failed</string>
     <string name="chat_tool_failed">Activity unavailable</string>
     <string name="chat_tool_result_failed">This request did not succeed. Other sources may still be available.</string>
+    <string name="tool_no_output">No output</string>
     <string name="chat_tool_result_empty">No source links were returned.</string>
     <string name="chat_memory_saved">Memory saved</string>
     <string name="settings_group_chat_options">Chat</string>
@@ -1379,5 +1387,9 @@
     <string name="stall_timeout_save_resume">Save and resume</string>
     <string name="stream_writes_title">Stream file writes as text</string>
     <string name="stream_writes_desc">Some servers, including several NVIDIA models, only send a file write once it is finished. For those models the agent writes the file into its reply instead, so you can watch it being written.</string>
+    <string name="defer_tools_title">Load tools when needed</string>
+    <string name="defer_tools_desc">Send only the main tools with each message and list the rest by name. The AI loads a tool the first time it needs it, which saves several thousand tokens per message. Turn this off if a model keeps saying it cannot do something it should.</string>
+    <string name="components_on_demand_title">Load answer layouts when needed</string>
+    <string name="components_on_demand_desc">Keep the details of rarer answer layouts, like charts, galleries and profile cards, out of every message. The AI looks one up the first time it uses it.</string>
     <string name="stream_writes_detected">Models detected so far: %1$d</string>
 </resources>

@@ -81,17 +81,20 @@ fun ProjectEditorSheet(
     initialWorkspaceId: String?,
     onDismiss: () -> Unit,
     onSaved: (WorkProjectEntity) -> Unit,
+    /** Prefills a new project: a second workspace beside the initial one, and a name. */
+    extraWorkspaceId: String? = null,
+    suggestedName: String = "",
 ) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val workspaces by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
-    var name by rememberSaveable(project?.id) { mutableStateOf(project?.name.orEmpty()) }
+    var name by rememberSaveable(project?.id) { mutableStateOf(project?.name ?: suggestedName.take(100)) }
     var chatNames by rememberSaveable(project?.id) { mutableStateOf(project?.chatNamePattern.orEmpty()) }
     // Kept as raw JSON so an empty draft survives while the user is still choosing.
     var draftJson by rememberSaveable(project?.id) {
         val start = project?.let { runCatching { ChatWorkspaceSelection.decode(it.selectionJson) }.getOrNull() }
-            ?: ChatWorkspaceSelection(initialWorkspaceId.orEmpty(), listOfNotNull(initialWorkspaceId?.let { ChatWorkspaceGrant(it, true) }))
+            ?: ChatWorkspaceSelection(initialWorkspaceId.orEmpty(), listOfNotNull(initialWorkspaceId, extraWorkspaceId).distinct().map { ChatWorkspaceGrant(it, true) })
         mutableStateOf(Json.encodeToString(ChatWorkspaceSelection.serializer(), start))
     }
     val draft = remember(draftJson) { Json.decodeFromString(ChatWorkspaceSelection.serializer(), draftJson) }

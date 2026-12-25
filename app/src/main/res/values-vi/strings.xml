@@ -786,6 +786,8 @@
     <string name="chat_read_artifact">"Đọc hình ảnh đã lưu"</string>
     <string name="chat_zooming_image">"Nhìn kỹ vào hình ảnh"</string>
     <string name="chat_zoomed_image">"Nhìn kỹ vào hình ảnh"</string>
+    <string name="chat_reading_image_text">"Đang đọc văn bản trong hình ảnh"</string>
+    <string name="chat_read_image_text">"Đã đọc văn bản trong hình ảnh"</string>
     <string name="chat_reading_text">"Đọc văn bản của bạn"</string>
     <string name="chat_read_text">"Đọc văn bản của bạn"</string>
     <string name="chat_preparing_code_option">"Đang chuẩn bị tùy chọn Code"</string>
@@ -806,6 +808,7 @@
     <string name="chat_github_failed">"GitHub đọc không thành công"</string>
     <string name="chat_tool_failed">"Hoạt động không có sẵn"</string>
     <string name="chat_tool_result_failed">"Yêu cầu này đã không thành công. Các nguồn khác có thể vẫn có sẵn."</string>
+    <string name="tool_no_output">"Không có đầu ra"</string>
     <string name="chat_tool_result_empty">"Không có liên kết nguồn nào được trả lại."</string>
     <string name="chat_memory_saved">"Đã lưu bộ nhớ"</string>
     <string name="settings_group_chat_options">"Chat"</string>
@@ -1054,6 +1057,9 @@
     <string name="settings_search_auto_send_desc">Tự động gửi văn bản đọc sau khi im lặng.</string>
     <string name="settings_voice_auto_send">Tự động gửi</string>
     <string name="settings_voice_auto_send_desc">Tự động gửi khi bạn ngừng nói, không cần chờ nút gửi.</string>
+    <string name="settings_voice_mic_button">Hiện nút micrô</string>
+    <string name="settings_voice_mic_button_desc">Giữ micrô cạnh nút gửi. Khi tắt, bắt đầu nhập giọng nói từ menu +.</string>
+    <string name="composer_voice_input">Nhập giọng nói</string>
     <string name="settings_voice_auto_send_show_in_plus">Hiện trong menu +</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">Cung cấp công tắc tự động gửi trong menu nút + để chuyển nhanh.</string>
     <string name="settings_voice_auto_send_timeout">Thời gian im lặng</string>
@@ -1138,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"Lưu và tiếp tục"</string>
     <string name="stream_writes_title">"Truyền ghi tệp dưới dạng văn bản"</string>
     <string name="stream_writes_desc">"Một số máy chủ, gồm vài mô hình NVIDIA, chỉ gửi thao tác ghi tệp khi đã hoàn tất. Với các mô hình đó, tác nhân viết tệp vào câu trả lời để bạn xem nó được viết ra."</string>
+    <string name="defer_tools_title">"Tải công cụ khi cần"</string>
+    <string name="defer_tools_desc">"Chỉ gửi các công cụ chính kèm mỗi tin nhắn và liệt kê phần còn lại theo tên. AI tải một công cụ vào lần đầu cần đến, nhờ đó tiết kiệm vài nghìn token mỗi tin nhắn. Hãy tắt tùy chọn này nếu một mô hình cứ nói rằng nó không làm được việc lẽ ra nó làm được."</string>
+    <string name="components_on_demand_title">"Tải bố cục câu trả lời khi cần"</string>
+    <string name="components_on_demand_desc">"Không gửi kèm mỗi tin nhắn chi tiết của các bố cục câu trả lời ít dùng, như biểu đồ, thư viện ảnh và thẻ hồ sơ. AI sẽ tra cứu bố cục vào lần đầu sử dụng."</string>
     <string name="stream_writes_detected">"Số mô hình đã phát hiện: %1$d"</string>
     <string name="stall_timeout_never">"Không bao giờ"</string>
     <string name="harness_free_wait_resume">"Chờ và tiếp tục"</string>
@@ -1341,4 +1351,6 @@
     <string name="goal_set">"Đã đặt mục tiêu. Tác nhân tiếp tục cho đến khi một bước kiểm tra nói xong, tối đa %1$d lượt. Chạm vào thanh mục tiêu phía trên ô tin nhắn để theo dõi."</string>
     <string name="goal_cleared">"Đã xóa mục tiêu."</string>
     <string name="goal_none">"Không có mục tiêu trong cuộc trò chuyện này. Nhập /goal và thế nào là xong, ví dụ /goal tất cả bài kiểm tra đều qua."</string>
+    <string name="settings_agent_instructions_import">Nhập AGENTS.md từ bộ nhớ</string>
+    <string name="settings_agent_instructions_importing">Đang đọc tệp…</string>
 </resources>

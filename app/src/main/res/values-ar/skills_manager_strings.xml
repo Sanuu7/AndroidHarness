@@ -78,4 +78,8 @@
         <item quantity="many">حذف %1$d مهارة؟</item>
         <item quantity="other">حذف %1$d مهارة؟</item>
     </plurals>
+    <string name="sk_import">استيراد مهارة</string>
+    <string name="sk_import_file">استيراد ملف Markdown</string>
+    <string name="sk_import_folder">استيراد مجلد مهارة</string>
+    <string name="sk_imported">تم استيراد %1$s</string>
 </resources>

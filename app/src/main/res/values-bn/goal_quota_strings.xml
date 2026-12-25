@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">কোটার জন্য অপেক্ষা করছে</string>
+    <string name="goal_quota_next_try">পরবর্তী চেষ্টা %1$s</string>
+    <string name="goal_quota_try_now">এখনই চেষ্টা করুন</string>
+    <string name="goal_quota_stop">থামান</string>
+    <string name="goal_quota_hint">প্রদানকারীর ব্যবহার সীমা পূর্ণ হয়েছে। লক্ষ্য নিজে থেকেই চলবে, আর অপেক্ষায় কোনো টার্ন খরচ হবে না।</string>
+    <string name="goal_quota_switch">কোটা শেষ হলে অপেক্ষা করুন</string>
+    <string name="goal_quota_switch_hint">সীমা রিসেট হলে নিজে থেকেই চলবে, সর্বোচ্চ ২৪ ঘণ্টা।</string>
+    <string name="goal_quota_status">কোটার জন্য অপেক্ষা করছে। পরবর্তী চেষ্টা %1$s</string>
+    <string name="goal_quota_notice">ব্যবহার সীমা পূর্ণ হয়েছে। লক্ষ্য %1$s-এ আবার চেষ্টা করবে।</string>
+    <string name="goal_quota_too_long">সীমা ২৪ ঘণ্টার বেশি হওয়ায় লক্ষ্য থেমে গেছে। রিসেট হলে আবার চালু করুন।</string>
+    <string name="goal_quota_app_closed">লক্ষ্য কোটার অপেক্ষায় থাকাকালে অ্যাপ বন্ধ হয়ে গেছে। চালু করতে চ্যাট খুলুন।</string>
+</resources>

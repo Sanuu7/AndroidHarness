@@ -159,4 +159,16 @@
     <string name="pm_scope_locked_hint">Updates bleiben dort, wo das Plugin schon installiert ist</string>
     <string name="pm_source">Quelle</string>
     <string name="pm_included">Enthalten</string>
+    <string name="pm_tools">Befehlszeilentools</string>
+    <string name="pm_tools_hint">Beim Installieren des Plugins werden diese Tools mit dem gezeigten Befehl auch aus dessen Quellcode gebaut. Dabei laufen die eigenen Build-Schritte des Tools, und es werden eventuell Abhängigkeiten heruntergeladen. Danach stehen die Befehle in der Shell des Agenten bereit.</string>
+    <string name="pm_tools_not_ready">Befehlszeilentool nicht bereit: %1$s</string>
+    <string name="pm_tools_ready_notice">Befehlszeilentools bereit: %1$s</string>
+    <string name="pm_tools_failed_notice">Diese Befehlszeilentools konnten nicht installiert werden: %1$s. Öffne die Details, um den Grund zu sehen und es erneut zu versuchen.</string>
+    <string name="pm_tool_ready">Bereit</string>
+    <string name="pm_tool_failed">Fehlgeschlagen</string>
+    <string name="pm_tool_missing">Nicht installiert</string>
+    <string name="pm_tool_outdated">Ältere Version</string>
+    <string name="pm_tool_install">Installieren</string>
+    <string name="pm_tool_reinstall">Erneut installieren</string>
+    <string name="pm_tool_installing">%1$s wird installiert</string>
 </resources>

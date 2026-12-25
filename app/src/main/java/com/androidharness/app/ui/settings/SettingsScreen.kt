@@ -75,6 +75,7 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Key
@@ -148,6 +149,7 @@ import com.androidharness.app.ui.chat.components.ModelPickerSheet
 import com.androidharness.app.ui.settings.ProviderManagerSheet
 import com.androidharness.app.data.db.ProjectEntity
 import com.androidharness.app.data.env.ShizukuState
+import com.androidharness.app.data.storage.StorageDocuments
 import com.androidharness.app.data.env.UserServiceState
 import com.androidharness.app.data.env.adb.AdbPairingService
 import com.androidharness.app.data.env.adb.WirelessAdbManager
@@ -559,6 +561,7 @@ private fun SettingsScreenContent(
                         SettingsPage.PLUGINS -> PluginManagerSection(container)
                         SettingsPage.CONFIGURATION -> ConfigurationSection(container)
                         SettingsPage.AGENT -> AgentSection(container, settings, scope)
+                        SettingsPage.PROMPT_IMPROVE -> PromptImproveSection(container, settings)
                         SettingsPage.CHAT -> {
                             ChatBehaviorSection(container, settings, scope)
                             SlashCommandsSection(container)
@@ -585,6 +588,7 @@ private fun SettingsScreenContent(
                             )
                         }
                         SettingsPage.BACKGROUND -> BackgroundSettingsSection(container, settings)
+                        SettingsPage.AUTOMATIONS -> AutomationSettingsSection(container, settings)
                         SettingsPage.STORAGE -> StorageSection(container)
                         SettingsPage.ENVIRONMENT -> TerminalSection(container, envState, shizukuState, serviceState)
                         SettingsPage.TROUBLESHOOTING -> TroubleshootingSection(container, ::openPage)
@@ -592,6 +596,7 @@ private fun SettingsScreenContent(
                         SettingsPage.BACKUP -> {
                             SettingsBackupSection(container)
                             ChatsBackupSection(container)
+                            AutoBackupSection(container, settings)
                         }
                         SettingsPage.UPDATES -> UpdatesCard(container)
                         SettingsPage.SYNC -> com.androidharness.app.ui.transfer.SyncSettingsSection(container)
@@ -2077,6 +2082,8 @@ private fun AgentSection(
         onAgentSettingsAccess = { scope.launch { container.settings.setAgentSettingsAccess(it) } },
         onStallTimeout = { scope.launch { container.settings.setStreamStallTimeoutSeconds(it) } },
         onStreamFileWrites = { scope.launch { container.settings.setStreamFileWritesAsText(it) } },
+        onDeferTools = { scope.launch { container.settings.setDeferTools(it) } },
+        onComponentsOnDemand = { scope.launch { container.settings.setComponentsOnDemand(it) } },
     )
     if (showAgentsDialog) {
         AgentsInstructionsDialog(container, onDismiss = { showAgentsDialog = false })
@@ -2108,6 +2115,30 @@ private fun AgentsInstructionsDialog(container: AppContainer, onDismiss: () -> U
     var text by remember { mutableStateOf<String?>(null) } // null = loading
     var existed by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var importing by remember { mutableStateOf(false) }
+    val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            importing = true
+            scope.launch {
+                try {
+                    val content = withContext(Dispatchers.IO) {
+                        StorageDocuments.readText(uiContext.contentResolver, uri, 256L * 1024)
+                    }
+                    text = content
+                    error = if (content.length > AGENTS_MD_CAP) {
+                        uiContext.getString(R.string.ui_only_the_first_characters_are_injected_into, (AGENTS_MD_CAP).toString())
+                    } else null
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    error = uiContext.getString(R.string.ui_import_failed_1234,
+                        e.message ?: uiContext.getString(R.string.ui_could_not_read_file))
+                } finally {
+                    importing = false
+                }
+            }
+        }
+    }
 
     suspend fun load(): Pair<Boolean, String> {
         val fs = container.workspace.currentOnce()
@@ -2133,6 +2164,15 @@ private fun AgentsInstructionsDialog(container: AppContainer, onDismiss: () -> U
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                OutlinedButton(
+                    onClick = { importPicker.launch(arrayOf("text/*", "application/octet-stream")) },
+                    enabled = !importing,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Rounded.FileUpload, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(if (importing) R.string.settings_agent_instructions_importing else R.string.settings_agent_instructions_import))
                 }
                 OutlinedTextField(
                     value = text ?: "",
@@ -2455,6 +2495,8 @@ private fun PlanningModelSection(
             activeProviderId = (if (isPlan) settings.planningProviderId else settings.executionProviderId)
                 ?: fallbackProviderId,
             apiKeys = container.providers::apiKeys,
+            onRename = container.providers::rename,
+            onRemoveModel = container.providers::removeModel,
             onDismiss = { managingRoleProvider = null },
             onSetActive = { providerId ->
                 scope.launch {

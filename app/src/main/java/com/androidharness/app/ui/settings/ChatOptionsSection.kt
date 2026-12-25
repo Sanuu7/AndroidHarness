@@ -89,6 +89,7 @@ internal fun ChatOptionsSection(
                 OutlinedTextField(value = text, onValueChange = { text = it.take(ConversationConfig.MAX_INSTRUCTIONS_CHARS) },
                     enabled = !saving, label = { Text(stringResource(R.string.chat_settings_instructions)) },
                     placeholder = { Text(stringResource(R.string.chat_settings_instructions_hint)) },
+                    supportingText = { com.androidharness.app.ui.chat.components.InstructionsLength(text.length) },
                     minLines = 3, maxLines = 8, modifier = Modifier.fillMaxWidth())
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             } },

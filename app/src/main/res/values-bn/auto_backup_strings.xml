@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">স্বয়ংক্রিয় ব্যাকআপ</string>
+    <string name="auto_backup_desc">প্রতিদিন একবার সব চ্যাট এই ফোনের একটি ফোল্ডারে সংরক্ষণ করে। উপরের রিস্টোর বোতাম দিয়ে ফিরিয়ে আনুন।</string>
+    <string name="auto_backup_folder">ফোল্ডার</string>
+    <string name="auto_backup_time">সময়</string>
+    <string name="auto_backup_keep">রাখার ব্যাকআপ সংখ্যা</string>
+    <string name="auto_backup_keep_desc">নতুন ব্যাকআপ সংরক্ষণের পর পুরোনো স্বয়ংক্রিয় ব্যাকআপ মুছে যায়। ফোল্ডারের অন্য ফাইল ছোঁয়া হয় না।</string>
+    <string name="auto_backup_last">শেষ ব্যাকআপ: %1$s</string>
+    <string name="auto_backup_never">এখনও কোনো স্বয়ংক্রিয় ব্যাকআপ নেই</string>
+    <string name="auto_backup_next">পরবর্তী ব্যাকআপ: %1$s</string>
+    <string name="auto_backup_working">ব্যাকআপ হচ্ছে…</string>
+    <string name="auto_backup_waiting">শুরুর অপেক্ষায়</string>
+    <string name="auto_backup_now">এখনই ব্যাকআপ নিন</string>
+    <string name="auto_backup_background_off">পটভূমিতে চলা বন্ধ থাকায় নির্ধারিত ব্যাকআপ অ্যাপ খোলা পর্যন্ত অপেক্ষা করে।</string>
+    <string name="auto_backup_note">ফাইলটি এনক্রিপ্টেড নয়, তাই ফোল্ডারটি খুলতে পারে এমন যে কেউ আপনার চ্যাট পড়তে পারবে। সেটিংস, API কী ও ওয়ার্কস্পেস ফাইল অন্তর্ভুক্ত নয়। Android কিছুটা দেরিতে শুরু করতে পারে।</string>
+    <string name="auto_backup_private_folder">এই ফোল্ডারটি অ্যাপের সাথেই মুছে যায়। শেয়ার্ড স্টোরেজ থেকে একটি ফোল্ডার বেছে নিন।</string>
+    <string name="auto_backup_failed_title">চ্যাট ব্যাকআপ ব্যর্থ হয়েছে</string>
+    <string name="auto_backup_error_folder">ব্যাকআপ ফোল্ডার খোলা যাচ্ছে না। এটি সরানো বা মুছে ফেলা হতে পারে। আবার বেছে নিন।</string>
+    <string name="auto_backup_error_timeout">বেশি সময় লাগায় Android ব্যাকআপ বন্ধ করেছে। কম চ্যাট সংরক্ষণ করুন বা ছবি বাদ দিন।</string>
+    <string name="auto_backup_error_other">ব্যাকআপ সংরক্ষণ করা যায়নি: %1$s</string>
+</resources>

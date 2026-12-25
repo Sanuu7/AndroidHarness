@@ -162,4 +162,16 @@
     <string name="pm_scope_locked_hint">"Les mises à jour restent là où le plugin est déjà installé"</string>
     <string name="pm_source">"Source"</string>
     <string name="pm_included">"Contenu"</string>
+    <string name="pm_tools">"Outils en ligne de commande"</string>
+    <string name="pm_tools_hint">"L\'installation du plugin compile aussi ces outils à partir de ses sources avec la commande affichée. Cela exécute les étapes de compilation propres à l\'outil et peut télécharger ses dépendances. Leurs commandes sont ensuite disponibles dans le shell de l\'agent."</string>
+    <string name="pm_tools_not_ready">"Outil en ligne de commande non prêt : %1$s"</string>
+    <string name="pm_tools_ready_notice">"Outils en ligne de commande prêts : %1$s"</string>
+    <string name="pm_tools_failed_notice">"Ces outils en ligne de commande n\'ont pas pu être installés : %1$s. Ouvrez les détails pour voir pourquoi et réessayer."</string>
+    <string name="pm_tool_ready">"Prêt"</string>
+    <string name="pm_tool_failed">"Échec"</string>
+    <string name="pm_tool_missing">"Non installé"</string>
+    <string name="pm_tool_outdated">"Ancienne version"</string>
+    <string name="pm_tool_install">"Installer"</string>
+    <string name="pm_tool_reinstall">"Réinstaller"</string>
+    <string name="pm_tool_installing">"Installation de %1$s"</string>
 </resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">กำลังรอโควตา</string>
+    <string name="goal_quota_next_try">ลองอีกครั้ง %1$s</string>
+    <string name="goal_quota_try_now">ลองตอนนี้</string>
+    <string name="goal_quota_stop">หยุด</string>
+    <string name="goal_quota_hint">ถึงขีดจำกัดการใช้งานของผู้ให้บริการแล้ว เป้าหมายจะทำต่อเอง และการรอไม่ใช้เทิร์น</string>
+    <string name="goal_quota_switch">รอเมื่อโควตาหมด</string>
+    <string name="goal_quota_switch_hint">ทำต่อเองเมื่อขีดจำกัดรีเซ็ต สูงสุด 24 ชั่วโมง</string>
+    <string name="goal_quota_status">กำลังรอโควตา ลองอีกครั้ง %1$s</string>
+    <string name="goal_quota_notice">ถึงขีดจำกัดการใช้งาน เป้าหมายจะลองใหม่ %1$s</string>
+    <string name="goal_quota_too_long">ขีดจำกัดนานเกิน 24 ชั่วโมง เป้าหมายจึงหยุด ให้ทำต่อเมื่อรีเซ็ตแล้ว</string>
+    <string name="goal_quota_app_closed">แอปถูกปิดขณะเป้าหมายนี้รอโควตา เปิดแชทเพื่อทำต่อ</string>
+</resources>

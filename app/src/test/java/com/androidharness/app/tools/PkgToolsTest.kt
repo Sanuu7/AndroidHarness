@@ -254,6 +254,30 @@ Description: Fast search tool that respects your gitignore
         assertTrue(result.output.contains("bash, git, jq"))
     }
 
+    @Test
+    fun `pkg_remove passes the workspace and reports what was removed and why the rest stayed`() = runBlocking {
+        val workspace = createMockWorkspace()
+        val tool = PkgRemoveTool({ true }) { names, owner ->
+            assertEquals(listOf("bun", "git"), names)
+            assertEquals(workspace.displayPath, owner)
+            com.androidharness.app.data.env.PackageRemoval(listOf("bun"), mapOf("git" to "Required by the app toolchain"))
+        }
+        assertFalse(tool.isReadOnly)
+        val args = buildJsonObject { put("packages", buildJsonArray { listOf("bun", "git", "bun").forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }) }
+        val result = tool.execute(args, ToolContext(workspace))
+        assertFalse("A package that stayed must not read as success", result.ok)
+        assertTrue(result.output, result.output.contains("Removed: bun."))
+        assertTrue(result.output, result.output.contains("Not removed: git. Required by the app toolchain."))
+    }
+
+    @Test
+    fun `pkg_remove rejects empty arguments and a missing environment`() = runBlocking {
+        val context = ToolContext(createMockWorkspace())
+        val args = buildJsonObject { put("packages", buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("bun")) }) }
+        assertFalse(PkgRemoveTool({ false }) { _, _ -> error("must not run") }.execute(args, context).ok)
+        assertFalse(PkgRemoveTool({ true }) { _, _ -> error("must not run") }.execute(buildJsonObject {}, context).ok)
+    }
+
     private fun createMockWorkspace(): WorkspaceFs {
         val tempDir = File.createTempFile("harness-test", "").apply { delete(); mkdirs() }
         tempDir.deleteOnExit()

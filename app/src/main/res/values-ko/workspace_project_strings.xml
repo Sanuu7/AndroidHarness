@@ -12,6 +12,17 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">여러 폴더 사용</string>
+    <string name="wp_both_title">두 폴더 모두 사용하시겠습니까?</string>
+    <string name="wp_both_body">이 채팅은 %1$s의 파일을 변경했으므로 실행 취소를 위해 해당 폴더를 유지해야 합니다. %1$s와(과) %2$s을(를) 프로젝트에 넣으면 두 폴더를 모두 사용할 수 있습니다.</string>
+    <string name="wp_both_confirm">두 폴더 사용</string>
+    <string name="wp_shared_one">\"%1$s\"도 이 폴더에서 작업 중입니다. 두 채팅이 같은 파일을 변경할 수 있습니다.</string>
+    <string name="wp_shared_many">다른 채팅 %1$d개도 이 폴더에서 작업 중입니다. 같은 파일을 변경할 수 있습니다.</string>
+    <string name="wp_changed_files_title">최신 변경 사항을 유지할까요?</string>
+    <string name="wp_changed_files_body">이 채팅이 편집한 뒤 이 파일들이 변경되었습니다. 다른 채팅, 명령 또는 사용자가 수정했을 수 있습니다. 복원하면 이전 버전으로 바뀝니다.</string>
+    <string name="wp_changed_files_keep">이 파일 유지</string>
+    <string name="wp_changed_files_restore">그래도 복원</string>
+    <string name="wp_changed_files_kept">유지된 파일: %1$d개.</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

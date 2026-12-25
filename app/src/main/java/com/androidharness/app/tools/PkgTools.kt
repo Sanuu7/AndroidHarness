@@ -32,7 +32,7 @@ class PkgInstallTool(
     override val description =
         "Install one or more packages from the Linux toolchain repository (e.g. 'ripgrep', 'jq', 'clang', 'rust', 'tmux', 'curl', 'tree', 'openjdk-17'). " +
         "Dependencies are resolved and installed automatically. " +
-        "NOTE: Requires explicit user approval before downloading packages."
+        "NOTE: Asks the user for approval before downloading packages, except in Full access mode."
 
     override val parametersSchema = Schema.obj(
         mapOf(
@@ -94,6 +94,60 @@ class PkgInstallTool(
             throw e
         } catch (e: Exception) {
             ToolResult(false, "Package installation failed: ${e.message}")
+        }
+    }
+}
+
+class PkgRemoveTool(
+    private val isReady: () -> Boolean,
+    private val removePackages: suspend (List<String>, String) -> com.androidharness.app.data.env.PackageRemoval,
+) : Tool {
+
+    constructor(linuxEnv: LinuxEnvironmentManager) : this(
+        isReady = { linuxEnv.isReady },
+        removePackages = { packages, workspace -> linuxEnv.removePackages(packages, workspace) },
+    )
+
+    override val name = "pkg_remove"
+    override val description =
+        "Uninstall packages from the Linux toolchain. Use this instead of pkg/apt in the shell. " +
+        "Packages needed by the app, another workspace or another package are kept, and the result says why. " +
+        "Asks the user for approval, except in Full access mode."
+
+    override val parametersSchema = Schema.obj(
+        mapOf(
+            "packages" to Schema.array(Schema.string("Package name to remove"), "Package names to remove, e.g. [\"bun\"]."),
+            "reason" to Schema.string("Short explanation of why these packages should be removed."),
+        ),
+        required = listOf("packages"),
+    )
+    override val isReadOnly = false
+
+    override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
+        val pkgs = when (val p = args["packages"]) {
+            is JsonArray -> p.mapNotNull { (it as? JsonPrimitive)?.content?.trim() }
+            else -> listOfNotNull((p as? JsonPrimitive ?: args["package"] as? JsonPrimitive)?.content?.trim())
+        }.filter { it.isNotEmpty() }.distinct()
+        if (pkgs.isEmpty()) return ToolResult(false, "Missing package name(s) to remove.")
+
+        (ctx.workspace as? com.androidharness.app.workspace.SshFs)?.let { remote ->
+            require(pkgs.all { it.matches(Regex("[A-Za-z0-9][A-Za-z0-9+_.-]*")) }) { "Invalid package name" }
+            val names = pkgs.joinToString(" ") { com.androidharness.app.workspace.sshQuote(it) }
+            val result = remote.run("if command -v pkg >/dev/null; then pkg uninstall -y $names; elif command -v apt-get >/dev/null; then apt-get remove -y -- $names; else echo 'Remove these packages with the host package manager'; exit 1; fi", timeoutMs = 600_000)
+            return ToolResult(result.exitCode == 0, result.rawOutput + result.rawStderr + "\n" + result.note.orEmpty())
+        }
+        if (!isReady()) return ToolResult(false, "Linux environment is not ready or not installed.")
+        return try {
+            val result = removePackages(pkgs, ctx.workspace.displayPath)
+            ToolResult(result.kept.isEmpty(), buildList {
+                if (result.removed.isNotEmpty()) add("Removed: ${result.removed.joinToString(", ")}. Dependencies that are no longer needed can be removed in Settings > Storage.")
+                result.kept.forEach { (name, why) -> add("Not removed: $name. $why.") }
+                if (result.kept.values.any { it.startsWith("Kept for") }) add("The user can release that requirement in Settings > Storage.")
+            }.joinToString("\n"))
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ToolResult(false, "Package removal failed: ${e.message}")
         }
     }
 }

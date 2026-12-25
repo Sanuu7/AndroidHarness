@@ -159,4 +159,16 @@
     <string name="pm_scope_locked_hint">به‌روزرسانی‌ها همان‌جایی می‌مانند که افزونه نصب شده است</string>
     <string name="pm_source">منبع</string>
     <string name="pm_included">آنچه شامل می‌شود</string>
+    <string name="pm_tools">ابزارهای خط فرمان</string>
+    <string name="pm_tools_hint">نصب افزونه این ابزارها را هم با دستور نمایش‌داده‌شده از کد منبع آن می‌سازد. این کار مراحل ساخت خود ابزار را اجرا می‌کند و ممکن است وابستگی‌هایش را دانلود کند. پس از آن، دستورهایشان در شل عامل در دسترس خواهند بود.</string>
+    <string name="pm_tools_not_ready">ابزار خط فرمان آماده نیست: %1$s</string>
+    <string name="pm_tools_ready_notice">ابزارهای خط فرمان آماده شدند: %1$s</string>
+    <string name="pm_tools_failed_notice">این ابزارهای خط فرمان نصب نشدند: %1$s. برای دیدن علت و تلاش دوباره، جزئیات را باز کنید.</string>
+    <string name="pm_tool_ready">آماده</string>
+    <string name="pm_tool_failed">ناموفق</string>
+    <string name="pm_tool_missing">نصب نشده</string>
+    <string name="pm_tool_outdated">نسخه قدیمی‌تر</string>
+    <string name="pm_tool_install">نصب</string>
+    <string name="pm_tool_reinstall">نصب دوباره</string>
+    <string name="pm_tool_installing">در حال نصب %1$s</string>
 </resources>

@@ -775,6 +775,8 @@
     <string name="chat_read_artifact">"已讀取儲存的內容"</string>
     <string name="chat_zooming_image">"正在仔細檢視圖片"</string>
     <string name="chat_zoomed_image">"已仔細檢視圖片"</string>
+    <string name="chat_reading_image_text">"正在讀取圖片中的文字"</string>
+    <string name="chat_read_image_text">"已讀取圖片中的文字"</string>
     <string name="chat_reading_text">"正在閱讀你的文字"</string>
     <string name="chat_read_text">"已閱讀你的文字"</string>
     <string name="chat_preparing_code_option">"正在準備程式碼選項"</string>
@@ -795,6 +797,7 @@
     <string name="chat_github_failed">"GitHub 讀取失敗"</string>
     <string name="chat_tool_failed">"活動暫不可用"</string>
     <string name="chat_tool_result_failed">"此請求未成功。其他來源可能仍然可用。"</string>
+    <string name="tool_no_output">"無輸出"</string>
     <string name="chat_tool_result_empty">"未返回來源連結。"</string>
     <string name="chat_memory_saved">"記憶已儲存"</string>
     <string name="settings_group_chat_options">"聊天"</string>
@@ -1054,6 +1057,9 @@
     <string name="settings_search_auto_send_desc">靜音後自動傳送口述文字。</string>
     <string name="settings_voice_auto_send">自動傳送</string>
     <string name="settings_voice_auto_send_desc">停止說話後自動傳送，無需等待傳送按鈕。</string>
+    <string name="settings_voice_mic_button">顯示麥克風按鈕</string>
+    <string name="settings_voice_mic_button_desc">在傳送按鈕旁保留麥克風。關閉後從 + 選單開始語音輸入。</string>
+    <string name="composer_voice_input">語音輸入</string>
     <string name="settings_voice_auto_send_show_in_plus">在 + 選單中顯示</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">在 + 按鈕選單中提供自動傳送開關，便於快速切換。</string>
     <string name="settings_voice_auto_send_timeout">靜音時間</string>
@@ -1138,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"儲存並繼續"</string>
     <string name="stream_writes_title">"將檔案寫入以文字串流顯示"</string>
     <string name="stream_writes_desc">"有些伺服器（包括多個 NVIDIA 模型）只會在整個檔案寫入完成後才傳送。對這些模型，代理會把檔案寫進回覆裡，讓你能看到它逐步寫出。"</string>
+    <string name="defer_tools_title">"需要時才載入工具"</string>
+    <string name="defer_tools_desc">"每則訊息只傳送主要工具，其餘只列出名稱。AI 第一次需要某個工具時才會載入，每則訊息可省下數千個 token。如果某個模型一直說它做不到應該能做的事，請關閉此選項。"</string>
+    <string name="components_on_demand_title">"需要時才載入回覆版面"</string>
+    <string name="components_on_demand_desc">"圖表、圖庫和個人資料卡等較少用的回覆版面，細節不會隨每則訊息傳送。AI 第一次使用某個版面時才會查詢。"</string>
     <string name="stream_writes_detected">"目前已偵測到的模型：%1$d 個"</string>
     <string name="stall_timeout_never">"永不"</string>
     <string name="harness_free_wait_resume">"等待並繼續"</string>
@@ -1341,4 +1351,6 @@
     <string name="goal_set">"已設定目標。代理會持續工作，直到檢查確認完成，最多 %1$d 輪。點按訊息框上方的目標列即可追蹤。"</string>
     <string name="goal_cleared">"目標已清除。"</string>
     <string name="goal_none">"此聊天沒有目標。輸入 /goal 和完成的樣子，例如 /goal 所有測試通過。"</string>
+    <string name="settings_agent_instructions_import">從儲存空間匯入 AGENTS.md</string>
+    <string name="settings_agent_instructions_importing">正在讀取檔案…</string>
 </resources>

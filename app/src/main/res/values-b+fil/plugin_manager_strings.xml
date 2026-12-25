@@ -159,4 +159,16 @@
     <string name="pm_scope_locked_hint">"Mananatili ang mga update kung saan naka-install na ang plugin"</string>
     <string name="pm_source">"Pinagmulan"</string>
     <string name="pm_included">"Ano ang kasama"</string>
+    <string name="pm_tools">"Mga command-line tool"</string>
+    <string name="pm_tools_hint">"Binuo rin ng pag-install ng plugin ang mga tool na ito mula sa source nito gamit ang ipinapakitang command. Pinapatakbo nito ang sariling mga build step ng tool at maaaring mag-download ng mga dependency nito. Magiging available ang mga command nito sa shell ng agent."</string>
+    <string name="pm_tools_not_ready">"Hindi pa handa ang command-line tool: %1$s"</string>
+    <string name="pm_tools_ready_notice">"Handa na ang mga command-line tool: %1$s"</string>
+    <string name="pm_tools_failed_notice">"Hindi ma-install ang mga command-line tool na ito: %1$s. Buksan ang Mga Detalye para makita kung bakit at subukan muli."</string>
+    <string name="pm_tool_ready">"Handa"</string>
+    <string name="pm_tool_failed">"Nabigo"</string>
+    <string name="pm_tool_missing">"Hindi naka-install"</string>
+    <string name="pm_tool_outdated">"Mas lumang bersyon"</string>
+    <string name="pm_tool_install">"I-install"</string>
+    <string name="pm_tool_reinstall">"I-install muli"</string>
+    <string name="pm_tool_installing">"Ini-install ang %1$s"</string>
 </resources>

@@ -167,10 +167,15 @@ internal fun SlashSuggestions(
     expanded: Boolean,
     onPick: (SlashEntry) -> Unit,
     modifier: Modifier = Modifier,
+    /** Skills already on the message; the menu then only offers the other skills to add. */
+    attached: List<String> = emptyList(),
 ) {
     val ui = LocalContext.current
     val scheme = MaterialTheme.colorScheme
-    val entries = slashEntries(state)
+    val all = slashEntries(state)
+    val entries = remember(all, attached) {
+        if (attached.isEmpty()) all else all.filter { it.kind == SlashCommands.Kind.SKILL && it.command.removePrefix("/") !in attached }
+    }
     val typing = menu as? SlashCommands.MenuQuery.Typing
     var filter by rememberSaveable { mutableIntStateOf(-1) }
     val groups = remember(entries) { entries.map { it.group }.distinct().sortedBy { it.ordinal } }
@@ -181,12 +186,12 @@ internal fun SlashSuggestions(
                 .map { it.first }
         }.orEmpty()
     }
-    val shown = remember(ranked, filter) { if (filter < 0) ranked else ranked.filter { it.group.ordinal == filter } }
+    val shown = remember(ranked, filter, groups) { if (groups.none { it.ordinal == filter }) ranked else ranked.filter { it.group.ordinal == filter } }
     val argumentEntry = (menu as? SlashCommands.MenuQuery.Arguments)?.let { args ->
         entries.firstOrNull { e -> (listOf(e.command) + e.aliases).any { it == args.command } }
     }
     val unknownCommand = (menu as? SlashCommands.MenuQuery.Arguments)?.command?.takeIf { argumentEntry == null && it != "/auto" }
-    val show = expanded && menu != null && (typing != null || argumentEntry?.usage != null || unknownCommand != null)
+    val show = expanded && menu != null && (typing != null || attached.isEmpty() && (argumentEntry?.usage != null || unknownCommand != null))
     val query = typing?.query.orEmpty()
 
     AnimatedVisibility(

@@ -53,4 +53,8 @@
     <plurals name="sk_delete_title">
         <item quantity="other">"ลบ %1$d ทักษะหรือไม่"</item>
     </plurals>
+    <string name="sk_import">นำเข้าทักษะ</string>
+    <string name="sk_import_file">นำเข้าไฟล์ Markdown</string>
+    <string name="sk_import_folder">นำเข้าโฟลเดอร์ทักษะ</string>
+    <string name="sk_imported">นำเข้า %1$s แล้ว</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">刪除訊息</string>
+    <string name="chat_delete_title">刪除這則訊息？</string>
+    <string name="chat_delete_body">你的訊息及其回覆會被移除，智慧體不再看到它們。其餘對話會保留，檔案不會變更。此操作無法復原。</string>
+    <string name="chat_delete_done">訊息已刪除</string>
+    <string name="chat_delete_failed">無法刪除訊息，請重試。</string>
+    <string name="chat_delete_busy">請等待智慧體完成後再刪除訊息。</string>
+    <string name="chat_delete_undo_label">已刪除的訊息</string>
+</resources>

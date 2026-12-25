@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -154,16 +155,33 @@ class RunManager(
         if (sessions.session(sessionId)?.projectId == projectId) return@withLock
         check(!isRunning(sessionId) && !hasActiveSubagents(sessionId)) { "Wait for this chat's task to finish before changing its workspace." }
         check(!controls.flow(sessionId).value.resumable) { "Resume or stop this chat's saved task before changing its workspace." }
-        check(checkpoints.turnsWithCheckpoints(sessionId).isEmpty() && sessions.fileChangesFor(sessionId).first().isEmpty()) {
+        check(!hasSavedFileChanges(sessionId)) {
             "This chat has saved file changes. Start a new chat to work in another workspace."
         }
         workspace.assignSession(sessionId, projectId)
     }
 
+    /**
+     * True when an idle chat can't switch to [projectId] only because of its saved file changes.
+     * It can still work there by holding both workspaces, which keeps undo available.
+     */
+    suspend fun needsBothWorkspaces(sessionId: String, projectId: String): Boolean {
+        val saved = sessions.session(sessionId) ?: return false
+        return saved.projectId != null && saved.projectId != projectId && saved.workProjectId == null &&
+            !isRunning(sessionId) && !hasActiveSubagents(sessionId) && !controls.flow(sessionId).value.resumable &&
+            hasSavedFileChanges(sessionId)
+    }
+
+    private suspend fun hasSavedFileChanges(sessionId: String): Boolean =
+        checkpoints.turnsWithCheckpoints(sessionId).isNotEmpty() || sessions.fileChangesFor(sessionId).first().isNotEmpty()
+
+    /** Whether the running chat [other] works in any folder of [fs]. */
+    fun worksIn(other: String, fs: com.androidharness.app.workspace.WorkspaceFs): Boolean = controls.flow(other).value.let {
+        workspacePathsOverlap(fs.workspacePaths(), it.workspacePaths.ifEmpty { listOf(it.workspacePath) })
+    }
+
     private fun workspaceBusy(fs: com.androidharness.app.workspace.WorkspaceFs, except: String? = null): Boolean =
-        (mainRunningSessionIds.value + runningSessionIds.value).any { sid -> sid != except && controls.flow(sid).value.let {
-            workspacePathsOverlap(fs.workspacePaths(), it.workspacePaths.ifEmpty { listOf(it.workspacePath) })
-        } } || subagents.runs.value.any { it.status.active && it.sessionId != except && workspacePathsOverlap(fs.workspacePaths(), it.workspacePaths) }
+        (mainRunningSessionIds.value + runningSessionIds.value).any { sid -> sid != except && worksIn(sid, fs) } || subagents.runs.value.any { it.status.active && it.sessionId != except && workspacePathsOverlap(fs.workspacePaths(), it.workspacePaths) }
 
     suspend fun assignWorkspaces(sessionId: String, selection: ChatWorkspaceSelection) = workspaceGuard.withLock {
         if (selectionChange(sessionId, selection)) applySelection(sessionId, selection)
@@ -180,8 +198,7 @@ class RunManager(
         val prior = saved.workspaceSelectionJson?.let { runCatching { ChatWorkspaceSelection.decode(it) }.getOrNull() }
             ?: saved.projectId?.let(ChatWorkspaceSelection::single)
         if (prior == selection) return false
-        val hasChanges = checkpoints.turnsWithCheckpoints(sessionId).isNotEmpty() || sessions.fileChangesFor(sessionId).first().isNotEmpty()
-        if (hasChanges) {
+        if (hasSavedFileChanges(sessionId)) {
             check(prior != null && prior.primaryId == selection.primaryId && selection.grants.map { it.projectId }.containsAll(prior.grants.map { it.projectId })) {
                 "The chat \"${saved.title}\" has saved file changes. Keep its primary and existing workspaces so undo stays available; you can add workspaces or change access."
             }
@@ -307,6 +324,11 @@ class RunManager(
     val runningSessionIds = MutableStateFlow<Set<String>>(emptySet())
     /** Chats whose goal check is running between two goal turns, so the UI does not call the goal stopped. */
     val goalCheckSessionIds = MutableStateFlow<Set<String>>(emptySet())
+    /** Chats whose project is being looked through for improvements, with the file being read, if any. */
+    val goalAnalyses = MutableStateFlow<Map<String, String>>(emptyMap())
+    private val quotaWaits = QuotaWaits()
+    /** Bumped by the alarm, because coroutine timers stand still while the phone sleeps. */
+    private val quotaAlarms = MutableStateFlow(0)
     init {
         // Turning subagents off also stops any that are running, so the switch means what it says.
         appScope.launch {
@@ -428,6 +450,22 @@ class RunManager(
      * when null). Returns the session id. The run executes on an app-wide
      * scope, it is not tied to any ViewModel.
      */
+    /** Undoing would replace [paths], which something other than this chat has changed. Nothing was touched. */
+    class ChangedFilesException(val paths: List<String>) : IllegalStateException(
+        "Some files changed after this chat last edited them. Open the chat to choose whether to keep or restore them.")
+
+    /** What the user picked for the files a [ChangedFilesException] listed. */
+    data class ChangedFilesChoice(val reviewed: Set<String>, val keep: Boolean)
+
+    /** The files to leave alone while undoing [turnIds]. Throws until the user has seen every changed one. */
+    private suspend fun filesToKeep(sessionId: String, turnIds: List<String>,
+        fs: com.androidharness.app.workspace.WorkspaceFs, choice: ChangedFilesChoice?): Set<String> {
+        val changed = checkpoints.changedOutside(sessionId, turnIds, fs)
+        if (changed.isEmpty()) return emptySet()
+        if (choice == null || !choice.keep && !choice.reviewed.containsAll(changed)) throw ChangedFilesException(changed)
+        return if (choice.keep) changed.toSet() else emptySet()
+    }
+
     suspend fun startRun(
         sessionId: String?,
         text: String,
@@ -450,12 +488,13 @@ class RunManager(
         allowModelFallback: Boolean = true,
         /** Research depth for this run only, instead of the saved setting (Chat's "Dig deeper"). */
         searchDepthOverride: com.androidharness.app.data.SearchDepth? = null,
+        changedFiles: ChangedFilesChoice? = null,
     ): String = kotlinx.coroutines.withContext(Dispatchers.IO) { workspaceGuard.withLock {
         startRunLocked(sessionId, text, imageRefs, config, apiKey, permissionMode, mode,
             maxOutputTokens, maxContextTokens, thinking, maxIterations, workspaceOverride,
             notifyOnFinish, resume, queuedPromptId, replacementMessageId,
             onlyIfIdle = onlyIfIdle, automationRunId = automationRunId, allowModelFallback = allowModelFallback,
-            searchDepthOverride = searchDepthOverride)
+            searchDepthOverride = searchDepthOverride, changedFiles = changedFiles)
     } }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -484,6 +523,7 @@ class RunManager(
         searchDepthOverride: com.androidharness.app.data.SearchDepth? = null,
         /** A turn the goal loop started: usage and the task list carry on, so limits cover the whole goal. */
         goalContinuation: Boolean = false,
+        changedFiles: ChangedFilesChoice? = null,
     ): String {
         check(canRun()) { context.getString(com.androidharness.app.R.string.background_run_blocked) }
         val sid = sessionId ?: sessions.createSession(
@@ -537,7 +577,7 @@ class RunManager(
         if (replacementMessageId != null) {
             check(!resume) { "Cannot replace a message while resuming" }
             check(!rewindRestoresFiles(sid, replacementMessageId) || !workspaceBusy(runWorkspace, except = sid)) {
-                "Another task is working in this chat's workspace. Pause it before editing or retrying this message, since that undoes file changes."
+                WORKSPACE_BUSY_REWIND
             }
             if (conversation.isChat) {
                 val rows = sessions.messages(sid)
@@ -548,8 +588,9 @@ class RunManager(
                     sessions.archiveChatAnswer(sid, replacementMessageId)
                 }
             }
-            rewindAndTruncate(sid, replacementMessageId)
+            rewindAndTruncate(sid, replacementMessageId, changedFiles)
         }
+        if (followUpRunId == null) quotaWaits.forget(sid)
         val runId = if (followUpRunId == null) followUps.begin(sid)
             else followUps.advance(sid, followUpRunId) ?: return sid
         val prior = controls.flow(sid).value
@@ -572,6 +613,7 @@ class RunManager(
             usedCost = if (resume || subagentContinuation || goalContinuation) it.usedCost else 0.0,
             elapsedMs = if (resume || subagentContinuation || goalContinuation) it.elapsedMs else 0,
             autoContinueAttempts = if (resume) it.autoContinueAttempts else 0,
+            goal = it.goal?.copy(quotaWait = null),
         ) }
         val budget = TaskBudget(record.limits, record.usedTokens, record.usedCost, record.elapsedMs)
         synchronized(lock) {
@@ -599,9 +641,13 @@ class RunManager(
         if (!resume && conversation.draftText.isNotBlank()) sessions.saveConversation(sid, conversation.copy(draftText = ""))
         controls.update(sid) { it.copy(queue = it.queue.filterNot { q -> q.id == initialId }) }
         dropDeliveredSteering(sid)
-        if (resume) sessions.addMessage(sid, ChatMessage(role = Role.USER,
-            text = RunRecovery.resolvePrompt(record.resumePrompt, settings.settings.first().resumePrompt),
-            id = if (conversation.isChat) RunRecovery.CHAT_CONTINUATION_ID_PREFIX + UUID.randomUUID() else null), turnId)
+        if (resume) {
+            val prompt = RunRecovery.resolvePrompt(record.resumePrompt, settings.settings.first().resumePrompt)
+            // A try that got no reply left its prompt last; repeating it would pile up the same line.
+            val unanswered = sessions.messages(sid).lastOrNull()?.let { it.role == Role.USER && it.turnId == turnId && it.text == prompt } == true
+            if (!unanswered) sessions.addMessage(sid, ChatMessage(role = Role.USER, text = prompt,
+                id = if (conversation.isChat) RunRecovery.CHAT_CONTINUATION_ID_PREFIX + UUID.randomUUID() else null), turnId)
+        }
         // A new run replaces any plan approval still pending on this session.
         runCatching { sessions.setPendingPlan(sid, null) }
         live.update {
@@ -637,6 +683,8 @@ class RunManager(
             var completed = false
             var finishedNormally = false
             var recoverableInterruption = false
+            var quotaPlan: QuotaWaits.Plan? = null
+            var quotaError: String? = null
             try {
                 startSignal.await()
                 check(canRun()) { context.getString(com.androidharness.app.R.string.background_run_blocked) }
@@ -722,7 +770,11 @@ class RunManager(
                     steering = steeringInbox(sid, turnId),
                     durableEvent = { event ->
                         if (event is AgentEvent.Finished) finishedNormally = event.reason == null
-                        if (event is AgentEvent.Error) recoverableInterruption = event.recoverable
+                        if (event is AgentEvent.Error) {
+                            recoverableInterruption = event.recoverable
+                            if (record.automationRunId == null && mode != AgentMode.PLAN)
+                                quotaPlan = planQuotaWait(sid, runId, event.limit, event.recoverable)
+                        } else if (event is AgentEvent.Usage || event is AgentEvent.AssistantCommitted) quotaWaits.answered(sid)
                         if (event is AgentEvent.Usage) {
                             val price = if (event.providerName.startsWith("ChatGPT · ")) null else com.androidharness.app.llm.ModelPrices.estimateAt(
                                 model = event.model, totalInputTokens = event.inputTokens.toLong(),
@@ -736,14 +788,19 @@ class RunManager(
                                 controls.update(sid) { it.copy(reason = "Cost unavailable for this model") }
                             }
                         }
-                        handleEvent(sid, event)
+                        if (event is AgentEvent.Error && quotaPlan is QuotaWaits.Plan.Wait) {
+                            // The goal goes on by itself, so the limit is a wait to show and not an error to raise.
+                            quotaError = event.message
+                            compactionSnapshots.remove(sid)
+                            live.update { it.copy(compactionNote = null, codeDrafts = emptyMap()) }
+                        } else handleEvent(sid, event)
                         if (event is AgentEvent.ToolMessageCommitted || event is AgentEvent.Usage || event is AgentEvent.AssistantCommitted) {
                             val usage = budget.usage()
                             controls.update(sid) { it.copy(usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third) }
                         }
                     },
                 ).collect { }
-                completed = finishedNormally && live.value.error == null
+                completed = finishedNormally && live.value.error == null && quotaError == null
             } catch (paused: TaskPaused) {
                 controls.update(sid) { it.copy(reason = paused.reasonText) }
             } catch (ce: CancellationException) {
@@ -760,12 +817,17 @@ class RunManager(
                 promptJob?.cancel()
                 val usage = budget.usage()
                 val cancelled = live.value.cancelled
+                val quotaWait = (quotaPlan as? QuotaWaits.Plan.Wait)?.wait?.takeIf { !completed && !cancelled }
+                if (cancelled) quotaWaits.forget(sid) else quotaWaits.release(sid)
                 if (record.initialPromptId.startsWith("telegram-")) runCatching {
                     remoteCompletions.save(RunCompletion(record.initialPromptId, sid, turnId, completed, cancelled,
-                        if (completed || cancelled) null else controls.flow(sid).value.reason ?: live.value.error ?: "Task interrupted"))
+                        if (completed || cancelled) null else controls.flow(sid).value.reason ?: quotaError ?: live.value.error ?: "Task interrupted"))
                 }.onFailure { live.update { it.copy(error = "Could not save the remote run outcome. Open this chat to review its results.") } }
                 runCatching { controls.update(sid) { it.copy(status = if (completed || cancelled) "idle" else "paused", completed = completed,
-                    reason = if (completed || cancelled) null else it.reason ?: live.value.error ?: "Task interrupted",
+                    reason = if (completed || cancelled) null else if (quotaPlan == QuotaWaits.Plan.GiveUp)
+                        listOfNotNull(context.getString(com.androidharness.app.R.string.goal_quota_too_long), live.value.error).joinToString("\n")
+                        else it.reason ?: quotaError ?: live.value.error ?: "Task interrupted",
+                    goal = if (quotaWait != null && it.goal?.checking == true) it.goal.copy(quotaWait = quotaWait) else it.goal,
                     usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third) } }
                     .onFailure { failure -> live.update { it.copy(error = "Could not save progress: ${failure.message}") } }
                 RuntimeNotifier.setSessionPrompts(sid, emptyList())
@@ -814,12 +876,13 @@ class RunManager(
                     // A goal that will be checked notifies once it is met or stops, not after every turn.
                     val goalPending = completed && mode != AgentMode.PLAN && record.automationRunId == null &&
                         !hasActiveSubagents(sid) && controls.flow(sid).value.let { it.goal?.checking == true && it.queue.isEmpty() }
-                    val result = if (notifyOnFinish && !goalPending) notifyFinished(sid, if (completed) live.value.error else
+                    if (quotaWait != null && notifyOnFinish) notifyQuotaWait(sid, quotaWait)
+                    val result = if (notifyOnFinish && !goalPending && quotaWait == null) notifyFinished(sid, if (completed) live.value.error else
                         controls.flow(sid).value.reason ?: "Task paused") else null
                     end = RunFollowUps.End(sid, runId,
                         finishedNotification = completed && (!notifyOnFinish || goalPending || result?.ok == true),
-                        recoverableInterruption = !completed && !cancelled && recoverableInterruption,
-                        checkGoal = goalPending)
+                        recoverableInterruption = !completed && !cancelled && recoverableInterruption && quotaPlan == null,
+                        checkGoal = goalPending, quotaWait = quotaWait != null)
 
                 } finally { releaseKeepalive() }
                 }
@@ -834,7 +897,8 @@ class RunManager(
                 job.join()
                 // A send accepted while busy must reach durable storage before deciding what follows.
                 synchronized(lock) { queueWrites[sid]?.toList() }.orEmpty().forEach { it.join() }
-                if (ended.recoverableInterruption) delay(RetryPolicy.delayMs(controls.flow(sid).value.autoContinueAttempts + 1))
+                if (ended.quotaWait) { if (!awaitQuota(sid, ended.runId)) return@launch }
+                else if (ended.recoverableInterruption) delay(RetryPolicy.delayMs(controls.flow(sid).value.autoContinueAttempts + 1))
                 var checkGoal = false
                 kotlinx.coroutines.withContext(Dispatchers.IO) { workspaceGuard.withLock {
                     dropDeliveredSteering(sid)
@@ -847,7 +911,8 @@ class RunManager(
                             val continuing = action is RunFollowUps.Action.Continue
                             if (continuing) TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs).check()
                             val prompt = (action as? RunFollowUps.Action.Send)?.prompt
-                            startRunLocked(sid, prompt?.text.orEmpty(), emptyList(), saved.provider ?: runConfig, apiKey,
+                            startRunLocked(sid, prompt?.text.orEmpty(), prompt?.images.orEmpty(), saved.provider ?: runConfig,
+                                if (ended.quotaWait) currentKey(saved.provider ?: runConfig, apiKey) else apiKey,
                                 settings.settings.first().permissionMode, mode, maxOutputTokens,
                                 maxContextTokens, thinking, maxIterations, workspaceOverride = runWorkspace,
                                 notifyOnFinish = notifyOnFinish, resume = continuing, queuedPromptId = prompt?.id,
@@ -855,22 +920,33 @@ class RunManager(
                         } catch (ce: CancellationException) { throw ce }
                         catch (e: Exception) {
                             val reason = "Could not ${if (action is RunFollowUps.Action.Continue) "continue task" else "send queued message"}: ${e.message}"
-                            controls.update(sid) { it.copy(status = "paused", reason = reason) }
+                            controls.update(sid) { it.copy(status = "paused", reason = reason, goal = it.goal?.copy(quotaWait = null)) }
                             stateOf(sid).update { it.copy(error = reason) }
                             if (notifyOnFinish) notifyFinished(sid, reason)
                         }
                     }
                 } }
-                if (checkGoal) continueGoal(sid, ended.runId, turnId, runConfig, apiKey, contextLimit, notifyOnFinish) { prompt ->
-                    startRunLocked(sid, prompt, emptyList(), controls.flow(sid).value.provider ?: runConfig, apiKey,
-                        settings.settings.first().permissionMode, mode, maxOutputTokens,
-                        maxContextTokens, thinking, maxIterations, workspaceOverride = runWorkspace,
-                        notifyOnFinish = notifyOnFinish, followUpRunId = ended.runId,
-                        allowModelFallback = controls.flow(sid).value.allowModelFallback, goalContinuation = true)
+                var checkConfig = runConfig
+                var checkKey = apiKey
+                while (checkGoal) {
+                    val waiting = continueGoal(sid, ended.runId, turnId, checkConfig, checkKey, contextLimit, notifyOnFinish) { prompt ->
+                        startRunLocked(sid, prompt, emptyList(), controls.flow(sid).value.provider ?: runConfig, checkKey,
+                            settings.settings.first().permissionMode, mode, maxOutputTokens,
+                            maxContextTokens, thinking, maxIterations, workspaceOverride = runWorkspace,
+                            notifyOnFinish = notifyOnFinish, followUpRunId = ended.runId,
+                            allowModelFallback = controls.flow(sid).value.allowModelFallback, goalContinuation = true)
+                    }
+                    if (!waiting || !awaitQuota(sid, ended.runId)) break
+                    controls.update(sid) { it.copy(goal = it.goal?.copy(quotaWait = null)) }
+                    checkConfig = controls.flow(sid).value.provider ?: runConfig
+                    checkKey = currentKey(checkConfig, apiKey)
                 }
             }
             synchronized(lock) { followUpJobs[sid] = successor }
-            successor.invokeOnCompletion { synchronized(lock) { if (followUpJobs[sid] === successor) followUpJobs.remove(sid) } }
+            successor.invokeOnCompletion {
+                synchronized(lock) { if (followUpJobs[sid] === successor) followUpJobs.remove(sid) }
+                endQuotaWait(sid, ended.runId)
+            }
             successor.start()
         }
         synchronized(lock) {
@@ -1343,7 +1419,10 @@ class RunManager(
         if (queue.isEmpty()) return@SteeringInbox emptyList()
         val saved = sessions.messages(sessionId).mapNotNullTo(HashSet()) { it.id }
         val messages = queue.map { prompt ->
-            ChatMessage(role = Role.USER, text = prompt.text, id = Steering.messageId(prompt.id), turnId = turnId).also {
+            // Keep the queued images on the saved message so the chat bubble shows them and
+            // the agent's read-at-next-step turn can still see them.
+            ChatMessage(role = Role.USER, text = prompt.text, id = Steering.messageId(prompt.id), turnId = turnId,
+                images = prompt.images).also {
                 if (it.id !in saved) sessions.addMessage(sessionId, it, turnId)
             }
         }
@@ -1360,9 +1439,10 @@ class RunManager(
         controls.update(sessionId) { record -> record.copy(queue = record.queue.filterNot { Steering.messageId(it.id) in saved }) }
     }
 
-    fun inject(sessionId: String, text: String, steering: com.androidharness.app.data.SteeringMode? = null) {
+    fun inject(sessionId: String, text: String, steering: com.androidharness.app.data.SteeringMode? = null,
+               images: List<com.androidharness.app.core.ImageRef> = emptyList()) {
         val job = appScope.launch(Dispatchers.IO, start = kotlinx.coroutines.CoroutineStart.LAZY) {
-            controls.update(sessionId) { it.copy(queue = it.queue + QueuedPrompt(text = text, steering = steering)) }
+            controls.update(sessionId) { it.copy(queue = it.queue + QueuedPrompt(text = text, steering = steering, images = images)) }
         }
         synchronized(lock) { queueWrites.getOrPut(sessionId) { mutableSetOf() }.add(job) }
         job.invokeOnCompletion { synchronized(lock) {
@@ -1375,9 +1455,23 @@ class RunManager(
     }
 
     fun editQueued(sessionId: String, id: String, text: String) {
-        appScope.launch { controls.update(sessionId) { it.copy(queue = it.queue.map { q ->
-            if (q.id == id) q.copy(text = text.trim()) else q
-        }.filter { q -> q.text.isNotBlank() }) } }
+        appScope.launch { controls.update(sessionId) { it.copy(queue = it.queue.withEditedText(id, text)) } }
+    }
+
+    /**
+     * Takes one message out of the queue. [onDropped] gets its images when nothing else uses them:
+     * a message the running agent already read is saved in the chat and keeps its images there.
+     */
+    fun removeQueued(sessionId: String, id: String, onDropped: (List<com.androidharness.app.core.ImageRef>) -> Unit) {
+        appScope.launch(Dispatchers.IO) {
+            var removed: QueuedPrompt? = null
+            controls.update(sessionId) { record ->
+                removed = record.queue.firstOrNull { it.id == id }
+                record.copy(queue = record.queue.filterNot { it.id == id })
+            }
+            val images = removed?.images.orEmpty()
+            if (images.isNotEmpty() && sessions.messages(sessionId).none { it.id == Steering.messageId(id) }) onDropped(images)
+        }
     }
 
     fun moveQueued(sessionId: String, id: String, offset: Int) {
@@ -1404,7 +1498,7 @@ class RunManager(
                 val prompt = saved.queue.firstOrNull() ?: return@withLock
                 try {
                     val config = saved.provider ?: error("Saved provider is unavailable")
-                    startRunLocked(sessionId, prompt.text, emptyList(), config, apiKey,
+                    startRunLocked(sessionId, prompt.text, prompt.images, config, apiKey,
                         settings.settings.first().permissionMode, AgentMode.valueOf(saved.mode), saved.maxOutput,
                         saved.maxContext, ThinkingLevel.valueOf(saved.thinking), saved.maxIterations,
                         workspaceOverride = workspace.forSession(sessionId), queuedPromptId = prompt.id, onlyIfIdle = true,
@@ -1464,33 +1558,59 @@ class RunManager(
         val msgs = sessions.messages(sessionId)
         val index = msgs.indexOfFirst { it.id == messageId }
         if (index < 0) return false
-        val withFiles = checkpoints.turnsWithCheckpoints(sessionId)
-        return msgs.drop(index).any { it.turnId != null && it.turnId in withFiles }
+        return checkpoints.turnsFrom(sessionId, msgs, index).isNotEmpty()
     }
 
-    suspend fun rewindAndTruncate(sessionId: String, messageId: String) {
+    suspend fun rewindAndTruncate(sessionId: String, messageId: String, changedFiles: ChangedFilesChoice? = null) {
         stopAndJoin(sessionId)
         engine.sideContexts.clear(sessionId)
         val msgs = sessions.messages(sessionId)
         val index = msgs.indexOfFirst { it.id == messageId }
         check(index >= 0) { "This message no longer exists. Refresh the chat before retrying." }
         check(msgs[index].role == Role.USER) { "Only user messages can be resent" }
-        // distinct turns from the edited message onward, newest first
-        val turnIds = msgs.drop(index).mapNotNull { it.turnId }.distinct().reversed()
+        // checkpointed turns from the edited message onward, newest first
+        val turnIds = checkpoints.turnsFrom(sessionId, msgs, index).reversed()
         val fs = workspace.forSession(sessionId)
         // Only a rewind that puts files back can collide with another task in the same folder.
-        val restoresFiles = checkpoints.turnsWithCheckpoints(sessionId).let { saved -> turnIds.any { it in saved } }
+        val restoresFiles = turnIds.isNotEmpty()
         check(!restoresFiles || !workspaceBusy(fs, except = sessionId)) {
-            "Another task is working in this chat's workspace. Pause it before editing or retrying this message, since that undoes file changes."
+            WORKSPACE_BUSY_REWIND
         }
+        val keep = if (restoresFiles) filesToKeep(sessionId, turnIds, fs, changedFiles) else emptySet()
         kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
             for (tid in turnIds) {
-                val result = checkpoints.rewind(sessionId, tid, fs)
+                val result = checkpoints.rewind(sessionId, tid, fs, keep)
                 check(result.failed == 0) { "Some files could not be restored. History and failed checkpoints were kept; retry undo." }
             }
             sessions.truncateFrom(sessionId, messageId)
         }
     }
+
+    /**
+     * Removes the user message [messageId] and the reply to it from the chat and from what the model
+     * sees next. Files are left exactly as they are, and their checkpoints stay available to undo.
+     */
+    suspend fun deleteExchange(sessionId: String, messageId: String) = kotlinx.coroutines.withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { workspaceGuard.withLock {
+        check(!isRunning(sessionId) && !hasPendingFollowUp(sessionId)) { "Wait for the agent to finish before deleting a message." }
+        val deleted = sessions.deleteExchange(sessionId, messageId)
+        engine.sideContexts.clear(sessionId)
+        val turnGone = deleted.turnId != null && deleted.turnId == controls.flow(sessionId).value.turnId
+        controls.update(sessionId) {
+            var next = it
+            // A summary or cutoff the user set by hand is theirs, so only the automatic one is dropped.
+            if (deleted.staleSummary != null && it.summaryOverride == deleted.staleSummary) {
+                next = next.copy(summaryOverride = null, contextAfter = 0)
+            }
+            // Resuming would save the deleted prompt again.
+            if (turnGone) next = next.copy(status = "idle", reason = null, completed = true,
+                initialPrompt = "", initialPromptId = "", images = emptyList())
+            next
+        }
+        if (turnGone) {
+            stateOf(sessionId).update { it.copy(pendingPlan = null) }
+            sessions.setPendingPlan(sessionId, null)
+        }
+    } }
 
     /**
      * Full undo of a checkpointed turn: every file touched in [turnId] or any
@@ -1500,8 +1620,7 @@ class RunManager(
      * rows of the removed turns are dropped, and cumulative change counters
      * are recomputed against the session baseline.
      */
-    suspend fun rewindFromTurn(sessionId: String, turnId: String): RewindSummary = kotlinx.coroutines.withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { workspaceGuard.withLock {
-        engine.sideContexts.clear(sessionId)
+    suspend fun rewindFromTurn(sessionId: String, turnId: String, changedFiles: ChangedFilesChoice? = null): RewindSummary = kotlinx.coroutines.withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { workspaceGuard.withLock {
         val fs = workspace.forSession(sessionId)
         check(!workspaceBusy(fs)) {
             "Pause tasks in this workspace before undoing changes"
@@ -1509,12 +1628,14 @@ class RunManager(
         val ordered = checkpoints.turnsOrdered(sessionId)
         val idx = ordered.indexOfFirst { it.turnId == turnId }
         val affectedTurns = if (idx >= 0) ordered.drop(idx).map { it.turnId } else listOf(turnId)
+        val keep = filesToKeep(sessionId, affectedTurns, fs, changedFiles)
+        engine.sideContexts.clear(sessionId)
 
         var restored = 0
         var failed = 0
-        val paths = LinkedHashSet<String>()
+        val paths = LinkedHashSet(keep)
         for (tid in affectedTurns.reversed()) {
-            val result = checkpoints.rewind(sessionId, tid, fs)
+            val result = checkpoints.rewind(sessionId, tid, fs, keep)
             restored += result.restored
             failed += result.failed
             result.paths.forEach { paths += com.androidharness.app.workspace.normalizeRelPath(it) }
@@ -1524,7 +1645,7 @@ class RunManager(
 
         // Chat rolls back: delete from this turn's first agent message onward.
         val msgs = sessions.messages(sessionId)
-        val boundary = msgs.indexOfFirst { it.turnId == turnId && it.role != Role.USER }
+        val boundary = MessageDeletion.undoBoundary(msgs, affectedTurns)
         var messagesDeleted = 0
         if (failed == 0 && boundary >= 0) {
             msgs[boundary].id?.let { boundaryId ->
@@ -1549,7 +1670,7 @@ class RunManager(
                 sessions.refreshFileChangeAfterRewind(sessionId, path, exists, text)
             }
         }
-        RewindSummary(restored, failed, messagesDeleted, paths.size)
+        RewindSummary(restored, failed, messagesDeleted, paths.size, keep.size)
     } }
 
     suspend fun undoSelection(
@@ -1576,7 +1697,7 @@ class RunManager(
             com.androidharness.app.core.Diff.undoSection(current, expected, section)
         }
         // Retain a checkpoint of the undo itself so this action is recoverable too.
-        checkpoints.snapshot(sessionId, "undo-${UUID.randomUUID()}", fs, change.relPath)
+        checkpoints.snapshot(sessionId, com.androidharness.app.data.CheckpointStore.newUndoId(), fs, change.relPath)
         if (section == null && change.isNew) {
             check(!node.exists || node.delete()) { "Could not remove the new file" }
         } else node.writeText(restored)
@@ -1592,6 +1713,7 @@ class RunManager(
         val filesFailed: Int,
         val messagesDeleted: Int,
         val filesTouched: Int,
+        val filesKept: Int = 0,
     )
 
     // ------------------------------------------------------------------
@@ -1766,9 +1888,9 @@ class RunManager(
         maxContextTokens: Int,
         notify: Boolean,
         start: suspend (String) -> Unit,
-    ) {
+    ): Boolean {
         goalCheckSessionIds.update { it + sid }
-        try { checkAndContinueGoal(sid, runId, turnId, config, apiKey, maxContextTokens, notify, start) }
+        return try { checkAndContinueGoal(sid, runId, turnId, config, apiKey, maxContextTokens, notify, start) }
         finally { goalCheckSessionIds.update { it - sid } }
     }
 
@@ -1781,18 +1903,32 @@ class RunManager(
         maxContextTokens: Int,
         notify: Boolean,
         start: suspend (String) -> Unit,
-    ) {
-        val goal = controls.flow(sid).value.goal?.takeIf { it.checking } ?: return followUps.stop(sid)
+    ): Boolean {
+        val goal = controls.flow(sid).value.goal?.takeIf { it.checking } ?: run { followUps.stop(sid); return false }
+        var waiting = false
         acquireKeepalive()
         val verdict = try {
             Result.success(judgeGoal(sid, turnId, goal, config, apiKey, maxContextTokens))
         } catch (ce: CancellationException) { throw ce }
         catch (e: Exception) { Result.failure(e) }
         finally { releaseKeepalive() }
+        // Runs outside the lock like the check, so other chats never wait for it.
+        val analysis = verdict.getOrNull()?.let { analyzeProject(sid, runId, turnId, goal, it, maxContextTokens) }
         kotlinx.coroutines.withContext(Dispatchers.IO) { workspaceGuard.withLock {
             if (!followUps.isCurrent(sid, runId)) return@withLock
-            val latest = controls.flow(sid).value.goal
+            val latest = controls.flow(sid).value.goal?.copy(quotaWait = null)?.withAnalysis(analysis)
             if (latest == null || latest.setAt != goal.setAt) return@withLock followUps.stop(sid)
+            if (verdict.isSuccess) quotaWaits.answered(sid)
+            val limited = verdict.exceptionOrNull() as? ProviderLimited
+            val plan = limited?.let { planQuotaWait(sid, runId, it.limit, it.recoverable) }
+            if (plan is QuotaWaits.Plan.Wait) {
+                // The check never ran, so it is not recorded and runs again after the wait.
+                controls.update(sid) { it.copy(goal = latest.copy(quotaWait = plan.wait)) }
+                if (notify) notifyQuotaWait(sid, plan.wait)
+                waiting = true
+                return@withLock
+            }
+            if (verdict.isFailure) quotaWaits.forget(sid)
             // Every check lands in the goal's history, even one that finishes after a pause.
             // Keep improving spends every turn it was given: "reached" becomes another improvement
             // pass, and the turn limit or budget ends it. Without it, "improve" counts as reached.
@@ -1813,7 +1949,8 @@ class RunManager(
                 if (notify) appScope.launch { notifyGoal(sid, ok, summary) }
             }
             val judged = verdict.getOrElse { e ->
-                val reason = "Goal check failed: ${e.message ?: "no verdict"}. Send a message to try again."
+                val reason = if (plan == QuotaWaits.Plan.GiveUp) context.getString(com.androidharness.app.R.string.goal_quota_too_long)
+                    else "Goal check failed: ${e.message ?: "no verdict"}. Send a message to try again."
                 stateOf(sid).update { it.copy(error = reason) }
                 return@withLock finish(GoalState.Status.ACTIVE, reason, reason, ok = false)
             }.copy(outcome = outcome!!)
@@ -1832,7 +1969,7 @@ class RunManager(
                     val saved = controls.flow(sid).value
                     try {
                         TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs).check()
-                        // The user's own improvement list comes before the check's suggestion, one per pass.
+                        // The improvement list, the user's or the analysis's, comes before the check's suggestion, one per pass.
                         val queued = current.improveQueue.firstOrNull().takeIf { judged.outcome == GoalVerdict.Outcome.IMPROVE }
                         val step = if (queued == null) judged else judged.copy(next = queued)
                         val next = current.copy(status = GoalState.Status.ACTIVE, turns = current.turns + 1, lastReason = judged.reason,
@@ -1854,6 +1991,7 @@ class RunManager(
                 }
             }
         } }
+        return waiting
     }
 
     /**
@@ -1888,6 +2026,7 @@ class RunManager(
         }
         var reply = ""
         var failure: String? = null
+        var failed: SideEvent.Failed? = null
         kotlinx.coroutines.withContext(fallback) {
             engine.streamAside(side, request, allows = { false }, refusal = { GoalJudge.TOOL_REFUSAL }).collect { event ->
                 when (event) {
@@ -1899,13 +2038,214 @@ class RunManager(
                             cacheReported = cacheReported, cachePrices = cachePrices)
                         controls.update(sid) { it.copy(usedTokens = it.usedTokens + inputTokens + outputTokens) }
                     }
-                    is SideEvent.Failed -> failure = event.message
+                    is SideEvent.Failed -> { failure = event.message; failed = event }
                     is SideEvent.Finished -> if (reply.isBlank()) failure = event.reason ?: failure
                     else -> Unit
                 }
             }
         }
-        GoalJudge.parse(reply) ?: error(failure ?: "the check gave no verdict")
+        GoalJudge.parse(reply) ?: throw ProviderLimited(failure ?: "the check gave no verdict", failed?.limit, failed?.recoverable == true)
+    }
+
+    /**
+     * Looks through the project for improvements when the goal's next pass needs it. Null when there
+     * is nothing to do or it was cut short by a pause, a used-up budget or a usage limit; a later pass
+     * then tries again. A real failure is recorded instead, and the check goes on picking improvements.
+     */
+    private suspend fun analyzeProject(
+        sid: String,
+        runId: String,
+        turnId: String,
+        checked: GoalState,
+        verdict: GoalVerdict,
+        maxContextTokens: Int,
+    ): ProjectAnalysis.Result? {
+        val saved = controls.flow(sid).value
+        val goal = saved.goal?.takeIf { it.setAt == checked.setAt && it.checking } ?: return null
+        if (!ProjectAnalysis.due(goal, GoalJudge.effectiveOutcome(verdict.outcome, goal.keepImproving))) return null
+        val side = engine.sideContexts[sid]?.takeIf { it.warm && it.turnId == turnId } ?: return null
+        fun failed(reason: String) = ProjectAnalysis.Result(GoalAnalysis(goal.turnsUsed, failure = reason.take(300)))
+        if (side.permissionMode == PermissionMode.CONFIRM_ALL)
+            return failed(context.getString(com.androidharness.app.R.string.goal_analysis_needs_approval))
+        val limit = (goal.turnLimit - goal.turnsUsed).coerceIn(1, ProjectAnalysis.MAX_ITEMS)
+        val budget = TaskBudget(saved.limits, saved.usedTokens, saved.usedCost, saved.elapsedMs)
+        acquireKeepalive()
+        goalAnalyses.update { it + (sid to "") }
+        return try {
+            budget.check()
+            kotlinx.coroutines.coroutineScope {
+                val work = async(Dispatchers.IO) { runAnalysis(sid, side, goal, limit, budget, maxContextTokens) }
+                // Pausing, clearing or switching it off ends the analysis at once, not at the next answer.
+                val watch = launch {
+                    controls.flow(sid).first { record ->
+                        val now = record.goal
+                        now == null || now.setAt != goal.setAt || !now.checking || !now.pendingAnalysis || !followUps.isCurrent(sid, runId)
+                    }
+                    work.cancel()
+                }
+                try { work.await() }
+                catch (e: CancellationException) { kotlin.coroutines.coroutineContext.ensureActive(); null }
+                finally { watch.cancel() }
+            }
+        } catch (ce: CancellationException) { throw ce }
+        catch (_: TaskPaused) { null }
+        catch (e: ProviderLimited) {
+            if (e.limit != null) null else failed(e.message ?: context.getString(com.androidharness.app.R.string.goal_analysis_no_answer))
+        }
+        catch (e: Exception) { failed(e.message ?: context.getString(com.androidharness.app.R.string.goal_analysis_no_answer)) }
+        finally {
+            goalAnalyses.update { it - sid }
+            releaseKeepalive()
+        }
+    }
+
+    private suspend fun runAnalysis(
+        sid: String,
+        side: SideContext,
+        goal: GoalState,
+        limit: Int,
+        budget: TaskBudget,
+        maxContextTokens: Int,
+    ): ProjectAnalysis.Result {
+        val fresh = engine.freshAside(side, ProjectAnalysis.SYSTEM_PROMPT, ProjectAnalysis.prompt(goal.text, goal.improveFocus, limit))
+        val usageTurn = GoalJudge.TURN_PREFIX + UUID.randomUUID()
+        val fallback = com.androidharness.app.llm.FallbackRun(fresh.config) {
+            val chat = controls.flow(sid).value
+            com.androidharness.app.llm.effectiveFallback(settings.settings.first().fallbackPolicy, chat.fallbackMode, chat.fallbackOverride)
+        }
+        // About three characters a token, with room left for the instructions, tools and answer.
+        val maxChars = ((maxContextTokens - fresh.options.maxOutputTokens).coerceAtLeast(maxContextTokens / 4) * 2L).coerceIn(8_000L, 400_000L).toInt()
+        var reply = ""
+        var failed: SideEvent.Failed? = null
+        kotlinx.coroutines.withContext(fallback) {
+            engine.streamAside(fresh, fresh.messages, refusal = ProjectAnalysis::refusal, maxRounds = ProjectAnalysis.MAX_ROUNDS,
+                maxChars = maxChars, limitNote = ProjectAnalysis.LIMIT_NOTE).collect { event ->
+                when (event) {
+                    is SideEvent.AssistantCommitted -> if (event.message.text.isNotBlank()) reply = event.message.text
+                    is SideEvent.ToolStarted -> toolPath(event.call)?.let { path -> goalAnalyses.update { it + (sid to path) } }
+                    is SideEvent.Usage -> with(event.usage) {
+                        sessions.addUsage(sid, inputTokens.toLong(), outputTokens.toLong(), cachedInputTokens.toLong(), cacheWriteTokens.toLong())
+                        sessions.recordUsage(sid, providerName, model, inputTokens.toLong(), outputTokens.toLong(),
+                            cachedInputTokens.toLong(), cacheWriteTokens.toLong(), turnId = usageTurn,
+                            cacheReported = cacheReported, cachePrices = cachePrices)
+                        budget.add(inputTokens, outputTokens, if (providerName.startsWith("ChatGPT · ")) null
+                            else com.androidharness.app.llm.ModelPrices.estimateAt(
+                                model = model, totalInputTokens = inputTokens.toLong(), outputTokens = outputTokens.toLong(),
+                                cachedTokens = cachedInputTokens.toLong(), cacheWriteTokens = cacheWriteTokens.toLong(),
+                                providerKey = providerKey, atMillis = System.currentTimeMillis()))
+                        val used = budget.usage()
+                        controls.update(sid) { it.copy(usedTokens = used.first, usedCost = used.second, elapsedMs = used.third) }
+                        budget.check()
+                    }
+                    is SideEvent.ProviderChanged -> controls.update(sid) { it.copy(usedProviderIds = it.usedProviderIds + event.config.id) }
+                    is SideEvent.Failed -> failed = event
+                    else -> Unit
+                }
+            }
+        }
+        failed?.let { throw ProviderLimited(it.message, it.limit, it.recoverable) }
+        return ProjectAnalysis.parse(reply, goal.turnsUsed, limit)
+            ?: error(context.getString(com.androidharness.app.R.string.goal_analysis_no_answer))
+    }
+
+    /** The file or folder a read is about, for the analysis status line. */
+    private fun toolPath(call: ToolCallData): String? = runCatching {
+        (kotlinx.serialization.json.Json.parseToJsonElement(call.argumentsJson) as? kotlinx.serialization.json.JsonObject)
+            ?.get("path")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+    }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() && it != "." }
+
+    /** The wait or stop for a turn or goal check that hit a usage limit; null when this chat does not wait. */
+    private suspend fun planQuotaWait(sid: String, runId: String, limit: com.androidharness.app.llm.ProviderLimit?, recoverable: Boolean): QuotaWaits.Plan? {
+        val saved = controls.flow(sid).value
+        if (saved.goal?.checking != true || !saved.goal.waitForQuota || !canRun() || !followUps.isCurrent(sid, runId)) return null
+        // Losing the connection on a retry says nothing about the limit, so the goal keeps waiting.
+        val reached = limit ?: com.androidharness.app.llm.ProviderLimit().takeIf { recoverable && quotaWaits.recovering(sid) } ?: return null
+        return quotaWaits.plan(sid, saved.provider?.id.orEmpty(), runId, reached)
+    }
+
+    private fun quotaWaitOf(sid: String, runId: String): QuotaWait? = controls.flow(sid).value.goal
+        ?.takeIf { it.checking && followUps.isCurrent(sid, runId) }?.quotaWait?.takeIf { it.runId == runId }
+
+    /**
+     * Suspends until this chat may try its provider again. False once the wait was stopped, paused or
+     * replaced by a new message. Runs in the chat's follow-up job, so everything that cancels that job
+     * ends the wait too.
+     */
+    private suspend fun awaitQuota(sid: String, runId: String): Boolean {
+        while (true) {
+            val wait = quotaWaitOf(sid, runId) ?: return false
+            val left = wait.until - System.currentTimeMillis()
+            if (left > 0) {
+                QuotaAlarm.set(context, sid, wait.until)
+                if (mainRunningSessionIds.value.isEmpty()) RuntimeNotifier.update(
+                    context.getString(com.androidharness.app.R.string.goal_quota_status, quotaTime(context, wait.until)))
+                kotlinx.coroutines.withTimeoutOrNull(left) {
+                    combine(controls.flow(sid), quotaAlarms) { _, _ -> quotaWaitOf(sid, runId) }
+                        .first { it == null || it.until != wait.until || it.until <= System.currentTimeMillis() }
+                }
+                continue
+            }
+            // Another goal may be trying this provider; its result decides whether this one goes ahead.
+            val moved = quotaWaits.enter(sid, controls.flow(sid).value.provider?.id.orEmpty())
+            if (quotaWaitOf(sid, runId) == null) return false
+            if (moved == null) return true
+            moveQuotaWait(sid, moved)
+        }
+    }
+
+    private fun moveQuotaWait(sid: String, until: Long) = controls.update(sid) { record ->
+        record.goal?.quotaWait?.let { record.copy(goal = record.goal.copy(quotaWait = it.copy(until = until))) } ?: record
+    }
+
+    /** Cleans up once the follow-up job is done, whether it started the next turn or was cancelled. */
+    private fun endQuotaWait(sid: String, runId: String) {
+        QuotaAlarm.cancel(context, sid)
+        if (isRunning(sid)) return
+        quotaWaits.release(sid)
+        if (controls.flow(sid).value.goal?.quotaWait?.runId != runId) return
+        quotaWaits.forget(sid)
+        appScope.launch(Dispatchers.IO) {
+            controls.update(sid) { if (it.goal?.quotaWait?.runId == runId) it.copy(goal = it.goal.copy(quotaWait = null)) else it }
+            if (mainRunningSessionIds.value.isEmpty()) RuntimeNotifier.update(RuntimeNotifier.IDLE_STATUS)
+        }
+    }
+
+    /** Skips the rest of the wait. [provider] replaces the saved one when the user picked another model meanwhile. */
+    suspend fun tryQuotaNow(sessionId: String, provider: ProviderConfig? = null) = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        if (controls.flow(sessionId).value.goal?.quotaWait == null) return@withContext
+        if (provider != null) {
+            engine.sideContexts.clear(sessionId)
+            controls.update(sessionId) { it.copy(provider = provider, fallbackPrimary = null) }
+        }
+        moveQuotaWait(sessionId, System.currentTimeMillis())
+    }
+
+    /** The alarm for a goal's next try. Returns once the try holds its own wake lock, or after a few seconds. */
+    internal suspend fun onQuotaAlarm(sessionId: String) {
+        if (synchronized(lock) { followUpJobs[sessionId]?.isActive } != true) {
+            // Only a closed process leaves its alarm behind.
+            if (controls.flow(sessionId).value.goal?.checking == true && !isRunning(sessionId)) {
+                val title = runCatching { sessions.session(sessionId)?.title }.getOrNull() ?: return
+                com.androidharness.app.RunResultNotifications.post(context, RunResultNotification(sessionId, title, ok = false,
+                    summary = context.getString(com.androidharness.app.R.string.goal_quota_app_closed)))
+            }
+            return
+        }
+        quotaAlarms.update { it + 1 }
+        kotlinx.coroutines.withTimeoutOrNull(8_000) {
+            combine(mainRunningSessionIds, goalCheckSessionIds) { runs, checks -> sessionId in runs || sessionId in checks }.first { it }
+        }
+    }
+
+    /** The key saved for [config] now; it may have changed during a long wait. */
+    private suspend fun currentKey(config: ProviderConfig, previous: String): String =
+        (if (config.id == com.androidharness.app.llm.HarnessProvider.ID) providers.harnessApiKey()
+            else config.effectiveApiKey(providers.apiKey(config.id))).ifBlank { previous }
+
+    /** Said once per wait, not after every try that is still too early. */
+    private suspend fun notifyQuotaWait(sessionId: String, wait: QuotaWait) {
+        if (wait.attempt == 1) notifyGoal(sessionId, true,
+            context.getString(com.androidharness.app.R.string.goal_quota_notice, quotaTime(context, wait.until)))
     }
 
     private suspend fun notifyGoal(sessionId: String, ok: Boolean, summary: String) {
@@ -1926,6 +2266,14 @@ class RunManager(
     }
 
     companion object {
+        /** "5:40 PM", with the weekday when that is not today. */
+        fun quotaTime(context: Context, at: Long): String = android.text.format.DateUtils.formatDateTime(context, at,
+            android.text.format.DateUtils.FORMAT_SHOW_TIME or if (android.text.format.DateUtils.isToday(at)) 0 else
+                android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY or android.text.format.DateUtils.FORMAT_ABBREV_WEEKDAY)
+
+        private const val WORKSPACE_BUSY_REWIND = "Another task is working in this chat's workspace. You can still send new messages here. " +
+            "Editing or retrying this one restores earlier files, so wait for that task to finish or pause it first."
+
         /** Usage rows of side questions; never a real turn, so no main footer picks them up. */
         const val SIDE_TURN_PREFIX = "btw:"
 

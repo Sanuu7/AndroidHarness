@@ -370,6 +370,7 @@ class WorkspaceManager(
     private fun releaseSafPermission(uriString: String) {
         runCatching {
             val target = uriString.toUri()
+            if (com.androidharness.app.data.AutoBackup.usesFolder(context, target)) return
             context.contentResolver.persistedUriPermissions
                 .filter { it.uri == target }
                 .forEach { perm ->

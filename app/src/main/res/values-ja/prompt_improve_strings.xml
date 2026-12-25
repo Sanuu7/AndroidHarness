@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">プロンプトを改善</string>
+    <string name="prompt_improve_title">プロンプトを改善</string>
+    <string name="prompt_improve_busy">プロンプトを書き換えています…</string>
+    <string name="prompt_improve_note">意図はそのまま、表現を明確に。使うまで何も送信されません。</string>
+    <string name="prompt_improve_result">改善したプロンプト</string>
+    <string name="prompt_improve_accept">改善版を使う</string>
+    <string name="prompt_improve_reject">元のまま</string>
+    <string name="prompt_improve_retry">再試行</string>
+    <string name="prompt_improve_failed">書き換えに失敗しました。</string>
+    <string name="prompt_improve_error">書き換えに失敗しました。もう一度お試しください。</string>
+    <string name="prompt_improve_slash">コマンドは書き換えません。先にプロンプトを入力してください。</string>
+    <string name="prompt_improve_too_long">プロンプトが長すぎて改善できません。先に短くしてください。</string>
+    <string name="prompt_improve_no_model">プロンプトを改善する前にモデルを選択してください。</string>
+    <string name="prompt_improve_no_key">プロンプトを改善する前に、このプロバイダーの API キーを追加してください。</string>
+    <string name="settings_page_prompt_improve_title">プロンプトを改善</string>
+    <string name="settings_page_prompt_improve_desc">送信前に下書きをより明確なプロンプトへ書き換えます。専用のモデルとスタイルを選べます。</string>
+    <string name="settings_anchor_prompt_improve_model">書き換えモデル</string>
+    <string name="settings_anchor_prompt_improve_options">改善オプション</string>
+    <string name="prompt_improve_settings_choose_model">書き換えに使うモデルを選ぶ</string>
+    <string name="prompt_improve_settings_model_hint">既定ではこのチャットのモデルを使います。小さいモデルなら書き換えのコストを抑えられます。</string>
+    <string name="prompt_improve_use_chat_model">チャットのモデルを使う</string>
+    <string name="prompt_improve_show_title">入力欄にボタンを表示</string>
+    <string name="prompt_improve_show_desc">タップすると入力内容を書き換えます。結果はシートに表示され、使うまで何も送信されません。</string>
+    <string name="prompt_improve_style_title">書き換えスタイル</string>
+    <string name="prompt_improve_style_balanced">バランス</string>
+    <string name="prompt_improve_style_balanced_desc">長さはほぼ同じで、表現だけ明確に。</string>
+    <string name="prompt_improve_style_shorter">短く</string>
+    <string name="prompt_improve_style_shorter_desc">重複と冗長を削り、要件はすべて残す。</string>
+    <string name="prompt_improve_style_structured">構造化</string>
+    <string name="prompt_improve_style_structured_desc">短い導入のあと、依頼に複数の要素があれば簡潔なリストにする。</string>
+    <string name="prompt_improve_style_note">どのスタイルも意図・言語・コード・パス・数字を保ち、要件を追加しません。</string>
+    <string name="settings_anchor_prompt_improve_custom">カスタム指示</string>
+    <string name="prompt_improve_custom_desc">組み込みルールの後に追加され、書き換えが優先すべき口調・形式・言い回しを指定します。</string>
+    <string name="prompt_improve_custom_empty">組み込みの指示を使用中</string>
+    <string name="prompt_improve_custom_replace">組み込みの指示を置き換える</string>
+    <string name="prompt_improve_custom_replace_desc">オンにすると、入力したテキストが指示の全体になり、組み込みのルール・例・スタイルは無視されます。</string>
+    <string name="prompt_improve_custom_edit">カスタム指示を編集</string>
+    <string name="prompt_improve_custom_hint">例：イギリス英語を使う、80語以内、箇条書きを優先。</string>
+    <string name="prompt_improve_custom_clear">消去</string>
+</resources>

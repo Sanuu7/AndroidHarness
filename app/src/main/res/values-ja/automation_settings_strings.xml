@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">自動化</string>
+    <string name="automation_settings_desc">未実行のタスクと静穏時間</string>
+    <string name="automation_missed_title">実行を見逃した場合</string>
+    <string name="automation_missed_desc">毎日は1時間後、毎時は15分後に見逃しとみなします。</string>
+    <string name="automation_missed_run">可能なときに実行</string>
+    <string name="automation_missed_skip">スキップ</string>
+    <string name="automation_quiet_title">静穏時間</string>
+    <string name="automation_quiet_desc">この時間帯の実行は終了するまで待機します。</string>
+    <string name="automation_quiet_desc_skip">この時間帯の実行はスキップされます。</string>
+    <string name="automation_quiet_start">開始</string>
+    <string name="automation_quiet_end">終了</string>
+    <string name="automation_quiet_same">開始と終了は別の時刻にしてください。</string>
+    <string name="automation_settings_note">この設定は毎時および毎日のタスクに適用されます。1回限りのタスクと今すぐ実行は常に実行され、開始済みの実行は停止されません。</string>
+    <string name="automation_quiet_task_waits">この時刻は静穏時間中です。代わりに %1$s に実行されます。</string>
+    <string name="automation_quiet_task_skipped">この時刻は静穏時間中のため、実行はスキップされます。</string>
+</resources>

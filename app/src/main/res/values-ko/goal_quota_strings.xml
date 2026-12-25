@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">할당량 대기 중</string>
+    <string name="goal_quota_next_try">다음 시도 %1$s</string>
+    <string name="goal_quota_try_now">지금 시도</string>
+    <string name="goal_quota_stop">중지</string>
+    <string name="goal_quota_hint">제공업체 사용 한도에 도달했습니다. 목표는 자동으로 계속되며 대기는 턴을 소비하지 않습니다.</string>
+    <string name="goal_quota_switch">할당량 소진 시 대기</string>
+    <string name="goal_quota_switch_hint">한도가 초기화되면 자동으로 계속합니다(최대 24시간).</string>
+    <string name="goal_quota_status">할당량 대기 중. 다음 시도 %1$s</string>
+    <string name="goal_quota_notice">사용 한도에 도달했습니다. 목표가 %1$s에 다시 시도합니다.</string>
+    <string name="goal_quota_too_long">한도가 24시간을 넘어 목표가 중지되었습니다. 초기화된 뒤 재개하세요.</string>
+    <string name="goal_quota_app_closed">목표가 할당량을 기다리는 동안 앱이 종료되었습니다. 채팅을 열어 재개하세요.</string>
+</resources>

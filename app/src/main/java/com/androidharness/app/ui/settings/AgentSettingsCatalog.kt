@@ -7,6 +7,7 @@ import com.androidharness.app.caveman.CavemanIntensity
 import com.androidharness.app.data.AppSettings
 import com.androidharness.app.data.ChatStartMode
 import com.androidharness.app.data.CodeStartMode
+import com.androidharness.app.data.ConversationConfig
 import com.androidharness.app.data.CustomSettingsSections
 import com.androidharness.app.data.CustomThemePalette
 import com.androidharness.app.data.ImageFrequency
@@ -246,7 +247,7 @@ internal object AgentSettingsCatalog {
             "Let Code find and read past Chat conversations when the user asks about them.",
             R.string.code_search_chat_chats, "history past conversations search chat chats cross share recall",
             sensitive = true, read = { it.codeSearchChatChats.toString() }, write = { r, v -> r.setCodeSearchChatChats(bool(v)) }),
-        AgentSetting("chat_instructions", R.string.chat_global_instructions, SettingsPage.CHAT_OPTIONS, SettingKind.Text(4_000),
+        AgentSetting("chat_instructions", R.string.chat_global_instructions, SettingsPage.CHAT_OPTIONS, SettingKind.Text(ConversationConfig.MAX_INSTRUCTIONS_CHARS),
             "Custom instructions added to every Chat conversation.", R.string.chat_global_instructions, "custom instructions persona system prompt",
             sensitive = true, read = { it.chatInstructions }, write = { r, v -> r.setChatInstructions(v) }),
         AgentSetting("search_depth", R.string.ui_search_depth, SettingsPage.CHAT_OPTIONS, enumChoice(SearchDepth.entries.toTypedArray(),
@@ -337,6 +338,14 @@ internal object AgentSettingsCatalog {
             "Ask models to stream large file writes as text so they show up live and do not stall.",
             R.string.stream_writes_title, "stream file writes text large files live stall",
             read = { it.streamFileWritesAsText.toString() }, write = { r, v -> r.setStreamFileWritesAsText(bool(v)) }),
+        AgentSetting("defer_tools", R.string.defer_tools_title, SettingsPage.AGENT, SettingKind.Toggle,
+            "Send only the main tools in full with each request and list the rest by name; the model loads others with tool_search when it needs them. Saves prompt tokens.",
+            R.string.defer_tools_title, "defer tools load on demand tool search tokens context prompt size",
+            read = { it.deferTools.toString() }, write = { r, v -> r.setDeferTools(bool(v)) }),
+        AgentSetting("components_on_demand", R.string.components_on_demand_title, SettingsPage.AGENT, SettingKind.Toggle,
+            "Keep the JSON shapes of rarer rich answer components out of every prompt; the model reads them with visual_guide when it first uses one.",
+            R.string.components_on_demand_title, "rich components layouts catalog on demand tokens context prompt size",
+            read = { it.componentsOnDemand.toString() }, write = { r, v -> r.setComponentsOnDemand(bool(v)) }),
         AgentSetting("tips", R.string.tips_setting_title, SettingsPage.AGENT, SettingKind.Toggle,
             "Occasional tips while the agent works.", R.string.tips_setting_title, "hints tips help",
             read = { it.runTipsEnabled.toString() }, write = { r, v -> r.setRunTipsEnabled(bool(v)) }),
@@ -359,7 +368,8 @@ internal object AgentSettingsCatalog {
             R.string.subagents_enable_title, "subagent sub-agent subagents disable off turn off delegate task parallel", userOnlyValues = setOf("true"),
             read = { it.subagentsEnabled.toString() }, write = { r, v -> r.setSubagentsEnabled(bool(v)) }),
         AgentSetting("subagent_action_tools", R.string.settings_search_subagent_tools_title, SettingsPage.SUBAGENT, SettingKind.Toggle,
-            "Let subagents edit files and run commands in Act mode.", R.string.settings_anchor_subagent_tools, "subagent edit commands", sensitive = true,
+            "Let subagents use the main agent's tools in Act mode, including edits, commands, plugins and MCP, under the same permission mode. " +
+                "Off keeps them read-only. Background subagents are always read-only.", R.string.settings_anchor_subagent_tools, "subagent edit commands plugin mcp permission", sensitive = true,
             read = { it.subagentFullAccess.toString() }, write = { r, v -> r.setSubagentFullAccess(bool(v)) }),
         AgentSetting("background_subagents", R.string.subagents_allow_background, SettingsPage.SUBAGENT, SettingKind.Toggle,
             "Allow read-only subagents to keep working in the background.", keywords = "subagent background delegation",
@@ -399,6 +409,9 @@ internal object AgentSettingsCatalog {
             "Groq Whisper model for voice input: whisper-large-v3 is the most accurate, the turbo model is faster.",
             R.string.settings_anchor_whisper, "voice dictation whisper groq model turbo accurate fast",
             read = { it.groqWhisperModel }, write = { r, v -> r.setGroqWhisperModel(v) }),
+        AgentSetting("show_mic_button", R.string.settings_voice_mic_button, SettingsPage.VOICE, SettingKind.Toggle,
+            "Show the mic button beside send in the message field. When off, voice input moves into the + button menu.", R.string.settings_voice_mic_button, "voice mic microphone button hide show dictation composer accidental tap",
+            read = { it.showMicButton.toString() }, write = { r, v -> r.setShowMicButton(bool(v)) }),
         AgentSetting("voice_auto_send", R.string.settings_voice_auto_send, SettingsPage.VOICE, SettingKind.Toggle,
             "Send the prompt automatically once the user stops speaking, without waiting for the send button. Works with the locked Groq recording (auto-stops after the silence timeout) and the inbuilt recognizer (finishes on silence).", R.string.settings_anchor_auto_send, "voice auto send dictation automatic prompt silence",
             read = { it.voiceAutoSend.toString() }, write = { r, v -> r.setVoiceAutoSend(bool(v)) }),
@@ -463,6 +476,15 @@ internal object AgentSettingsCatalog {
         AgentSetting("notifications", R.string.background_notifications_title, SettingsPage.BACKGROUND, SettingKind.Toggle,
             "Notify when a background run finishes or needs approval.", R.string.background_notifications_title, "notifications alerts",
             read = { it.notificationsEnabled.toString() }, write = { r, v -> r.setNotificationsEnabled(bool(v)) }),
+        AgentSetting("missed_automations", R.string.automation_missed_title, SettingsPage.AUTOMATIONS,
+            SettingKind.Choice({ listOf("run", "skip") }, mapOf("run" to R.string.automation_missed_run, "skip" to R.string.automation_missed_skip)),
+            "What hourly and daily automations do with a late run: run when possible, or skip it.", R.string.automation_missed_title,
+            "automation schedule missed late skip",
+            read = { if (it.skipMissedAutomations) "skip" else "run" }, write = { r, v -> r.setSkipMissedAutomations(v == "skip") }),
+        AgentSetting("automation_quiet_hours", R.string.automation_quiet_title, SettingsPage.AUTOMATIONS, SettingKind.Toggle,
+            "Hold back hourly and daily automations during quiet hours. The user picks the start and end time on the page.",
+            R.string.automation_quiet_title, "automation schedule quiet hours night",
+            read = { it.automationQuietHours.toString() }, write = { r, v -> r.setAutomationQuietHours(bool(v)) }),
         AgentSetting("keep_runs_alive", R.string.settings_env_keep_alive, SettingsPage.BACKGROUND, SettingKind.Toggle,
             "Hold a wake lock so long runs survive the screen turning off.", keywords = "wakelock alive screen off",
             read = { it.keepAlive.toString() }, write = { r, v -> r.setKeepAlive(bool(v)) }),

@@ -98,6 +98,8 @@ internal fun PluginManagerSection(container: AppContainer, managerOverride: Plug
     var reviewLabel by remember { mutableStateOf("") }
     var deleting by remember { mutableStateOf<InstalledPlugin?>(null) }
     var details by remember { mutableStateOf<Pair<InstalledPlugin, PluginContents>?>(null) }
+    /** The tool being installed from Details, and how far it got. */
+    var toolProgress by remember { mutableStateOf<Pair<String, PluginProgress>?>(null) }
     var problems by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var editing by remember { mutableStateOf<Pair<InstalledPlugin, List<PluginSetting>>?>(null) }
     var settingCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
@@ -306,6 +308,10 @@ internal fun PluginManagerSection(container: AppContainer, managerOverride: Plug
                                     listing.version.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
                                     container = MaterialTheme.colorScheme.primaryContainer, content = MaterialTheme.colorScheme.onPrimaryContainer)
                             }
+                            record.tools.filterNot { it.ready }.takeIf { it.isNotEmpty() }?.let { waiting ->
+                                Text(stringResource(R.string.pm_tools_not_ready, waiting.joinToString { it.name }), style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error)
+                            }
                             problems[record.name]?.let { reason ->
                                 Text(stringResource(R.string.pm_problem, reason), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
                                     maxLines = 6, overflow = TextOverflow.Ellipsis)
@@ -487,10 +493,15 @@ internal fun PluginManagerSection(container: AppContainer, managerOverride: Plug
                 busy = true; error = null; progress = PluginProgress("Installing plugin")
                 operation = scope.launch {
                     try {
-                        val (_, runtimeProblem) = manager.install(candidate, destination, label) { progress = it }
+                        val (record, runtimeProblem) = manager.install(candidate, destination, label) { progress = it }
                         prepared = null; tab = 0; input = ""
-                        notice = container.appContext.getString(R.string.pm_installed_notice, candidate.contents.name) +
-                            runtimeProblem?.let { "\n\n" + container.appContext.getString(R.string.pm_runtime_problem, it) }.orEmpty()
+                        val app = container.appContext
+                        val failed = record.tools.filterNot { it.ready }.joinToString { it.name }
+                        val ready = record.tools.filter { it.ready }.joinToString { it.name }
+                        notice = app.getString(R.string.pm_installed_notice, candidate.contents.name) +
+                            runtimeProblem?.let { "\n\n" + app.getString(R.string.pm_runtime_problem, it) }.orEmpty() +
+                            ready.takeIf(String::isNotEmpty)?.let { "\n\n" + app.getString(R.string.pm_tools_ready_notice, it) }.orEmpty() +
+                            failed.takeIf(String::isNotEmpty)?.let { "\n\n" + app.getString(R.string.pm_tools_failed_notice, it) }.orEmpty()
                     } catch (e: CancellationException) { prepared = null; throw e }
                     catch (e: Exception) { error = e.message; prepared = null }
                     finally { busy = false; progress = null; operation = null }
@@ -550,19 +561,30 @@ internal fun PluginManagerSection(container: AppContainer, managerOverride: Plug
     deleting?.let { record -> AlertDialog(onDismissRequest = { deleting = null }, title = { Text(stringResource(R.string.pm_uninstall_named, record.name)) },
         text = { Text(stringResource(R.string.pm_uninstall_hint)) }, confirmButton = { TextButton(onClick = { scope.launch {
             busy = true; error = null; notice = null
-            try { withContext(Dispatchers.IO) { manager.store.uninstall(record.id) }; deleting = null }
+            try { withContext(Dispatchers.IO) { manager.uninstall(record) }; deleting = null }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) { error = e.message; deleting = null }
             finally { busy = false }
         } }, enabled = !busy) { Text(stringResource(R.string.pm_uninstall)) } }, dismissButton = { TextButton(onClick = { deleting = null }, enabled = !busy) { Text(stringResource(android.R.string.cancel)) } }) }
-    details?.let { (record, contents) -> AlertDialog(onDismissRequest = { details = null }, title = { Text(record.name) }, text = {
+    details?.let { (record, contents) -> AlertDialog(onDismissRequest = { if (toolProgress == null) details = null }, title = { Text(record.name) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(record.version, style = MaterialTheme.typography.labelLarge)
             Text(pluginOriginLabel(record.origin), style = MaterialTheme.typography.bodyMedium)
             Text(record.revision, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
             PluginContentsView(contents)
+            if (contents.tools.isNotEmpty()) PluginToolsStatus(contents.tools, record.tools, toolProgress, enabled = !busy) { tool ->
+                busy = true; error = null; toolProgress = tool.name to PluginProgress()
+                operation = scope.launch {
+                    try {
+                        val updated = manager.installTools(record, tool.name) { toolProgress = tool.name to it }
+                        details = updated to contents
+                    } catch (e: CancellationException) { throw e }
+                    catch (e: Exception) { error = e.message }
+                    finally { busy = false; toolProgress = null; operation = null }
+                }
+            }
         }
-    }, confirmButton = { TextButton(onClick = { details = null }) { Text(stringResource(R.string.pm_close)) } }) }
+    }, confirmButton = { TextButton(onClick = { details = null }, enabled = toolProgress == null) { Text(stringResource(R.string.pm_close)) } }) }
 }
 
 @Composable
@@ -661,6 +683,45 @@ private fun pluginOriginLabel(origin: PluginOrigin): String = when (origin.kind)
     else -> stringResource(R.string.pm_local_folder)
 }
 
+/** Each tool's state on an installed plugin, with its last result and a button to install it (again). */
+@Composable
+private fun PluginToolsStatus(tools: List<PluginTool>, statuses: List<PluginToolStatus>, progress: Pair<String, PluginProgress>?, enabled: Boolean,
+    onInstall: (PluginTool) -> Unit) {
+    tools.forEach { tool ->
+        val status = statuses.firstOrNull { it.name == tool.name }
+        val state = status?.state ?: PluginToolStatus.MISSING
+        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(tool.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(when (state) {
+                        PluginToolStatus.READY -> R.string.pm_tool_ready
+                        PluginToolStatus.FAILED -> R.string.pm_tool_failed
+                        PluginToolStatus.OUTDATED -> R.string.pm_tool_outdated
+                        else -> R.string.pm_tool_missing
+                    }), style = MaterialTheme.typography.labelLarge,
+                        color = if (state == PluginToolStatus.READY) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                }
+                val running = progress?.takeIf { it.first == tool.name }?.second
+                if (running != null) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Text(stringResource(R.string.pm_tool_installing, tool.name), style = MaterialTheme.typography.bodySmall)
+                    if (running.detail.isNotBlank()) Text(running.detail, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    status?.message?.takeIf(String::isNotBlank)?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = if (state == PluginToolStatus.READY) null else FontFamily.Monospace,
+                            maxLines = 12, overflow = TextOverflow.Ellipsis)
+                    }
+                    TextButton(onClick = { onInstall(tool) }, enabled = enabled && progress == null) {
+                        Text(stringResource(if (state == PluginToolStatus.MISSING) R.string.pm_tool_install else R.string.pm_tool_reinstall))
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun PluginContentsView(contents: PluginContents) {
     Text(contents.format, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -674,6 +735,15 @@ private fun PluginContentsView(contents: PluginContents) {
         }
     }
     if (contents.runtimes.isNotEmpty()) Text(stringResource(R.string.pm_runtime_hint), style = MaterialTheme.typography.bodySmall)
+    if (contents.tools.isNotEmpty()) {
+        Text(stringResource(R.string.pm_tools), style = MaterialTheme.typography.titleSmall)
+        contents.tools.forEach { tool ->
+            Text("${tool.name} (${tool.runtimeLabel}): ${tool.commands.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+            Text(PluginTools.preview(tool), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(stringResource(R.string.pm_tools_hint), style = MaterialTheme.typography.bodySmall)
+    }
     if (contents.warnings.isNotEmpty()) {
         Text(stringResource(R.string.pm_notes), style = MaterialTheme.typography.titleSmall)
         contents.warnings.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }

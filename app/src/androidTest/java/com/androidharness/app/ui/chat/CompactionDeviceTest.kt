@@ -48,10 +48,15 @@ class CompactionDeviceTest {
         var vm: ChatViewModel? = null
         try {
             c.settings.setAutoCompactTokens(900_000)
+            c.settings.setMaxContextTokens(1_000_000)
+            // The reported threshold is capped by the selected model's context, so select the fixture's.
+            c.providers.saveCatalog(provider.id, listOf(ModelEntry(provider.model)))
+            c.settings.setModelSelectionScope(true); c.settings.setActiveSelection(provider.id, provider.model)
+            c.settings.setPlanningModel(null, null); c.settings.setExecutionModel(null, null)
             repeat(20) { c.sessions.addMessage(sid, ChatMessage(Role.USER, "Recorded goal $it " + "x".repeat(8_000))); delay(2) }
             val originalIds = c.sessions.messages(sid).map { it.id }
             val chat = onMain { ChatViewModel(c, sid) }.also { vm = it }
-            withTimeout(15_000) { chat.state.first { it.conversationReady && it.autoCompactTokens == 900_000 } }
+            withTimeout(15_000) { chat.state.first { it.conversationReady && it.autoCompactTokens == 900_000 && it.activeProvider?.id == provider.id } }
             c.runManager.startRun(sid, "Continue the saved task", emptyList(), provider, "fixture", PermissionMode.CONFIRM_RISKY,
                 AgentMode.ACT, 2_000, 1_000_000, ThinkingLevel.OFF, 4, workspaceOverride = c.workspace.forSession(sid), notifyOnFinish = false)
             withTimeout(15_000) { while (requests.isEmpty()) delay(20) }
@@ -79,10 +84,13 @@ class CompactionDeviceTest {
             assertEquals(258_000, TaskControlStore(java.io.File(c.appContext.filesDir, "task-controls")).flow(sid).value.autoCompactTokens)
             assertFalse(onMain { chat.send("/autocompact 999999999999M") })
             assertEquals(258_000, c.runManager.controls.flow(sid).value.autoCompactTokens)
+            // Digits are grouped the way the phone's language does it, such as 9,00,000 in en-IN.
+            val inherited = java.text.NumberFormat.getIntegerInstance().format(900_000)
             assertTrue(onMain { chat.send("/autocompact default") })
             withTimeout(10_000) { c.runManager.controls.flow(sid).first { it.autoCompactTokens == null } }
+            withTimeout(10_000) { chat.state.first { it.modeToast == c.appContext.getString(com.androidharness.app.R.string.auto_compact_reset, inherited) } }
             assertTrue(onMain { chat.send("/autocompact") })
-            assertTrue(chat.state.value.modeToast.orEmpty().contains("900"))
+            assertEquals(c.appContext.getString(com.androidharness.app.R.string.auto_compact_status, inherited), chat.state.value.modeToast)
         } finally {
             server.release.countDown()
             c.runManager.stopAndJoin(sid)
@@ -190,9 +198,11 @@ class CompactionDeviceTest {
         c.settings.setModelSelectionScope(true); c.settings.setActiveSelection(provider.id, provider.model)
         c.settings.setPlanningModel(null, null); c.settings.setExecutionModel(null, null)
         val sid = c.sessions.createSession("Compaction fixture chat")
+        // Two and a half requests' worth, so the summary takes three parts and one request to combine them.
+        val toolLines = HistoryCompactor.MAX_INPUT_CHARS * 5 / 2 / "recorded tool output\n".length
         repeat(4) { c.sessions.addMessage(sid, ChatMessage(role = Role.USER, text = "Goal-$it: preserve the implementation and saved files.")) }
         c.sessions.addMessage(sid, ChatMessage(role = Role.ASSISTANT, toolCalls = listOf(ToolCallData("legacy", "shell", "{}"))))
-        c.sessions.addMessage(sid, ChatMessage(role = Role.TOOL, toolCallId = "legacy", toolName = "shell", text = "keep this outcome\n" + "recorded tool output\n".repeat(3_500)))
+        c.sessions.addMessage(sid, ChatMessage(role = Role.TOOL, toolCallId = "legacy", toolName = "shell", text = "keep this outcome\n" + "recorded tool output\n".repeat(toolLines)))
         val originals = c.sessions.messages(sid)
         val vm = onMain { ChatViewModel(c, sid) }
         var scenario: ActivityScenario<ChatListTestActivity>? = null
@@ -274,7 +284,9 @@ class CompactionDeviceTest {
                 permissionMode = PermissionMode.CONFIRM_ALL, mode = AgentMode.ACT, maxContextTokens = 64_000,
                 maxOutputTokens = 2_000, maxIterations = 2, workspaceOverride = c.workspace.forSession(sid))
             withTimeout(20000) { c.runManager.live(sid).first { !it.running && it.error != null } }
-            assertEquals(1, requests.size)
+            // A local server that rejects the summary gets one more try without the thinking switch, then the run stops.
+            assertEquals(listOf(true, false), requests.map { "chat_template_kwargs" in it })
+            assertEquals(requests[0]["messages"], requests[1]["messages"])
             assertTrue(c.sessions.session(sid)!!.compactionSummary.isEmpty())
             assertTrue(c.sessions.messages(sid).last().text.contains("Compaction failed"))
             c.runManager.stopAndJoin(sid)

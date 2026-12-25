@@ -12,7 +12,7 @@ When CodeGraph tools are advertised for an indexed project, use `codegraph_explo
 
 `shell` executes a foreground command in the selected local or SSH workspace. Use its `cwd` parameter for a relative working directory and inspect exit code, stdout, stderr, execution receipt and timeout. `shell_background` starts a tracked job and returns its ID and log location. Use `bg_list` before starting a duplicate server, and `bg_kill` to stop the intended job. Read the returned log path with the relevant file tool/command. A started job is not proof a server is healthy; check its actual address/output before offering a preview.
 
-`pkg_search`/`pkg_install`/`pkg_list` manage the harness packages locally, and the supported host package manager for SSH workspaces. `env_status` reports the execution environment and readiness. `doctor` currently specializes in GitHub/token/Git configuration checks; it is not a universal Android compiler diagnostic.
+`pkg_search`/`pkg_install`/`pkg_remove`/`pkg_list` manage the harness packages locally, and the supported host package manager for SSH workspaces. `env_status` reports the execution environment and readiness. `doctor` currently specializes in GitHub/token/Git configuration checks; it is not a universal Android compiler diagnostic.
 
 ## Git and GitHub
 

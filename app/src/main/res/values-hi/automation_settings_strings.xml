@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">ऑटोमेशन</string>
+    <string name="automation_settings_desc">छूटे हुए रन और शांत घंटे</string>
+    <string name="automation_missed_title">यदि कोई रन छूट जाए</string>
+    <string name="automation_missed_desc">दैनिक रन 1 घंटे बाद और प्रति घंटे का रन 15 मिनट बाद छूटा माना जाता है।</string>
+    <string name="automation_missed_run">संभव होने पर चलाएँ</string>
+    <string name="automation_missed_skip">छोड़ दें</string>
+    <string name="automation_quiet_title">शांत घंटे</string>
+    <string name="automation_quiet_desc">इस समय के दौरान आने वाले रन इसके समाप्त होने की प्रतीक्षा करते हैं।</string>
+    <string name="automation_quiet_desc_skip">इस समय के दौरान आने वाले रन छोड़ दिए जाते हैं।</string>
+    <string name="automation_quiet_start">शुरू</string>
+    <string name="automation_quiet_end">समाप्त</string>
+    <string name="automation_quiet_same">शुरू और समाप्ति का समय अलग होना चाहिए।</string>
+    <string name="automation_settings_note">ये सेटिंग्स प्रति घंटे और दैनिक कार्यों पर लागू होती हैं। एक बार के कार्य और अभी चलाएँ हमेशा चलते हैं, और शुरू हो चुका रन कभी रोका नहीं जाता।</string>
+    <string name="automation_quiet_task_waits">यह समय आपके शांत घंटों में है। यह इसके बजाय %1$s पर चलेगा।</string>
+    <string name="automation_quiet_task_skipped">यह समय आपके शांत घंटों में है, इसलिए यह रन छोड़ दिया जाएगा।</string>
+</resources>

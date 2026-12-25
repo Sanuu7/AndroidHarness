@@ -247,4 +247,21 @@ class FallbackProviderTest {
         events(router({ cfg, _, _ -> requested += cfg.id; if (cfg.id == a.id) listOf(quota) else listOf(StreamEvent.Done()) }))
         assertEquals(listOf("a", "b"), requested)
     }
+
+    @Test fun `an exhausted chain reports the limit even when a later route fails differently`() = runBlocking(FallbackRun { policy }) {
+        val limited = StreamEvent.Failure("usage limit reached", 429, "usage_limit_reached", retryAfterSeconds = 900)
+        val failure = events(router({ cfg, _, _ ->
+            listOf(if (cfg.id == a.id) limited else StreamEvent.Failure("Bad key", 401))
+        })).last() as StreamEvent.Failure
+        assertEquals("Bad key", failure.message)
+        assertEquals(ProviderLimit(900), providerLimit(failure))
+        val plain = events(router({ _, _, _ -> listOf(StreamEvent.Failure("Bad key", 401)) })).last() as StreamEvent.Failure
+        assertNull(providerLimit(plain))
+    }
+
+    @Test fun `a thrown limit keeps its reset time through routing`() = runBlocking(FallbackRun { policy.copy(targets = emptyList(), retries = 0) }) {
+        val failure = events(router({ _, _, _ -> throw ApiException(429, "slow down", 300) })).last() as StreamEvent.Failure
+        assertEquals(ProviderLimit(300), providerLimit(failure))
+        assertEquals(false, failure.retryable)
+    }
 }

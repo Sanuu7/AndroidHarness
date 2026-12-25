@@ -37,6 +37,8 @@ data class InstalledPlugin(
     val autoUpdate: Boolean = true,
     /** The last time the source was checked for an update, in epoch milliseconds. */
     val checkedAt: Long = 0,
+    /** Where each of the plugin's command-line tools stands, so a skill whose tool is missing is never shown as ready. */
+    val tools: List<PluginToolStatus> = emptyList(),
 ) {
     fun enabledIn(scope: String?): Boolean = scope?.let { projectOverrides[it] } ?: enabled
 }
@@ -57,6 +59,8 @@ data class PluginContents(
     val runtimes: List<String> = emptyList(),
     val languageServers: List<String> = emptyList(),
     val settings: List<String> = emptyList(),
+    /** Command-line tools the plugin's skills run, installed from its own source after the plugin. */
+    val tools: List<PluginTool> = emptyList(),
 )
 
 data class PreparedPlugin(val token: String, val root: File, val origin: PluginOrigin, val revision: String,
@@ -72,7 +76,7 @@ data class PluginListing(val name: String, val description: String, val version:
 /** Inspect the actual bundle; registry descriptions alone never establish compatibility. */
 object PluginManifest {
     val known = setOf("name", "version", "description", "author", "homepage", "entry", "hooks", "skills", "instructions", "mcp",
-        "agents", "commandHooks", "format", "notes", "lsp", "bin", "settings")
+        "agents", "commandHooks", "format", "notes", "lsp", "bin", "settings", "tools")
     /** JS hooks only see the events they could always see; command, prompt and agent hooks get every event. */
     val hookNames = setOf("session.start", "message.received", "prompt.before", "tool.before", "tool.after", "session.end")
     val commandHookNames get() = com.androidharness.app.config.HookEvents.all
@@ -175,7 +179,8 @@ object PluginManifest {
             "The plugin declares no instructions, skills, agents, MCP servers, language servers or hooks."
         }
         value["notes"]?.items.orEmpty().mapNotNull { it.string() }.forEach { warnings += it }
-        val runtimes = PluginRuntimes.detect(root, value)
+        val tools = PluginToolDetector.read(root, value)
+        val runtimes = (PluginRuntimes.detect(root, value) + tools.flatMap { it.packages }).distinct()
         val needsRuntime = runtimes.isNotEmpty() || mcp?.fields?.values?.any { it["command"] != null } == true || lsp.isNotEmpty()
         if (root.resolve("package.json").isFile) runCatching {
             val pkg = Json.parseToJsonElement(text(root.resolve("package.json"), 16 * 1024 * 1024)).jsonObject
@@ -184,7 +189,7 @@ object PluginManifest {
         }
         return PluginContents(name, version, description, instructions, skillNames.sorted(), mcp?.fields?.keys.orEmpty().toList(),
             hooks, needsRuntime, warnings.distinct(), agents.sorted(), commandHooks, value["format"]?.string() ?: "AndroidHarness", runtimes,
-            lsp, settings)
+            lsp, settings, tools)
     }
 
     fun digest(root: File): String {

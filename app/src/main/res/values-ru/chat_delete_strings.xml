@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">Удалить сообщение</string>
+    <string name="chat_delete_title">Удалить это сообщение?</string>
+    <string name="chat_delete_body">Ваше сообщение и ответ на него будут удалены, и агент больше не будет их видеть. Остальной чат сохранится, файлы не изменятся. Это действие нельзя отменить.</string>
+    <string name="chat_delete_done">Сообщение удалено</string>
+    <string name="chat_delete_failed">Не удалось удалить сообщение. Попробуйте снова.</string>
+    <string name="chat_delete_busy">Дождитесь завершения работы агента, прежде чем удалять сообщение.</string>
+    <string name="chat_delete_undo_label">Удалённое сообщение</string>
+</resources>

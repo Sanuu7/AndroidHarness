@@ -806,6 +806,8 @@
     <string name="chat_read_artifact">已读取保存的内容</string>
     <string name="chat_zooming_image">正在仔细查看图片</string>
     <string name="chat_zoomed_image">已仔细查看图片</string>
+    <string name="chat_reading_image_text">正在读取图片中的文字</string>
+    <string name="chat_read_image_text">已读取图片中的文字</string>
     <string name="chat_reading_text">正在阅读你的文本</string>
     <string name="chat_read_text">已阅读你的文本</string>
     <string name="chat_preparing_code_option">正在准备代码选项</string>
@@ -826,6 +828,7 @@
     <string name="chat_github_failed">GitHub 读取失败</string>
     <string name="chat_tool_failed">活动暂不可用</string>
     <string name="chat_tool_result_failed">此请求未成功。其他来源可能仍然可用。</string>
+    <string name="tool_no_output">无输出</string>
     <string name="chat_tool_result_empty">未返回来源链接。</string>
     <string name="chat_memory_saved">记忆已保存</string>
     <string name="settings_group_chat_options">聊天</string>
@@ -1085,6 +1088,9 @@
     <string name="settings_search_auto_send_desc">静音后自动发送口述文本。</string>
     <string name="settings_voice_auto_send">自动发送</string>
     <string name="settings_voice_auto_send_desc">停止说话后自动发送，无需等待发送按钮。</string>
+    <string name="settings_voice_mic_button">显示麦克风按钮</string>
+    <string name="settings_voice_mic_button_desc">在发送按钮旁保留麦克风。关闭后从 + 菜单开始语音输入。</string>
+    <string name="composer_voice_input">语音输入</string>
     <string name="settings_voice_auto_send_show_in_plus">在 + 菜单中显示</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">在 + 按钮菜单中提供自动发送开关，便于快速切换。</string>
     <string name="settings_voice_auto_send_timeout">静音时间</string>
@@ -1169,6 +1175,10 @@
     <string name="stall_timeout_save_resume">保存并恢复</string>
     <string name="stream_writes_title">将文件写入以文本流式显示</string>
     <string name="stream_writes_desc">有些服务器（包括多个 NVIDIA 模型）只在整个文件写入完成后才发送。对这些模型，智能体会把文件写进回复里，这样你可以看到它逐步写出。</string>
+    <string name="defer_tools_title">需要时再加载工具</string>
+    <string name="defer_tools_desc">每条消息只发送主要工具，其余只列出名称。AI 第一次需要某个工具时才加载它，每条消息可节省几千个 token。如果某个模型一直说它做不到本该能做的事，请关闭此选项。</string>
+    <string name="components_on_demand_title">需要时再加载回答版式</string>
+    <string name="components_on_demand_desc">图表、图库和个人资料卡等不常用回答版式的细节不会随每条消息发送。AI 第一次使用某个版式时才会查阅。</string>
     <string name="stream_writes_detected">目前已检测到的模型：%1$d 个</string>
     <string name="stall_timeout_never">永不</string>
     <string name="harness_free_wait_resume">"等待并继续"</string>
@@ -1374,4 +1384,6 @@
     <string name="goal_set">"目标已设定。智能体会持续工作，直到检查确认完成，最多 %1$d 轮。点击消息框上方的目标栏即可跟踪。"</string>
     <string name="goal_cleared">"目标已清除。"</string>
     <string name="goal_none">"此聊天没有目标。输入 /goal 和完成的样子，例如 /goal 所有测试通过。"</string>
+    <string name="settings_agent_instructions_import">从存储导入 AGENTS.md</string>
+    <string name="settings_agent_instructions_importing">正在读取文件…</string>
 </resources>

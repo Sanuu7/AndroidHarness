@@ -54,6 +54,7 @@ fun ProvidersScreen(
     var showControls by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf(false) }
     var showAllModels by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf<ProviderConfig?>(null) }
     val visibility by com.androidharness.app.data.ModelVisibility.get(LocalContext.current).state.collectAsStateWithLifecycle()
     val selection = rememberProviderSelection()
     val visibleProviders = providers.filter { (it.enabled || showDisabled || query.isNotBlank() || selection.selecting && it.id in selection.ids) &&
@@ -149,6 +150,7 @@ fun ProvidersScreen(
                             selection.requestDelete(listOf(provider.id))
                         },
                         onBrowseModels = { showModelsFor = provider.id },
+                        onRename = { renaming = provider },
                         catalogSize = ProviderModelSearch.models(provider, catalogs[provider.id].orEmpty()).size,
                         selectedModelCount = ProviderModelSearch.models(provider, catalogs[provider.id].orEmpty())
                             .count { visibility.includes(provider.id, it.id) },
@@ -232,6 +234,11 @@ fun ProvidersScreen(
         text = { Text(stringResource(R.string.provider_save_failed)) },
         confirmButton = { TextButton(onClick = { saveFailed = false }) { Text(stringResource(android.R.string.ok)) } },
     )
+
+    renaming?.let { target ->
+        ProviderRenameDialog(target, onDismiss = { renaming = null },
+            onRename = { name -> container.providers.rename(target.id, name) })
+    }
 
     if (showModelsFor != null || showAllModels) {
         ModelPickerSheet(

@@ -60,6 +60,29 @@ class WorkspaceFileHistory(private val directory: File) {
         }
     }
 
+    /**
+     * Which of [paths] hold content this chat did not leave there. Each path maps to the time of the
+     * oldest snapshot about to be restored, so an outside edit this chat later wrote over counts too.
+     * Files that are gone, or that this chat has no saved copy of, are never reported.
+     */
+    suspend fun changedOutside(sessionId: String, fs: WorkspaceFs, paths: Map<String, Long>): List<String> = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val saved = entries().filter { it.sessionId == sessionId }.groupBy { it.workspace to it.path }
+            paths.filter { (path, since) ->
+                runCatching {
+                    val versions = saved[location(fs, path)].orEmpty()
+                    val latest = versions.maxByOrNull { it.createdAt } ?: return@runCatching false
+                    val node = fs.resolve(path)
+                    if (!node.exists || !node.isFile) return@runCatching false
+                    // A copy is only added before an edit when the file no longer matched the chat's last one.
+                    versions.any { it.createdAt > since && it.reason in FOUND_CHANGED } ||
+                        node.length != latest.bytes.toLong() ||
+                        requireNotNull(node.openInputStream()).use { hash(readLimited(it)) } != latest.sha256
+                }.getOrDefault(false)
+            }.keys.toList()
+        }
+    }
+
     suspend fun versions(sessionId: String, fs: WorkspaceFs, path: String): List<FileVersion> = withContext(Dispatchers.IO) {
         lock.withLock {
             val (workspace, relative) = location(fs, path)
@@ -136,7 +159,7 @@ class WorkspaceFileHistory(private val directory: File) {
             }
             val data = GZIPInputStream(File(directory, "$versionId.gz").inputStream()).use { readLimited(it, version.bytes) }
             check(data.size == version.bytes && hash(data) == version.sha256) { "Saved version failed its integrity check" }
-            recordLocked(sessionId, fs, path, "before restore")
+            recordLocked(sessionId, fs, path, BEFORE_RESTORE)
             node.writeBytes(data)
             recordLocked(sessionId, fs, path, "restored")
             version
@@ -156,6 +179,9 @@ class WorkspaceFileHistory(private val directory: File) {
     }
 
     companion object {
+        const val BEFORE_EDIT = "before edit"
+        private const val BEFORE_RESTORE = "before restore"
+        private val FOUND_CHANGED = setOf(BEFORE_EDIT, BEFORE_RESTORE)
         private const val MAX_BYTES = 32 * 1024 * 1024
         fun hash(data: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(data)
             .joinToString("") { "%02x".format(it) }

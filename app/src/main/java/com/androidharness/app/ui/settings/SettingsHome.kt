@@ -289,6 +289,7 @@ internal fun settingsIcon(page: SettingsPage): ImageVector = when (page) {
     SettingsPage.PLUGINS -> Icons.Rounded.Extension
     SettingsPage.CONFIGURATION -> Icons.Rounded.DataObject
     SettingsPage.AGENT -> Icons.Rounded.Tune
+    SettingsPage.PROMPT_IMPROVE -> Icons.Rounded.AutoAwesome
     SettingsPage.CHAT -> Icons.Rounded.ChatBubbleOutline
     SettingsPage.CODE_INTELLIGENCE -> Icons.Rounded.AccountTree
     SettingsPage.CAVEMAN -> Icons.Rounded.ShortText
@@ -304,6 +305,7 @@ internal fun settingsIcon(page: SettingsPage): ImageVector = when (page) {
     SettingsPage.TELEGRAM -> Icons.AutoMirrored.Rounded.Send
     SettingsPage.WORKSPACE -> Icons.Rounded.Folder
     SettingsPage.BACKGROUND -> Icons.Rounded.Notifications
+    SettingsPage.AUTOMATIONS -> Icons.Rounded.Schedule
     SettingsPage.STORAGE -> Icons.Rounded.Storage
     SettingsPage.ENVIRONMENT -> Icons.Rounded.Terminal
     SettingsPage.TROUBLESHOOTING -> Icons.Rounded.Build

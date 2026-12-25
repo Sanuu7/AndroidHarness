@@ -390,11 +390,17 @@ class CodeGraphManager(
         ensureLauncherCurrent()
         val result = run(CodeGraphCommands.version, home, 30_000, 4_000)
         val version = if (result.ok) parseVersion(result.output) else null
-        if (version != null) marker.writeText(version) else marker.delete()
+        // It started but named no version: keep what is known instead of asking for another install.
+        val known = version ?: if (result.ok) markerVersion() else null
+        if (known != null) marker.writeText(known) else marker.delete()
         val next = _state.value.copy(
-            version = version,
-            message = if (result.ok) null else result.output.ifBlank { "CodeGraph could not be started." },
-            failed = !result.ok,
+            version = known,
+            message = when {
+                !result.ok -> result.output.ifBlank { "CodeGraph could not be started." }
+                version == null -> unreadableVersion(result.output)
+                else -> null
+            },
+            failed = version == null,
         )
         _state.value = next
         return next
@@ -439,7 +445,7 @@ class CodeGraphManager(
         val verified = run(CodeGraphCommands.version, home, 60_000, 4_000)
         if (!verified.ok) return@busy verified
         val version = parseVersion(verified.output)
-            ?: return@busy CodeGraphCommandResult(false, "CodeGraph installed, but its version could not be verified.")
+            ?: return@busy CodeGraphCommandResult(false, unreadableVersion(verified.output))
         marker.writeText(version)
         // Just installed the newest release, so the update check has its answer
         // until the next one lands.
@@ -487,6 +493,12 @@ class CodeGraphManager(
             return CodeGraphCommandResult(false, "The CodeGraph archive did not contain its CLI.")
         }
         setAction("Preparing the CodeGraph runtime")
+        // Only the Node binary is unpacked, so the libraries it links to have to come from the prefix. A core-only
+        // environment (set up by a GitHub sign-in) has no nodejs package that would have brought them.
+        val libraries = linuxEnv.getPackageMeta(CodeGraphProvision.NODE_PACKAGE)?.depends.orEmpty()
+        if (libraries.isNotEmpty()) linuxEnv.install(libraries, REQUESTER).onFailure {
+            return CodeGraphCommandResult(false, "Could not install the libraries CodeGraph needs: ${it.message}")
+        }
         if (!ensureNodeRuntime()) {
             return CodeGraphCommandResult(false, "Could not install the Node runtime CodeGraph needs.")
         }
@@ -520,6 +532,8 @@ class CodeGraphManager(
             runCatching { root.deleteRecursively() }
             runCatching { binary.delete() }
             removeLegacyNpmInstall()
+            linuxEnv.managedTools().values.filter { REQUESTER in it.requirements }
+                .forEach { linuxEnv.releasePackageRequirement(it.name, REQUESTER) }
             marker.delete()
             linuxEnv.ensureShims(force = true)
         }
@@ -1011,7 +1025,7 @@ class CodeGraphManager(
         val refreshedVersion = if (result.ok) {
             if (binary.exists()) {
                 val versionResult = run(CodeGraphCommands.version, home, 60_000, 4_000)
-                if (versionResult.ok) parseVersion(versionResult.output) else markerVersion()
+                (if (versionResult.ok) parseVersion(versionResult.output) else null) ?: markerVersion()
             } else null
         } else markerVersion()
         if (refreshedVersion == null) marker.delete() else marker.writeText(refreshedVersion)
@@ -1044,8 +1058,18 @@ class CodeGraphManager(
         return CodeGraphCommandResult(!result.timedOut && result.exitCode == 0, output)
     }
 
+    private companion object {
+        /** Name under which the runtime's libraries are kept installed. */
+        const val REQUESTER = "CodeGraph"
+    }
+
     private fun markerVersion(): String? =
         runCatching { marker.readText().trim().takeIf { it.isNotEmpty() } }.getOrNull()
+
+    /** Says what the version command did return, so a report shows more than "not verified". */
+    private fun unreadableVersion(output: String): String =
+        "CodeGraph started, but its version command (exit code 0) returned " +
+            (if (output.isBlank()) "no output." else "no version: ${output.trim().take(300)}") + " Try again, or report this."
 
     private fun parseVersion(output: String): String? = CodeGraphProvision.versionIn(output)
 }

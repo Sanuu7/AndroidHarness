@@ -57,6 +57,8 @@ import com.androidharness.app.ui.common.AppHeader
 import com.androidharness.app.ui.settings.ProviderManagerSheet
 import kotlinx.coroutines.launch
 import java.text.DateFormat
+import com.androidharness.app.automation.automationPolicy
+import com.androidharness.app.automation.repeats
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -86,6 +88,7 @@ fun AutomationScreen(
     val taskIds = tasks.map { it.id }.toSet()
     val history = if (projectId == null) allHistory else allHistory.filter { it.taskId in taskIds }
     val connection by manager.connection.collectAsStateWithLifecycle()
+    val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
         while (true) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(60_000) }
     }
@@ -232,6 +235,7 @@ fun AutomationScreen(
                             onOpen = { task.lastSessionId?.let(onOpenSession) },
                             onToggle = { act { if (task.enabled) manager.pause(task.id) else manager.resumeSchedule(task.id) } },
                             statusText = scheduleStatus(task, connection, now),
+                            quietNote = settings?.automationPolicy?.let { quietHoursNote(uiContext, task, it) },
                         )
                     }
                 }
@@ -456,6 +460,15 @@ private fun EmptyStateCard(
     }
 }
 
+/** Says up front that the next run falls in quiet hours, so a later start or a skip is no surprise. */
+private fun quietHoursNote(context: android.content.Context, task: AutomationTask, policy: com.androidharness.app.automation.AutomationPolicy): String? {
+    val next = task.nextRunAt?.takeIf { task.enabled && task.repeats && task.activeRun == null } ?: return null
+    val until = policy.quietUntil(Instant.ofEpochMilli(next).atZone(ZoneId.systemDefault())) ?: return null
+    return if (policy.skipMissed) context.getString(R.string.automation_quiet_task_skipped)
+        else context.getString(R.string.automation_quiet_task_waits,
+            android.text.format.DateFormat.getTimeFormat(context).format(Date.from(until.toInstant())))
+}
+
 @Composable
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun AutomationTaskCard(
@@ -467,6 +480,7 @@ private fun AutomationTaskCard(
     onOpen: () -> Unit,
     onToggle: () -> Unit,
     statusText: String,
+    quietNote: String?,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     var confirmCancel by remember { mutableStateOf(false) }
@@ -585,6 +599,7 @@ private fun AutomationTaskCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             task.targetSessionId?.let { Text(uiContext.getString(R.string.ui_continues_an_existing_chat), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            quietNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (statusText.startsWith("Waiting")) Text(statusText, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary)
 
@@ -1151,6 +1166,8 @@ private fun AutomationEditorDialog(
             providers = providers,
             activeProviderId = effectiveProviderId,
             apiKeys = container.providers::apiKeys,
+            onRename = container.providers::rename,
+            onRemoveModel = container.providers::removeModel,
             onDismiss = { showProviderManager = false },
             onSetActive = { providerId ->
                 selectedProviderId = providerId

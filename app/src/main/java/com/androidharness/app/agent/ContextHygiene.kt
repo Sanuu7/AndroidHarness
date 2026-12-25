@@ -81,7 +81,7 @@ object ContextHygiene {
      */
     fun stripImages(
         messages: List<ChatMessage>,
-        note: String = "[Attached image omitted: active model does not support image input]",
+        note: String = "[Attached image omitted: active model does not support image input. Call view_image_ocr to read its text.]",
         /** Text read from an image on the device, sent in its place when there is some. */
         textFor: (com.androidharness.app.core.ImageRef) -> String? = { null },
     ): List<ChatMessage> = messages.map { m ->

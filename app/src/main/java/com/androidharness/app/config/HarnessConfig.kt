@@ -25,7 +25,11 @@ data class ConfigCommandHook(val event: String, val command: String, val matcher
     val type: String = "command")
 /** [options] are the plugin's settings, given to its hooks as CLAUDE_PLUGIN_OPTION_<NAME>. */
 data class ConfigPlugin(val name: String, val script: String, val hooks: Set<String>, val commands: List<ConfigCommandHook> = emptyList(), val root: String = "",
-    val options: Map<String, String> = emptyMap())
+    val options: Map<String, String> = emptyMap(),
+    /** The plugin's bin folders outside [root]: the launchers of its installed command-line tools. */
+    val bins: List<String> = emptyList()) {
+    fun owns(bin: String) = (root.isNotEmpty() && bin.startsWith(root)) || bin in bins
+}
 /** A language server a plugin ships. [extensions] maps a file extension such as .ts to its language id. */
 data class ConfigLanguageServer(val name: String, val plugin: String, val command: String, val args: List<String>, val extensions: Map<String, String>,
     val env: Map<String, String>, val root: String, val initializationOptions: JsonObject? = null)
@@ -99,6 +103,8 @@ class HarnessConfigLoader(
     private val managedProblems: Map<String, String> = emptyMap(),
     /** The folder a plugin keeps data in, as ${CLAUDE_PLUGIN_DATA}. */
     private val pluginData: (String) -> String = { "" },
+    /** The launcher folders of an installed plugin's command-line tools, by plugin name and declared tool names. */
+    private val pluginTools: (String, List<String>) -> List<String> = { _, _ -> emptyList() },
 ) {
     companion object {
         /** Characters of instructions placed in the prompt; the rest are read on demand. */
@@ -392,6 +398,10 @@ class HarnessConfigLoader(
                 if (folder != null) manifest["bin"]?.strings().orEmpty().forEach { dir ->
                     baseFs.shellRoot?.resolve(base)?.resolve(dir)?.canonicalFile?.takeIf { it.isDirectory && it.path.startsWith(folder) }?.let { stagedBins += it.path }
                 }
+                // Only plugins the manager installed have tools: it installed them, outside the plugin's own files.
+                val toolBins = if (!configurationSource.startsWith("Managed/")) emptyList()
+                    else pluginTools(name, manifest["tools"]?.items.orEmpty().mapNotNull { it["name"]?.string() })
+                stagedBins += toolBins
                 val hooks = manifest["hooks"]?.strings().orEmpty().toSet()
                 require(hooks.all { it in HookEvents.all }) { "$manifestPath has an unsupported hook." }
                 val commands = manifest["commandHooks"]?.items.orEmpty().mapNotNull { hook ->
@@ -405,8 +415,8 @@ class HarnessConfigLoader(
                 if (hooks.isNotEmpty() || commands.isNotEmpty()) {
                     val script = if (hooks.isEmpty()) "" else path(manifest["entry"] ?: error("$manifestPath needs an entry for hooks.")).let { read(it.first, it.second, MAX_FILE) }
                     // Command hooks need the plugin's real folder; prompt hooks do not.
-                    stagedPlugin = ConfigPlugin(name, script, hooks, commands.filter { folder != null || it.type != "command" }, folder.orEmpty(), options)
-                } else if (options.isNotEmpty() || stagedBins.isNotEmpty()) stagedPlugin = ConfigPlugin(name, "", emptySet(), emptyList(), folder.orEmpty(), options)
+                    stagedPlugin = ConfigPlugin(name, script, hooks, commands.filter { folder != null || it.type != "command" }, folder.orEmpty(), options, toolBins)
+                } else if (options.isNotEmpty() || stagedBins.isNotEmpty()) stagedPlugin = ConfigPlugin(name, "", emptySet(), emptyList(), folder.orEmpty(), options, toolBins)
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 sources.remove(id)

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">ให้ AI ช่วยหาจุดปรับปรุง</string>
+    <string name="goal_analysis_switch_hint">เมื่อรายการของคุณหมด AI แยกจะตรวจสอบโปรเจกต์และเขียนรายการใหม่ ทำงานครั้งเดียวและใช้โทเค็นเพิ่ม</string>
+    <string name="goal_analysis_list_hint">หนึ่งรายการต่อบรรทัด แต่ละรายการใช้หนึ่งเทิร์นตามลำดับก่อน AI จะหาเพิ่ม</string>
+    <string name="goal_analysis_list">การปรับปรุงที่ต้องทำ</string>
+    <string name="goal_analysis_pending">AI แยกจะค้นหาเมื่อบรรลุเป้าหมายแล้ว</string>
+    <string name="goal_analysis_running">กำลังตรวจสอบโปรเจกต์</string>
+    <string name="goal_analysis_state">กำลังวิเคราะห์</string>
+    <string name="goal_analysis_failed">ไม่สามารถวิเคราะห์โปรเจกต์: %1$s</string>
+    <string name="goal_analysis_no_answer">AI ไม่ได้ให้รายการ</string>
+    <string name="goal_analysis_needs_approval">การอ่านไฟล์ต้องได้รับอนุมัติขณะเปิดยืนยันทั้งหมด</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="other">เหลือการปรับปรุง %1$d รายการ</item>
+    </plurals>
+</resources>

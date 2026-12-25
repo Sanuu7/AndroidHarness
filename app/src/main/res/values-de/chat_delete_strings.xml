@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">Nachricht löschen</string>
+    <string name="chat_delete_title">Diese Nachricht löschen?</string>
+    <string name="chat_delete_body">Deine Nachricht und die Antwort werden entfernt, und der Agent sieht sie nicht mehr. Der restliche Chat bleibt erhalten und deine Dateien ändern sich nicht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="chat_delete_done">Nachricht gelöscht</string>
+    <string name="chat_delete_failed">Nachricht konnte nicht gelöscht werden. Versuche es erneut.</string>
+    <string name="chat_delete_busy">Warte, bis der Agent fertig ist, bevor du eine Nachricht löschst.</string>
+    <string name="chat_delete_undo_label">Gelöschte Nachricht</string>
+</resources>

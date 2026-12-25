@@ -1,5 +1,6 @@
 package com.androidharness.app
 
+import com.androidharness.app.automation.automationPolicy
 import android.app.Application
 import android.content.Context
 import android.webkit.WebView
@@ -230,6 +231,7 @@ class AppContainer(val appContext: Context) {
             com.androidharness.app.data.ConversationConfig.decode(destination.conversationJson), settings.settings.first())
     }
     val chatBackup by lazy { ChatBackupManager(db, appContext, workspace) }
+    val autoBackup by lazy { com.androidharness.app.data.AutoBackup(this) }
     val snippets = com.androidharness.app.data.SnippetRepository(db.dao())
 
     val sshConnections = com.androidharness.app.workspace.SshConnections(keys)
@@ -498,7 +500,19 @@ class AppContainer(val appContext: Context) {
                 runCatching { backgroundProcesses.killAll() }
                 AgentService.stop(appContext)
             }
-        }, onAvailable = { telegram.restoreIfEnabled() })
+        }, onAvailable = {
+            telegram.restoreIfEnabled()
+            runCatching { automation.startWaiting() }
+            runCatching { autoBackup.startWaiting() }
+        })
+        kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            var known: com.androidharness.app.automation.AutomationPolicy? = null
+            settings.settings.collect { saved ->
+                val policy = saved.automationPolicy
+                if (known != null && known != policy) runCatching { automation.recheckQuietHours() }
+                known = policy
+            }
+        }
         // models.dev thinking-capability catalog: serve the cached copy
         // synchronously, then refresh in the background (daily cadence).
         com.androidharness.app.llm.ModelsDev.load(appContext)

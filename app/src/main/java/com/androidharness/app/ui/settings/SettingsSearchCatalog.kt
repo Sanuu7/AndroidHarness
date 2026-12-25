@@ -403,7 +403,7 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         R.string.settings_search_web_title,
         R.string.settings_search_web_desc,
         SettingsPage.SEARCH,
-        "internet brave tavily serper serpapi linkup exa langsearch jina firecrawl marginalia api key keyless",
+        "internet brave tavily serper serpapi linkup exa keenable langsearch jina firecrawl marginalia api key keyless",
         anchor = R.string.settings_search_web_backend_label,
     ),
     SettingsSearchEntry(
@@ -520,6 +520,10 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         "wireless adb wifi debugging pair pairing code port developer options reconnect shell"),
     control(SettingsPage.BACKGROUND, R.string.settings_env_keep_alive, null,
         "keep alive wake lock cpu awake background terminal runs"),
+    control(SettingsPage.AUTOMATIONS, R.string.automation_missed_title, R.string.automation_missed_desc,
+        "missed run late overnight skip occurrence run when possible automation schedule"),
+    control(SettingsPage.AUTOMATIONS, R.string.automation_quiet_title, R.string.automation_quiet_desc,
+        "quiet hours night sleep do not disturb window start end automation schedule"),
 
     // Personalize
     control(SettingsPage.CHAT_OPTIONS, R.string.chat_search_code_chats, R.string.chat_search_code_chats_desc,
@@ -572,6 +576,34 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         "live mode pause silence wait delay cut off"),
 
     // Coding
+    SettingsSearchEntry(
+        R.string.settings_anchor_prompt_improve_model,
+        R.string.prompt_improve_settings_model_hint,
+        SettingsPage.PROMPT_IMPROVE,
+        "prompt improve rewrite enhance model provider choose smaller cheaper",
+        anchor = R.string.settings_anchor_prompt_improve_model,
+    ),
+    SettingsSearchEntry(
+        R.string.prompt_improve_show_title,
+        R.string.prompt_improve_show_desc,
+        SettingsPage.PROMPT_IMPROVE,
+        "prompt improve show hide button composer field enable disable turn off",
+        anchor = R.string.settings_anchor_prompt_improve_options,
+    ),
+    SettingsSearchEntry(
+        R.string.prompt_improve_style_title,
+        R.string.prompt_improve_style_note,
+        SettingsPage.PROMPT_IMPROVE,
+        "prompt improve style balanced shorter structured rewrite shape length list",
+        anchor = R.string.settings_anchor_prompt_improve_options,
+    ),
+    SettingsSearchEntry(
+        R.string.settings_anchor_prompt_improve_custom,
+        R.string.prompt_improve_custom_desc,
+        SettingsPage.PROMPT_IMPROVE,
+        "prompt improve custom instructions override replace tone format words bullets english",
+        anchor = R.string.settings_anchor_prompt_improve_custom,
+    ),
     control(SettingsPage.SUBAGENT, R.string.subagents_allow_background, R.string.subagents_background_description,
         "subagent sub-agent background delegate parallel"),
     control(SettingsPage.SUBAGENT, R.string.subagents_notify_completion, R.string.subagents_notify_description,
@@ -602,5 +634,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
     // App & data
     control(SettingsPage.BACKGROUND, R.string.background_android_title, R.string.background_android_description,
         "android system notification settings channels"),
+    control(SettingsPage.BACKUP, R.string.auto_backup_title, null, "automatic backup daily schedule chats folder"),
     control(SettingsPage.BACKUP, R.string.settings_backup_title, null, "settings backup export import restore file encrypt password"),
 )

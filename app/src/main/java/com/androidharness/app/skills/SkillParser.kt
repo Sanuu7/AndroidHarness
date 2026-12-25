@@ -163,18 +163,33 @@ fun buildSlashSkillMessage(name: String, content: String, instruction: String): 
     }
 }
 
-fun slashSkillInstruction(text: String): String? {
-    if (slashInvokedSkillName(text) == null) return null
-    val marker = "The user has provided the following instruction alongside the skill invocation: "
-    val idx = text.lastIndexOf(marker)
-    if (idx < 0) return ""
-    return text.substring(idx + marker.length).trim()
+private const val SKILL_PREFIX = "[IMPORTANT: The user has invoked the \""
+private const val SKILLS_PREFIX = "[IMPORTANT: The user has invoked these skills together: "
+private const val INSTRUCTION_MARKER = "The user has provided the following instruction alongside the skill invocation: "
+
+/** One message that loads every skill in [skills] (name to content), in order, with the instruction once at the end (#167). */
+fun buildSlashSkillsMessage(skills: List<Pair<String, String>>, instruction: String): String {
+    skills.singleOrNull()?.let { (name, content) -> return buildSlashSkillMessage(name, content, instruction) }
+    return buildString {
+        append(SKILLS_PREFIX).append(skills.joinToString { "\"${it.first}\"" }).append(".\n")
+        append("The full content of each is loaded below, in that order. Follow all of them.]\n")
+        skills.forEach { (name, content) -> append("\n[Skill \"$name\"]\n\n").append(content.trimEnd()).append('\n') }
+        instruction.trim().takeIf { it.isNotEmpty() }?.let { append('\n').append(INSTRUCTION_MARKER).append(it).append('\n') }
+    }
 }
 
-fun slashInvokedSkillName(text: String): String? {
-    val prefix = "[IMPORTANT: The user has invoked the \""
-    if (!text.startsWith(prefix)) return null
-    val end = text.indexOf('"', prefix.length)
-    if (end <= prefix.length) return null
-    return text.substring(prefix.length, end)
+fun slashSkillInstruction(text: String): String? {
+    if (slashInvokedSkillNames(text).isEmpty()) return null
+    val idx = text.lastIndexOf(INSTRUCTION_MARKER)
+    if (idx < 0) return ""
+    return text.substring(idx + INSTRUCTION_MARKER.length).trim()
+}
+
+/** The skills a sent message loaded, in order; empty for ordinary text. */
+fun slashInvokedSkillNames(text: String): List<String> {
+    if (text.startsWith(SKILLS_PREFIX))
+        return Regex("\"([^\"]+)\"").findAll(text.substring(SKILLS_PREFIX.length).lineSequence().first()).map { it.groupValues[1] }.toList()
+    if (!text.startsWith(SKILL_PREFIX)) return emptyList()
+    val end = text.indexOf('"', SKILL_PREFIX.length)
+    return if (end <= SKILL_PREFIX.length) emptyList() else listOf(text.substring(SKILL_PREFIX.length, end))
 }

@@ -12,6 +12,17 @@
     <string name="wp_new_project">New project</string>
     <string name="wp_new_project_sub">Let the agent work across several folders</string>
     <string name="wp_new_project_from_chat_sub">Give this chat several folders to work across</string>
+    <string name="wp_use_several_folders">Несколько папок</string>
+    <string name="wp_both_title">Использовать обе папки?</string>
+    <string name="wp_both_body">В этом чате изменены файлы в %1$s, поэтому эта папка нужна для отмены изменений. Вы можете объединить %1$s и %2$s в проект, чтобы чат работал с обеими.</string>
+    <string name="wp_both_confirm">Использовать обе</string>
+    <string name="wp_shared_one">\"%1$s\" тоже работает в этой папке. Оба чата могут менять одни и те же файлы.</string>
+    <string name="wp_shared_many">Ещё %1$d чата(ов) работают в этой папке. Они могут менять одни и те же файлы.</string>
+    <string name="wp_changed_files_title">Оставить новые изменения?</string>
+    <string name="wp_changed_files_body">Эти файлы изменились после правки этим чатом. Их мог изменить другой чат, команда или вы. Восстановление заменит их более ранней версией.</string>
+    <string name="wp_changed_files_keep">Оставить эти файлы</string>
+    <string name="wp_changed_files_restore">Всё равно восстановить</string>
+    <string name="wp_changed_files_kept">Оставлено без изменений: %1$d.</string>
     <string name="wp_move_to_project">Move to a project</string>
     <string name="wp_move_to_project_sub">Use the workspaces of a project you already made</string>
     <string name="wp_manage_workspaces">Manage workspaces</string>

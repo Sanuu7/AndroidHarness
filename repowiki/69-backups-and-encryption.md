@@ -119,6 +119,18 @@ Export and unlock errors are mapped, never passed through raw. `settingsBackupEx
 - If a chosen workspace disappears between preview and import, the transaction aborts with `"A chosen workspace is no longer available. Review the restored projects again."` (`ChatBackup.kt:251-253`).
 - Chat import counts skipped sessions twice in the result: already-present ids and sessions re-filtered inside the transaction (`ChatBackup.kt:316-317`).
 
+## Automatic chat backup
+
+`AutoBackup` (`data/AutoBackup.kt`) writes a full chat archive once a day to a folder picked with `OpenDocumentTree`. It is off by default and set up in Settings > Backups > Automatic backup.
+
+- State lives in the `auto_backup` preferences file, not in `AppSettings`: the folder grant belongs to one phone, so it is left out of the settings backup and of Android's own backup.
+- `nextRunAt` is the source of truth. A due backup stays due until it has been attempted, and `startWaiting()` starts it when the app opens. Success, failure and running out of time all move it to the next day.
+- A daily periodic work and a one-time work ("Back up now" and missed backups) share `AutoBackupWorker`. A mutex and the due check stop them from backing up twice.
+- `files` lists the documents this feature created. Only those are pruned, and only after a new backup succeeded.
+- `partial` marks the document being written, so a file left behind by a killed process is deleted at the next backup.
+- A failure posts a notification unless "Back up now" was tapped and the app is still on screen.
+- Automations, their quiet hours and their missed-run setting do not apply.
+
 ## Extension Points
 
 - Bump `SettingsBackupFile.VERSION` and add validation plus a default value for any new field. `ignoreUnknownKeys = true` keeps old readers tolerant; the validator is the compatibility gate.
@@ -140,9 +152,11 @@ Sources: [data/SettingsBackup.kt](../app/src/main/java/com/androidharness/app/da
 
 - `app/src/main/java/com/androidharness/app/data/SettingsBackup.kt`
 - `app/src/main/java/com/androidharness/app/data/BackupEncryption.kt`
+- `app/src/main/java/com/androidharness/app/data/AutoBackup.kt`
 - `app/src/main/java/com/androidharness/app/data/ChatBackup.kt`
 - `app/src/main/java/com/androidharness/app/data/MemoryBackup.kt`
 - `app/src/main/java/com/androidharness/app/data/KeyStoreManager.kt`
 - `app/src/main/java/com/androidharness/app/ui/settings/SettingsBackupSection.kt`
+- `app/src/main/java/com/androidharness/app/ui/settings/AutoBackupSection.kt`
 - `app/src/main/java/com/androidharness/app/ui/settings/ChatRestoreDialog.kt`
 - `app/src/main/java/com/androidharness/app/ui/settings/SettingsScreen.kt`

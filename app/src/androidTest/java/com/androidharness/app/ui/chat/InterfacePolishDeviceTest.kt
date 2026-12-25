@@ -55,7 +55,7 @@ class InterfacePolishDeviceTest {
                     HarnessTheme(ThemeMode.DARK, dynamicColor = false) {
                         Surface(Modifier.fillMaxSize().systemBarsPadding()) {
                             Column(Modifier.widthIn(max = 320.dp).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
-                                MessageComposer(true, draft.value, null, { draft.value = it }, {},
+                                MessageComposer(true, draft.value, emptyList(), { draft.value = it }, {},
                                     onSend = { queues.incrementAndGet(); draft.value = TextFieldValue() },
                                     onStop = { stops.incrementAndGet() }, onAttachImage = {}, onAttachFile = {},
                                     voiceEngine = engine.value, groqRecordState = recording.value,
@@ -108,7 +108,7 @@ class InterfacePolishDeviceTest {
                                     onOpenFiles = {}, onOpenGitHub = {}, conversation = ConversationConfig(kind.value),
                                     onOpenChatSettings = { settings.incrementAndGet() })
                                 Spacer(Modifier.weight(1f))
-                                MessageComposer(false, TextFieldValue(), null, {}, {}, {}, {}, {}, { files.incrementAndGet() },
+                                MessageComposer(false, TextFieldValue(), emptyList(), {}, {}, {}, {}, {}, { files.incrementAndGet() },
                                     modifier = Modifier.navigationBarsPadding())
                             }
                         }

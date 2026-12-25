@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"Kaydedilmiş bir görseli okuma"</string>
     <string name="chat_zooming_image">"Resme yakından bakınca"</string>
     <string name="chat_zoomed_image">"Resme yakından baktım"</string>
+    <string name="chat_reading_image_text">"Görseldeki metin okunuyor"</string>
+    <string name="chat_read_image_text">"Görseldeki metin okundu"</string>
     <string name="chat_reading_text">"Metninizi okuma"</string>
     <string name="chat_read_text">"Metninizi okuyun"</string>
     <string name="chat_preparing_code_option">"Code seçeneği hazırlama"</string>
@@ -807,6 +809,7 @@
     <string name="chat_github_failed">"GitHub okuma başarısız oldu"</string>
     <string name="chat_tool_failed">"Etkinlik kullanılamıyor"</string>
     <string name="chat_tool_result_failed">"Bu istek başarıya ulaşmadı. Başka kaynaklar hâlâ mevcut olabilir."</string>
+    <string name="tool_no_output">"Çıktı yok"</string>
     <string name="chat_tool_result_empty">"Hiçbir kaynak bağlantısı döndürülmedi."</string>
     <string name="chat_memory_saved">"Bellek kaydedildi"</string>
     <string name="settings_group_chat_options">"Chat"</string>
@@ -1057,6 +1060,9 @@
     <string name="settings_search_auto_send_desc">Sessizlikten sonra dikte edilen metni otomatik gönderir.</string>
     <string name="settings_voice_auto_send">Otomatik gönder</string>
     <string name="settings_voice_auto_send_desc">Konuşmayı bıraktığınızda gönder düğmesini beklemeden otomatik gönderir.</string>
+    <string name="settings_voice_mic_button">Mikrofon düğmesini göster</string>
+    <string name="settings_voice_mic_button_desc">Mikrofonu gönder düğmesinin yanında tut. Kapalıyken sesli girişi + menüsünden başlatın.</string>
+    <string name="composer_voice_input">Sesli giriş</string>
     <string name="settings_voice_auto_send_show_in_plus">+ menüsünde göster</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">+ düğmesi menüsünde otomatik gönder anahtarı sunar.</string>
     <string name="settings_voice_auto_send_timeout">Sessizlik süresi</string>
@@ -1142,6 +1148,10 @@
     <string name="stall_timeout_save_resume">"Kaydet ve devam et"</string>
     <string name="stream_writes_title">"Dosya yazımlarını metin olarak akıt"</string>
     <string name="stream_writes_desc">"Bazı sunucular, birkaç NVIDIA modeli dahil, dosya yazımını ancak tamamlandığında gönderir. Bu modellerde ajan dosyayı yanıtının içine yazar, böylece yazılışını izleyebilirsin."</string>
+    <string name="defer_tools_title">"Araçları gerektiğinde yükle"</string>
+    <string name="defer_tools_desc">"Her mesajla yalnızca ana araçları gönder, diğerlerini sadece adıyla listele. Yapay zekâ bir aracı ilk kez gerektiğinde yükler, bu da mesaj başına birkaç bin token tasarruf sağlar. Bir model yapabilmesi gereken bir şeyi yapamadığını söyleyip duruyorsa bunu kapat."</string>
+    <string name="components_on_demand_title">"Yanıt düzenlerini gerektiğinde yükle"</string>
+    <string name="components_on_demand_desc">"Grafik, galeri ve profil kartı gibi daha az kullanılan yanıt düzenlerinin ayrıntıları her mesajla gönderilmez. Yapay zekâ bir düzeni ilk kez kullanırken ona bakar."</string>
     <string name="stream_writes_detected">"Şu ana dek algılanan modeller: %1$d"</string>
     <string name="stall_timeout_never">"Asla"</string>
     <string name="harness_free_wait_resume">"Bekle ve devam et"</string>
@@ -1354,4 +1364,6 @@
     <string name="goal_set">"Hedef belirlendi. Bir denetim bittiğini söyleyene kadar ajan devam eder, en fazla %1$d tur. Takip etmek için mesaj kutusunun üstündeki hedef çubuğuna dokun."</string>
     <string name="goal_cleared">"Hedef kaldırıldı."</string>
     <string name="goal_none">"Bu sohbette hedef yok. /goal ve bittiğinin nasıl anlaşılacağını yazın, örn. /goal tüm testler geçsin."</string>
+    <string name="settings_agent_instructions_import">AGENTS.md dosyasını depolamadan içe aktar</string>
+    <string name="settings_agent_instructions_importing">Dosya okunuyor…</string>
 </resources>

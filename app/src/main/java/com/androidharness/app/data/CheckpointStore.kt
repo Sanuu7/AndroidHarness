@@ -23,7 +23,7 @@ class CheckpointStore(private val dao: HarnessDao, val history: WorkspaceFileHis
         workspace: WorkspaceFs,
         relPath: String,
     ) {
-        saveVersion(sessionId, workspace, relPath, "before edit")
+        saveVersion(sessionId, workspace, relPath, WorkspaceFileHistory.BEFORE_EDIT)
         // one snapshot per (turn, path), keep the earliest (pre-turn) state
         val existing = dao.checkpointsForTurn(sessionId, turnId)
         if (existing.any { it.relPath == relPath }) return
@@ -55,19 +55,43 @@ class CheckpointStore(private val dao: HarnessDao, val history: WorkspaceFileHis
     suspend fun turnsOrdered(sessionId: String): List<TurnFirstPojo> =
         dao.checkpointTurnsOrdered(sessionId)
 
+    /**
+     * Checkpointed turns from [from] on, oldest first. Turns deleted from the chat have no messages
+     * left to place them, so their first snapshot does.
+     */
+    suspend fun turnsFrom(sessionId: String, messages: List<com.androidharness.app.core.ChatMessage>, from: Int): List<String> {
+        val present = messages.mapNotNullTo(HashSet()) { it.turnId }
+        val later = messages.drop(from).mapNotNullTo(HashSet()) { it.turnId }
+        return turnsOrdered(sessionId).filter {
+            it.turnId in later || it.turnId !in present && !isUndo(it.turnId) && it.firstAt >= messages[from].createdAt
+        }.map { it.turnId }
+    }
+
     /** All checkpoints for the given turns (any order). */
     suspend fun entitiesForTurns(sessionId: String, turnIds: List<String>): List<CheckpointEntity> =
         turnIds.flatMap { dao.checkpointsForTurn(sessionId, it) }
+
+    /** Files that undoing [turnIds] would put back although something other than this chat has changed them. */
+    suspend fun changedOutside(sessionId: String, turnIds: List<String>, workspace: WorkspaceFs): List<String> {
+        val oldest = entitiesForTurns(sessionId, turnIds).filterNot { it.wasDirectory }
+            .groupBy { com.androidharness.app.workspace.normalizeRelPath(it.relPath) }
+            .mapValues { (_, saved) -> saved.minOf { it.createdAt } }
+        return if (oldest.isEmpty()) emptyList() else history?.changedOutside(sessionId, workspace, oldest).orEmpty()
+    }
 
     /**
      * Restore the workspace to its state before [turnId]: replay that turn's
      * snapshots, then drop only those restored successfully. Returns how many paths restored cleanly and
      * how many failed (failures were previously silent, the UI now reports
      * them so "undo" can't quietly lie). [RewindResult.paths] lists every
-     * restored relPath so callers can refresh derived state.
+     * restored relPath so callers can refresh derived state. Paths in [keep] stay as they are on
+     * disk, along with the folders holding them; their snapshots are dropped.
      */
-    suspend fun rewind(sessionId: String, turnId: String, workspace: WorkspaceFs): RewindResult {
-        val checkpoints = dao.checkpointsForTurn(sessionId, turnId)
+    suspend fun rewind(sessionId: String, turnId: String, workspace: WorkspaceFs, keep: Set<String> = emptySet()): RewindResult {
+        val (kept, checkpoints) = dao.checkpointsForTurn(sessionId, turnId).partition { cp ->
+            val path = com.androidharness.app.workspace.normalizeRelPath(cp.relPath)
+            path in keep || keep.any { it.startsWith("$path/") }
+        }
         // Back up every current file before consuming any original checkpoint.
         // A failed backup must leave the entire turn untouched.
         checkpoints.forEach { saveVersion(sessionId, workspace, it.relPath, "before rewind") }
@@ -107,6 +131,7 @@ class CheckpointStore(private val dao: HarnessDao, val history: WorkspaceFileHis
                 failed++
             }
         }
+        if (failed == 0) kept.forEach { dao.deleteCheckpoint(it) }
         return RewindResult(restored, failed, paths)
     }
 
@@ -118,5 +143,13 @@ class CheckpointStore(private val dao: HarnessDao, val history: WorkspaceFileHis
 
     suspend fun clearSession(sessionId: String) {
         dao.deleteCheckpoints(sessionId)
+    }
+
+    companion object {
+        private const val UNDO_PREFIX = "undo-"
+
+        /** Id for the snapshot taken before a single file or section is undone. It never belonged to a chat turn. */
+        fun newUndoId(): String = UNDO_PREFIX + UUID.randomUUID()
+        fun isUndo(turnId: String): Boolean = turnId.startsWith(UNDO_PREFIX)
     }
 }

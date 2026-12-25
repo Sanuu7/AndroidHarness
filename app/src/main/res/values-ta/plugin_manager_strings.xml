@@ -159,4 +159,16 @@
     <string name="pm_scope_locked_hint">"செருகுநிரல் ஏற்கனவே நிறுவப்பட்ட இடத்திலேயே புதுப்பிப்புகள் இருக்கும்"</string>
     <string name="pm_source">"மூலம்"</string>
     <string name="pm_included">"உள்ளடக்கம்"</string>
+    <string name="pm_tools">"கட்டளை வரி கருவிகள்"</string>
+    <string name="pm_tools_hint">"செருகுநிரலை நிறுவுவது காட்டப்பட்ட கட்டளை மூலம் அதன் மூலத்திலிருந்து இந்தக் கருவிகளையும் உருவாக்கும். இது கருவியின் சொந்த உருவாக்கப் படிகளை இயக்கி, அதன் சார்புகளைப் பதிவிறக்கலாம். பின்னர் அவற்றின் கட்டளைகள் முகவரின் ஷெல்லில் கிடைக்கும்."</string>
+    <string name="pm_tools_not_ready">"கட்டளை வரி கருவி தயாராக இல்லை: %1$s"</string>
+    <string name="pm_tools_ready_notice">"கட்டளை வரி கருவிகள் தயாராக உள்ளன: %1$s"</string>
+    <string name="pm_tools_failed_notice">"இந்தக் கட்டளை வரி கருவிகளை நிறுவ முடியவில்லை: %1$s. காரணத்தைப் பார்த்து மீண்டும் முயற்சிக்க விவரங்களைத் திறக்கவும்."</string>
+    <string name="pm_tool_ready">"தயார்"</string>
+    <string name="pm_tool_failed">"தோல்வி"</string>
+    <string name="pm_tool_missing">"நிறுவப்படவில்லை"</string>
+    <string name="pm_tool_outdated">"பழைய பதிப்பு"</string>
+    <string name="pm_tool_install">"நிறுவு"</string>
+    <string name="pm_tool_reinstall">"மீண்டும் நிறுவு"</string>
+    <string name="pm_tool_installing">"%1$s நிறுவப்படுகிறது"</string>
 </resources>

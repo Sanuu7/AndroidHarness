@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">Automasi</string>
+    <string name="automation_settings_desc">Larian terlepas dan waktu senyap</string>
+    <string name="automation_missed_title">Jika larian terlepas</string>
+    <string name="automation_missed_desc">Larian harian dikira terlepas selepas 1 jam, larian setiap jam selepas 15 minit.</string>
+    <string name="automation_missed_run">Jalankan apabila boleh</string>
+    <string name="automation_missed_skip">Langkau</string>
+    <string name="automation_quiet_title">Waktu senyap</string>
+    <string name="automation_quiet_desc">Larian yang tiba dalam waktu ini menunggu sehingga tamat.</string>
+    <string name="automation_quiet_desc_skip">Larian yang tiba dalam waktu ini dilangkau.</string>
+    <string name="automation_quiet_start">Mula</string>
+    <string name="automation_quiet_end">Tamat</string>
+    <string name="automation_quiet_same">Masa mula dan tamat mesti berbeza.</string>
+    <string name="automation_settings_note">Tetapan ini terpakai untuk tugas setiap jam dan harian. Tugas sekali sahaja dan Jalankan sekarang sentiasa berjalan, dan larian yang telah bermula tidak dihentikan.</string>
+    <string name="automation_quiet_task_waits">Masa ini dalam waktu senyap anda. Ia akan berjalan pada %1$s.</string>
+    <string name="automation_quiet_task_skipped">Masa ini dalam waktu senyap anda, jadi larian akan dilangkau.</string>
+</resources>

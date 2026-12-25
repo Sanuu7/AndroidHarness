@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">自動備份</string>
+    <string name="auto_backup_desc">每天將所有對話儲存到此手機上的資料夾。可透過上方的還原按鈕還原。</string>
+    <string name="auto_backup_folder">資料夾</string>
+    <string name="auto_backup_time">時間</string>
+    <string name="auto_backup_keep">保留的備份數</string>
+    <string name="auto_backup_keep_desc">儲存新備份後刪除較舊的自動備份。資料夾中的其他檔案不會被觸碰。</string>
+    <string name="auto_backup_last">上次備份：%1$s</string>
+    <string name="auto_backup_never">尚無自動備份</string>
+    <string name="auto_backup_next">下次備份：%1$s</string>
+    <string name="auto_backup_working">正在備份…</string>
+    <string name="auto_backup_waiting">等待開始</string>
+    <string name="auto_backup_now">立即備份</string>
+    <string name="auto_backup_background_off">背景執行已關閉，因此到期備份會等待你開啟應用程式後再執行。</string>
+    <string name="auto_backup_note">該檔案未加密，任何能開啟此資料夾的人都可以讀取你的對話。不含設定、API 金鑰和工作區檔案。Android 可能會略微延遲啟動備份。</string>
+    <string name="auto_backup_private_folder">此資料夾會隨應用程式一併刪除。請改選共用儲存空間中的資料夾。</string>
+    <string name="auto_backup_failed_title">對話備份失敗</string>
+    <string name="auto_backup_error_folder">無法開啟備份資料夾，可能已被移動或刪除。請重新選擇資料夾。</string>
+    <string name="auto_backup_error_timeout">由於耗時過長，Android 停止了備份。請使用「備份」儲存較少對話，或不勾選圖片。</string>
+    <string name="auto_backup_error_other">無法儲存備份：%1$s</string>
+</resources>

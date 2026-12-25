@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"설치 재시도"</string>
     <string name="ui_install_full_environment">"전체 환경 설치"</string>
     <string name="ui_install_linux_package">"Linux 패키지를 설치하시겠습니까?"</string>
+    <string name="pkg_remove_approval_title">"Linux 패키지를 제거하시겠습니까?"</string>
     <string name="ui_approve_this_action">"이 작업을 승인하시겠습니까?"</string>
     <string name="ui_decline">"거절하다"</string>
     <string name="ui_deny">"거부"</string>
@@ -437,7 +438,7 @@
     <string name="ui_last_completed_request">"마지막으로 완료된 요청: %1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"이번 턴의 캐시 적중 비용"</string>
     <string name="ui_input_cost_this_turn">"이번 턴의 입력 비용"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"캐시에서 제공되는 %2$s 입력 토큰의 %1$s"</string>
+    <string name="ui_cache_summary_tokens">"%1$s 입력 · %2$s 캐시에서"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"출력 및 캐시 쓰기를 제외하고 캐시된 읽기만 예상됩니다."</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"출력을 제외하고 캐시되지 않은 예상 입력 및 캐시 쓰기입니다."</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s 요청은 캐시 사용량을 보고하지 않았습니다. 요금에서 제외됩니다."</string>
@@ -1845,4 +1846,9 @@
     <string name="lms_field_prompt_threads">"읽기 속도"</string>
     <string name="lms_field_prompt_threads_help">"메시지를 읽을 때 사용하는 CPU 코어 수."</string>
     <string name="lms_unit_cores">"코어"</string>
+    <string name="ui_turn_input_tokens">%1$s 입력 토큰</string>
+    <string name="ui_total_input_tokens">총 입력 토큰</string>
+    <string name="ui_request_input_tokens">요청 %1$s · 입력 %2$s</string>
+    <string name="ui_request_cached_tokens">캐시 %1$s</string>
+    <string name="ui_remove_model">모델 삭제</string>
 </resources>

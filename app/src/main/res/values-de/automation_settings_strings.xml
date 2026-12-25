@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">Automatisierungen</string>
+    <string name="automation_settings_desc">Verpasste Läufe und Ruhezeiten</string>
+    <string name="automation_missed_title">Wenn ein Lauf verpasst wurde</string>
+    <string name="automation_missed_desc">Tägliche Läufe gelten nach 1 Stunde, stündliche nach 15 Minuten als verpasst.</string>
+    <string name="automation_missed_run">Wenn möglich ausführen</string>
+    <string name="automation_missed_skip">Überspringen</string>
+    <string name="automation_quiet_title">Ruhezeiten</string>
+    <string name="automation_quiet_desc">In dieser Zeit fällige Läufe warten bis zum Ende.</string>
+    <string name="automation_quiet_desc_skip">In dieser Zeit fällige Läufe werden übersprungen.</string>
+    <string name="automation_quiet_start">Start</string>
+    <string name="automation_quiet_end">Ende</string>
+    <string name="automation_quiet_same">Start und Ende müssen unterschiedlich sein.</string>
+    <string name="automation_settings_note">Diese Einstellungen gelten für stündliche und tägliche Aufgaben. Einmalige Aufgaben und Sofort starten laufen immer, und laufende Aufgaben werden nicht gestoppt.</string>
+    <string name="automation_quiet_task_waits">Diese Zeit liegt in den Ruhezeiten. Der Lauf startet um %1$s.</string>
+    <string name="automation_quiet_task_skipped">Diese Zeit liegt in den Ruhezeiten, daher wird der Lauf übersprungen.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">Dejar que la IA busque mejoras</string>
+    <string name="goal_analysis_switch_hint">Cuando se agote tu lista, una IA separada revisa el proyecto y escribe una nueva. Se ejecuta una vez y usa tokens extra.</string>
+    <string name="goal_analysis_list_hint">Una por línea. Cada una tiene su propio turno en orden antes de que la IA busque más.</string>
+    <string name="goal_analysis_list">Mejoras por hacer</string>
+    <string name="goal_analysis_pending">Una IA separada las buscará cuando se alcance el objetivo</string>
+    <string name="goal_analysis_running">Revisando el proyecto</string>
+    <string name="goal_analysis_state">Analizando</string>
+    <string name="goal_analysis_failed">No se pudo analizar el proyecto: %1$s</string>
+    <string name="goal_analysis_no_answer">la IA no devolvió una lista</string>
+    <string name="goal_analysis_needs_approval">leer archivos requiere tu aprobación mientras Confirmar todo esté activo</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="one">Queda %1$d mejora</item>
+        <item quantity="other">Quedan %1$d mejoras</item>
+    </plurals>
+</resources>

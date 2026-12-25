@@ -156,4 +156,16 @@
     <string name="pm_scope_locked_hint">Pembaruan tetap di tempat plugin sudah terpasang</string>
     <string name="pm_source">Sumber</string>
     <string name="pm_included">Yang disertakan</string>
+    <string name="pm_tools">Alat baris perintah</string>
+    <string name="pm_tools_hint">Memasang plugin juga membangun alat-alat ini dari sumbernya dengan perintah yang ditampilkan. Langkah tersebut menjalankan proses build milik alat dan mungkin mengunduh dependensinya. Setelah itu perintahnya tersedia di shell agen.</string>
+    <string name="pm_tools_not_ready">Alat baris perintah belum siap: %1$s</string>
+    <string name="pm_tools_ready_notice">Alat baris perintah siap: %1$s</string>
+    <string name="pm_tools_failed_notice">Alat baris perintah ini tidak dapat dipasang: %1$s. Buka Detail untuk melihat penyebabnya dan coba lagi.</string>
+    <string name="pm_tool_ready">Siap</string>
+    <string name="pm_tool_failed">Gagal</string>
+    <string name="pm_tool_missing">Belum terpasang</string>
+    <string name="pm_tool_outdated">Versi lama</string>
+    <string name="pm_tool_install">Pasang</string>
+    <string name="pm_tool_reinstall">Pasang lagi</string>
+    <string name="pm_tool_installing">Memasang %1$s</string>
 </resources>

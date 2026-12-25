@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"Gespeicherte Visualisierung gelesen"</string>
     <string name="chat_zooming_image">Bild wird genauer betrachtet</string>
     <string name="chat_zoomed_image">Bild genauer betrachtet</string>
+    <string name="chat_reading_image_text">Text im Bild wird gelesen</string>
+    <string name="chat_read_image_text">Text im Bild gelesen</string>
     <string name="chat_reading_text">"Lese deinen Text"</string>
     <string name="chat_read_text">"Deinen Text gelesen"</string>
     <string name="chat_preparing_code_option">"Code-Option wird vorbereitet"</string>
@@ -807,6 +809,7 @@
     <string name="chat_github_failed">"GitHub konnte nicht gelesen werden"</string>
     <string name="chat_tool_failed">"Aktivität nicht verfügbar"</string>
     <string name="chat_tool_result_failed">"Diese Anfrage war nicht erfolgreich. Andere Quellen können noch verfügbar sein."</string>
+    <string name="tool_no_output">"Keine Ausgabe"</string>
     <string name="chat_tool_result_empty">"Es wurden keine Quellenlinks zurückgegeben."</string>
     <string name="chat_memory_saved">"Erinnerung gespeichert"</string>
     <string name="settings_group_chat_options">"Chat"</string>
@@ -1057,6 +1060,9 @@
     <string name="settings_search_auto_send_desc">Sendet diktierten Text nach einer Pause automatisch.</string>
     <string name="settings_voice_auto_send">Automatisch senden</string>
     <string name="settings_voice_auto_send_desc">Sendet die Eingabe automatisch, sobald du aufhörst zu sprechen, ohne Senden-Taste.</string>
+    <string name="settings_voice_mic_button">Mikrofontaste anzeigen</string>
+    <string name="settings_voice_mic_button_desc">Mikrofon neben der Senden-Taste anzeigen. Aus: Spracheingabe über das +-Menü starten.</string>
+    <string name="composer_voice_input">Spracheingabe</string>
     <string name="settings_voice_auto_send_show_in_plus">Im +-Menü anzeigen</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">Bietet den Auto-Senden-Schalter im +-Menü für schnelles Umschalten.</string>
     <string name="settings_voice_auto_send_timeout">Stille-Zeit</string>
@@ -1142,6 +1148,10 @@
     <string name="stall_timeout_save_resume">"Speichern und fortsetzen"</string>
     <string name="stream_writes_title">"Dateischreibvorgänge als Text streamen"</string>
     <string name="stream_writes_desc">"Manche Server, darunter mehrere NVIDIA-Modelle, senden einen Dateischreibvorgang erst, wenn er fertig ist. Bei diesen Modellen schreibt der Agent die Datei stattdessen in seine Antwort, damit du beim Schreiben zusehen kannst."</string>
+    <string name="defer_tools_title">"Tools bei Bedarf laden"</string>
+    <string name="defer_tools_desc">"Mit jeder Nachricht nur die wichtigsten Tools senden und die übrigen nur mit Namen auflisten. Die KI lädt ein Tool, sobald sie es zum ersten Mal braucht. Das spart mehrere tausend Tokens pro Nachricht. Schalte das aus, wenn ein Modell immer wieder sagt, dass es etwas nicht kann, was es können sollte."</string>
+    <string name="components_on_demand_title">"Antwortlayouts bei Bedarf laden"</string>
+    <string name="components_on_demand_desc">"Die Details seltener Antwortlayouts wie Diagramme, Galerien und Profilkarten nicht mit jeder Nachricht senden. Die KI schlägt ein Layout nach, wenn sie es zum ersten Mal verwendet."</string>
     <string name="stream_writes_detected">"Bisher erkannte Modelle: %1$d"</string>
     <string name="stall_timeout_never">"Nie"</string>
     <string name="harness_free_wait_resume">"Warten und fortsetzen"</string>
@@ -1354,4 +1364,6 @@
     <string name="goal_set">"Ziel gesetzt. Der Agent arbeitet weiter, bis eine Prüfung sagt, dass es fertig ist, bis zu %1$d Züge. Tippe auf die Ziel-Leiste über dem Eingabefeld, um es zu verfolgen."</string>
     <string name="goal_cleared">"Ziel entfernt."</string>
     <string name="goal_none">"Kein Ziel in diesem Chat. Gib /goal und wie „fertig“ aussieht ein, z. B. /goal alle Tests bestehen."</string>
+    <string name="settings_agent_instructions_import">AGENTS.md aus Speicher importieren</string>
+    <string name="settings_agent_instructions_importing">Datei wird gelesen…</string>
 </resources>

@@ -61,7 +61,7 @@ You can start for free with the built-in provider, which needs no account, or ru
 - **Free to start.** The built-in keyless provider works without sign-up, and local GGUF models run offline. Cloud API keys and ChatGPT accounts are optional.
 - **Free speech.** Edge speech is built in with no key, more than 300 Microsoft voices and a sample for each. Groq, OpenAI, ElevenLabs, Deepgram, Cartesia and AssemblyAI can listen, speak or both.
 - **Many providers.** Anthropic, Google Gemini, ChatGPT accounts, any OpenAI-compatible endpoint, and fallback chains that switch models when one fails.
-- **Research that reads.** Turn on any of eleven search providers; the agent picks one, falls through failures, reads the top pages and returns passages. Shaky statements can be flagged, and a question can be re-run deeper.
+- **Research that reads.** Turn on any of twelve search providers; the agent picks one, falls through failures, reads the top pages and returns passages. Shaky statements can be flagged, and a question can be re-run deeper.
 - **Plugins, skills and MCP.** Install plugins from npm, GitHub, Claude marketplaces, archives or a folder on the phone, and the agent can manage them when you ask. Plugin commands, binaries and language servers run like Claude Code, and MCP servers connect over stdio or HTTP.
 - **Built for long runs.** A foreground service, resume cards, a saved message queue and optional auto-continue keep work safe when the screen turns off or the connection drops.
 - **Safe by default.** The agent stays inside the workspace, sensitive actions ask for approval, phone control is approved once per chat while destructive changes ask every time, and every change can be reviewed as a diff and undone.
@@ -70,7 +70,7 @@ You can start for free with the built-in provider, which needs no account, or ru
 ## What's new in 4.1
 
 - **Your assistant over any app.** Set AndroidHarness as your digital assistant and ask about what is on screen, by voice or typing, without leaving the app you are in. Models that cannot see images can now read the text inside pictures on the phone.
-- **Goals that keep going.** `/goal` turns a task into a loop that keeps taking turns until a separate check agrees it is done, with a turn limit, an optional check command, a budget, named parts, a per-turn change summary and a Resume that keeps its progress. Keep improving can push past done.
+- **Goals that keep going.** `/goal` turns a task into a loop that keeps taking turns until a separate check agrees it is done, with a turn limit, an optional check command, a budget, named parts, a per-turn change summary and a Resume that keeps its progress. If the provider's quota runs out, the goal waits for it to reset and goes on by itself. Keep improving can push past done.
 - **Backups and setup rebuilt.** Backup & restore streams one file, lets you pick chats, and now carries images and usage stats. Setup is a page-by-page flow that can restore chats and settings, and file access is optional.
 - **Memory you can shape.** Folders with colors, trigger words, trigger-only memories, multi-select move and delete, and a zoomable map of how memories connect.
 - **Exa joins search.** Exa searches by meaning instead of keywords and can return full page text, alongside the ten existing providers.
@@ -100,7 +100,7 @@ A short tour of what the app can do. The complete list, with every detail, is in
 - Scheduled automations that run prompts daily, hourly or on demand.
 
 **Chat**
-- Web research across eleven providers, with the top pages read for passages, cited sources, claim checks and adjustable depth.
+- Web research across twelve providers, with the top pages read for passages, cited sources, claim checks and adjustable depth.
 - Reminders, alarms and timers, photo paste, a single attachment tray and a full-screen gallery.
 - Personal Chat agents with their own instructions, model, tools and knowledge files.
 - Rich answers with tables, charts, diagrams, images and interactive previews.

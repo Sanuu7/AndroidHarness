@@ -1,6 +1,8 @@
 package com.androidharness.app.data.env
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -40,6 +42,24 @@ class ShellShimsTest {
             "ash() { command /system/bin/linker64 '/p/bin/ash' \"\$@\"; }\n",
             line("ash", "/p/bin/ash", isElf = true),
         )
+    }
+
+    @Test
+    fun `clang learns its own path instead of the linker's`() {
+        // Run through the linker by hand, clang finds the linker as its own path
+        // and re-runs it for -cc1; termux-exec starts it with its real path.
+        assertEquals(
+            "clang() { command '/p/bin/clang' \"\$@\"; }\n",
+            ShellShims.line("clang", "/p/bin/clang", true, null, linker, bash, null, null, viaExecHook = true),
+        )
+        val dir = kotlin.io.path.createTempDirectory("shims").toFile()
+        try {
+            val real = java.io.File(dir, "clang-21").apply { writeText("") }
+            java.nio.file.Files.createSymbolicLink(java.io.File(dir, "gcc").toPath(), real.toPath().fileName)
+            assertTrue(ShellShims.runsItselfAgain(java.io.File(dir, "gcc")))
+            assertTrue(ShellShims.runsItselfAgain(real))
+            assertFalse(ShellShims.runsItselfAgain(java.io.File(dir, "clang-format").apply { writeText("") }))
+        } finally { dir.deleteRecursively() }
     }
 
     @Test

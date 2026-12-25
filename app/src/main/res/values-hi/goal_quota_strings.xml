@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">कोटा की प्रतीक्षा</string>
+    <string name="goal_quota_next_try">अगला प्रयास %1$s</string>
+    <string name="goal_quota_try_now">अभी आज़माएँ</string>
+    <string name="goal_quota_stop">रोकें</string>
+    <string name="goal_quota_hint">प्रदाता की उपयोग सीमा पूरी हो गई है। लक्ष्य अपने आप आगे बढ़ेगा और प्रतीक्षा में कोई टर्न खर्च नहीं होता।</string>
+    <string name="goal_quota_switch">कोटा समाप्त होने पर प्रतीक्षा करें</string>
+    <string name="goal_quota_switch_hint">सीमा रीसेट होने पर अपने आप आगे बढ़ता है, अधिकतम 24 घंटे।</string>
+    <string name="goal_quota_status">कोटा की प्रतीक्षा। अगला प्रयास %1$s</string>
+    <string name="goal_quota_notice">उपयोग सीमा पूरी हो गई। लक्ष्य %1$s पर फिर प्रयास करेगा।</string>
+    <string name="goal_quota_too_long">सीमा 24 घंटे से ज़्यादा है, इसलिए लक्ष्य रुक गया। रीसेट होने पर फिर शुरू करें।</string>
+    <string name="goal_quota_app_closed">जब यह लक्ष्य कोटा की प्रतीक्षा कर रहा था तब ऐप बंद हो गया। जारी रखने के लिए चैट खोलें।</string>
+</resources>

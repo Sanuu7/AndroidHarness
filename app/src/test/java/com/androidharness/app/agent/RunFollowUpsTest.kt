@@ -194,4 +194,32 @@ class RunFollowUpsTest {
         followUps.stop("a")
         assertNull(followUps.advance("a", event.runId))
     }
+
+    private fun waitingRecord(runId: String, goal: GoalState = GoalState("ship it")) = store.update("a") {
+        it.copy(status = "paused", goal = goal.copy(quotaWait = QuotaWait(runId, 1)))
+    }
+
+    @Test fun `a goal continues after its quota wait without using auto continue`() {
+        val event = end(finished = false).copy(quotaWait = true)
+        waitingRecord(event.runId)
+        assertEquals(RunFollowUps.Action.Continue, followUps.next(event))
+        assertEquals(0, store.flow("a").value.autoContinueAttempts)
+        assertNotNull(followUps.advance("a", event.runId))
+    }
+
+    @Test fun `a stopped, paused or replaced quota wait does not continue`() {
+        val stopped = end(finished = false).copy(quotaWait = true)
+        waitingRecord(stopped.runId)
+        followUps.stop("a")
+        assertNull(followUps.next(stopped))
+        val paused = end(finished = false).copy(quotaWait = true)
+        waitingRecord(paused.runId, GoalState("ship it", status = GoalState.Status.PAUSED))
+        assertNull(followUps.next(paused))
+        val cleared = end(finished = false).copy(quotaWait = true)
+        store.update("a") { it.copy(status = "paused", goal = null) }
+        assertNull(followUps.next(cleared))
+        val replaced = end(finished = false).copy(quotaWait = true)
+        waitingRecord("another run")
+        assertNull(followUps.next(replaced))
+    }
 }

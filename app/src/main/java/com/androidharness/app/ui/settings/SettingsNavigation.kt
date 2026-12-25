@@ -122,6 +122,13 @@ internal enum class SettingsPage(
         "approval full access iterations tools agents.md memory stall stalled timeout stream no data received slow nvidia live file writes",
         onHome = false,
     ),
+    PROMPT_IMPROVE(
+        R.string.settings_page_prompt_improve_title,
+        R.string.settings_page_prompt_improve_desc,
+        R.string.settings_group_coding,
+        "prompt improve rewrite enhance clearer model style shorter structured composer button",
+        onHome = false,
+    ),
     CHAT(
         R.string.settings_page_chat_title,
         R.string.settings_page_chat_desc,
@@ -178,7 +185,7 @@ internal enum class SettingsPage(
         R.string.settings_page_search_title,
         R.string.settings_page_search_desc,
         R.string.settings_group_integrations,
-        "brave tavily serper serpapi linkup exa langsearch jina firecrawl marginalia keyless internet",
+        "brave tavily serper serpapi linkup exa keenable langsearch jina firecrawl marginalia keyless internet",
     ),
     MCP(
         R.string.settings_page_mcp_title,
@@ -204,6 +211,12 @@ internal enum class SettingsPage(
         R.string.settings_page_background_desc,
         R.string.settings_group_device_privacy,
         "background notifications alerts running minimize closed services battery optimization keep alive wake lock",
+    ),
+    AUTOMATIONS(
+        R.string.automation_settings_title,
+        R.string.automation_settings_desc,
+        R.string.settings_group_device_privacy,
+        "automations scheduled tasks messages quiet hours night missed late skip run hourly daily",
     ),
     STORAGE(
         R.string.settings_page_storage_title,
@@ -308,7 +321,7 @@ internal val settingsHomePages = listOf(
     SettingsPage.CHAT_OPTIONS, SettingsPage.CODING, SettingsPage.MEMORY, SettingsPage.VOICE, SettingsPage.LIVE_MODE,
     SettingsPage.SEARCH, SettingsPage.MCP, SettingsPage.GITHUB, SettingsPage.TELEGRAM,
     SettingsPage.APPEARANCE, SettingsPage.LANGUAGE, SettingsPage.RUMBLE,
-    SettingsPage.PRIVACY, SettingsPage.BACKGROUND, SettingsPage.STORAGE,
+    SettingsPage.PRIVACY, SettingsPage.BACKGROUND, SettingsPage.AUTOMATIONS, SettingsPage.STORAGE,
     SettingsPage.BACKUP, SettingsPage.SYNC, SettingsPage.FTP_SERVER, SettingsPage.USAGE,
     SettingsPage.TROUBLESHOOTING, SettingsPage.PROVIDER_DEBUG, SettingsPage.SETUP, SettingsPage.UPDATES, SettingsPage.ABOUT,
 )
@@ -319,7 +332,7 @@ internal fun settingsDisplayGroups(entries: List<SettingsSearchEntry>) =
 
 /** The Coding hub, in the order and groups it shows them. */
 internal val settingsCodingGroups = listOf(
-    R.string.settings_coding_workflow to listOf(SettingsPage.AGENT, SettingsPage.SUBAGENT, SettingsPage.CHAT, SettingsPage.CONFIGURATION),
+    R.string.settings_coding_workflow to listOf(SettingsPage.AGENT, SettingsPage.PROMPT_IMPROVE, SettingsPage.SUBAGENT, SettingsPage.CHAT, SettingsPage.CONFIGURATION),
     R.string.settings_coding_intelligence to listOf(SettingsPage.SKILLS, SettingsPage.PLUGINS, SettingsPage.CODE_INTELLIGENCE, SettingsPage.CAVEMAN),
     R.string.settings_coding_execution to listOf(SettingsPage.WORKSPACE, SettingsPage.ENVIRONMENT),
 )
@@ -447,6 +460,7 @@ internal fun settingsDeepLink(target: String): SettingsPage? = when (target) {
     "agent" -> SettingsPage.AGENT
     "coding" -> SettingsPage.CODING
     "background", "notifications" -> SettingsPage.BACKGROUND
+    "automations" -> SettingsPage.AUTOMATIONS
     "storage" -> SettingsPage.STORAGE
     else -> parseSettingsTarget(target)?.first
 }

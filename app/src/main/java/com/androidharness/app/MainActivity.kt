@@ -76,6 +76,7 @@ class MainActivity : AppCompatActivity() {
         container = (application as HarnessApp).container
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                container.mcp.reconnectBackground()
                 kotlinx.coroutines.delay(2_000)
                 container.updates.checkOnForeground()
             }
@@ -292,6 +293,10 @@ class MainActivity : AppCompatActivity() {
     private fun handleSessionIntent(intent: Intent?) {
         if (intent?.getStringExtra(com.androidharness.app.telegram.TelegramService.EXTRA_SETTINGS) == "telegram") {
             container.pendingSettingsScroll.value = "telegram"
+        }
+        if (intent?.getBooleanExtra(com.androidharness.app.data.AutoBackup.EXTRA_OPEN, false) == true) {
+            container.pendingSettingsScroll.value = com.androidharness.app.ui.settings.settingsTarget(
+                com.androidharness.app.ui.settings.SettingsPage.BACKUP, R.string.auto_backup_title)
         }
         val sessionId = intent?.getStringExtra(AgentService.EXTRA_SESSION_ID) ?: return
         intent.getStringExtra(AgentService.EXTRA_SUBAGENT_CALL_ID)?.let { callId ->

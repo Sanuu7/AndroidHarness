@@ -9,6 +9,7 @@ class ChangeReviewTest {
         val prompt = ChangeReview.prompt()
         assertTrue(prompt.contains("git status and git diff"))
         assertTrue(prompt.contains("do not edit files"))
+        assertTrue("reviewers must stay read-only", prompt.contains("read_only true"))
         assertTrue(prompt.contains("Fix nothing until I answer"))
         assertFalse(prompt.contains("Focus the review on"))
     }

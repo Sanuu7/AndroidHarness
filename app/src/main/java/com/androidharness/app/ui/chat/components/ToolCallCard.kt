@@ -61,6 +61,7 @@ import com.androidharness.app.agent.toolPresentation
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.ImageRef
 import com.androidharness.app.core.ToolCallData
+import com.androidharness.app.core.ToolOutputView
 import com.androidharness.app.ui.common.ToolCallProgress
 import com.androidharness.app.ui.common.VisualDiffViewer
 import com.androidharness.app.ui.theme.HarnessMono
@@ -188,17 +189,25 @@ internal fun ToolCallCard(
             else -> CodePanel(pretty, label = call.name)
         }
         result?.let {
+            val shown = remember(it.text, call.name) { ToolOutputView.of(call.name, it.text) }
+            val label = uiContext.getString(if (it.isError) R.string.ui_failed_64 else R.string.ui_output_1407)
+            val tone = if (it.isError) WorkState.Failed else null
             if (call.name in listOf("grep", "search_files", "web_search")) {
                 Surface(color = scheme.surfaceContainerLowest, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
-                    Box(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                        ClickableOutput(it.text.take(4000), onOpenFile)
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                        PanelCaption(label, tone, shown.meta())
+                        ClickableOutput(shown.output.take(4000), onOpenFile)
                     }
                 }
             } else {
                 CodePanel(
-                    it.text.take(4000).ifBlank { "∅" },
-                    label = uiContext.getString(if (it.isError) R.string.ui_failed_64 else R.string.ui_output_1407),
-                    tone = if (it.isError) WorkState.Failed else null,
+                    listOf(shown.notes, shown.output.ifBlank { shown.errors }.ifBlank { uiContext.getString(R.string.tool_no_output) }.take(4000))
+                        .filter(String::isNotEmpty).joinToString("\n\n"),
+                    label = label,
+                    tone = tone,
+                    meta = shown.meta(),
+                    footer = shown.errors.takeIf { err -> err.isNotBlank() && shown.output.isNotBlank() }
+                        ?.let { err -> uiContext.getString(R.string.ui_errors) to err.take(4000) },
                 )
             }
         }

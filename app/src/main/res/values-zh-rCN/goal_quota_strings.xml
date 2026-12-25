@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">等待配额恢复</string>
+    <string name="goal_quota_next_try">下次重试 %1$s</string>
+    <string name="goal_quota_try_now">立即重试</string>
+    <string name="goal_quota_stop">停止</string>
+    <string name="goal_quota_hint">已达到服务商的使用上限。目标会自动继续，等待不消耗轮次。</string>
+    <string name="goal_quota_switch">配额耗尽时等待</string>
+    <string name="goal_quota_switch_hint">上限重置后自动继续，最多等待 24 小时。</string>
+    <string name="goal_quota_status">等待配额恢复。下次重试 %1$s</string>
+    <string name="goal_quota_notice">已达到使用上限。目标将在 %1$s 重试。</string>
+    <string name="goal_quota_too_long">使用上限超过 24 小时，目标已停止。重置后请手动恢复。</string>
+    <string name="goal_quota_app_closed">目标等待配额时应用被关闭。请打开对话以恢复。</string>
+</resources>

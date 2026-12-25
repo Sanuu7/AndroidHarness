@@ -1,6 +1,7 @@
 package com.androidharness.app.agent
 
 import com.androidharness.app.llm.ProviderConfig
+import com.androidharness.app.llm.ProviderTls
 import com.androidharness.app.llm.RequestOptions
 import com.androidharness.app.llm.StreamEvent
 import kotlinx.coroutines.CancellationException
@@ -244,6 +245,8 @@ internal object StreamRetrier {
         allowRetries: Boolean = true,
         retryStalls: Boolean = true,
         onTerminalFailure: (recoverable: Boolean) -> Unit = {},
+        /** Called with the provider's usage limit when that is what ended the request. */
+        onLimit: (com.androidharness.app.llm.ProviderLimit) -> Unit = {},
     ): String? {
         var attempt = 0
         while (true) {
@@ -253,16 +256,24 @@ internal object StreamRetrier {
             var failureCode: Int? = null
             var failureKind: String? = null
             var retryAfterSeconds: Long? = null
+            var limit: com.androidharness.app.llm.ProviderLimit? = null
             var retryAllowed = true
             var cause: Throwable? = null
             try {
                 streamFor().stallGuard(stallTimeoutMs, firstOutputTimeoutMs).takeWhile { event ->
                     when (event) {
                         is StreamEvent.Failure -> {
-                            failure = event.message
+                            // Providers that flatten a connection failure into an
+                            // in-stream error lose the exception, so a certificate
+                            // verdict has to be read back out of the text (#169).
+                            // A failure with an HTTP status came from the server, so
+                            // the handshake worked and the text is the server's own.
+                            failure = (if (event.code == null) ProviderTls.explain(null, event.message) else null)
+                                ?: event.message
                             failureCode = event.code
                             failureKind = event.errorCode
                             retryAfterSeconds = event.retryAfterSeconds
+                            limit = com.androidharness.app.llm.providerLimit(event)
                             retryAllowed = event.retryable != false
                         }
                         else -> handleEvent(event)
@@ -278,7 +289,8 @@ internal object StreamRetrier {
                 throw ce
             } catch (e: Exception) {
                 cause = e
-                failure = e.message ?: e.javaClass.simpleName
+                limit = com.androidharness.app.llm.providerLimit(e)
+                failure = ProviderTls.explain(e) ?: e.message ?: e.javaClass.simpleName
             }
 
             val freeRate = failureKind == com.androidharness.app.llm.HarnessFreeLimit.RATE_CODE
@@ -288,6 +300,7 @@ internal object StreamRetrier {
                 RetryPolicy.isRetryable(cause, failure, failureCode)
             if (!retryable) {
                 if (failure != null) onTerminalFailure(allowRetries && retryAllowed && RetryPolicy.isRetryable(cause, failure, failureCode))
+                if (failure != null) limit?.let(onLimit)
                 return failure
             }
 

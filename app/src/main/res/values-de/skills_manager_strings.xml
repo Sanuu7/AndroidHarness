@@ -58,4 +58,8 @@
         <item quantity="one">%1$d Skill löschen?</item>
         <item quantity="other">%1$d Skills löschen?</item>
     </plurals>
+    <string name="sk_import">Skill importieren</string>
+    <string name="sk_import_file">Markdown-Datei importieren</string>
+    <string name="sk_import_folder">Skill-Ordner importieren</string>
+    <string name="sk_imported">%1$s importiert</string>
 </resources>

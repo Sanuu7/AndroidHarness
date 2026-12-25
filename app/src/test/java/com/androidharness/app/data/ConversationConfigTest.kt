@@ -26,7 +26,8 @@ class ConversationConfigTest {
         assertEquals("legacy custom", legacy.effectiveInstructions("global"))
         assertTrue(ConversationConfig.decode("""{"kind":"CHAT"}""").useGlobalInstructions)
         assertEquals(ConversationConfig.MAX_INSTRUCTIONS_CHARS,
-            ConversationConfig(ConversationKind.CHAT).effectiveInstructions("x".repeat(5000)).length)
+            ConversationConfig(ConversationKind.CHAT).effectiveInstructions("x".repeat(ConversationConfig.MAX_INSTRUCTIONS_CHARS + 1_000)).length)
+        assertEquals(50_000, ConversationConfig.MAX_INSTRUCTIONS_CHARS)
     }
     @Test fun legacySessionsKeepCodeAndMalformedPreferencesDoNotUnlockCodeTools() {
         assertEquals(ConversationKind.CODE, ConversationConfig.decode(null).kind)

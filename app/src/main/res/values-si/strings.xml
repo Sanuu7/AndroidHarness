@@ -787,6 +787,8 @@
     <string name="chat_read_artifact">"සුරක්ෂිත වීඩියෝව කියවන්න"</string>
     <string name="chat_zooming_image">"රූපය විශාල කර පරීක්ෂා කරමින්"</string>
     <string name="chat_zoomed_image">"රූපය විශාල කර පරීක්ෂා කළා"</string>
+    <string name="chat_reading_image_text">"රූපයේ ඇති පෙළ කියවමින්"</string>
+    <string name="chat_read_image_text">"රූපයේ ඇති පෙළ කියවන ලදි"</string>
     <string name="chat_reading_text">"ඔබේ පෙළ කියවමින්"</string>
     <string name="chat_read_text">"ඔබේ පෙළ කියවීය"</string>
     <string name="chat_preparing_code_option">"කේත විකල්පයක් සූදානම් කිරීම"</string>
@@ -807,6 +809,7 @@
     <string name="chat_github_failed">"GitHub කියවීම අසාර්ථකයි"</string>
     <string name="chat_tool_failed">"ක්‍රියාකාරකම ලබාගත නොහැක"</string>
     <string name="chat_tool_result_failed">"මෙම ඉල්ලීම සාර්ථක නොවීය. වෙනත් මූලාශ්‍ර තිබිය හැක."</string>
+    <string name="tool_no_output">"ප්‍රතිදානයක් නැත"</string>
     <string name="chat_tool_result_empty">"මූලාශ්‍ර සබැඳි කිසිවක් ලැබුණේ නැත."</string>
     <string name="chat_memory_saved">"මතකය සුරකින ලදී"</string>
     <string name="settings_group_chat_options">"කතාබහ"</string>
@@ -1057,6 +1060,9 @@
     <string name="settings_search_auto_send_desc">නිශ්ශබ්දතාවයෙන් පසු කථන පෙළ ස්වයංක්‍රීයව යවයි.</string>
     <string name="settings_voice_auto_send">ස්වයංක්‍රීයව යවන්න</string>
     <string name="settings_voice_auto_send_desc">කථා කිරීම නතර කළ විට යවන්න බොත්තම බලා නොසිට ස්වයංක්‍රීයව යවයි.</string>
+    <string name="settings_voice_mic_button">මයික්‍රොෆෝන බොත්තම පෙන්වන්න</string>
+    <string name="settings_voice_mic_button_desc">යවන්න බොත්තම අසල මයික්‍රොෆෝනය තබන්න. අක්‍රිය කළ විට + මෙනුවෙන් හඬ ආදානය අරඹන්න.</string>
+    <string name="composer_voice_input">හඬ ආදානය</string>
     <string name="settings_voice_auto_send_show_in_plus">+ මෙනුවේ පෙන්වන්න</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">+ බොත්තම මෙනුවේ ස්වයංක්‍රීය යැවීම් ස්විචය සපයයි.</string>
     <string name="settings_voice_auto_send_timeout">නිශ්ශබ්ද කාලය</string>
@@ -1142,6 +1148,10 @@
     <string name="stall_timeout_save_resume">"සුරකින්න සහ කරගෙන යන්න"</string>
     <string name="stream_writes_title">"ගොනු ලිවීම් පෙළ ලෙස ප්‍රවාහ කරන්න"</string>
     <string name="stream_writes_desc">"සමහර සේවාදායක, NVIDIA ආකෘති කිහිපයක් ඇතුළුව, ගොනු ලිවීමක් අවසන් වූ පසුව පමණක් යවයි. එම ආකෘති සඳහා නියෝජිතයා ගොනුව පිළිතුර තුළම ලියයි, එවිට එය ලියැවෙන ආකාරය ඔබට දැකිය හැක."</string>
+    <string name="defer_tools_title">"අවශ්‍ය විට මෙවලම් පූරණය කරන්න"</string>
+    <string name="defer_tools_desc">"සෑම පණිවිඩයක් සමඟම ප්‍රධාන මෙවලම් පමණක් යවා අනෙක්වා නමින් පමණක් ලැයිස්තුගත කරන්න. AI එක මෙවලමක් මුල් වරට අවශ්‍ය වූ විට එය පූරණය කරයි, එමගින් පණිවිඩයකට ටෝකන දහස් ගණනක් ඉතිරි වේ. ආකෘතියක් තමාට කළ හැකි විය යුතු දෙයක් කළ නොහැකි බව දිගටම කියයි නම් මෙය අක්‍රිය කරන්න."</string>
+    <string name="components_on_demand_title">"අවශ්‍ය විට පිළිතුරු පිරිසැලසුම් පූරණය කරන්න"</string>
+    <string name="components_on_demand_desc">"ප්‍රස්ථාර, ගැලරි සහ පැතිකඩ කාඩ්පත් වැනි අඩුවෙන් භාවිත වන පිළිතුරු පිරිසැලසුම්වල විස්තර සෑම පණිවිඩයක් සමඟම නොයවන්න. AI එක පිරිසැලසුමක් මුල් වරට භාවිත කරන විට එය සොයා බලයි."</string>
     <string name="stream_writes_detected">"මේ වනතුරු හඳුනාගත් ආකෘති: %1$d"</string>
     <string name="stall_timeout_never">"කිසිදා නැත"</string>
     <string name="harness_free_wait_resume">"රැඳී සිට යළි අරඹන්න"</string>
@@ -1354,4 +1364,6 @@
     <string name="goal_set">"ඉලක්කය සකසන ලදී. පරීක්ෂාවක් අවසන් යැයි කියන තුරු නියෝජිතයා ඉදිරියට යයි, උපරිම වට %1$d දක්වා. එය නිරීක්ෂණය කිරීමට පණිවිඩ කොටුවට ඉහළින් ඇති ඉලක්ක තීරුව තට්ටු කරන්න."</string>
     <string name="goal_cleared">"ඉලක්කය ඉවත් කරන ලදී."</string>
     <string name="goal_none">"මෙම චැට් එකේ ඉලක්කයක් නැත. /goal සහ අවසන් වීමේ අර්ථය ලියන්න, උදා: /goal සියලු පරීක්ෂණ සමත් වේ."</string>
+    <string name="settings_agent_instructions_import">ගබඩාවෙන් AGENTS.md ආනයනය කරන්න</string>
+    <string name="settings_agent_instructions_importing">ගොනුව කියවමින්…</string>
 </resources>

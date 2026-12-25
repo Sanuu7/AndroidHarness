@@ -14,6 +14,7 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/syscall.h>
+#include <sys/utsname.h>
 #include <sys/wait.h>
 #include <termios.h>
 #include <unistd.h>
@@ -54,9 +55,25 @@ void freeArgv(char **argv) {
     free(argv);
 }
 
-void closeInheritedFds() {
+// close_range(2) only exists from Linux 5.9. On older kernels -- and the
+// Android releases built on them -- the call is an unknown syscall, and the
+// seccomp policy may terminate the process with SIGSYS instead of returning
+// ENOSYS, so the fallback below never runs (the shell exits with 128 + 31 =
+// 159). Check the kernel version first and use the /proc loop when it is
+// missing.
+bool kernelHasCloseRange() {
+    struct utsname u{};
+    if (uname(&u) != 0) return false;
+    int major = 0, minor = 0;
+    if (sscanf(u.release, "%d.%d", &major, &minor) != 2) return false;
+    return major > 5 || (major == 5 && minor >= 9);
+}
+
+void closeInheritedFds(bool useCloseRange) {
 #ifdef __NR_close_range
-    if (syscall(__NR_close_range, 3, ~0U, 0) == 0) return;
+    if (useCloseRange && syscall(__NR_close_range, 3, ~0U, 0) == 0) return;
+#else
+    (void) useCloseRange;
 #endif
     DIR *dir = opendir("/proc/self/fd");
     if (dir == nullptr) {
@@ -108,6 +125,7 @@ Java_com_androidharness_app_terminal_Pty_nativeStart(
     size.ws_col = (unsigned short) cols;
     ioctl(master, TIOCSWINSZ, &size);
 
+    const bool closeRange = kernelHasCloseRange();
     pid_t pid = fork();
     if (pid < 0) {
         throwIo(env, "fork");
@@ -130,7 +148,7 @@ Java_com_androidharness_app_terminal_Pty_nativeStart(
         dup2(slave, 1);
         dup2(slave, 2);
         if (slave > 2) close(slave);
-        closeInheritedFds();
+        closeInheritedFds(closeRange);
         if (chdir(cwd) != 0) chdir("/");
         execve(path, argv, envp);
         const char *msg = "failed to start shell\r\n";

@@ -38,13 +38,17 @@ class AgentBehaviorDeviceTest {
         launch(state, dark = true, fontScale = 1f).use {
             click("Auto compact at")
             fun enter(value: String) {
-                val root = instrumentation.uiAutomation.rootInActiveWindow
                 fun editable(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
                     if (node.isEditable) return node
                     for (i in 0 until node.childCount) node.getChild(i)?.let { editable(it)?.let { match -> return match } }
                     return null
                 }
-                val field = requireNotNull(root?.let { editable(it) })
+                var found: AccessibilityNodeInfo? = null
+                awaitCondition {
+                    found = instrumentation.uiAutomation.rootInActiveWindow?.let { editable(it) }
+                    found != null
+                }
+                val field = requireNotNull(found)
                 assertTrue(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, android.os.Bundle().apply {
                     putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value)
                 }))
@@ -58,7 +62,8 @@ class AgentBehaviorDeviceTest {
             enter("258K")
             click("Save")
             awaitCondition { state.value.autoCompactTokens == 258_000 }
-            awaitNode("258,000 tokens")
+            // Grouped the way the phone's language does it, such as 2,58,000 in India.
+            awaitNode("${java.text.NumberFormat.getIntegerInstance().format(258_000)} tokens")
             click("Auto compact at")
             enter("auto")
             click("Save")
@@ -100,7 +105,7 @@ class AgentBehaviorDeviceTest {
         }
         launch(state, dark = true, fontScale = 1f, subagents = true).use {
             click("Subagent action tools")
-            awaitCondition { state.value.subagentFullAccess }
+            awaitCondition { !state.value.subagentFullAccess }
         }
     }
 
@@ -256,12 +261,18 @@ class AgentBehaviorDeviceTest {
             SystemClock.sleep(16)
             send(MotionEvent.ACTION_MOVE, start + (end - start) * step / 12f)
         }
+        // Rest before lifting, so the page stops here instead of flinging past the row being looked for.
+        repeat(6) {
+            SystemClock.sleep(16)
+            send(MotionEvent.ACTION_MOVE, end)
+        }
         send(MotionEvent.ACTION_UP, end)
         SystemClock.sleep(400)
     }
 
     private fun click(text: String) {
-        repeat(16) { attempt ->
+        // Down past the end of the page at the largest text size, then all the way back up.
+        repeat(40) { attempt ->
             val root = instrumentation.uiAutomation.rootInActiveWindow
             val match = root?.let { findNode(it, text) }
             if (match?.isVisibleToUser == true) {
@@ -273,7 +284,7 @@ class AgentBehaviorDeviceTest {
                     return
                 }
             }
-            swipe(forward = attempt < 8)
+            swipe(forward = attempt < 16)
         }
         throw AssertionError("Unreachable control: $text")
     }

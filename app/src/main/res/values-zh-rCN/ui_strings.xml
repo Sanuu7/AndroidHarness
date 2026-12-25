@@ -28,6 +28,7 @@
     <string name="ui_retry_install">"重试安装"</string>
     <string name="ui_install_full_environment">"安装完整环境"</string>
     <string name="ui_install_linux_package">"安装 Linux 软件包？"</string>
+    <string name="pkg_remove_approval_title">"移除 Linux 软件包？"</string>
     <string name="ui_approve_this_action">"批准此操作？"</string>
     <string name="ui_decline">"拒绝"</string>
     <string name="ui_deny">"拒绝"</string>
@@ -435,7 +436,7 @@
     <string name="ui_last_completed_request">"上次完成的请求：%1$s"</string>
     <string name="ui_cache_hit_cost_this_turn">"本轮缓存命中费用"</string>
     <string name="ui_input_cost_this_turn">"本轮输入费用"</string>
-    <string name="ui_of_input_tokens_served_from_cache">"%2$s 个输入 Token 中有 %1$s 个来自缓存"</string>
+    <string name="ui_cache_summary_tokens">"%1$s 输入 · %2$s 来自缓存"</string>
     <string name="ui_estimated_cached_reads_only_excluding_output_and">"仅估算缓存读取，不包含输出和缓存写入。"</string>
     <string name="ui_estimated_uncached_input_and_cache_writes_excluding">"估算未缓存的输入和缓存写入，不包含输出。"</string>
     <string name="ui_requests_did_not_report_cache_usage_excluded">"%1$s 次请求未报告缓存用量，未计入命中率。"</string>
@@ -1841,4 +1842,9 @@
     <string name="lms_field_prompt_threads">"读取速度"</string>
     <string name="lms_field_prompt_threads_help">"读取你的消息时使用的 CPU 核心数。"</string>
     <string name="lms_unit_cores">"核心"</string>
+    <string name="ui_turn_input_tokens">%1$s 个输入 Token</string>
+    <string name="ui_total_input_tokens">总输入 Token</string>
+    <string name="ui_request_input_tokens">请求 %1$s · 输入 %2$s</string>
+    <string name="ui_request_cached_tokens">已缓存 %1$s</string>
+    <string name="ui_remove_model">移除模型</string>
 </resources>

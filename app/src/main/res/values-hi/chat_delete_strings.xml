@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">संदेश हटाएँ</string>
+    <string name="chat_delete_title">यह संदेश हटाएँ?</string>
+    <string name="chat_delete_body">आपका संदेश और उसका उत्तर हट जाएँगे, और एजेंट उन्हें नहीं देखेगा। बाकी चैट रहती है और फ़ाइलें नहीं बदलतीं। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="chat_delete_done">संदेश हटाया गया</string>
+    <string name="chat_delete_failed">संदेश हटाया नहीं जा सका। फिर कोशिश करें।</string>
+    <string name="chat_delete_busy">संदेश हटाने से पहले एजेंट के समाप्त होने की प्रतीक्षा करें।</string>
+    <string name="chat_delete_undo_label">हटाया गया संदेश</string>
+</resources>

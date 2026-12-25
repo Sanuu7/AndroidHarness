@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,8 +43,10 @@ import com.androidharness.app.ui.common.ExpressiveListRow
 import com.androidharness.app.ui.common.ExpressivePill
 import com.androidharness.app.ui.common.ExpressiveSectionLabel
 import com.androidharness.app.ui.common.ExpressiveSheetHeader
+import com.androidharness.app.ui.common.TextButton
 import com.androidharness.app.ui.common.workspaceKindIcon
 import com.androidharness.app.ui.settings.SettingsExpressiveTheme
+import com.androidharness.app.ui.theme.HarnessGlassAlertDialog
 import com.androidharness.app.ui.theme.HarnessGlassModalBottomSheet as ModalBottomSheet
 import com.androidharness.app.ui.theme.expressiveEffectsSpec
 import com.androidharness.app.ui.theme.expressiveSpatialSpec
@@ -51,7 +54,7 @@ import com.androidharness.app.workspace.ChatWorkspaceSelection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private enum class SwitcherStage { LIST, ADD, PICKING, NEW_PROJECT, MOVE, EDIT_PROJECT }
+private enum class SwitcherStage { LIST, ADD, PICKING, NEW_PROJECT, OFFER_BOTH, MOVE, EDIT_PROJECT }
 
 /**
  * The workspace control of a chat, the file manager and the sidebar.
@@ -60,7 +63,8 @@ private enum class SwitcherStage { LIST, ADD, PICKING, NEW_PROJECT, MOVE, EDIT_P
  * Working across several folders is what a project is for, so instead of attaching
  * more workspaces to the chat the sheet offers to make a project or move the chat
  * into one. A chat that already belongs to a project shows the project's workspaces
- * and a way to edit them.
+ * and a way to edit them. A chat with saved file changes can't leave its folder, so
+ * tapping another one offers to work in both.
  *
  * Stays composed until [onDismiss]; the folder picker and the follow-up sheets live here.
  */
@@ -84,19 +88,29 @@ fun WorkspaceSwitcher(
     val chatProject by remember(sessionId) { container.workspace.workProjectForChat(sessionId) }.collectAsStateWithLifecycle(initialValue = null)
     var stage by remember { mutableStateOf(SwitcherStage.LIST) }
     fun fail(e: Exception) = onError(e.message ?: context.getString(R.string.ui_could_not_add_workspace))
+    // The workspace to pair with the chat's own one, once the user has tapped it.
+    var secondId by remember { mutableStateOf<String?>(null) }
+    fun choose(id: String) {
+        scope.launch {
+            val both = try { sessionId != null && container.runManager.needsBothWorkspaces(sessionId, id) }
+                catch (e: CancellationException) { throw e }
+                catch (_: Exception) { false } // Switching reports the real problem.
+            if (both) { secondId = id; stage = SwitcherStage.OFFER_BOTH }
+            else { onSelect(id); onDismiss() }
+        }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri == null) onDismiss() else scope.launch {
-            try { onSelect(container.workspace.addPickedFolder(uri, activate = sessionId == null).id) }
+            try { choose(container.workspace.addPickedFolder(uri, activate = sessionId == null).id) }
             catch (e: CancellationException) { throw e }
-            catch (e: Exception) { fail(e) }
-            onDismiss()
+            catch (e: Exception) { fail(e); onDismiss() }
         }
     }
     when (stage) {
         SwitcherStage.LIST -> WorkspaceSwitcherSheet(
             workspaces = workspaces, currentWorkspaceId = currentWorkspaceId, chat = sessionId != null,
             project = chatProject, describe = container.workspace::describe,
-            onSelect = { onSelect(it); onDismiss() },
+            onSelect = ::choose,
             onAddFolder = { stage = SwitcherStage.ADD },
             onNewProject = if (chatContext) ({ stage = SwitcherStage.NEW_PROJECT }) else null,
             onMoveToProject = if (chatContext && sessionId != null && projects.isNotEmpty()) ({ stage = SwitcherStage.MOVE }) else null,
@@ -111,10 +125,24 @@ fun WorkspaceSwitcher(
                 }
             },
         )
-        SwitcherStage.ADD -> AddWorkspaceDialog(container, onDismiss = onDismiss,
-            onPickSaf = { stage = SwitcherStage.PICKING; picker.launch(null) }, onSelected = { onSelect(it) }, activateWorkspace = sessionId == null)
+        SwitcherStage.ADD -> AddWorkspaceDialog(container,
+            // It dismisses right after a folder is added; choose() then decides whether to close.
+            onDismiss = { if (stage == SwitcherStage.ADD) onDismiss() },
+            onPickSaf = { stage = SwitcherStage.PICKING; picker.launch(null) }, onSelected = { stage = SwitcherStage.PICKING; choose(it) }, activateWorkspace = sessionId == null)
         SwitcherStage.PICKING -> Unit
+        SwitcherStage.OFFER_BOTH -> {
+            val current = workspaces.firstOrNull { it.id == currentWorkspaceId }?.name.orEmpty()
+            val second = workspaces.firstOrNull { it.id == secondId }?.name.orEmpty()
+            HarnessGlassAlertDialog(onDismissRequest = onDismiss,
+                title = { Text(context.getString(R.string.wp_both_title)) },
+                text = { Text(context.getString(R.string.wp_both_body, current, second)) },
+                confirmButton = { TextButton(onClick = { stage = SwitcherStage.NEW_PROJECT }) { Text(context.getString(R.string.wp_both_confirm)) } },
+                dismissButton = { TextButton(onClick = onDismiss) { Text(context.getString(R.string.settings_action_cancel)) } })
+        }
         SwitcherStage.NEW_PROJECT -> ProjectEditorSheet(container, project = null, initialWorkspaceId = currentWorkspaceId,
+            extraWorkspaceId = secondId,
+            suggestedName = if (secondId == null) "" else listOf(currentWorkspaceId, secondId)
+                .mapNotNull { id -> workspaces.firstOrNull { it.id == id }?.name }.joinToString(" + "),
             onDismiss = onDismiss, onSaved = { created ->
                 scope.launch {
                     try {
@@ -208,7 +236,7 @@ private fun WorkspaceSwitcherSheet(
                         }
                         val actions = buildList {
                             add(Triple(Icons.Outlined.CreateNewFolder, R.string.wp_add_folder to R.string.wp_add_folder_sub, onAddFolder))
-                            onNewProject?.let { add(Triple(Icons.Outlined.Layers, R.string.wp_new_project to (if (chat) R.string.wp_new_project_from_chat_sub else R.string.wp_new_project_sub), it)) }
+                            onNewProject?.let { add(Triple(Icons.Outlined.Layers, (if (chat) R.string.wp_use_several_folders else R.string.wp_new_project) to (if (chat) R.string.wp_new_project_from_chat_sub else R.string.wp_new_project_sub), it)) }
                             onMoveToProject?.let { add(Triple(Icons.AutoMirrored.Outlined.DriveFileMove, R.string.wp_move_to_project to R.string.wp_move_to_project_sub, it)) }
                             onManage?.let { add(Triple(Icons.Outlined.Tune, R.string.wp_manage_workspaces to R.string.wp_manage_workspaces_sub, it)) }
                         }

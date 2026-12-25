@@ -101,6 +101,7 @@ internal class AppPluginsTool(
         line("Command hooks (run shell commands)", c.commandHooks)
         line("Language servers", c.languageServers)
         line("Runtimes it installs", c.runtimes)
+        line("Command-line tools its skills run (the user installs them on the Plugins page)", c.tools.map { "${it.name} (${it.runtimeLabel}): ${it.commands.joinToString(" ")}" })
         line("Settings the user fills in", c.settings)
         line("Warnings", c.warnings)
         if (plugin.replacing != null) appendLine("This updates an installed plugin.")
@@ -158,7 +159,7 @@ internal class AppPluginsTool(
                 }
                 "uninstall" -> withContext(Dispatchers.IO) {
                     val record = find(args.text("plugin")).getOrThrow()
-                    manager.store.uninstall(record.id)
+                    manager.uninstall(record)
                     ToolResult(true, "Uninstalled \"${record.name}\". Its saved settings and keys stay on the Plugins page until the user removes them.")
                 }
                 else -> ToolResult(false, "Unknown action \"$action\". Use list, search, inspect, install, enable, disable, auto_update or uninstall.")
@@ -175,7 +176,10 @@ internal class AppPluginsTool(
         if (all.isEmpty()) return@withContext ToolResult(true, "No plugins are installed. Use search or inspect to find one.")
         ToolResult(true, buildString {
             appendLine("Installed plugins (id · name version · where · on/off · auto-update):")
-            all.forEach { appendLine("- ${it.id} · ${it.name} ${it.version} · ${it.scopeLabel} · ${if (it.enabled) "on" else "off"} · auto-update ${if (it.autoUpdate) "on" else "off"}") }
+            all.forEach { record ->
+                val tools = record.tools.joinToString { "${it.name} ${it.state}" }.takeIf { it.isNotEmpty() }?.let { " · tools: $it" }.orEmpty()
+                appendLine("- ${record.id} · ${record.name} ${record.version} · ${record.scopeLabel} · ${if (record.enabled) "on" else "off"} · auto-update ${if (record.autoUpdate) "on" else "off"}$tools")
+            }
         }.trim())
     }
 
@@ -228,10 +232,14 @@ internal class AppPluginsTool(
             project -> manager.workspaceScope(ctx.workspace) to ctx.workspace.displayPath.trimEnd('/').substringAfterLast('/').ifBlank { "Project" }
             else -> "global" to "Global"
         }
-        val (record, problem) = manager.install(plugin, scope, label)
+        // A tool's install runs its own build code, so like an installer command only the user starts it.
+        val (record, problem) = manager.install(plugin, scope, label, runTools = false)
         return ToolResult(true, buildString {
             append("Installed \"${record.name}\" ${record.version} (${record.scopeLabel}). It applies to new tasks.")
             problem?.let { append(" Runtime problem: $it") }
+            val waiting = record.tools.filterNot { it.ready }
+            if (waiting.isNotEmpty()) append(" Its skills run command-line tools that are not installed: ${waiting.joinToString { it.name }}. " +
+                "Ask the user to install them from the plugin's Details on the Plugins page; until then those commands do not exist.")
             if (plugin.contents.settings.isNotEmpty()) append(" It needs settings the user fills in on the Plugins page: ${plugin.contents.settings.joinToString()}.")
         })
     }

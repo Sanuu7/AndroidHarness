@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">Hapus pesan</string>
+    <string name="chat_delete_title">Hapus pesan ini?</string>
+    <string name="chat_delete_body">Pesan Anda dan balasannya akan dihapus, dan agen tidak lagi melihatnya. Sisa chat tetap ada dan file Anda tidak berubah. Ini tidak dapat dibatalkan.</string>
+    <string name="chat_delete_done">Pesan dihapus</string>
+    <string name="chat_delete_failed">Tidak dapat menghapus pesan. Coba lagi.</string>
+    <string name="chat_delete_busy">Tunggu agen selesai sebelum menghapus pesan.</string>
+    <string name="chat_delete_undo_label">Pesan yang dihapus</string>
+</resources>

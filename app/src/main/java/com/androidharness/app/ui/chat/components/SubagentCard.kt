@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.androidharness.app.agent.describeToolCall
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.ToolCallData
+import com.androidharness.app.core.ToolOutputView
 import com.androidharness.app.ui.chat.MarkdownText
 import com.androidharness.app.ui.common.DotLoading
 import com.androidharness.app.ui.common.ThinLinearProgress
@@ -213,7 +214,7 @@ internal fun SubagentDetailBody(
         Spacer(Modifier.height(8.dp))
         if (it.isError) {
             // Failure notes / budget messages keep the terminal look.
-            MonoBlock(it.text.take(4000))
+            MonoBlock(ToolOutputView.of(call.name, it.text).output.take(4000))
         } else {
             Text(
                 uiContext.getString(R.string.ui_result_last2),
@@ -221,7 +222,7 @@ internal fun SubagentDetailBody(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
-            MarkdownText(it.text.take(6000))
+            MarkdownText(ToolOutputView.of(call.name, it.text).output.take(6000))
         }
     }
 }

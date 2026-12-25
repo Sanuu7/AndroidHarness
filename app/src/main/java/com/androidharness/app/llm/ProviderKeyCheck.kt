@@ -62,7 +62,7 @@ object ProviderKeyCheck {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.Failed(redact(e.message ?: "Connection failed", apiKey))
+            Result.Failed(redact(ProviderTls.failureMessage(e, "Connection failed"), apiKey))
         }
     }
 

@@ -138,19 +138,19 @@ class SkillParserTest {
         val msg = buildSlashSkillMessage("git", "# Git\nDo git.", "commit this")
         assertTrue(msg.startsWith("[IMPORTANT: The user has invoked the \"git\" skill."))
         assertTrue(msg.contains("The user has provided the following instruction alongside the skill invocation: commit this"))
-        assertEquals("git", slashInvokedSkillName(msg))
+        assertEquals(listOf("git"), slashInvokedSkillNames(msg))
     }
 
     @Test
     fun `slash expand without instruction has no instruction line`() {
         val msg = buildSlashSkillMessage("git", "# Git\nDo git.", "")
         assertTrue(!msg.contains("instruction alongside"))
-        assertEquals("git", slashInvokedSkillName(msg))
+        assertEquals(listOf("git"), slashInvokedSkillNames(msg))
     }
 
     @Test
     fun `normal user text is not a slash skill`() {
-        assertNull(slashInvokedSkillName("please fix the crash"))
+        assertTrue(slashInvokedSkillNames("please fix the crash").isEmpty())
     }
 
     @Test

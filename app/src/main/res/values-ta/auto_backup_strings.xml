@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">தானியங்கி காப்புப்பிரதி</string>
+    <string name="auto_backup_desc">அனைத்து அரட்டைகளையும் ஒரு நாளைக்கு ஒருமுறை இந்தத் தொலைபேசியில் உள்ள கோப்புறையில் சேமிக்கும். மேலுள்ள மீட்டெடு பொத்தான் மூலம் மீட்டெடுக்கவும்.</string>
+    <string name="auto_backup_folder">கோப்புறை</string>
+    <string name="auto_backup_time">நேரம்</string>
+    <string name="auto_backup_keep">வைத்திருக்க வேண்டிய காப்புப்பிரதிகள்</string>
+    <string name="auto_backup_keep_desc">புதியது சேமிக்கப்பட்ட பிறகு பழைய தானியங்கி காப்புப்பிரதிகள் நீக்கப்படும். பிற கோப்புகள் தொடப்படாது.</string>
+    <string name="auto_backup_last">கடைசி காப்புப்பிரதி: %1$s</string>
+    <string name="auto_backup_never">இன்னும் தானியங்கி காப்புப்பிரதி இல்லை</string>
+    <string name="auto_backup_next">அடுத்த காப்புப்பிரதி: %1$s</string>
+    <string name="auto_backup_working">காப்புப்பிரதி எடுக்கிறது…</string>
+    <string name="auto_backup_waiting">தொடங்கக் காத்திருக்கிறது</string>
+    <string name="auto_backup_now">இப்போது காப்புப்பிரதி எடு</string>
+    <string name="auto_backup_background_off">பின்னணி இயக்கம் முடக்கப்பட்டிருப்பதால், வர வேண்டிய காப்புப்பிரதி செயலியைத் திறக்கும் வரை காத்திருக்கும்.</string>
+    <string name="auto_backup_note">கோப்பு குறியாக்கம் செய்யப்படவில்லை, கோப்புறையைத் திறக்கும் எவரும் உங்கள் அரட்டைகளைப் படிக்கலாம். அமைப்புகள், API விசைகள் மற்றும் பணியிடக் கோப்புகள் சேர்க்கப்படவில்லை. Android சிறிது தாமதமாகத் தொடங்கலாம்.</string>
+    <string name="auto_backup_private_folder">இந்தக் கோப்புறை செயலியுடன் சேர்ந்து நீக்கப்படும். பகிர்ந்த சேமிப்பகத்தில் உள்ள கோப்புறையைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="auto_backup_failed_title">அரட்டை காப்புப்பிரதி தோல்வி</string>
+    <string name="auto_backup_error_folder">காப்புப்பிரதி கோப்புறையைத் திறக்க முடியவில்லை. நகர்த்தப்பட்டிருக்கலாம் அல்லது நீக்கப்பட்டிருக்கலாம். மீண்டும் தேர்ந்தெடுக்கவும்.</string>
+    <string name="auto_backup_error_timeout">நீண்ட நேரம் எடுத்ததால் Android காப்புப்பிரதியை நிறுத்தியது. குறைவான அரட்டைகளைச் சேமிக்கவும் அல்லது படங்களைத் தவிர்க்கவும்.</string>
+    <string name="auto_backup_error_other">காப்புப்பிரதியைச் சேமிக்க முடியவில்லை: %1$s</string>
+</resources>

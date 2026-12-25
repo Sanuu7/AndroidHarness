@@ -89,6 +89,12 @@ data class RequestOptions(
     val modelCatalogs: Map<String, List<ModelEntry>> = emptyMap(),
     val customReasoning: Map<String, com.androidharness.app.agent.CustomReasoningConfig> = emptyMap(),
     val customThinkingLevels: Map<String, String> = emptyMap(),
+    /**
+     * Compaction only: send an explicit thinking-off dial even when the model's
+     * spec has none, so a local engine cannot spend the summary's reply budget
+     * on reasoning the caller asked to skip.
+     */
+    val forceThinkingOff: Boolean = false,
 ) {
     fun resolveThinking(config: ProviderConfig, entry: ModelEntry? = null) =
         com.androidharness.app.agent.CustomReasoning.resolve(config, thinking, maxOutputTokens,
@@ -151,7 +157,9 @@ sealed interface StreamEvent {
     ) : StreamEvent
     /** [code] is the provider's error status, even when the SSE HTTP response is 200. */
     data class Failure(val message: String, val code: Int? = null, val errorCode: String? = null,
-        val retryable: Boolean? = null, val retryAfterSeconds: Long? = null) : StreamEvent
+        val retryable: Boolean? = null, val retryAfterSeconds: Long? = null,
+        /** Set by fallback routing when an earlier route in the chain hit its limit. */
+        val limit: ProviderLimit? = null) : StreamEvent
     /** A consented account/model change before any response output. */
     data class ProviderChanged(val config: ProviderConfig, val reason: String, val persistSelection: Boolean = true) : StreamEvent
     data class Retrying(val attempt: Int, val delayMs: Long, val reason: String) : StreamEvent

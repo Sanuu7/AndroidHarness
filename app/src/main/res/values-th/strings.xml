@@ -786,6 +786,8 @@
     <string name="chat_read_artifact">"อ่านภาพที่บันทึกไว้"</string>
     <string name="chat_zooming_image">"มองภาพอย่างใกล้ชิด"</string>
     <string name="chat_zoomed_image">"มองภาพอย่างใกล้ชิด"</string>
+    <string name="chat_reading_image_text">"กำลังอ่านข้อความในภาพ"</string>
+    <string name="chat_read_image_text">"อ่านข้อความในภาพแล้ว"</string>
     <string name="chat_reading_text">"กำลังอ่านข้อความของคุณ"</string>
     <string name="chat_read_text">"อ่านข้อความของคุณ"</string>
     <string name="chat_preparing_code_option">"กำลังเตรียมอ็อพชัน Code"</string>
@@ -806,6 +808,7 @@
     <string name="chat_github_failed">"การอ่าน GitHub ล้มเหลว"</string>
     <string name="chat_tool_failed">"กิจกรรมไม่พร้อมใช้งาน"</string>
     <string name="chat_tool_result_failed">"คำขอนี้ไม่สำเร็จ แหล่งข้อมูลอื่นอาจยังคงมีอยู่"</string>
+    <string name="tool_no_output">"ไม่มีเอาต์พุต"</string>
     <string name="chat_tool_result_empty">"ไม่มีการส่งคืนลิงก์แหล่งที่มา"</string>
     <string name="chat_memory_saved">"บันทึกหน่วยความจำแล้ว"</string>
     <string name="settings_group_chat_options">"Chat"</string>
@@ -1054,6 +1057,9 @@
     <string name="settings_search_auto_send_desc">ส่งข้อความที่พูดอัตโนมัติหลังจากเงียบ</string>
     <string name="settings_voice_auto_send">ส่งอัตโนมัติ</string>
     <string name="settings_voice_auto_send_desc">ส่งข้อความอัตโนมัติเมื่อคุณหยุดพูด โดยไม่ต้องรอปุ่มส่ง</string>
+    <string name="settings_voice_mic_button">แสดงปุ่มไมโครโฟน</string>
+    <string name="settings_voice_mic_button_desc">แสดงไมโครโฟนข้างปุ่มส่ง เมื่อปิด ให้เริ่มป้อนข้อมูลด้วยเสียงจากเมนู +</string>
+    <string name="composer_voice_input">ป้อนด้วยเสียง</string>
     <string name="settings_voice_auto_send_show_in_plus">แสดงในเมนู +</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">มีสวิตช์ส่งอัตโนมัติในเมนูปุ่ม + เพื่อสลับเร็ว</string>
     <string name="settings_voice_auto_send_timeout">ระยะเวลาเงียบ</string>
@@ -1138,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"บันทึกและทำต่อ"</string>
     <string name="stream_writes_title">"สตรีมการเขียนไฟล์เป็นข้อความ"</string>
     <string name="stream_writes_desc">"เซิร์ฟเวอร์บางแห่ง รวมถึงโมเดล NVIDIA หลายตัว จะส่งการเขียนไฟล์ก็ต่อเมื่อเสร็จแล้ว สำหรับโมเดลเหล่านั้น เอเจนต์จะเขียนไฟล์ลงในคำตอบ เพื่อให้คุณดูการเขียนได้"</string>
+    <string name="defer_tools_title">"โหลดเครื่องมือเมื่อจำเป็น"</string>
+    <string name="defer_tools_desc">"ส่งเฉพาะเครื่องมือหลักไปกับทุกข้อความ และระบุเครื่องมืออื่นแค่ชื่อ AI จะโหลดเครื่องมือเมื่อต้องใช้ครั้งแรก ช่วยประหยัดหลายพันโทเค็นต่อข้อความ ปิดตัวเลือกนี้หากโมเดลบอกซ้ำๆ ว่าทำบางอย่างไม่ได้ทั้งที่ควรทำได้"</string>
+    <string name="components_on_demand_title">"โหลดรูปแบบคำตอบเมื่อจำเป็น"</string>
+    <string name="components_on_demand_desc">"ไม่ใส่รายละเอียดของรูปแบบคำตอบที่ใช้ไม่บ่อย เช่น แผนภูมิ แกลเลอรี และการ์ดโปรไฟล์ ไว้ในทุกข้อความ AI จะเปิดดูรูปแบบนั้นเมื่อใช้ครั้งแรก"</string>
     <string name="stream_writes_detected">"โมเดลที่ตรวจพบจนถึงตอนนี้: %1$d"</string>
     <string name="stall_timeout_never">"ไม่เลย"</string>
     <string name="harness_free_wait_resume">"รอแล้วทำต่อ"</string>
@@ -1341,4 +1351,6 @@
     <string name="goal_set">"ตั้งเป้าหมายแล้ว เอเจนต์จะทำต่อจนกว่าการตรวจจะบอกว่าเสร็จ สูงสุด %1$d เทิร์น แตะแถบเป้าหมายเหนือช่องข้อความเพื่อติดตาม"</string>
     <string name="goal_cleared">"ลบเป้าหมายแล้ว"</string>
     <string name="goal_none">"ไม่มีเป้าหมายในแชทนี้ พิมพ์ /goal และสิ่งที่หมายถึงเสร็จ เช่น /goal การทดสอบทั้งหมดผ่าน"</string>
+    <string name="settings_agent_instructions_import">นำเข้า AGENTS.md จากพื้นที่จัดเก็บ</string>
+    <string name="settings_agent_instructions_importing">กำลังอ่านไฟล์…</string>
 </resources>

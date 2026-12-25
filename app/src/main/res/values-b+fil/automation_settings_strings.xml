@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">Mga Automation</string>
+    <string name="automation_settings_desc">Mga nalampasang run at quiet hours</string>
+    <string name="automation_missed_title">Kapag may nalampasang run</string>
+    <string name="automation_missed_desc">Itinuturing na nalampasan ang daily run pagkalipas ng 1 oras at ang hourly run pagkalipas ng 15 minuto.</string>
+    <string name="automation_missed_run">Patakbuhin kapag puwede</string>
+    <string name="automation_missed_skip">Laktawan</string>
+    <string name="automation_quiet_title">Quiet hours</string>
+    <string name="automation_quiet_desc">Maghihintay hanggang matapos ang quiet hours ang mga run sa oras na ito.</string>
+    <string name="automation_quiet_desc_skip">Nilalaktawan ang mga run na pumapatak sa oras na ito.</string>
+    <string name="automation_quiet_start">Simula</string>
+    <string name="automation_quiet_end">Wakas</string>
+    <string name="automation_quiet_same">Dapat magkaiba ang oras ng simula at wakas.</string>
+    <string name="automation_settings_note">Para ito sa hourly at daily na gawain. Tuloy palagi ang one-time at Run now, at hindi pinapatay ang run na nagsimula na.</string>
+    <string name="automation_quiet_task_waits">Nasa quiet hours ang oras na ito. Tatakbo ito sa %1$s na lang.</string>
+    <string name="automation_quiet_task_skipped">Nasa quiet hours ang oras na ito kaya lalaktawan ang run.</string>
+</resources>

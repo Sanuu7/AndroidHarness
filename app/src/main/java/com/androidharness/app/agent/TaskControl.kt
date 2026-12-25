@@ -19,7 +19,16 @@ data class QueuedPrompt(
     val id: String = UUID.randomUUID().toString(),
     val text: String,
     val steering: com.androidharness.app.data.SteeringMode? = null,
-)
+    /** Images attached to the message; sent with the turn this queue item starts. */
+    val images: List<com.androidharness.app.core.ImageRef> = emptyList(),
+) {
+    /** Nothing left to send; an image on its own is still a message. */
+    val isEmpty: Boolean get() = text.isBlank() && images.isEmpty()
+}
+
+/** Changes one queued message's text. Only that message can leave the queue, and only when nothing is left in it. */
+internal fun List<QueuedPrompt>.withEditedText(id: String, text: String): List<QueuedPrompt> =
+    mapNotNull { item -> if (item.id == id) item.copy(text = text.trim()).takeUnless { it.isEmpty } else item }
 
 @Serializable
 data class TaskLimits(val tokens: Long = 0, val cost: Double = 0.0, val minutes: Long = 0) {
@@ -78,7 +87,9 @@ class TaskControlStore(private val directory: File) {
         val file = file(id)
         MutableStateFlow(if (file.exists()) runCatching { json.decodeFromString<TaskRecord>(file.readText()).let { saved ->
                 // Only disk restoration means a running task lost its process.
-                if (saved.status == "running") saved.copy(status = "interrupted") else saved
+                val restored = if (saved.status == "running") saved.copy(status = "interrupted") else saved
+                // The wait ended with the process that kept it; the goal now shows as stopped, with Resume.
+                if (restored.goal?.quotaWait == null) restored else restored.copy(goal = restored.goal.copy(quotaWait = null))
             } }
             .getOrElse { TaskRecord(status = "paused", reason = "Saved task settings could not be read. Chat history is still available.") }
             else TaskRecord())

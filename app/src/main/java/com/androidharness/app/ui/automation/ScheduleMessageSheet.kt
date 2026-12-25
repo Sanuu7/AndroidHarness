@@ -139,6 +139,7 @@ internal fun ScheduleMessageSheet(
                 }
             },
             onEnableProvider = { id -> scope.launch { container.providers.setEnabled(id, true) } },
+            onDeleteCustomModel = { id, model -> scope.launch { container.providers.removeModel(id, model) } },
             onManageProviders = { page = SchedulePage.PROVIDER })
     } else {
         ModalBottomSheet(onDismissRequest = { if (!saving) onDismiss() },

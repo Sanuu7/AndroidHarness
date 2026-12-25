@@ -156,4 +156,16 @@
     <string name="pm_scope_locked_hint">更新会留在插件已安装的位置</string>
     <string name="pm_source">来源</string>
     <string name="pm_included">包含内容</string>
+    <string name="pm_tools">命令行工具</string>
+    <string name="pm_tools_hint">安装插件时也会使用显示的命令从源码构建这些工具。这会运行工具自身的构建步骤，并可能下载其依赖。完成后即可在代理的 shell 中使用这些命令。</string>
+    <string name="pm_tools_not_ready">命令行工具未就绪：%1$s</string>
+    <string name="pm_tools_ready_notice">命令行工具已就绪：%1$s</string>
+    <string name="pm_tools_failed_notice">无法安装这些命令行工具：%1$s。打开详情查看原因并重试。</string>
+    <string name="pm_tool_ready">已就绪</string>
+    <string name="pm_tool_failed">失败</string>
+    <string name="pm_tool_missing">未安装</string>
+    <string name="pm_tool_outdated">旧版本</string>
+    <string name="pm_tool_install">安装</string>
+    <string name="pm_tool_reinstall">重新安装</string>
+    <string name="pm_tool_installing">正在安装 %1$s</string>
 </resources>

@@ -370,6 +370,7 @@ class DeviceAccessManager(
         appendLine(root.state.value.detail)
         appendLine("Root checked at: ${root.state.value.checkedAt.takeIf { it > 0 }?.let(java.time.Instant::ofEpochMilli) ?: "Not checked"}")
         appendLine("Privileged shell ready: ${shizuku.isServiceReady()}; transport: ${when { shizuku.wirelessTransportActive -> "Wireless ADB"; shizuku.isServiceReady() -> shizuku.transportLabel; else -> "none" }}; UID: ${szUid.value ?: "not verified"}")
+        shizuku.deployFailure?.let { appendLine("Shell-user Linux copy does not start: $it") }
         appendLine("Temporary use: ${if (preferences.value.temporaryRoot) allowance.value else "off (root allowed everywhere while connected)"}; paused: ${stopped.value}")
         dhizuku?.let { appendLine("Device Owner: ${it.state.value.status}; owner: ${it.state.value.ownerPackage ?: "none"}; not an ADB/root shell") }
         appendLine("Last execution: ${last.value}")

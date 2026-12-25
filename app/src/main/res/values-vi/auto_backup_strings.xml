@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">Sao lưu tự động</string>
+    <string name="auto_backup_desc">Lưu tất cả cuộc trò chuyện vào một thư mục trên điện thoại này mỗi ngày một lần. Khôi phục bằng nút Khôi phục ở trên.</string>
+    <string name="auto_backup_folder">Thư mục</string>
+    <string name="auto_backup_time">Thời gian</string>
+    <string name="auto_backup_keep">Số bản sao lưu giữ lại</string>
+    <string name="auto_backup_keep_desc">Các bản sao lưu tự động cũ sẽ bị xóa sau khi lưu bản mới. Các tệp khác trong thư mục không bị chạm tới.</string>
+    <string name="auto_backup_last">Lần sao lưu gần nhất: %1$s</string>
+    <string name="auto_backup_never">Chưa có bản sao lưu tự động</string>
+    <string name="auto_backup_next">Lần sao lưu tiếp theo: %1$s</string>
+    <string name="auto_backup_working">Đang sao lưu…</string>
+    <string name="auto_backup_waiting">Đang chờ bắt đầu</string>
+    <string name="auto_backup_now">Sao lưu ngay</string>
+    <string name="auto_backup_background_off">Chạy nền đang tắt nên bản sao lưu đến hạn sẽ chờ đến khi bạn mở ứng dụng.</string>
+    <string name="auto_backup_note">Tệp không được mã hóa, vì vậy bất kỳ ai mở thư mục đều có thể đọc cuộc trò chuyện của bạn. Không bao gồm cài đặt, khóa API và tệp workspace. Android có thể bắt đầu trễ một chút.</string>
+    <string name="auto_backup_private_folder">Thư mục này bị xóa cùng ứng dụng. Hãy chọn một thư mục trong bộ nhớ dùng chung.</string>
+    <string name="auto_backup_failed_title">Sao lưu trò chuyện thất bại</string>
+    <string name="auto_backup_error_folder">Không mở được thư mục sao lưu. Có thể đã bị di chuyển hoặc xóa. Hãy chọn lại.</string>
+    <string name="auto_backup_error_timeout">Android đã dừng sao lưu vì quá lâu. Hãy sao lưu ít cuộc trò chuyện hơn hoặc bỏ ảnh.</string>
+    <string name="auto_backup_error_other">Không thể lưu bản sao lưu: %1$s</string>
+</resources>

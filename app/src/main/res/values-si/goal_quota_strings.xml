@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">කෝටාව සඳහා රැඳී සිටී</string>
+    <string name="goal_quota_next_try">ඊළඟ උත්සාහය %1$s</string>
+    <string name="goal_quota_try_now">දැන් උත්සාහ කරන්න</string>
+    <string name="goal_quota_stop">නවත්වන්න</string>
+    <string name="goal_quota_hint">සපයන්නාගේ භාවිත සීමාවට ළඟා විය. ඉලක්කය ස්වයංක්‍රීයව ඉදිරියට යන අතර රැඳී සිටීම වාර නොවේ.</string>
+    <string name="goal_quota_switch">කෝටාව අවසන් වූ විට රැඳී සිටින්න</string>
+    <string name="goal_quota_switch_hint">සීමාව නැවත සකස් වූ පසු ස්වයංක්‍රීයව ඉදිරියට යයි, පැය 24ක් දක්වා.</string>
+    <string name="goal_quota_status">කෝටාව සඳහා රැඳී සිටී. ඊළඟ උත්සාහය %1$s</string>
+    <string name="goal_quota_notice">භාවිත සීමාවට ළඟා විය. ඉලක්කය %1$s ට නැවත උත්සාහ කරයි.</string>
+    <string name="goal_quota_too_long">සීමාව පැය 24කට වඩා පවතින නිසා ඉලක්කය නතර විය. නැවත සකස් වූ පසු අරඹන්න.</string>
+    <string name="goal_quota_app_closed">කෝටාව බලා සිටියදී යෙදුම වසා දමන ලදී. නැවත ආරම්භ කිරීමට කතාබහ විවෘත කරන්න.</string>
+</resources>

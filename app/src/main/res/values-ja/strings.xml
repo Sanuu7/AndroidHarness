@@ -786,6 +786,8 @@
     <string name="chat_read_artifact">"保存済みビジュアルを読み込みました"</string>
     <string name="chat_zooming_image">画像を詳しく確認中</string>
     <string name="chat_zoomed_image">画像を詳しく確認しました</string>
+    <string name="chat_reading_image_text">画像内のテキストを読み取り中</string>
+    <string name="chat_read_image_text">画像内のテキストを読み取りました</string>
     <string name="chat_reading_text">"テキストを読み込み中"</string>
     <string name="chat_read_text">"テキストを読み込みました"</string>
     <string name="chat_preparing_code_option">"Codeオプションを準備中"</string>
@@ -806,6 +808,7 @@
     <string name="chat_github_failed">"GitHubの読み込みに失敗しました"</string>
     <string name="chat_tool_failed">"アクティビティを利用できません"</string>
     <string name="chat_tool_result_failed">"このリクエストは失敗しました。他のソースが利用できる場合があります。"</string>
+    <string name="tool_no_output">"出力なし"</string>
     <string name="chat_tool_result_empty">"ソースリンクは返されませんでした。"</string>
     <string name="chat_memory_saved">"メモリを保存しました"</string>
     <string name="settings_group_chat_options">"Chat"</string>
@@ -1054,6 +1057,9 @@
     <string name="settings_search_auto_send_desc">無音の後に音声入力したテキストを自動送信します。</string>
     <string name="settings_voice_auto_send">自動送信</string>
     <string name="settings_voice_auto_send_desc">話し終わると送信ボタンを待たずに自動で送信します。</string>
+    <string name="settings_voice_mic_button">マイクボタンを表示</string>
+    <string name="settings_voice_mic_button_desc">送信ボタンの横にマイクを表示します。オフの場合、音声入力は + メニューから開始します。</string>
+    <string name="composer_voice_input">音声入力</string>
     <string name="settings_voice_auto_send_show_in_plus">+ メニューに表示</string>
     <string name="settings_voice_auto_send_show_in_plus_desc">+ ボタンのメニューに自動送信スイッチを表示します。</string>
     <string name="settings_voice_auto_send_timeout">無音時間</string>
@@ -1138,6 +1144,10 @@
     <string name="stall_timeout_save_resume">"保存して再開"</string>
     <string name="stream_writes_title">"ファイル書き込みをテキストとして流す"</string>
     <string name="stream_writes_desc">"一部のサーバー（複数の NVIDIA モデルを含む）は、ファイル書き込みが完了してからでないと送信しません。そのようなモデルでは、エージェントが応答内にファイルを書くので、書かれていく様子を見られます。"</string>
+    <string name="defer_tools_title">"必要なときにツールを読み込む"</string>
+    <string name="defer_tools_desc">"各メッセージでは主要なツールだけを送り、それ以外は名前だけを一覧にします。AI は初めて必要になったときにツールを読み込むので、1 メッセージあたり数千トークンを節約できます。モデルが本来できるはずのことを「できない」と言い続ける場合はオフにしてください。"</string>
+    <string name="components_on_demand_title">"必要なときに回答レイアウトを読み込む"</string>
+    <string name="components_on_demand_desc">"グラフ、ギャラリー、プロフィールカードなど、あまり使わない回答レイアウトの詳細を毎回のメッセージに含めません。AI は初めて使うときにそのレイアウトを調べます。"</string>
     <string name="stream_writes_detected">"これまでに検出されたモデル: %1$d"</string>
     <string name="stall_timeout_never">"なし"</string>
     <string name="harness_free_wait_resume">"待って再開"</string>
@@ -1341,4 +1351,6 @@
     <string name="goal_set">"ゴールを設定しました。チェックが完了と判断するまで、最大 %1$d ターン続けます。メッセージ欄の上のゴールバーをタップすると進捗を追えます。"</string>
     <string name="goal_cleared">"ゴールを解除しました。"</string>
     <string name="goal_none">"このチャットにゴールはありません。/goal の後に完了の条件を書きます。例: /goal すべてのテストに合格"</string>
+    <string name="settings_agent_instructions_import">ストレージから AGENTS.md をインポート</string>
+    <string name="settings_agent_instructions_importing">ファイルを読み込み中…</string>
 </resources>

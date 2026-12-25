@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.androidharness.app.browser.BrowserToolActivity
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.ToolCallData
+import com.androidharness.app.core.ToolOutputView
 import com.androidharness.app.ui.common.TextButton
 
 /**
@@ -59,7 +60,8 @@ internal fun BrowserToolCard(call: ToolCallData, result: ChatMessage?, running: 
             }
         }) else null,
         content = result?.text?.takeIf { it.isNotBlank() }?.let { text -> {
-            CodePanel(text.take(4000),
+            val shown = remember(text) { ToolOutputView.of(call.name, text) }
+            CodePanel(shown.output.take(4000), meta = shown.meta(),
                 label = uiContext.getString(if (result.isError) R.string.ui_failed_64 else R.string.ui_output_1407),
                 tone = if (result.isError) WorkState.Failed else null)
             if (onWatch != null) TextButton(onClick = { onWatch(activity.target) }, contentPadding = PaddingValues(horizontal = 8.dp),

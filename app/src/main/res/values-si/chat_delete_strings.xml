@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_delete_message">පණිවිඩය මකන්න</string>
+    <string name="chat_delete_title">මෙම පණිවිඩය මකන්නද?</string>
+    <string name="chat_delete_body">ඔබගේ පණිවිඩය සහ පිළිතුර ඉවත් කෙරෙන අතර නියෝජිතයාට ඒවා නොපෙනේ. ඉතිරි කතාබහ සහ ගොනු වෙනස් නොවේ. මෙය අහෝසි කළ නොහැක.</string>
+    <string name="chat_delete_done">පණිවිඩය මකා දැමුණි</string>
+    <string name="chat_delete_failed">පණිවිඩය මකා දැමිය නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="chat_delete_busy">පණිවිඩයක් මකා දැමීමට පෙර නියෝජිතයා අවසන් වන තෙක් රැඳී සිටින්න.</string>
+    <string name="chat_delete_undo_label">මකා දැමූ පණිවිඩය</string>
+</resources>

@@ -58,4 +58,8 @@
         <item quantity="one">"Burahin ang %1$d kasanayan?"</item>
         <item quantity="other">"Burahin ang %1$d kasanayan?"</item>
     </plurals>
+    <string name="sk_import">I-import ang kasanayan</string>
+    <string name="sk_import_file">I-import ang Markdown file</string>
+    <string name="sk_import_folder">I-import ang skill folder</string>
+    <string name="sk_imported">Na-import ang %1$s</string>
 </resources>

@@ -362,8 +362,9 @@ class VoiceInputController(
 
     fun stopAndTranscribeGroq(
         model: String,
+        providerId: String? = null,
         onTranscription: (text: String) -> Unit,
-    ) = stopAndTranscribe(model, onTranscription = onTranscription)
+    ) = stopAndTranscribe(model, providerId, onTranscription = onTranscription)
 
     /**
      * Stops the recorder and sends the clip to the configured speech-to-text
@@ -420,9 +421,12 @@ class VoiceInputController(
                     return@launch
                 }
                 val selection = container.settings.settings.first().voiceSelections[provider.id]
-                val chosenModel = model.ifBlank {
-                    selection?.sttModel?.ifBlank { null } ?: provider.sttModel
-                }
+                // The model argument is the legacy Groq-era setting, so the
+                // per-provider model picked in Settings wins; the legacy value
+                // only applies to the Groq provider itself.
+                val chosenModel = selection?.sttModel?.ifBlank { null }
+                    ?: model.takeIf { provider.id == VoicePresets.GROQ }?.ifBlank { null }
+                    ?: provider.sttModel
                 val injected = transcribe
                 val result = if (injected != null) {
                     injected(file, apiKey, chosenModel)

@@ -58,4 +58,8 @@
         <item quantity="one">"%1$d कौशल हटाएँ?"</item>
         <item quantity="other">"%1$d कौशल हटाएँ?"</item>
     </plurals>
+    <string name="sk_import">कौशल आयात करें</string>
+    <string name="sk_import_file">Markdown फ़ाइल आयात करें</string>
+    <string name="sk_import_folder">कौशल फ़ोल्डर आयात करें</string>
+    <string name="sk_imported">%1$s आयात किया गया</string>
 </resources>

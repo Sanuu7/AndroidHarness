@@ -36,6 +36,19 @@ Periodic work uses `ExistingPeriodicWorkPolicy.UPDATE` and `setNextScheduleTimeO
 
 `nextHourly` and `nextDaily` use `ZonedDateTime` in the device zone (`AutomationManager.kt:352-362`). A daily task therefore follows local time and is not converted to UTC.
 
+## Missed Runs and Quiet Hours
+
+Settings > Automations holds two app-wide settings, stored in `AppSettings` and turned into an `AutomationPolicy` (`AutomationPolicy.kt`). Both apply only to the start of an `HOURLY` or `DAILY` occurrence. `ONCE` tasks, Run now, and an occurrence that already has an `activeRun` always go ahead.
+
+| Setting | Default | Effect |
+| :--- | :--- | :--- |
+| If a run is missed | Run when possible | "Skip it" drops a daily run more than 1 hour late, or an hourly run more than 15 minutes late |
+| Quiet hours | Off (23:00 to 07:00 once on) | A due run waits until the window ends, or is skipped when "Skip it" is chosen |
+
+`AutomationManager.holdBack` applies the decision before the worker shows its notification, and again once the run holds the mutex. A deferred run is moved to the end of the window with `setNextScheduleTimeOverride` and shows "Waiting for quiet hours to end". A skipped run creates no chat and no history entry; the task card says which run was skipped. The window is computed in the device zone and may cross midnight. Changing the settings rechecks the tasks that are waiting (`recheckQuietHours`).
+
+A run held up by `canRun()` or the network is retried by WorkManager with a growing gap. `startWaiting` gives due tasks one extra attempt when the app is opened, so they do not have to sit out that gap.
+
 ## Architecture and Flow
 
 ```mermaid

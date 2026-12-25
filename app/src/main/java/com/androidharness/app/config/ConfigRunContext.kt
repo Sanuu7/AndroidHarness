@@ -62,7 +62,7 @@ object ConfigToolPolicy {
     }
 
     private val network = setOf("web_fetch", "web_search", "http_request", "git_push", "git_pull", "github_create_pull_request", "pkg_install", "android_sdk_install")
-    private fun opaque(name: String) = name in setOf("shell", "shell_background", "device_owner_shell") || name.startsWith("mcp__") || name.startsWith("git_") || name.startsWith("codegraph_") || name in setOf("pkg_install", "android_sdk_install")
+    private fun opaque(name: String) = name in setOf("shell", "shell_background", "device_owner_shell") || name.startsWith("mcp__") || name.startsWith("git_") || name.startsWith("codegraph_") || name in setOf("pkg_install", "pkg_remove", "android_sdk_install")
     fun matches(group: String, tool: Tool): Boolean = when (group) {
         "write", "edit" -> !tool.isReadOnly || opaque(tool.name)
         "delete" -> tool.name in setOf("delete_file", "apply_patch", "move_file", "file_restore", "skill_manage") || opaque(tool.name)

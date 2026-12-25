@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_quota_waiting">بانتظار الحصة</string>
+    <string name="goal_quota_next_try">المحاولة التالية %1$s</string>
+    <string name="goal_quota_try_now">جرّب الآن</string>
+    <string name="goal_quota_stop">إيقاف</string>
+    <string name="goal_quota_hint">تم الوصول إلى حد استخدام المزوّد. سيواصل الهدف تلقائيًا، والانتظار لا يستهلك أدوارًا.</string>
+    <string name="goal_quota_switch">الانتظار عند نفاد الحصة</string>
+    <string name="goal_quota_switch_hint">يواصل تلقائيًا بعد إعادة تعيين الحد، لمدة تصل إلى 24 ساعة.</string>
+    <string name="goal_quota_status">بانتظار الحصة. المحاولة التالية %1$s</string>
+    <string name="goal_quota_notice">تم الوصول إلى حد الاستخدام. سيعيد الهدف المحاولة %1$s.</string>
+    <string name="goal_quota_too_long">يستمر حد الاستخدام لأكثر من 24 ساعة، لذا توقف الهدف. استأنفه بعد إعادة التعيين.</string>
+    <string name="goal_quota_app_closed">أُغلق التطبيق أثناء انتظار هذا الهدف للحصة. افتح الدردشة لاستئنافه.</string>
+</resources>

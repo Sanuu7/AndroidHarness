@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">AI को सुधार खोजने दें</string>
+    <string name="goal_analysis_switch_hint">आपकी सूची समाप्त होने पर एक अलग AI प्रोजेक्ट देखकर नई सूची बनाता है। यह एक बार चलता है और अतिरिक्त टोकन लेता है।</string>
+    <string name="goal_analysis_list_hint">प्रति पंक्ति एक। AI के और खोजने से पहले प्रत्येक को क्रम से अपनी बारी मिलती है।</string>
+    <string name="goal_analysis_list">करने योग्य सुधार</string>
+    <string name="goal_analysis_pending">लक्ष्य पूरा होने पर एक अलग AI उन्हें खोजता है</string>
+    <string name="goal_analysis_running">प्रोजेक्ट देखा जा रहा है</string>
+    <string name="goal_analysis_state">विश्लेषण जारी</string>
+    <string name="goal_analysis_failed">प्रोजेक्ट का विश्लेषण नहीं हो सका: %1$s</string>
+    <string name="goal_analysis_no_answer">AI ने कोई सूची नहीं दी</string>
+    <string name="goal_analysis_needs_approval">सब की पुष्टि चालू होने पर फ़ाइलें पढ़ने के लिए आपकी अनुमति चाहिए</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="one">%1$d सुधार बाकी</item>
+        <item quantity="other">%1$d सुधार बाकी</item>
+    </plurals>
+</resources>

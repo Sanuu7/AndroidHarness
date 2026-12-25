@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_analysis_switch">Пусть ИИ ищет улучшения</string>
+    <string name="goal_analysis_switch_hint">Когда ваш список закончится, отдельный ИИ просмотрит проект и составит новый. Запускается один раз и расходует дополнительные токены.</string>
+    <string name="goal_analysis_list_hint">По одному пункту на строку. Выполняются по порядку, по одному ходу на каждый, прежде чем ИИ поищет ещё.</string>
+    <string name="goal_analysis_list">Планируемые улучшения</string>
+    <string name="goal_analysis_pending">Отдельный ИИ поищет улучшения после достижения цели</string>
+    <string name="goal_analysis_running">Просмотр проекта</string>
+    <string name="goal_analysis_state">Анализ</string>
+    <string name="goal_analysis_failed">Не удалось проанализировать проект: %1$s</string>
+    <string name="goal_analysis_no_answer">ИИ не вернул список</string>
+    <string name="goal_analysis_needs_approval">чтение файлов требует вашего подтверждения, пока включено «Подтверждать всё»</string>
+    <plurals name="goal_analysis_left">
+        <item quantity="one">Осталось %1$d улучшение</item>
+        <item quantity="few">Осталось %1$d улучшения</item>
+        <item quantity="many">Осталось %1$d улучшений</item>
+        <item quantity="other">Осталось %1$d улучшений</item>
+    </plurals>
+</resources>

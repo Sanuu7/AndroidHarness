@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">ปรับปรุงพรอมป์ต์</string>
+    <string name="prompt_improve_title">ปรับปรุงพรอมป์ต์</string>
+    <string name="prompt_improve_busy">กำลังเขียนพรอมป์ต์ของคุณใหม่…</string>
+    <string name="prompt_improve_note">เจตนาเดิม ถ้อยคำชัดขึ้น จะไม่มีการส่งจนกว่าคุณจะใช้งาน</string>
+    <string name="prompt_improve_result">พรอมป์ต์ที่ปรับปรุงแล้ว</string>
+    <string name="prompt_improve_accept">ใช้ฉบับปรับปรุง</string>
+    <string name="prompt_improve_reject">เก็บฉบับของฉัน</string>
+    <string name="prompt_improve_retry">ลองอีกครั้ง</string>
+    <string name="prompt_improve_failed">เขียนใหม่ไม่สำเร็จ</string>
+    <string name="prompt_improve_error">เขียนใหม่ไม่สำเร็จ ลองอีกครั้ง</string>
+    <string name="prompt_improve_slash">คำสั่งจะไม่ถูกเขียนใหม่ พิมพ์พรอมป์ต์ก่อน</string>
+    <string name="prompt_improve_too_long">พรอมป์ต์ยาวเกินไปที่จะปรับปรุง ย่อก่อน</string>
+    <string name="prompt_improve_no_model">เลือกโมเดลก่อนปรับปรุงพรอมป์ต์</string>
+    <string name="prompt_improve_no_key">เพิ่มคีย์ API ของผู้ให้บริการนี้ก่อนปรับปรุงพรอมป์ต์</string>
+    <string name="settings_page_prompt_improve_title">ปรับปรุงพรอมป์ต์</string>
+    <string name="settings_page_prompt_improve_desc">เขียนฉบับร่างให้ชัดขึ้นก่อนส่ง ด้วยโมเดลและสไตล์ของตัวเอง</string>
+    <string name="settings_anchor_prompt_improve_model">โมเดลที่ใช้เขียนใหม่</string>
+    <string name="settings_anchor_prompt_improve_options">ตัวเลือกการปรับปรุง</string>
+    <string name="prompt_improve_settings_choose_model">เลือกโมเดลที่ใช้เขียนใหม่</string>
+    <string name="prompt_improve_settings_model_hint">ค่าเริ่มต้นคือโมเดลของแชทนี้ โมเดลเล็กกว่าจะทำให้การเขียนใหม่แต่ละครั้งถูกลง</string>
+    <string name="prompt_improve_use_chat_model">ใช้โมเดลของแชท</string>
+    <string name="prompt_improve_show_title">แสดงปุ่มในช่องข้อความ</string>
+    <string name="prompt_improve_show_desc">แตะเพื่อเขียนข้อความที่พิมพ์ใหม่ แผ่นจะแสดงผล และจะไม่ส่งจนกว่าคุณจะใช้งาน</string>
+    <string name="prompt_improve_style_title">สไตล์การเขียนใหม่</string>
+    <string name="prompt_improve_style_balanced">สมดุล</string>
+    <string name="prompt_improve_style_balanced_desc">ความยาวใกล้เดิม แค่ชัดขึ้น</string>
+    <string name="prompt_improve_style_shorter">สั้นลง</string>
+    <string name="prompt_improve_style_shorter_desc">ตัดความซ้ำและคำฟุ่มเฟือย เก็บทุกข้อกำหนด</string>
+    <string name="prompt_improve_style_structured">เป็นโครงสร้าง</string>
+    <string name="prompt_improve_style_structured_desc">บรรทัดนำสั้น ๆ แล้วตามด้วยรายการกระชับเมื่อคำขอมีหลายส่วน</string>
+    <string name="prompt_improve_style_note">ทุกสไตล์คงเจตนา ภาษา โค้ด พาธ และตัวเลขของคุณ และไม่เพิ่มข้อกำหนด</string>
+    <string name="settings_anchor_prompt_improve_custom">คำสั่งกำหนดเอง</string>
+    <string name="prompt_improve_custom_desc">ต่อท้ายกฎในตัว เพื่อกำหนดน้ำเสียง รูปแบบ หรือถ้อยคำที่การเขียนใหม่ควรเลือกใช้</string>
+    <string name="prompt_improve_custom_empty">กำลังใช้คำสั่งในตัว</string>
+    <string name="prompt_improve_custom_replace">แทนที่คำสั่งในตัว</string>
+    <string name="prompt_improve_custom_replace_desc">เมื่อเปิด ข้อความของคุณจะเป็นคำสั่งทั้งหมด และกฎ ตัวอย่าง และสไตล์ในตัวจะถูกข้าม</string>
+    <string name="prompt_improve_custom_edit">แก้ไขคำสั่งกำหนดเอง</string>
+    <string name="prompt_improve_custom_hint">ตัวอย่าง: ใช้ภาษาอังกฤษแบบอังกฤษ ไม่เกิน 80 คำ เน้นรายการ</string>
+    <string name="prompt_improve_custom_clear">ล้าง</string>
+</resources>

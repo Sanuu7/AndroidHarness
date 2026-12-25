@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">ප්‍රොම්ප්ට් වැඩිදියුණු කරන්න</string>
+    <string name="prompt_improve_title">ප්‍රොම්ප්ට් වැඩිදියුණු කරන්න</string>
+    <string name="prompt_improve_busy">ඔබේ ප්‍රොම්ප්ට් නැවත ලියමින්…</string>
+    <string name="prompt_improve_note">එකම අරමුණ, වඩා පැහැදිලි වචන. භාවිත නොකරන තෙක් කිසිවක් යවන්නේ නැත.</string>
+    <string name="prompt_improve_result">වැඩිදියුණු කළ ප්‍රොම්ප්ට්</string>
+    <string name="prompt_improve_accept">වැඩිදියුණු එක භාවිත කරන්න</string>
+    <string name="prompt_improve_reject">මගේ එක තබා ගන්න</string>
+    <string name="prompt_improve_retry">නැවත උත්සාහ කරන්න</string>
+    <string name="prompt_improve_failed">නැවත ලිවීම අසාර්ථකයි.</string>
+    <string name="prompt_improve_error">නැවත ලිවීම අසාර්ථකයි. නැවත උත්සාහ කරන්න.</string>
+    <string name="prompt_improve_slash">විධාන නැවත ලියන්නේ නැත. මුලින්ම ප්‍රොම්ප්ට් එකක් ටයිප් කරන්න.</string>
+    <string name="prompt_improve_too_long">මෙම ප්‍රොම්ප්ට් වැඩිදියුණු කිරීමට දිග වැඩියි. මුලින්ම කෙටි කරන්න.</string>
+    <string name="prompt_improve_no_model">ප්‍රොම්ප්ට් වැඩිදියුණු කිරීමට පෙර මාදිලියක් තෝරන්න.</string>
+    <string name="prompt_improve_no_key">ප්‍රොම්ප්ට් වැඩිදියුණු කිරීමට පෙර මෙම සැපයුම්කරුගේ API යතුර එක් කරන්න.</string>
+    <string name="settings_page_prompt_improve_title">ප්‍රොම්ප්ට් වැඩිදියුණු කරන්න</string>
+    <string name="settings_page_prompt_improve_desc">යැවීමට පෙර කටු සටහන තමන්ගේ මාදිලිය හා ශෛලිය සමඟ වඩා පැහැදිලි ප්‍රොම්ප්ට් එකක් ලෙස නැවත ලියන්න.</string>
+    <string name="settings_anchor_prompt_improve_model">නැවත ලිවීමේ මාදිලිය</string>
+    <string name="settings_anchor_prompt_improve_options">වැඩිදියුණු කිරීමේ විකල්ප</string>
+    <string name="prompt_improve_settings_choose_model">නැවත ලිවීමේ මාදිලිය තෝරන්න</string>
+    <string name="prompt_improve_settings_model_hint">පෙරනිමිය මෙම කතාබහේ මාදිලියයි. කුඩා මාදිලියක් සෑම නැවත ලිවීමක්ම ලාභදායක කරයි.</string>
+    <string name="prompt_improve_use_chat_model">කතාබහ මාදිලිය භාවිත කරන්න</string>
+    <string name="prompt_improve_show_title">පණිවිඩ ක්ෂේත්‍රයේ බොත්තම පෙන්වන්න</string>
+    <string name="prompt_improve_show_desc">ඔබ ලියූ දේ නැවත ලිවීමට තට්ටු කරන්න. පත්‍රිකාව ප්‍රතිඵලය පෙන්වයි, භාවිත කරන තෙක් කිසිවක් යවන්නේ නැත.</string>
+    <string name="prompt_improve_style_title">නැවත ලිවීමේ ශෛලිය</string>
+    <string name="prompt_improve_style_balanced">සමතුලිත</string>
+    <string name="prompt_improve_style_balanced_desc">දිග එකම තරම්, වඩා පැහැදිලි පමණි.</string>
+    <string name="prompt_improve_style_shorter">කෙටි</string>
+    <string name="prompt_improve_style_shorter_desc">පුනරුක්තිය හා පිරවුම ඉවත් කර සෑම අවශ්‍යතාවක්ම තබා ගන්න.</string>
+    <string name="prompt_improve_style_structured">ව්‍යුහගත</string>
+    <string name="prompt_improve_style_structured_desc">කෙටි හැඳින්වීම් පේළියක්, ඉල්ලීමේ කොටස් කිහිපයක් නම් සංක්ෂිප්ත ලැයිස්තුවක්.</string>
+    <string name="prompt_improve_style_note">සෑම ශෛලියක්ම ඔබේ අරමුණ, භාෂාව, කේත, මාර්ග සහ සංඛ්‍යා තබා ගන්නා අතර කිසිදා අවශ්‍යතා එකතු නොකරයි.</string>
+    <string name="settings_anchor_prompt_improve_custom">අභිරුචි උපදෙස්</string>
+    <string name="prompt_improve_custom_desc">ආවේණික නීතිවලට පසුව එකතු වේ; නැවත ලිවීම තෝරාගත යුතු ස්වරය, ආකෘතිය හෝ වචන විලාසය දක්වයි.</string>
+    <string name="prompt_improve_custom_empty">ආවේණික උපදෙස් භාවිත වේ</string>
+    <string name="prompt_improve_custom_replace">ආවේණික උපදෙස් ප්‍රතිස්ථාපනය කරන්න</string>
+    <string name="prompt_improve_custom_replace_desc">ක්‍රියාත්මක විට ඔබේ පෙළ සම්පූර්ණ උපදෙසයි; ආවේණික නීති, උදාහරණ සහ ශෛලිය නොසලකා හරී.</string>
+    <string name="prompt_improve_custom_edit">අභිරුචි උපදෙස් සංස්කරණය කරන්න</string>
+    <string name="prompt_improve_custom_hint">උදාහරණය: බ්‍රිතාන්‍ය ඉංග්‍රීසි, වචන 80ට අඩුව, බුලට් ලැයිස්තු ප්‍රිය කරන්න.</string>
+    <string name="prompt_improve_custom_clear">හිස් කරන්න</string>
+</resources>

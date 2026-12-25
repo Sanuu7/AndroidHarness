@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_backup_title">Sandaran automatik</string>
+    <string name="auto_backup_desc">Simpan semua sembang ke folder pada telefon ini sekali sehari. Pulihkan dengan butang Pulihkan di atas.</string>
+    <string name="auto_backup_folder">Folder</string>
+    <string name="auto_backup_time">Masa</string>
+    <string name="auto_backup_keep">Sandaran untuk disimpan</string>
+    <string name="auto_backup_keep_desc">Sandaran automatik lama dipadam selepas yang baharu disimpan. Fail lain dalam folder tidak disentuh.</string>
+    <string name="auto_backup_last">Sandaran terakhir: %1$s</string>
+    <string name="auto_backup_never">Belum ada sandaran automatik</string>
+    <string name="auto_backup_next">Sandaran seterusnya: %1$s</string>
+    <string name="auto_backup_working">Menyandar…</string>
+    <string name="auto_backup_waiting">Menunggu mula</string>
+    <string name="auto_backup_now">Sandar sekarang</string>
+    <string name="auto_backup_background_off">Jalan di latar belakang dimatikan, jadi sandaran yang tiba menunggu sehingga anda membuka aplikasi.</string>
+    <string name="auto_backup_note">Fail tidak disulitkan, jadi sesiapa yang membuka folder boleh membaca sembang anda. Tetapan, kunci API dan fail ruang kerja tidak disertakan. Android mungkin bermula lewat sedikit.</string>
+    <string name="auto_backup_private_folder">Folder ini dipadam bersama aplikasi. Pilih folder dalam storan kongsi.</string>
+    <string name="auto_backup_failed_title">Sandaran sembang gagal</string>
+    <string name="auto_backup_error_folder">Folder sandaran tidak dapat dibuka. Mungkin telah dipindahkan atau dipadam. Pilih semula folder.</string>
+    <string name="auto_backup_error_timeout">Android menghentikan sandaran kerana terlalu lama. Gunakan Sandar untuk menyimpan lebih sedikit sembang atau tanpa imej.</string>
+    <string name="auto_backup_error_other">Sandaran tidak dapat disimpan: %1$s</string>
+</resources>

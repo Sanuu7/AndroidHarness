@@ -200,7 +200,9 @@ sealed interface AgentEvent {
     data class EstimatedContext(val estimate: ContextEstimate) : AgentEvent
     data class Compacting(val reason: String) : AgentEvent
     data class Compacted(val summary: String, val retainedMessageCount: Int = 0) : AgentEvent
-    data class Error(val message: String, val recoverable: Boolean = false) : AgentEvent
+    data class Error(val message: String, val recoverable: Boolean = false,
+        /** The provider's usage limit, when that is what ended the turn. */
+        val limit: com.androidharness.app.llm.ProviderLimit? = null) : AgentEvent
 
     /** One progress line from inside a running subagent (the task tool). */
     data class SubagentStep(val toolCallId: String, val line: String) : AgentEvent
@@ -430,12 +432,13 @@ class AgentEngine(
             (chatOnlyTools.firstOrNull { it.name == "browser_read" } as? com.androidharness.app.tools.BrowserReadTool)
                 ?.forBudget(scopedSearch?.budget())
         } else null
-        val imageCapable = (if (conversation.isChat) options.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.imageInput else null)
+        // The provider's catalog knows best in both modes; the name heuristic only fills in when it is silent.
+        val imageCapable = options.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.imageInput
             ?: com.androidharness.app.llm.visionCapable(config.model)
         val chatHistory = if (agentContextEnabled) history else com.androidharness.app.local.LocalChatCodec.plainChatMessages(history)
         // Resolve first; delivery status is reconciled with the actual request bytes below.
         val resolvedHistory = chatHistory.map { it.withImagesResolved() }
-            .let { if (conversation.isChat) it else ImageWorkspaceNotes.annotate(it) }
+            .let { if (conversation.isChat) it else ImageWorkspaceNotes.annotate(it, modelSeesImages = imageCapable) }
         val working = (if (conversation.isChat && imageCapable)
             ChatImageContext.attach(resolvedHistory, resolve = imageStore::resolve, load = imageStore::remoteImage) else resolvedHistory).toMutableList()
         // If active model is known to be text-only, strip image data upfront
@@ -469,7 +472,14 @@ class AgentEngine(
         suspend fun takeSteering(): Boolean {
             val messages = steering?.take().orEmpty()
             for (message in messages) {
-                working += Steering.forModel(message)
+                // Prepare a mid-run message the same way the opening history is prepared:
+                // resolve attached image bytes for a vision model, point a Code chat at its
+                // workspace copy, and fall back to on-device OCR text for a text-only model.
+                val resolved = Steering.forModel(message).withImagesResolved()
+                    .let { if (conversation.isChat) it else ImageWorkspaceNotes.annotate(listOf(it), modelSeesImages = imageCapable).single() }
+                working += if (!localChat && !imageCapable && resolved.imageData.isNotEmpty())
+                    ContextHygiene.stripImages(listOf(resolved), textFor = imageTextFor(listOf(resolved))).single()
+                else resolved
                 emit(AgentEvent.UserMessageInjected(message))
             }
             return messages.isNotEmpty()
@@ -723,6 +733,7 @@ class AgentEngine(
             // retried with backoff, but ONLY while nothing has streamed yet,
             // re-emitting deltas the UI already showed would duplicate output.
             var recoverableFailure = false
+            var usageLimit: com.androidharness.app.llm.ProviderLimit? = null
             val managedFallback = kotlin.coroutines.coroutineContext[com.androidharness.app.llm.FallbackRun]?.policy()?.enabled == true
             // The router guards each attempt with the user's window (10 min for local
             // models), so the outer guard waits a little longer than either.
@@ -763,7 +774,8 @@ class AgentEngine(
                 firstOutputTimeoutMs = firstOutputWindow,
                 allowRetries = allowRetries,
                 retryStalls = !StreamRetrier.selfHosted(config),
-                onTerminalFailure = { recoverableFailure = it },
+                onTerminalFailure = { recoverableFailure = it; usageLimit = null },
+                onLimit = { usageLimit = it },
             )
             var failure = requestRound(allowRetries = !localChat && !managedFallback)
 
@@ -836,7 +848,7 @@ class AgentEngine(
 
             when {
                 failure != null -> {
-                    emit(AgentEvent.Error(failure!!, recoverable = recoverableFailure))
+                    emit(AgentEvent.Error(failure!!, recoverable = recoverableFailure, limit = usageLimit))
                     break
                 }
                 nudge != Nudge.NONE -> continue
@@ -925,8 +937,8 @@ class AgentEngine(
         turnImages: com.androidharness.app.tools.ChatImageTurnInventory,
         researchTools: List<com.androidharness.app.tools.Tool>,
         messages: () -> List<ChatMessage>,
-    ): ToolRegistry = (if (conversation.isChat) registry.withExtra(chatOnlyTools + com.androidharness.app.tools.chatAgentTools(conversation.agent) + researchTools +
-        if (imageCapable) listOf(com.androidharness.app.tools.ChatImageZoomTool(imageStore, messages).forInventory(turnImages::sources), com.androidharness.app.tools.ViewChatImageTool(imageStore, messages).forInventory(turnImages::sources)) else emptyList()) else registry.withExtra(chatOnlyTools.filter { it.name in recallToolNames } + extraTools + (if (projectConfig.references.isEmpty()) emptyList() else listOf(com.androidharness.app.config.ConfigReferenceReadTool(projectConfig))) +
+    ): ToolRegistry = ocrTools(turnImages, messages).let { ocr -> (if (conversation.isChat) registry.withExtra(chatOnlyTools + com.androidharness.app.tools.chatAgentTools(conversation.agent) + researchTools + ocr +
+        if (imageCapable) listOf(com.androidharness.app.tools.ChatImageZoomTool(imageStore, messages).forInventory(turnImages::sources), com.androidharness.app.tools.ViewChatImageTool(imageStore, messages).forInventory(turnImages::sources)) else emptyList()) else registry.withExtra(chatOnlyTools.filter { it.name in recallToolNames } + extraTools + ocr + (if (projectConfig.references.isEmpty()) emptyList() else listOf(com.androidharness.app.config.ConfigReferenceReadTool(projectConfig))) +
         (if (projectConfig.languageServers.isEmpty()) emptyList() else listOf(com.androidharness.app.tools.LanguageServerTool(projectConfig.languageServers) { linuxEnv.shellProcessBuilder(it) })) +
         if (subagentRuns == null) emptyList() else com.androidharness.app.tools.subagentControlTools(subagentRuns, sessionId)))
         .restrictedTo(conversation.allowedTools)
@@ -934,7 +946,13 @@ class AgentEngine(
         .let { if (memoryOn) it else it.without(memoryToolNames) }
         .let { if (conversation.personalizationEnabled) it else it.without(recallToolNames) }
         .let { if (conversation.isChat && !imageCapable) it.without(setOf("view_chat_image", "zoom_chat_image")) else it }
-        .let { if (conversation.isChat && remindersEnabled()) it else it.without(com.androidharness.app.tools.ReminderTools.names) }
+        .let { if (conversation.isChat && remindersEnabled()) it else it.without(com.androidharness.app.tools.ReminderTools.names) } }
+
+    /** On-device OCR for any image in the run, offered whatever the catalog says about vision: catalogs are often silent or wrong. */
+    private fun ocrTools(turnImages: com.androidharness.app.tools.ChatImageTurnInventory, messages: () -> List<ChatMessage>): List<com.androidharness.app.tools.Tool> =
+        listOfNotNull(imageText?.let { reader ->
+            com.androidharness.app.tools.ViewImageOcrTool(reader::of, reader::readBytes, messages).forInventory(turnImages::sources)
+        })
 
     /** Background subagent results join the conversation between model requests, persisted before acknowledging. */
     private suspend fun deliverSubagentResults(
@@ -995,19 +1013,30 @@ class AgentEngine(
             runRegistry.without(setOf("view_chat_image", "zoom_chat_image")) else runRegistry)
             .filter { !runContext.denies(it) && com.androidharness.app.config.ConfigToolPolicy.permission(projectConfig, it, effectiveMode) != "deny" }, settings)
         val searchConfiguration = (roundRegistry.get("web_search") as? com.androidharness.app.tools.WebSearchTool)?.configurationNote()
-        val tools = if (!agentContextEnabled) emptyList() else roundRegistry.schemas(
+        val allTools = if (!agentContextEnabled) emptyList() else roundRegistry.schemas(
             readOnlyOnly = mode == AgentMode.PLAN,
             context = ToolContext(execWorkspace, sandboxOff, sessionId, configuration = projectConfig, skills = runContext.skills),
         )
+        // Rare tools wait behind tool_search; the full registry still runs a deferred tool the model calls directly.
+        val split = if (settings.deferTools) DeferredTools.split(allTools, working, conversation.isChat) else null
+        val deferred = split?.deferred.orEmpty()
+        val tools = split?.attached ?: allTools
+        val requestRegistry = if (deferred.isEmpty()) roundRegistry
+            else roundRegistry.withExtra(listOf(com.androidharness.app.tools.ToolSearchTool(deferred)))
         val environment = if (agentContextEnabled)
             runtimeEnvironment(workspace, sessionId, mode, effectiveMode, tools, conversation.isChat) +
+                DeferredTools.index(deferred) +
                 modelIdentity(config, options.modelCatalogs) +
                 searchConfiguration?.let { "\n## Current web research configuration\n$it\n" }.orEmpty() else ""
+        // Rarer component shapes come from visual_guide, so the compact catalog needs that tool attached.
+        val basePrompt = if (settings.componentsOnDemand && tools.any { it.name == "visual_guide" })
+            systemPrompt.replace(com.androidharness.app.core.response.RichResponse.INSTRUCTIONS,
+                com.androidharness.app.core.response.RichResponse.COMPACT_INSTRUCTIONS) else systemPrompt
         turnImages.update(working)
         val imageInventory = if (conversation.isChat && visionAvailable)
             com.androidharness.app.tools.ChatImageInventory.promptSources(turnImages.sources(), imageStore::metadata) else ""
-        var requestSystemPrompt = if (!agentContextEnabled) "" else if (conversation.isChat) systemPrompt + environment + imageInventory else com.androidharness.app.caveman.CavemanPolicy.apply(
-            systemPrompt + environment + TodoPrompt.format(
+        var requestSystemPrompt = if (!agentContextEnabled) "" else if (conversation.isChat) basePrompt + environment + imageInventory else com.androidharness.app.caveman.CavemanPolicy.apply(
+            basePrompt + environment + TodoPrompt.format(
                 todoStore?.takeIf { !conversation.isChat && it.owner.value == sessionId }?.todos?.value.orEmpty(),
                 roundsWithoutTodoUpdate,
             ).let { if (it.isBlank()) "" else "\n\n$it" },
@@ -1022,7 +1051,7 @@ class AgentEngine(
             (bufferKey in settings.bufferedToolCallModels || TextFileWrites.buffersToolCalls(config.baseUrl)) &&
             tools.any { it.name == "write_file" }
         if (textWrites) requestSystemPrompt += TextFileWrites.prompt()
-        return RoundRequest(roundRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
+        return RoundRequest(requestRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
     }
 
     /** Where a research turn spends its time: one line per model round. */
@@ -1157,18 +1186,13 @@ class AgentEngine(
                 while (ordinaryIndex < calls.size && calls[ordinaryIndex].name == "task") {
                     subagentCalls += calls[ordinaryIndex++]
                 }
-                // FlowCollector.emit is not concurrency-safe; parallel subagents
-                // share one mutex-protected emitter.
-                val emitLock = Mutex()
-                val serialEmit: suspend (AgentEvent) -> Unit = { event ->
-                    emitLock.withLock { emit(event) }
-                }
+                val serialEmit = sharedEmitter(emit)
                 subagentCalls.forEach { call -> emit(AgentEvent.ToolStarted(call)) }
                 android.util.Log.d(
                     "HarnessSpawn",
                     "batch of ${subagentCalls.size} task call(s): ${subagentCalls.map { it.id }}",
                 )
-                coroutineScope {
+                withContext(SubagentActionLock()) {
                     subagentCalls.map { call ->
                         async {
                             android.util.Log.d("HarnessSpawn", "task ${call.id} START ${System.currentTimeMillis()}")
@@ -1190,8 +1214,7 @@ class AgentEngine(
                     group += calls[ordinaryIndex++]
                 }
                 group.forEach { emit(AgentEvent.ToolStarted(it)) }
-                val emitLock = Mutex()
-                val serialEmit: suspend (AgentEvent) -> Unit = { event -> emitLock.withLock { emit(event) } }
+                val serialEmit = sharedEmitter(emit)
                 coroutineScope {
                     group.map { call ->
                         async {
@@ -1230,7 +1253,8 @@ class AgentEngine(
      * The side-question loop over an explicit request. Live Mode sends its own
      * multi-turn conversation here; [allows] picks the tools that may run and
      * [intercept] answers calls the caller handles itself, such as handing work
-     * to the main agent.
+     * to the main agent. The last round, reached after [maxRounds] or once the
+     * messages pass [maxChars], runs no tools and asks for the answer with [limitNote].
      */
     fun streamAside(
         context: SideContext,
@@ -1238,6 +1262,9 @@ class AgentEngine(
         allows: (com.androidharness.app.tools.Tool) -> Boolean = SideQuestion::allows,
         refusal: (String) -> String = SideQuestion::refusal,
         intercept: (suspend (ToolCallData) -> ToolResult?)? = null,
+        maxRounds: Int = SideQuestion.MAX_ROUNDS,
+        maxChars: Int = Int.MAX_VALUE,
+        limitNote: String = SideQuestion.ROUND_LIMIT_NOTE,
     ): Flow<SideEvent> = channelFlow {
         withContext(context.runContext ?: kotlin.coroutines.EmptyCoroutineContext) {
             var config = context.config
@@ -1246,9 +1273,11 @@ class AgentEngine(
             val imageInput = context.options.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.imageInput
                 ?: com.androidharness.app.llm.visionCapable(config.model)
             val working = initial.toMutableList()
-            for (round in 1..SideQuestion.MAX_ROUNDS) {
-                val lastRound = round == SideQuestion.MAX_ROUNDS
-                if (lastRound) working += ChatMessage(role = Role.USER, text = SideQuestion.ROUND_LIMIT_NOTE)
+            var round = 0
+            var lastRound = false
+            while (!lastRound) {
+                lastRound = ++round >= maxRounds || (maxChars < Int.MAX_VALUE && working.sumOf { it.text.length } > maxChars)
+                if (lastRound) working += ChatMessage(role = Role.USER, text = limitNote)
                 var text = StringBuilder()
                 var thinking = StringBuilder()
                 var calls = mutableListOf<ToolCallData>()
@@ -1288,6 +1317,8 @@ class AgentEngine(
                     }
                 }
 
+                var recoverable = false
+                var usageLimit: com.androidharness.app.llm.ProviderLimit? = null
                 val failure = StreamRetrier.run(
                     streamFor = { provider.streamChat(config, context.apiKey, context.systemPrompt, working.toList(), context.tools, context.options) },
                     onAttemptStart = {
@@ -1310,9 +1341,11 @@ class AgentEngine(
                         if (local) 600_000 else stallSettingMs(), context.options, config),
                     allowRetries = !local,
                     retryStalls = !StreamRetrier.selfHosted(config),
+                    onTerminalFailure = { recoverable = it },
+                    onLimit = { usageLimit = it },
                 )
                 if (failure != null) {
-                    send(SideEvent.Failed(failure))
+                    send(SideEvent.Failed(failure, recoverable, usageLimit))
                     return@withContext
                 }
                 if (text.isBlank() && calls.isEmpty()) {
@@ -1339,7 +1372,7 @@ class AgentEngine(
                 val results = coroutineScope {
                     calls.map { call ->
                         async {
-                            call to if (lastRound) ToolResult(false, SideQuestion.ROUND_LIMIT_NOTE)
+                            call to if (lastRound) ToolResult(false, limitNote)
                                 else intercept?.invoke(call) ?: executeAside(call, context, imageInput, allows, refusal)
                         }
                     }.awaitAll()
@@ -1360,6 +1393,25 @@ class AgentEngine(
             }
             send(SideEvent.Finished("The side question used its tool budget before answering. Ask a narrower question."))
         }
+    }
+
+    /**
+     * A new conversation on the workspace and tool rules of [context] that sees none of its chat.
+     * It only gets tools that read, and uses the subagent model when the user picked one.
+     */
+    suspend fun freshAside(context: SideContext, systemPrompt: String, prompt: String): SideContext {
+        val connection = (if (cavemanSettings().subagentsEnabled) configuredSubagent() else null)
+            ?: SubagentConnection(context.config, context.apiKey)
+        val runConfig = context.runContext
+        val toolContext = ToolContext(context.workspace, context.sandboxOff, context.sessionId,
+            configuration = runConfig?.config, skills = runConfig?.skills)
+        val tools = context.registry.filter { SideQuestion.allows(it) && runConfig?.denies(it) != true }.schemas(context = toolContext)
+        val system = systemPrompt + ((context.workspace as? ChatWorkspaceFs)?.let(WorkspaceToolRouting::instructions) ?: "") +
+            (runConfig?.config?.prompt(runConfig.agent) ?: "") +
+            runtimeEnvironment(context.workspace, context.sessionId, AgentMode.PLAN, context.permissionMode, tools)
+        return context.copy(config = connection.config, apiKey = connection.apiKey, systemPrompt = system, tools = tools,
+            messages = listOf(ChatMessage(role = Role.USER, text = prompt)),
+            options = context.options.copy(cacheKey = context.options.cacheKey?.let { "$it-analysis" }))
     }
 
     private suspend fun executeAside(
@@ -1629,7 +1681,7 @@ class AgentEngine(
             )
         }
 
-        // task spawns a nested read-only agent; handled here, never executed.
+        // task spawns a nested agent; handled here, never executed.
         if (call.name == "task") {
             // The schema already hides the tool; this covers a call that was in flight when the switch turned off.
             if (!cavemanSettings().subagentsEnabled) return ToolResult(false, SUBAGENTS_OFF_MESSAGE)
@@ -1643,6 +1695,10 @@ class AgentEngine(
             if (background && (subagentRuns == null || !cavemanSettings().backgroundSubagents)) {
                 return ToolResult(false, "Background delegation is disabled. The user can enable Allow background delegation in Sub-Agent settings. Use a foreground task instead.")
             }
+            if (background && mode == PermissionMode.CONFIRM_ALL) return ToolResult(false, BACKGROUND_NEEDS_APPROVALS)
+            val access = SubagentAccess.of(agentMode, background,
+                readOnlyRequested = args["read_only"]?.jsonPrimitive?.booleanOrNull == true,
+                actionToolsOn = cavemanSettings().subagentFullAccess)
             val childContext = try { args["agent"]?.jsonPrimitive?.contentOrNull?.takeIf(String::isNotBlank)?.let { runConfig?.child(it) } ?: runConfig }
                 catch (e: IllegalArgumentException) { return ToolResult(false, e.message ?: "Unknown agent.") }
             val requestedModel = args["model"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
@@ -1667,7 +1723,7 @@ class AgentEngine(
                     val fullPrompt = start?.instructions?.takeIf(String::isNotBlank)?.let { "$prompt\n\n$it" } ?: prompt
                     val outcome = runSubagent(fullPrompt, title, call.id, connection.config, connection.apiKey, workspace, requestOptions, events,
                         registry, mode, sessionAllowedTools, sessionId, turnId,
-                        actionTools = !background && agentMode == AgentMode.ACT && cavemanSettings().subagentFullAccess)
+                        access, background)
                     if (!hooked) outcome else {
                         val stop = childContext!!.fire(com.androidharness.app.config.HookEvents.SUBAGENT_STOP, hookEvent)
                         stop.messages.forEach { events(AgentEvent.Notice(it)) }
@@ -1773,7 +1829,8 @@ class AgentEngine(
         val baseGrantKey = com.androidharness.app.tools.ShellPolicy.grantKey(call.name, command)
         val grantKey = route.binding?.let { "workspace:${it.id}:$baseGrantKey" } ?: baseGrantKey
         val isSdkInstall = call.name == com.androidharness.app.tools.AndroidSdkInstallTool.NAME
-        val isPkgInstall = call.name == "pkg_install" || isSdkInstall
+        val isPkgRemove = call.name == "pkg_remove"
+        val isPkgInstall = call.name == "pkg_install" || isPkgRemove || isSdkInstall
         // Claude Code's PermissionRequest hook can answer an approval prompt; Notification hooks hear that one is shown.
         suspend fun askUser(request: ApprovalRequest): Boolean {
             if (hooked) {
@@ -1841,10 +1898,14 @@ class AgentEngine(
                 emitEvent(AgentEvent.ApprovalNeeded(request))
                 request.response.await()
             }
+            isPkgInstall && !InstallApproval.required(mode) -> true
             isPkgInstall -> {
-                // Mandatory confirmation: even in FULL_ACCESS or FULL_AUTO mode,
-                // package installation ALWAYS requires explicit user confirmation (Decline or Allow).
+                // Installs download and run outside code, and removals affect every
+                // workspace, so they ask in every
+                // mode short of Full access, Full auto included (#187).
                 val preview = when {
+                    isPkgRemove && workspace is com.androidharness.app.workspace.SshFs ->
+                        "On the SSH host for ${workspace.root}.\n" + computePkgInstallPreview(call).orEmpty()
                     workspace is com.androidharness.app.workspace.SshFs -> "Install requested packages on the SSH host for ${workspace.root}."
                     isSdkInstall -> com.androidharness.app.tools.AndroidSdkInstallTool.preview(call.argumentsJson)
                     else -> computePkgInstallPreview(call)
@@ -2164,12 +2225,12 @@ class AgentEngine(
         }
         val reason = (args["reason"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
         buildString {
-            append("Packages to install:\n")
+            append(if (call.name == "pkg_remove") "Packages to remove:\n" else "Packages to install:\n")
             pkgs.forEach { append("  • ").append(it).append('\n') }
             if (!reason.isNullOrBlank()) {
                 append("\nReason: ").append(reason).append('\n')
             }
-            append("\nNote: Installing packages downloads data and modifies your Linux environment.")
+            if (call.name != "pkg_remove") append("\nNote: Installing packages downloads data and modifies your Linux environment.")
         }.trim()
     }.getOrNull()
 
@@ -2180,11 +2241,8 @@ class AgentEngine(
     private fun subagentTools(
         registry: com.androidharness.app.tools.ToolRegistry,
         ctx: ToolContext,
-        actionTools: Boolean,
-    ): List<com.androidharness.app.llm.ToolSchema> =
-        registry.schemas(readOnlyOnly = !actionTools, context = ctx).filter {
-            it.name != "ask_user" && it.name != "task" && it.name != "remember" && !it.name.startsWith("subagent_")
-        }
+        access: SubagentAccess,
+    ): List<com.androidharness.app.llm.ToolSchema> = registry.forSubagent(access).schemas(context = ctx)
 
     /**
      * Runs a nested agent to answer [prompt] and returns its final
@@ -2209,8 +2267,10 @@ class AgentEngine(
         sessionAllowedTools: MutableSet<String>,
         sessionId: String,
         turnId: String,
-        actionTools: Boolean,
+        access: SubagentAccess,
+        background: Boolean,
     ): ToolResult {
+        val childMode = if (access.canAct) AgentMode.ACT else AgentMode.PLAN
         var config = config
         suspend fun step(line: String) = emitEvent(AgentEvent.SubagentStep(parentCallId, line))
         emitEvent(AgentEvent.ProviderUsed(config.id))
@@ -2222,14 +2282,17 @@ class AgentEngine(
         // reply style applies here too. Code, paths and quoted errors stay exact.
         val caveman = cavemanSettings()
         val system = com.androidharness.app.caveman.CavemanPolicy.apply(
-            (if (actionTools) {
-                "You are a coding subagent inside a coding harness. You may edit files and run tools " +
-                    "to complete the delegated task, under the parent run's permission mode. "
+            (if (access.canAct) {
+                "You are a coding subagent inside a coding harness. You may edit files and run tools, " +
+                    "including plugin and MCP tools, to complete the delegated task under the parent run's permission mode. " +
+                    "Other subagents may be changing the same workspace, so stay within your task and read a file again right before you edit it. " +
+                    "If the task only asks a question, change nothing. "
             } else {
                 "You are a read-only research subagent inside a coding harness. " +
                     "Explore the workspace with the tools you have (read_file, list_dir, " +
                     "search_files, grep, file_info, web_fetch/search, and CodeGraph when available) to answer the task. " +
-                    "You must not modify anything. "
+                    "You must not modify anything, because ${access.why}. " +
+                    "If the task needs a change, say exactly what to change in your final answer. "
             }) +
                 "You cannot ask questions or spawn subagents; if something " +
                 "is ambiguous, state your assumption and continue. " +
@@ -2275,9 +2338,16 @@ class AgentEngine(
                     emitEvent(AgentEvent.SubagentPreview(parentCallId, text.takeLast(360).toString()))
                 }
             }
-            val subTools = subagentTools(registry.filter { runConfig?.denies(it) != true && (runConfig == null || com.androidharness.app.config.ConfigToolPolicy.permission(runConfig.config, it, permissionMode) != "deny") }, ctx, actionTools)
+            val allowedTools = subagentTools(registry.filter { runConfig?.denies(it) != true && (runConfig == null || com.androidharness.app.config.ConfigToolPolicy.permission(runConfig.config, it, permissionMode) != "deny") }, ctx, access)
+            // Same on-demand loading as the main agent, so inherited plugin and MCP tools do not fill every request.
+            val split = if (caveman.deferTools) DeferredTools.split(allowedTools, history, chat = false) else null
+            val deferred = split?.deferred.orEmpty()
+            val subTools = split?.attached ?: allowedTools
+            val requestRegistry = registry.without(setOf(com.androidharness.app.tools.ToolSearchTool.NAME))
+                .withExtra(if (deferred.isEmpty()) emptyList() else listOf(com.androidharness.app.tools.ToolSearchTool(deferred)))
             val liveSystem = system + (runConfig?.config?.prompt(runConfig.agent) ?: "") + runtimeEnvironment(workspace, sessionId,
-                if (actionTools) AgentMode.ACT else AgentMode.PLAN, permissionMode, subTools) +
+                childMode, permissionMode, subTools) +
+                DeferredTools.index(deferred) +
                 modelIdentity(config, requestOptions.modelCatalogs)
             val managedFallback = kotlin.coroutines.coroutineContext[com.androidharness.app.llm.FallbackRun]?.policy()?.enabled == true
 
@@ -2392,17 +2462,20 @@ class AgentEngine(
             // Verify the allowed tool set even when a provider invents a call.
             for (call in calls) {
                 step(describeToolCall(call))
-                val tool = registry.get(call.name)
+                val tool = requestRegistry.get(call.name)
                 val subStartedAt = System.currentTimeMillis()
-                val result = if (tool == null || (!actionTools && !tool.isReadOnly) ||
-                    call.name == "ask_user" || call.name == "task" || call.name.startsWith("subagent_") || !WorkspaceToolRouting.available(tool, ctx)
-                ) {
-                    ToolResult(false, "${call.name} is not available to subagents.")
+                val refusal = access.refusal(call.name, tool)
+                    ?: if (WorkspaceToolRouting.available(tool!!, ctx)) null else "${call.name} is not available in this workspace right now."
+                val result = if (refusal != null) {
+                    ToolResult(false, refusal)
                 } else {
-                    val executed = executeWithPermission(
+                    val childEmit: suspend (AgentEvent) -> Unit = { event -> if (event !is AgentEvent.ToolMessageCommitted) emitEvent(event) }
+                    suspend fun execute(emit: suspend (AgentEvent) -> Unit) = executeWithPermission(
                         call, permissionMode, sessionAllowedTools, workspace, sessionId, turnId,
-                        if (actionTools) AgentMode.ACT else AgentMode.PLAN, requestOptions, config, apiKey, registry, null, { event -> if (event !is AgentEvent.ToolMessageCommitted) emitEvent(event) },
+                        childMode, requestOptions, config, apiKey, requestRegistry, null, emit,
                     )
+                    val executed = if (background) withoutAsking(call.name, childEmit, ::execute)
+                        else inSubagentOrder(tool!!) { execute(childEmit) }
                     val elapsedMs = System.currentTimeMillis() - subStartedAt
                     if (executed.output.length < 100_000) {
                         val secs = elapsedMs / 1000.0
@@ -2473,7 +2546,8 @@ class AgentEngine(
         catch (e: TaskPaused) { throw e }
         catch (e: Exception) {
             emit(AgentEvent.Error(if (chat) "Compaction failed: ${e.message}. History was kept. Try sending again or choose another model."
-                else "Compaction failed: ${e.message}. History was kept. Retry /compact or choose another model."))
+                else "Compaction failed: ${e.message}. History was kept. Retry /compact or choose another model.",
+                limit = (e as? ProviderLimited)?.limit))
             null
         }
     }
@@ -2704,7 +2778,7 @@ Rules:
 - Text files follow the POSIX convention: the last line ends with a newline terminator. When patching or editing, never add an extra empty line for the file's final newline.
 - When reporting file properties like newlines or byte counts, verify with a byte check (file_info or shell tail -c 3 | xxd) rather than inferring from line counts.
 - For Android logs, exceptions, or app crash investigations, use read_logcat instead of raw shell logcat commands. It supports level, tag, package_name, and buffer filtering.
-${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output would flood this conversation (finding all usages, mapping a codebase, comparing many files), delegate to the task tool: it runs a read-only subagent and returns only the final answer. When several independent explorations are needed, issue ALL task calls in the SAME message: they run concurrently." else "- Subagents are turned off by the user, so there is no task tool. Explore and do the work yourself, and do not offer to delegate."}
+${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output would flood this conversation (finding all usages, mapping a codebase, comparing many files), delegate to the task tool with read_only true: the subagent explores and returns only its final answer. When several independent explorations are needed, issue ALL task calls in the SAME message: they run concurrently." else "- Subagents are turned off by the user, so there is no task tool. Explore and do the work yourself, and do not offer to delegate."}
 
 """.trim()
         )
@@ -2871,7 +2945,7 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
                 append("User skills: ").append(HarnessEnvironmentPrompt.value(linuxEnv.prefix.parentFile!!.resolve("skills").path)).append("; project skills: .harness/skills/; bundled skill assets are read with skill_view.\n")
                 append("App storage access granted: ").append(linuxEnv.storageAccessGranted).append('\n')
                 if (!linuxEnv.storageAccessGranted) append("Storage access is optional and the user has not granted it. Shared storage (/sdcard, /storage/emulated/0: Download, Documents, DCIM and other device folders) is blocked for file tools and for commands that run as the app user; the app asks the user when a call is blocked. The app workspace and folders the user picked keep working. Do not probe shared storage or route around a block.\n")
-                append("Use the active command's PREFIX, JAVA_HOME and HARNESS_SCRATCH; the harness sets PATH and library loading for the execution tier. Never borrow another app/package's prefix or invoke linker/su/sudo workarounds. Use pkg_search/pkg_install instead of apt/pkg directly.\n")
+                append("Use the active command's PREFIX, JAVA_HOME and HARNESS_SCRATCH; the harness sets PATH and library loading for the execution tier. Never borrow another app/package's prefix or invoke linker/su/sudo workarounds. Use pkg_search/pkg_install/pkg_remove instead of apt/pkg directly.\n")
             }
             append(HarnessEnvironmentPrompt.toolIndex(tools))
         }
@@ -2912,4 +2986,9 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
         fun isVisionError(error: String): Boolean =
             VISION_ERROR_REGEX.containsMatchIn(error)
     }
+}
+
+/** Whether pkg_install, pkg_remove and android_sdk_install stop for approval: in every mode except Full access (#187). */
+internal object InstallApproval {
+    fun required(mode: PermissionMode): Boolean = mode != PermissionMode.FULL_ACCESS
 }

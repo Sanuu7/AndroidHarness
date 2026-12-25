@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prompt_improve_action">Cải thiện lời nhắc</string>
+    <string name="prompt_improve_title">Cải thiện lời nhắc</string>
+    <string name="prompt_improve_busy">Đang viết lại lời nhắc…</string>
+    <string name="prompt_improve_note">Giữ nguyên ý, diễn đạt rõ hơn. Không có gì được gửi cho đến khi bạn dùng.</string>
+    <string name="prompt_improve_result">Lời nhắc đã cải thiện</string>
+    <string name="prompt_improve_accept">Dùng bản cải thiện</string>
+    <string name="prompt_improve_reject">Giữ bản của tôi</string>
+    <string name="prompt_improve_retry">Thử lại</string>
+    <string name="prompt_improve_failed">Viết lại thất bại.</string>
+    <string name="prompt_improve_error">Viết lại thất bại. Thử lại.</string>
+    <string name="prompt_improve_slash">Lệnh không được viết lại. Hãy nhập lời nhắc trước.</string>
+    <string name="prompt_improve_too_long">Lời nhắc quá dài để cải thiện. Hãy rút ngắn trước.</string>
+    <string name="prompt_improve_no_model">Chọn một mô hình trước khi cải thiện lời nhắc.</string>
+    <string name="prompt_improve_no_key">Thêm khóa API của nhà cung cấp này trước khi cải thiện lời nhắc.</string>
+    <string name="settings_page_prompt_improve_title">Cải thiện lời nhắc</string>
+    <string name="settings_page_prompt_improve_desc">Viết lại bản nháp rõ ràng hơn trước khi gửi, với mô hình và phong cách riêng.</string>
+    <string name="settings_anchor_prompt_improve_model">Mô hình viết lại</string>
+    <string name="settings_anchor_prompt_improve_options">Tùy chọn cải thiện</string>
+    <string name="prompt_improve_settings_choose_model">Chọn mô hình viết lại</string>
+    <string name="prompt_improve_settings_model_hint">Mặc định dùng mô hình của cuộc trò chuyện này. Mô hình nhỏ hơn giúp mỗi lần viết lại rẻ hơn.</string>
+    <string name="prompt_improve_use_chat_model">Dùng mô hình trò chuyện</string>
+    <string name="prompt_improve_show_title">Hiện nút trong ô tin nhắn</string>
+    <string name="prompt_improve_show_desc">Nhấn để viết lại nội dung đã nhập. Bảng hiện kết quả và không gửi gì cho đến khi bạn dùng.</string>
+    <string name="prompt_improve_style_title">Phong cách viết lại</string>
+    <string name="prompt_improve_style_balanced">Cân bằng</string>
+    <string name="prompt_improve_style_balanced_desc">Độ dài gần như cũ, chỉ rõ hơn.</string>
+    <string name="prompt_improve_style_shorter">Ngắn hơn</string>
+    <string name="prompt_improve_style_shorter_desc">Bỏ lặp và từ thừa, giữ mọi yêu cầu.</string>
+    <string name="prompt_improve_style_structured">Có cấu trúc</string>
+    <string name="prompt_improve_style_structured_desc">Một dòng mở đầu ngắn, rồi danh sách gọn nếu yêu cầu có nhiều phần.</string>
+    <string name="prompt_improve_style_note">Mọi phong cách đều giữ ý, ngôn ngữ, mã, đường dẫn và số, và không thêm yêu cầu.</string>
+    <string name="settings_anchor_prompt_improve_custom">Hướng dẫn tùy chỉnh</string>
+    <string name="prompt_improve_custom_desc">Được thêm sau các quy tắc có sẵn để chỉ định giọng điệu, định dạng hoặc cách diễn đạt mà bản viết lại nên ưu tiên.</string>
+    <string name="prompt_improve_custom_empty">Đang dùng hướng dẫn có sẵn</string>
+    <string name="prompt_improve_custom_replace">Thay thế hướng dẫn có sẵn</string>
+    <string name="prompt_improve_custom_replace_desc">Bật, văn bản của bạn là toàn bộ hướng dẫn; quy tắc, ví dụ và phong cách có sẵn sẽ bị bỏ qua.</string>
+    <string name="prompt_improve_custom_edit">Sửa hướng dẫn tùy chỉnh</string>
+    <string name="prompt_improve_custom_hint">Ví dụ: dùng tiếng Anh Anh, dưới 80 từ, ưu tiên gạch đầu dòng.</string>
+    <string name="prompt_improve_custom_clear">Xóa</string>
+</resources>

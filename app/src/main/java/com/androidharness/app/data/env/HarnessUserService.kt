@@ -18,19 +18,6 @@ import java.util.concurrent.TimeUnit
 class HarnessUserService() : IHarnessService.Stub() {
 
 
-    /**
-     * Exports for the wrapper that runs a command: the deployed prefix paths
-     * come from the request environment, because this service runs inside
-     * Shizuku's process and cannot tell which build sent the command. The
-     * legacy shared directory is only a fallback for clients that predate
-     * per-build copies.
-     */
-    private fun ldPathExport(): String =
-        "export LD_LIBRARY_PATH=\"\${LD_LIBRARY_PATH:+\$LD_LIBRARY_PATH:}\${HARNESS_TMP_LIB:-${LinuxEnvironmentManager.LEGACY_TMP_PREFIX}/lib}\""
-
-    private fun binPathExport(): String =
-        "export PATH=\"\${HARNESS_TMP_BIN:-${LinuxEnvironmentManager.LEGACY_TMP_PREFIX}/bin}:\$PATH\""
-
     @Keep
     constructor(context: Context?) : this()
 
@@ -82,10 +69,10 @@ class HarnessUserService() : IHarnessService.Stub() {
             val wrappedCmd = if (File("/system/bin/setsid").exists()) {
                 val shBin = if (File("/system/bin/sh").exists()) "/system/bin/sh" else "sh"
                 arrayOf(
-                    "/system/bin/setsid",
+                    *SetsidLaunch.argv("/system/bin/setsid").toTypedArray(),
                     shBin,
                     "-c",
-                    ldPathExport() + "; exec \"\$@\"",
+                    ToolchainPathExports.ld() + "; exec \"\$@\"",
                     "sh",
                     *cmd,
                 )
@@ -133,7 +120,11 @@ class HarnessUserService() : IHarnessService.Stub() {
             val dir = pidToDir.remove(pid)
             pidStart.remove(pid)
 
-            // 1. Kill process group
+            // 1. Kill process group, the command's own session first (Android 11 runs it one process further down)
+            SetsidLaunch.Session(pid).groups().filter { it != pid }.forEach {
+                killDescendants(it)
+                runCatching { android.system.Os.kill(-it, android.system.OsConstants.SIGKILL) }
+            }
             runCatching { android.system.Os.kill(-pid, android.system.OsConstants.SIGKILL) }
             // 2. Kill all child processes by parent pid
             runCatching {
@@ -378,10 +369,10 @@ class HarnessUserService() : IHarnessService.Stub() {
             val wrappedCmd = if (File("/system/bin/setsid").exists()) {
                 val shBin = if (File("/system/bin/sh").exists()) "/system/bin/sh" else "sh"
                 arrayOf(
-                    "/system/bin/setsid",
+                    *SetsidLaunch.argv("/system/bin/setsid").toTypedArray(),
                     shBin,
                     "-c",
-                    ldPathExport() + "; " + binPathExport() + "; exec \"\$@\"",
+                    ToolchainPathExports.ld() + "; " + ToolchainPathExports.bin() + "; exec \"\$@\"",
                     "sh",
                     *cmd,
                 )
@@ -412,9 +403,12 @@ class HarnessUserService() : IHarnessService.Stub() {
         val startedAt = System.currentTimeMillis()
         var timedOut = false
         var exit = -1
+        val pid = pidOf(process)
+        val session = SetsidLaunch.Session(pid)
         try {
             while (true) {
-                if (process.waitFor(50, TimeUnit.MILLISECONDS)) {
+                session.poll()
+                if (process.waitFor(if (session.pending) 5 else 50, TimeUnit.MILLISECONDS)) {
                     exit = process.exitValue()
                     break
                 }
@@ -426,7 +420,7 @@ class HarnessUserService() : IHarnessService.Stub() {
         } catch (e: InterruptedException) {
             // The compatibility transport can cancel one request without stopping
             // the service or other commands. Reuse the existing group cleanup.
-            pidOf(process)?.let(::killGroup)
+            session.groups().forEach(::killGroup)
             process.destroyForcibly()
             runCatching { process.waitFor(200, TimeUnit.MILLISECONDS) }
             runCatching { process.inputStream.close() }
@@ -436,15 +430,14 @@ class HarnessUserService() : IHarnessService.Stub() {
             throw e
         }
 
-        val pid = pidOf(process)
         if (pid != null && pid > 0) {
             if (timedOut) {
-                killGroup(pid)
+                session.groups().forEach(::killGroup)
                 process.destroyForcibly()
                 process.waitFor(200, TimeUnit.MILLISECONDS)
             } else {
                 // Command finished normally: clean up any detached/orphan grandchildren in this process group
-                cleanOrphanGroup(pid)
+                session.groups().forEach(::cleanOrphanGroup)
             }
         }
         reapZombies()
@@ -523,4 +516,21 @@ class HarnessUserService() : IHarnessService.Stub() {
         /** Marks where captured stdout ends and stderr begins in exec() results. */
         const val STDERR_SEPARATOR = "<<<HARNESS_STDERR>>>"
     }
+}
+
+/**
+ * Exports for the wrapper that runs a privileged command. The deployed prefix
+ * paths come from the request environment, because the service runs inside
+ * Shizuku's process and cannot tell which build sent the command. A request
+ * without them is a system-tools script (the UID probe, the deploy, the auth
+ * sync): it must get the stock PATH, or a broken deployed copy shadows
+ * /system/bin and takes `id`, `mkdir` and `tar` down with it (#189).
+ */
+internal object ToolchainPathExports {
+    fun ld(): String =
+        "if [ -n \"\${HARNESS_TMP_LIB:-}\" ]; then " +
+            "export LD_LIBRARY_PATH=\"\${LD_LIBRARY_PATH:+\$LD_LIBRARY_PATH:}\$HARNESS_TMP_LIB\"; fi"
+
+    fun bin(): String =
+        "if [ -n \"\${HARNESS_TMP_BIN:-}\" ]; then export PATH=\"\$HARNESS_TMP_BIN:\$PATH\"; fi"
 }

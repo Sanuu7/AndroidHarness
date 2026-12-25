@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_settings_title">Automasi</string>
+    <string name="automation_settings_desc">Proses terlewat dan jam tenang</string>
+    <string name="automation_missed_title">Jika proses terlewat</string>
+    <string name="automation_missed_desc">Proses harian dianggap terlewat setelah 1 jam, proses per jam setelah 15 menit.</string>
+    <string name="automation_missed_run">Jalankan saat memungkinkan</string>
+    <string name="automation_missed_skip">Lewati</string>
+    <string name="automation_quiet_title">Jam tenang</string>
+    <string name="automation_quiet_desc">Proses yang jatuh tempo pada waktu ini menunggu hingga berakhir.</string>
+    <string name="automation_quiet_desc_skip">Proses yang jatuh tempo pada waktu ini dilewati.</string>
+    <string name="automation_quiet_start">Mulai</string>
+    <string name="automation_quiet_end">Selesai</string>
+    <string name="automation_quiet_same">Waktu mulai dan selesai harus berbeda.</string>
+    <string name="automation_settings_note">Pengaturan ini berlaku untuk tugas per jam dan harian. Tugas sekali jalan dan Jalankan sekarang selalu berjalan, dan proses yang sudah dimulai tidak dihentikan.</string>
+    <string name="automation_quiet_task_waits">Waktu ini berada di jam tenang. Tugas akan berjalan pukul %1$s.</string>
+    <string name="automation_quiet_task_skipped">Waktu ini berada di jam tenang, sehingga proses akan dilewati.</string>
+</resources>
