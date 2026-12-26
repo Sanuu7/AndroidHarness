@@ -1353,4 +1353,6 @@
     <string name="goal_none">"此聊天沒有目標。輸入 /goal 和完成的樣子，例如 /goal 所有測試通過。"</string>
     <string name="settings_agent_instructions_import">從儲存空間匯入 AGENTS.md</string>
     <string name="settings_agent_instructions_importing">正在讀取檔案…</string>
+    <string name="persistent_mode_title">持續模式</string>
+    <string name="persistent_mode_desc">程式碼任務會一輪接一輪地繼續，直到獨立檢查確認完成為止。適用於所有支援工具呼叫的模型，並在任務完成、預算用盡或你手動停止時結束。</string>
 </resources>

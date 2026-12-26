@@ -255,6 +255,11 @@ data class AppSettings(
     val deferTools: Boolean = true,
     /** Leave the rarer rich component shapes to visual_guide instead of every prompt. */
     val componentsOnDemand: Boolean = true,
+    /**
+     * Universal Persistent Mode: every new Code task keeps running, turn after turn,
+     * until a separate check says it is done, for any tool-capable model.
+     */
+    val persistentMode: Boolean = false,
     /** "providerId|model" keys seen delivering a whole write in one chunk. */
     val bufferedToolCallModels: Set<String> = emptySet(),
     /** Models that called write_file with the file block marker but never wrote the block. */
@@ -499,6 +504,7 @@ class SettingsRepository(private val context: Context) {
         val LAST_CONVERSATION_KIND = stringPreferencesKey("last_conversation_kind")
         val SHOW_LIVE_CODE = booleanPreferencesKey("show_live_code")
         val AUTO_CONTINUE_QUESTIONS = booleanPreferencesKey("auto_continue_questions")
+        val PERSISTENT_MODE = booleanPreferencesKey("persistent_mode")
         val SHOW_TODO_LIST = booleanPreferencesKey("show_todo_list")
         val SUBAGENTS_ENABLED = booleanPreferencesKey("subagents_enabled")
         val STORAGE_ACCESS_CARDS = booleanPreferencesKey("storage_access_cards")
@@ -679,6 +685,7 @@ class SettingsRepository(private val context: Context) {
             lastConversationKind = ConversationKind.entries.firstOrNull { it.name == prefs[Keys.LAST_CONVERSATION_KIND] } ?: ConversationKind.CODE,
             showLiveCode = prefs[Keys.SHOW_LIVE_CODE] ?: true,
             autoContinueQuestions = prefs[Keys.AUTO_CONTINUE_QUESTIONS] ?: true,
+            persistentMode = prefs[Keys.PERSISTENT_MODE] ?: false,
             showTodoList = prefs[Keys.SHOW_TODO_LIST] ?: true,
             subagentsEnabled = prefs[Keys.SUBAGENTS_ENABLED] ?: true,
             storageAccessCards = prefs[Keys.STORAGE_ACCESS_CARDS] ?: true,
@@ -813,6 +820,7 @@ class SettingsRepository(private val context: Context) {
             p[Keys.STREAM_FILE_WRITES_AS_TEXT] = s.streamFileWritesAsText
             p[Keys.DEFER_TOOLS] = s.deferTools
             p[Keys.COMPONENTS_ON_DEMAND] = s.componentsOnDemand
+            p[Keys.PERSISTENT_MODE] = s.persistentMode
             p[Keys.BUFFERED_TOOL_CALL_MODELS] = s.bufferedToolCallModels
             p[Keys.FILE_BLOCK_DECLINED_MODELS] = s.fileBlockDeclinedModels
             p[Keys.LEARNED_CONTEXT_LIMITS] = encodeContextLimits(s.learnedContextLimits)
@@ -912,6 +920,11 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setComponentsOnDemand(enabled: Boolean) {
         context.settingsStore.edit { it[Keys.COMPONENTS_ON_DEMAND] = enabled }
+    }
+
+    /** Universal Persistent Mode: every new Code task runs until a check says it is done. */
+    suspend fun setPersistentMode(enabled: Boolean) {
+        context.settingsStore.edit { it[Keys.PERSISTENT_MODE] = enabled }
     }
 
     /** Remembers a model whose server delivered a whole file write in one chunk. */

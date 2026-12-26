@@ -1366,4 +1366,6 @@
     <string name="goal_none">"এই চ্যাটে কোনো লক্ষ্য নেই। /goal লিখে শেষ হওয়ার মানে জানান, যেমন /goal সব টেস্ট পাস।"</string>
     <string name="settings_agent_instructions_import">স্টোরেজ থেকে AGENTS.md আমদানি করুন</string>
     <string name="settings_agent_instructions_importing">ফাইল পড়া হচ্ছে…</string>
+    <string name="persistent_mode_title">ক্রমাগত মোড</string>
+    <string name="persistent_mode_desc">কোড কাজগুলো একের পর এক ধাপে চলতে থাকে, যতক্ষণ না একটি আলাদা যাচাই সেগুলো সম্পন্ন বলে। সব টুল-সক্ষম মডেলের সাথে কাজ করে, এবং কাজ শেষ হলে, বাজেট শেষ হলে বা আপনি থামালে থেমে যায়।</string>
 </resources>

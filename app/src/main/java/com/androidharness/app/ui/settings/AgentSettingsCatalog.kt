@@ -346,6 +346,11 @@ internal object AgentSettingsCatalog {
             "Keep the JSON shapes of rarer rich answer components out of every prompt; the model reads them with visual_guide when it first uses one.",
             R.string.components_on_demand_title, "rich components layouts catalog on demand tokens context prompt size",
             read = { it.componentsOnDemand.toString() }, write = { r, v -> r.setComponentsOnDemand(bool(v)) }),
+        AgentSetting("persistent_mode", R.string.persistent_mode_title, SettingsPage.AGENT, SettingKind.Toggle,
+            "Universal Persistent Mode: every new Code task keeps running, turn after turn, until a separate check says it is done. " +
+                "Works with any tool-capable model and stops when the task is done, the budget runs out or the user stops it.",
+            R.string.persistent_mode_title, "persistent mode autonomous continue until done goal loop uninterrupted",
+            sensitive = true, read = { it.persistentMode.toString() }, write = { r, v -> r.setPersistentMode(bool(v)) }),
         AgentSetting("tips", R.string.tips_setting_title, SettingsPage.AGENT, SettingKind.Toggle,
             "Occasional tips while the agent works.", R.string.tips_setting_title, "hints tips help",
             read = { it.runTipsEnabled.toString() }, write = { r, v -> r.setRunTipsEnabled(bool(v)) }),

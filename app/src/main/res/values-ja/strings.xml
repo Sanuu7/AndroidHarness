@@ -1353,4 +1353,6 @@
     <string name="goal_none">"このチャットにゴールはありません。/goal の後に完了の条件を書きます。例: /goal すべてのテストに合格"</string>
     <string name="settings_agent_instructions_import">ストレージから AGENTS.md をインポート</string>
     <string name="settings_agent_instructions_importing">ファイルを読み込み中…</string>
+    <string name="persistent_mode_title">永続モード</string>
+    <string name="persistent_mode_desc">コードのタスクは、別のチェックが完了と判定するまでターンを重ねて続きます。ツール対応のどのモデルでも動作し、タスクが終わるか、予算を使い切るか、停止すると終了します。</string>
 </resources>

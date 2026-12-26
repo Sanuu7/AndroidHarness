@@ -1418,4 +1418,6 @@
     <string name="goal_none">"لا هدف في هذه الدردشة. اكتب /goal وما يعنيه الانتهاء، مثل /goal نجاح كل الاختبارات."</string>
     <string name="settings_agent_instructions_import">استيراد AGENTS.md من التخزين</string>
     <string name="settings_agent_instructions_importing">جارٍ قراءة الملف…</string>
+    <string name="persistent_mode_title">الوضع المستمر</string>
+    <string name="persistent_mode_desc">تستمر مهام البرمجة جولة بعد جولة حتى يؤكد فحص منفصل أنها اكتملت. يعمل مع كل نموذج يدعم الأدوات، ويتوقف عند انتهاء المهمة أو نفاد الميزانية أو عند إيقافك له.</string>
 </resources>

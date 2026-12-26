@@ -1353,4 +1353,6 @@
     <string name="goal_none">"ไม่มีเป้าหมายในแชทนี้ พิมพ์ /goal และสิ่งที่หมายถึงเสร็จ เช่น /goal การทดสอบทั้งหมดผ่าน"</string>
     <string name="settings_agent_instructions_import">นำเข้า AGENTS.md จากพื้นที่จัดเก็บ</string>
     <string name="settings_agent_instructions_importing">กำลังอ่านไฟล์…</string>
+    <string name="persistent_mode_title">โหมดต่อเนื่อง</string>
+    <string name="persistent_mode_desc">งานโค้ดจะดำเนินต่อไปทีละรอบ จนกว่าการตรวจสอบแยกต่างหากจะบอกว่าเสร็จแล้ว ใช้งานได้กับทุกโมเดลที่รองรับเครื่องมือ และหยุดเมื่องานเสร็จ งบประมาณหมด หรือคุณสั่งหยุด</string>
 </resources>
