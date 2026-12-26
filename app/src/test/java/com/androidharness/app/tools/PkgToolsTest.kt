@@ -242,6 +242,49 @@ Description: Fast search tool that respects your gitignore
     }
 
     @Test
+    fun `pkg_search labels packages that come from an extra repository`() = runBlocking {
+        val chromium = PkgMeta(
+            name = "chromium",
+            version = "159.0.8154.112",
+            depends = emptyList(),
+            filename = "pool/main/c/chromium/chromium_159.0.8154.112_aarch64.deb",
+            size = 163569276,
+            sha256 = "abc",
+            description = "Chromium web browser",
+            repository = "termux-x11",
+        )
+        val searchTool = PkgSearchTool(
+            searcher = { listOf(chromium) },
+            installedPackages = { emptyList() },
+        )
+        val result = searchTool.execute(
+            buildJsonObject { put("query", "chromium") },
+            ToolContext(createMockWorkspace()),
+        )
+        assertTrue(result.ok)
+        assertTrue(result.output, result.output.contains("chromium (159.0.8154.112)"))
+        assertTrue(result.output, result.output.contains("[termux-x11]"))
+    }
+
+    @Test
+    fun `pkg_install reports the repository a marker package enables`() = runBlocking {
+        val installed = mutableSetOf<String>()
+        val tool = PkgInstallTool(
+            isReady = { true },
+            installedPackages = { installed.toList() },
+            installPackages = { installed += it },
+            enabledRepositories = { listOf("termux-x11") },
+        )
+        val result = tool.execute(
+            buildJsonObject { put("packages", buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("x11-repo")) }) },
+            ToolContext(createMockWorkspace()),
+        )
+        assertTrue(result.ok)
+        assertTrue(result.output, result.output.contains("Successfully installed: x11-repo."))
+        assertTrue(result.output, result.output.contains("Enabled repositories: termux-x11."))
+    }
+
+    @Test
     fun `pkg_list lists installed packages`() = runBlocking {
         val listTool = PkgListTool(
             installedPackages = { listOf("bash", "git", "jq") },

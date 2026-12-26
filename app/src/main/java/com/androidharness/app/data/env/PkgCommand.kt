@@ -7,13 +7,14 @@ import java.io.File
  * packages this app unpacks itself, so it can only fail here (#199). The replacement says what to use instead.
  */
 internal object PkgCommand {
-    private const val MARKER = "# AndroidHarness pkg notice v1"
+    private const val MARKER = "# AndroidHarness pkg notice v2"
 
     val script = """
         #!/system/bin/sh
         $MARKER
         printf '%s\n' 'pkg and apt do not manage packages in AndroidHarness.' \
           'Ask the agent to install or remove a package (tools: pkg_search, pkg_install, pkg_remove, pkg_list).' \
+          'Extra repositories such as x11-repo or root-repo are enabled by installing those packages with pkg_install.' \
           'You can also remove packages in Settings > Storage.' >&2
         exit 1
     """.trimIndent() + "\n"
