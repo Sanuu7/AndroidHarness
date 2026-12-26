@@ -1,6 +1,7 @@
 package com.androidharness.app.tools
 
 import com.androidharness.app.data.env.LinuxEnvironmentManager
+import com.androidharness.app.data.env.PackageRepositories
 import com.androidharness.app.data.env.PkgMeta
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -15,6 +16,8 @@ class PkgInstallTool(
     private val installWithProgress: (suspend (List<String>, String, suspend (com.androidharness.app.data.env.PackageInstallStatus) -> Unit) -> Unit)? = null,
     /** Which of the given packages are marked installed but missing files on disk. */
     private val brokenPackages: (List<String>) -> List<String> = { emptyList() },
+    /** Extra repositories currently enabled by their installed marker packages, e.g. `termux-x11`. */
+    private val enabledRepositories: () -> List<String> = { emptyList() },
 ) : Tool {
 
     constructor(linuxEnv: LinuxEnvironmentManager) : this(
@@ -26,11 +29,14 @@ class PkgInstallTool(
             check(linuxEnv.isReady && packages.all(linuxEnv::installedContains)) { "Package installation did not complete. Check the Linux environment status." }
         },
         brokenPackages = { linuxEnv.brokenPackages(it) },
+        enabledRepositories = { linuxEnv.enabledRepositoryIds() },
     )
 
     override val name = "pkg_install"
     override val description =
         "Install one or more packages from the Linux toolchain repository (e.g. 'ripgrep', 'jq', 'clang', 'rust', 'tmux', 'curl', 'tree', 'openjdk-17'). " +
+        "Extra repositories are enabled by installing their marker package with this tool: 'x11-repo' (chromium, gtk3, X11 apps), " +
+        "'root-repo', 'glibc-repo'. " +
         "Dependencies are resolved and installed automatically. " +
         "NOTE: Asks the user for approval before downloading packages, except in Full access mode."
 
@@ -88,6 +94,13 @@ class PkgInstallTool(
                 output = buildList {
                     if (newlyInstalled.isNotEmpty()) add("Successfully installed: ${newlyInstalled.joinToString(", ")}.")
                     if (reused.isNotEmpty()) add("Already installed, files checked on disk: ${reused.joinToString(", ")}.")
+                    if (newlyInstalled.any { PackageRepositories.repositoryForMarker(it) != null }) {
+                        val enabled = enabledRepositories()
+                        if (enabled.isNotEmpty()) {
+                            add("Enabled repositories: ${enabled.joinToString(", ")}. " +
+                                "pkg_search and pkg_install now include their packages.")
+                        }
+                    }
                 }.joinToString(" ")
             )
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -164,7 +177,9 @@ class PkgSearchTool(
 
     override val name = "pkg_search"
     override val description =
-        "Search the Linux toolchain repository for available packages by keyword or tool name."
+        "Search the Linux toolchain repository for available packages by keyword or tool name. " +
+        "Includes packages from enabled extra repositories such as termux-x11 (enabled by installing 'x11-repo') " +
+        "and termux-root ('root-repo')."
 
     override val parametersSchema = Schema.obj(
         mapOf(
@@ -192,9 +207,12 @@ class PkgSearchTool(
                 val text = buildString {
                     append("Found ${matches.size} package(s):\n")
                     matches.forEach { meta ->
-                        val status = if (meta.name in installed) "[installed]" else ""
+                        val tags = listOfNotNull(
+                            "[installed]".takeIf { meta.name in installed },
+                            "[${meta.repository}]".takeIf { meta.repository != PackageRepositories.MAIN },
+                        ).joinToString(" ")
                         val sizeKb = (meta.size + 1023) / 1024
-                        append("• ${meta.name} (${meta.version}) - ${sizeKb} KB $status\n")
+                        append("• ${meta.name} (${meta.version}) - ${sizeKb} KB $tags\n")
                         if (meta.description.isNotBlank()) {
                             append("  ${meta.description}\n")
                         }
