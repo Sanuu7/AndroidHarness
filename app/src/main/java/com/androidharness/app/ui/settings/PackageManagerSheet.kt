@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.androidharness.app.AppContainer
 import com.androidharness.app.R
 import com.androidharness.app.data.env.EnvState
+import com.androidharness.app.data.env.PackageRepositories
 import com.androidharness.app.data.env.PkgMeta
 import com.androidharness.app.ui.common.PackageInstallProgress
 import com.androidharness.app.ui.common.packageProgress
@@ -272,6 +273,7 @@ fun PackageManagerSheet(
                             PackageItemRow(
                                 name = pkg.name,
                                 version = pkg.version,
+                                repository = pkg.repository.takeIf { it != PackageRepositories.MAIN },
                                 description = pkg.description,
                                 sizeBytes = pkg.size,
                                 isInstalled = pkg.name in installedList,
@@ -340,6 +342,8 @@ fun PackageManagerSheet(
 private fun PackageItemRow(
     name: String,
     version: String?,
+    /** Extra repository that provides the package, when it is not termux-main. */
+    repository: String? = null,
     description: String,
     sizeBytes: Long?,
     isInstalled: Boolean,
@@ -375,6 +379,16 @@ private fun PackageItemRow(
                             version,
                             style = MaterialTheme.typography.labelSmall,
                             color = scheme.onSurfaceVariant,
+                        )
+                    }
+                    if (repository != null) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            repository,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = scheme.secondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     if (sizeBytes != null && sizeBytes > 0) {

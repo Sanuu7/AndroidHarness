@@ -33,11 +33,13 @@ data class PkgMeta(
     val sha256: String,
     val description: String = "",
     val installedSize: Long = 0L,
+    /** Repository that lists this package, e.g. `termux-main` or `termux-x11`. */
+    val repository: String = PackageRepositories.MAIN,
 )
 
-/** Parses the Debian Packages index served by the Termux repository. */
+/** Parses the Debian Packages index served by the Termux repositories. */
 object PackageIndex {
-    fun parse(text: String): Map<String, PkgMeta> {
+    fun parse(text: String, repository: String = PackageRepositories.MAIN): Map<String, PkgMeta> {
         val out = mutableMapOf<String, PkgMeta>()
         text.split(Regex("\\n\\n")).forEach { block ->
             val fields = mutableMapOf<String, String>()
@@ -74,9 +76,39 @@ object PackageIndex {
                 sha256 = fields["SHA256"] ?: "",
                 description = desc,
                 installedSize = fields["Installed-Size"]?.toLongOrNull() ?: 0L,
+                repository = repository,
             )
         }
         return out
+    }
+
+    /**
+     * Merges extra repository indexes into the termux-main index. A name listed by both
+     * stays on the termux-main entry, so enabling a repository never swaps an already
+     * installable package for a different build.
+     */
+    fun merge(main: Map<String, PkgMeta>, extras: List<Map<String, PkgMeta>>): Map<String, PkgMeta> {
+        val out = LinkedHashMap(main)
+        extras.forEach { index -> index.forEach { (name, meta) -> if (name !in out) out[name] = meta } }
+        return out
+    }
+
+    /** Searches by name and description: exact name first, then prefix, then substring. */
+    fun search(index: Map<String, PkgMeta>, query: String): List<PkgMeta> {
+        val q = query.trim().lowercase()
+        if (q.isEmpty()) return emptyList()
+        return index.values.filter {
+            it.name.lowercase().contains(q) || it.description.lowercase().contains(q)
+        }.sortedWith(
+            compareBy<PkgMeta> {
+                when {
+                    it.name.equals(q, ignoreCase = true) -> 0
+                    it.name.lowercase().startsWith(q) -> 1
+                    it.name.lowercase().contains(q) -> 2
+                    else -> 3
+                }
+            }.thenBy { it.name }
+        )
     }
 }
 
@@ -450,35 +482,77 @@ class LinuxEnvironmentManager(
     }
 
     private var cachedIndex: Map<String, PkgMeta>? = null
+    private var cachedIndexKey: String? = null
     private val indexMutex = Mutex()
 
-    /** Returns the parsed repository package index, caching it in memory. */
+    /**
+     * Extra repositories enabled by the list files their marker packages install
+     * (`x11-repo` writes `etc/apt/sources.list.d/x11.list`). A list file names its own
+     * URL, so only official Termux hosts for a known repository are used.
+     */
+    private fun enabledSources(): List<AptSource> {
+        val dir = File(prefix, "etc/apt/sources.list.d")
+        val files = buildList {
+            File(prefix, "etc/apt/sources.list").takeIf { it.isFile }?.let(::add)
+            dir.listFiles { file -> file.isFile && file.name.endsWith(".list") }
+                ?.sortedBy { it.name }?.let(::addAll)
+        }
+        return files
+            .flatMap { file -> runCatching { AptSources.parse(file.readText()) }.getOrDefault(emptyList()) }
+            .filter(PackageRepositories::isTrusted)
+            .distinctBy { it.id }
+    }
+
+    /** Repository ids of the extra repositories currently enabled, e.g. `termux-x11`. */
+    fun enabledRepositoryIds(): List<String> = enabledSources().map { it.id }
+
+    /** Cache key: the enabled repository set, so installing or removing a repo package reloads the index. */
+    private fun repositoryKey(sources: List<AptSource>): String =
+        sources.map { "${it.id}|${it.baseUrl}|${it.suite}|${it.component}" }.sorted().joinToString(",")
+
+    /** A fresh index plus whether every enabled repository answered. */
+    private data class LoadedIndex(val packages: Map<String, PkgMeta>, val complete: Boolean)
+
+    /** Returns the parsed repository package index (termux-main plus enabled extra repositories), caching it in memory. */
     suspend fun getPackageIndex(forceRefresh: Boolean = false): Map<String, PkgMeta> = withContext(Dispatchers.IO) {
         indexMutex.withLock {
-            if (!forceRefresh && cachedIndex != null) return@withLock cachedIndex!!
-            val index = packageIndexLoader?.invoke() ?: PackageIndex.parse(fetchIndex())
-            cachedIndex = index
-            index
+            val sources = enabledSources()
+            val key = repositoryKey(sources)
+            if (!forceRefresh && cachedIndex != null && cachedIndexKey == key) return@withLock cachedIndex!!
+            val loaded = if (packageIndexLoader != null) {
+                LoadedIndex(packageIndexLoader.invoke(), complete = true)
+            } else {
+                loadPackageIndex(sources)
+            }
+            // A repository that timed out keeps its packages missing; retry on the next call instead of caching that gap.
+            if (loaded.complete) {
+                cachedIndex = loaded.packages
+                cachedIndexKey = key
+            }
+            loaded.packages
         }
+    }
+
+    private suspend fun loadPackageIndex(sources: List<AptSource>): LoadedIndex {
+        val main = PackageIndex.parse(fetchIndex())
+        if (sources.isEmpty()) return LoadedIndex(main, complete = true)
+        var complete = true
+        val extras = sources.map { source ->
+            runCatching { PackageIndex.parse(fetchRepositoryIndex(source), source.id) }
+                .onFailure {
+                    if (it is CancellationException) throw it
+                    complete = false
+                    Log.w(TAG, "Could not load the ${source.id} package index; continuing without it", it)
+                }
+                .getOrDefault(emptyMap())
+        }
+        return LoadedIndex(PackageIndex.merge(main, extras), complete)
     }
 
     /** Searches available repository packages by name or description. */
     suspend fun searchPackages(query: String): List<PkgMeta> = withContext(Dispatchers.IO) {
-        val q = query.trim().lowercase()
-        if (q.isEmpty()) return@withContext emptyList()
         val index = runCatching { getPackageIndex() }.getOrDefault(emptyMap())
-        index.values.filter {
-            it.name.lowercase().contains(q) || it.description.lowercase().contains(q)
-        }.sortedWith(
-            compareBy<PkgMeta> {
-                when {
-                    it.name.equals(q, ignoreCase = true) -> 0
-                    it.name.lowercase().startsWith(q) -> 1
-                    it.name.lowercase().contains(q) -> 2
-                    else -> 3
-                }
-            }.thenBy { it.name }
-        )
+        PackageIndex.search(index, query)
     }
 
     /** Returns metadata for a package by name, or null if unknown. */
@@ -505,7 +579,7 @@ class LinuxEnvironmentManager(
             !base.endsWith(".deb")
         ) throw IllegalStateException("Unsafe package filename in the index: $fileField")
         dest.parentFile?.mkdirs()
-        downloadPoolFile(fileField, dest, pkg.sha256)
+        downloadPoolFile(fileField, pkg.repository, dest, pkg.sha256)
         true
     }
 
@@ -661,7 +735,7 @@ class LinuxEnvironmentManager(
                         // Stay a bounded distance ahead so finished files do not pile up in temp storage.
                         while (i - head.get() > DOWNLOAD_LOOKAHEAD) kotlinx.coroutines.delay(50)
                         gate.withPermit {
-                            downloadPoolFile(pkg.filename, debFiles[i], pkg.sha256,
+                            downloadPoolFile(pkg.filename, pkg.repository, debFiles[i], pkg.sha256,
                                 onVerifying = { if (head.get() == i) publish(PackageInstallPhase.VERIFYING, pkg.name) },
                                 onProgress = { downloaded, total ->
                                     if (head.get() == i) {
@@ -1809,9 +1883,26 @@ class LinuxEnvironmentManager(
         throw failure ?: IllegalStateException("Could not reach the package repository")
     }
 
+    /** Fetches an extra repository's Packages index from its official Termux hosts. */
+    private fun fetchRepositoryIndex(source: AptSource): String {
+        val hosts = if (packageHttpClient != null) listOf(source.baseUrl) else PackageRepositories.hosts(source.id)
+        val indexPath = source.indexPath(abiName())
+        var failure: Exception? = null
+        for (host in hosts) {
+            try { return fetchText("${host.trimEnd('/')}/$indexPath") }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { failure = e }
+        }
+        throw failure ?: IllegalStateException("Could not reach the ${source.id} package repository")
+    }
+
     /** Hosts to try for package files, quickest first. Tests with an injected client stay on one host. */
     private suspend fun downloadHosts(): List<String> =
         if (packageHttpClient != null) listOf(BASE_URL) else PackageMirrors.ranked(client)
+
+    /** Mirrors only carry termux-main; a package from an extra repository comes from that repository's own hosts. */
+    private suspend fun downloadHosts(repository: String): List<String> =
+        if (repository == PackageRepositories.MAIN) downloadHosts() else PackageRepositories.hosts(repository)
 
     /**
      * Fetches a pool file from the quickest hosts in turn. A mirror's file must match the official
@@ -1819,13 +1910,15 @@ class LinuxEnvironmentManager(
      * own hosts are trusted.
      */
     private suspend fun downloadPoolFile(
-        fileField: String, dest: File, expectedSha256: String,
+        fileField: String, repository: String, dest: File, expectedSha256: String,
         onVerifying: (suspend () -> Unit)? = null,
         onProgress: (suspend (Long, Long?) -> Unit)? = null,
     ) {
-        val hosts = downloadHosts().let { ranked ->
-            if (expectedSha256.isBlank()) ranked.filter { it in PackageMirrors.official || it == BASE_URL } else ranked
-        }.ifEmpty { listOf(BASE_URL) }.take(MAX_DOWNLOAD_HOSTS)
+        val hosts = downloadHosts(repository).let { ranked ->
+            if (expectedSha256.isBlank() && repository == PackageRepositories.MAIN) {
+                ranked.filter { it in PackageMirrors.official || it == BASE_URL }
+            } else ranked
+        }.ifEmpty { PackageRepositories.hosts(repository) }.take(MAX_DOWNLOAD_HOSTS)
         var failure: Exception? = null
         for (host in hosts) {
             try {

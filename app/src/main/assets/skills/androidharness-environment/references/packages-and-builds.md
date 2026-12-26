@@ -6,6 +6,8 @@ AndroidHarness installs Termux-derived packages inside its own private Linux pre
 
 Use plain commands through `shell`, `shell_background` or the terminal. Do not invoke Android's linker yourself, construct replacement PATHs, use another app's prefix, or run `apt`/`pkg` in the shell. Use `pkg_search`, `pkg_install`, `pkg_remove` and `pkg_list`. `pkg_remove` keeps packages that the app, another workspace or another package needs and says why. Package installation resolves dependencies and goes through the harness's approval policy. A command needing an uninstalled Linux environment can offer an install action in the conversation; do not repeatedly retry toybox variants of missing development tools.
 
+Extra Termux repositories are enabled by installing their marker package with `pkg_install`, for example `x11-repo` (packages such as `chromium`, `gtk3` and other X11 programs), `root-repo` or `glibc-repo`. Once the marker package is installed, `pkg_search` and `pkg_install` include that repository's packages. Do not run `pkg install x11-repo` in the shell; the shell `pkg` is only a notice.
+
 `Ready` means the general environment is installed. Package markers and files are separate evidence from successful executable checks. A missing/broken add-on does not necessarily mean the entire environment needs reinstalling. Existing compiler launchers are repaired, and supported missing compiler/JDK files are detected for package repair. Check the actual tool result before claiming success.
 
 ## Android APK builds
