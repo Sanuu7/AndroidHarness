@@ -1386,4 +1386,6 @@
     <string name="goal_none">"此聊天没有目标。输入 /goal 和完成的样子，例如 /goal 所有测试通过。"</string>
     <string name="settings_agent_instructions_import">从存储导入 AGENTS.md</string>
     <string name="settings_agent_instructions_importing">正在读取文件…</string>
+    <string name="persistent_mode_title">持续模式</string>
+    <string name="persistent_mode_desc">代码任务会一轮接一轮地继续，直到独立检查确认完成为止。适用于所有支持工具调用的模型，并在任务完成、预算用尽或你手动停止时结束。</string>
 </resources>

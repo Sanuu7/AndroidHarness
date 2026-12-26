@@ -1366,4 +1366,6 @@
     <string name="goal_none">"Walang layunin sa chat na ito. I-type ang /goal at kung ano ang tapos, hal. /goal pumasa lahat ng test."</string>
     <string name="settings_agent_instructions_import">I-import ang AGENTS.md mula sa storage</string>
     <string name="settings_agent_instructions_importing">Binabasa ang file…</string>
+    <string name="persistent_mode_title">Persistent mode</string>
+    <string name="persistent_mode_desc">Nagpapatuloy ang mga Code task, turn after turn, hanggang may hiwalay na check na magsabing tapos na. Gumagana sa bawat model na may tools, at humihinto kapag tapos na ang task, naubos ang budget o hininto mo ito.</string>
 </resources>

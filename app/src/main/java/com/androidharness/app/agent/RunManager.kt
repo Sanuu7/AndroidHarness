@@ -596,6 +596,15 @@ class RunManager(
         val prior = controls.flow(sid).value
         require(!resume || prior.workspacePath == runWorkspace.displayPath) { "Open the original workspace to resume this task" }
         val turnId = if (resume || subagentContinuation) prior.turnId else UUID.randomUUID().toString()
+        // Persistent mode: a new Code task keeps going until a separate check says it is done.
+        // Plan runs, Chat chats, automation, subagent and goal turns, resumes and retries keep their own behavior.
+        val persistentGoal = PersistentMode.goalFor(
+            prompt = text,
+            existing = prior.goal,
+            enabled = reasoningPrefs.persistentMode,
+            eligible = PersistentMode.isEligible(resume, subagentContinuation, goalContinuation,
+                automationRunId, conversation.isChat, mode == AgentMode.ACT),
+        )
         val record = controls.update(sid) { it.copy(
             status = "running", reason = null, provider = runConfig, workspacePath = runWorkspace.displayPath,
             workspacePaths = runWorkspace.workspacePaths(),
@@ -613,7 +622,8 @@ class RunManager(
             usedCost = if (resume || subagentContinuation || goalContinuation) it.usedCost else 0.0,
             elapsedMs = if (resume || subagentContinuation || goalContinuation) it.elapsedMs else 0,
             autoContinueAttempts = if (resume) it.autoContinueAttempts else 0,
-            goal = it.goal?.copy(quotaWait = null),
+            // A goal the task already runs stays; otherwise persistent mode starts one for this task.
+            goal = persistentGoal ?: it.goal?.copy(quotaWait = null),
         ) }
         val budget = TaskBudget(record.limits, record.usedTokens, record.usedCost, record.elapsedMs)
         synchronized(lock) {

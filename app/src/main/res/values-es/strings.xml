@@ -1366,4 +1366,6 @@
     <string name="goal_none">"No hay objetivo en este chat. Escribe /goal y cómo se ve terminado, p. ej. /goal que pasen todas las pruebas."</string>
     <string name="settings_agent_instructions_import">Importar AGENTS.md desde el almacenamiento</string>
     <string name="settings_agent_instructions_importing">Leyendo archivo…</string>
+    <string name="persistent_mode_title">Modo persistente</string>
+    <string name="persistent_mode_desc">Las tareas de código siguen, turno tras turno, hasta que una comprobación aparte dice que están hechas. Funciona con cualquier modelo con herramientas y se detiene cuando la tarea termina, se agota el presupuesto o lo detienes tú.</string>
 </resources>

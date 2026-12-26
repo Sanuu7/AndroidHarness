@@ -1353,4 +1353,6 @@
     <string name="goal_none">"이 채팅에는 목표가 없습니다. /goal 뒤에 완료의 모습을 적으세요. 예: /goal 모든 테스트 통과"</string>
     <string name="settings_agent_instructions_import">저장소에서 AGENTS.md 가져오기</string>
     <string name="settings_agent_instructions_importing">파일을 읽는 중…</string>
+    <string name="persistent_mode_title">지속 모드</string>
+    <string name="persistent_mode_desc">코드 작업은 별도의 검사가 완료라고 판단할 때까지 여러 턴에 걸쳐 계속됩니다. 도구를 지원하는 모든 모델과 함께 작동하며, 작업이 끝나거나 예산이 떨어지거나 직접 중지하면 멈춥니다.</string>
 </resources>

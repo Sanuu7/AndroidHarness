@@ -1366,4 +1366,6 @@
     <string name="goal_none">"Kein Ziel in diesem Chat. Gib /goal und wie „fertig“ aussieht ein, z. B. /goal alle Tests bestehen."</string>
     <string name="settings_agent_instructions_import">AGENTS.md aus Speicher importieren</string>
     <string name="settings_agent_instructions_importing">Datei wird gelesen…</string>
+    <string name="persistent_mode_title">Dauerhaft-Modus</string>
+    <string name="persistent_mode_desc">Code-Aufgaben laufen Runde um Runde weiter, bis eine separate Prüfung sie als erledigt ansieht. Funktioniert mit jedem toolfähigen Modell und endet, wenn die Aufgabe erledigt ist, das Budget aufgebraucht ist oder du stoppst.</string>
 </resources>

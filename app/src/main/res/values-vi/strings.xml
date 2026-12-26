@@ -1353,4 +1353,6 @@
     <string name="goal_none">"Không có mục tiêu trong cuộc trò chuyện này. Nhập /goal và thế nào là xong, ví dụ /goal tất cả bài kiểm tra đều qua."</string>
     <string name="settings_agent_instructions_import">Nhập AGENTS.md từ bộ nhớ</string>
     <string name="settings_agent_instructions_importing">Đang đọc tệp…</string>
+    <string name="persistent_mode_title">Chế độ bền bỉ</string>
+    <string name="persistent_mode_desc">Các tác vụ mã tiếp tục hết lượt này đến lượt khác cho đến khi một bước kiểm tra riêng xác nhận đã xong. Hoạt động với mọi mô hình hỗ trợ công cụ, và dừng khi tác vụ xong, ngân sách hết hoặc bạn dừng nó.</string>
 </resources>

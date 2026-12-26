@@ -1353,4 +1353,6 @@
     <string name="goal_none">"Tiada matlamat dalam sembang ini. Taip /goal dan rupa selesainya, cth. /goal semua ujian lulus."</string>
     <string name="settings_agent_instructions_import">Import AGENTS.md daripada storan</string>
     <string name="settings_agent_instructions_importing">Membaca fail…</string>
+    <string name="persistent_mode_title">Mod berterusan</string>
+    <string name="persistent_mode_desc">Tugasan kod terus berjalan, pusingan demi pusingan, sehingga semakan berasingan mengatakan ia selesai. Berfungsi dengan semua model yang menyokong alat, dan berhenti apabila tugasan selesai, bajet habis atau anda menghentikannya.</string>
 </resources>

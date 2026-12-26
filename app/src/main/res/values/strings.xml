@@ -1392,4 +1392,6 @@
     <string name="components_on_demand_title">Load answer layouts when needed</string>
     <string name="components_on_demand_desc">Keep the details of rarer answer layouts, like charts, galleries and profile cards, out of every message. The AI looks one up the first time it uses it.</string>
     <string name="stream_writes_detected">Models detected so far: %1$d</string>
+    <string name="persistent_mode_title">Persistent mode</string>
+    <string name="persistent_mode_desc">Code tasks keep going, turn after turn, until a separate check says they are done. Works with every tool-capable model, and stops when the task is done, the budget runs out or you stop it.</string>
 </resources>

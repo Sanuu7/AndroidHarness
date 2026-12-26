@@ -1353,4 +1353,6 @@
     <string name="goal_none">"Tidak ada tujuan di obrolan ini. Ketik /goal dan seperti apa selesainya, mis. /goal semua tes lulus."</string>
     <string name="settings_agent_instructions_import">Impor AGENTS.md dari penyimpanan</string>
     <string name="settings_agent_instructions_importing">Membaca file…</string>
+    <string name="persistent_mode_title">Mode persisten</string>
+    <string name="persistent_mode_desc">Tugas kode terus berjalan, babak demi babak, sampai pemeriksaan terpisah menyatakan selesai. Berfungsi dengan semua model yang mendukung alat, dan berhenti saat tugas selesai, anggaran habis atau Anda menghentikannya.</string>
 </resources>

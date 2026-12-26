@@ -1366,4 +1366,6 @@
     <string name="goal_none">"Bu sohbette hedef yok. /goal ve bittiğinin nasıl anlaşılacağını yazın, örn. /goal tüm testler geçsin."</string>
     <string name="settings_agent_instructions_import">AGENTS.md dosyasını depolamadan içe aktar</string>
     <string name="settings_agent_instructions_importing">Dosya okunuyor…</string>
+    <string name="persistent_mode_title">Kalıcı mod</string>
+    <string name="persistent_mode_desc">Kod görevleri, ayrı bir kontrol tamamlandığını söyleyene kadar tur tur devam eder. Araç destekleyen her modelle çalışır; görev bitince, bütçe tükenince veya siz durdurduğunuzda durur.</string>
 </resources>

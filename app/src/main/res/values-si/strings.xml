@@ -1366,4 +1366,6 @@
     <string name="goal_none">"මෙම චැට් එකේ ඉලක්කයක් නැත. /goal සහ අවසන් වීමේ අර්ථය ලියන්න, උදා: /goal සියලු පරීක්ෂණ සමත් වේ."</string>
     <string name="settings_agent_instructions_import">ගබඩාවෙන් AGENTS.md ආනයනය කරන්න</string>
     <string name="settings_agent_instructions_importing">ගොනුව කියවමින්…</string>
+    <string name="persistent_mode_title">ස්ථිර ප්‍රකාරය</string>
+    <string name="persistent_mode_desc">කේත කාර්යයන් වෙනම පරීක්ෂාවක් නිමවී ඇති බව කියන තෙක් වටයෙන් වටය දිගටම ක්‍රියාත්මක වේ. මෙවලම් සහාය දෙන සෑම ආකෘතියක් සමඟම ක්‍රියා කරයි; කාර්යය අවසන් වූ විට, අයවැය අවසන් වූ විට හෝ ඔබ නවත්වන විට නවතී.</string>
 </resources>

@@ -56,7 +56,7 @@ You can start for free with the built-in provider, which needs no account, or ru
 
 - **A real coding agent.** File edits, shell, git, tests, browser control and subagents. Every tool call gets a card you can open to see exactly what happened.
 - **An assistant everywhere.** Make AndroidHarness your phone's digital assistant and ask about any screen without leaving the app you are in. Models that cannot see pictures can read the text inside them on the phone.
-- **Goals that finish the job.** `/goal` keeps the agent working turn after turn until a separate check agrees the task is done, with parts, a budget and a Resume that keeps its progress.
+- **Goals that finish the job.** `/goal` keeps the agent working turn after turn until a separate check agrees the task is done, with parts, a budget and a Resume that keeps its progress. Persistent mode does the same for every new Code task without typing `/goal`, for any tool-capable model.
 - **A real shell.** Commands run through Shizuku, Wireless ADB pairing, optional root, a Termux-based Linux toolchain, or a toybox fallback. A shell policy and a secret redactor sit on top.
 - **Free to start.** The built-in keyless provider works without sign-up, and local GGUF models run offline. Cloud API keys and ChatGPT accounts are optional.
 - **Free speech.** Edge speech is built in with no key, more than 300 Microsoft voices and a sample for each. Groq, OpenAI, ElevenLabs, Deepgram, Cartesia and AssemblyAI can listen, speak or both.
@@ -95,7 +95,7 @@ A short tour of what the app can do. The complete list, with every detail, is in
 - Streaming chat with thinking blocks, tool cards, diffs and verification cards that list every build or test that ran.
 - A workspace is one folder, and a project groups workspaces for chats that need several, each editable or read only.
 - Plan mode, dual planning (plan on one model, execute on another), subagents and a persistent message queue that can hold send to choose when a queued message is read.
-- Goals that keep working across turns until a separate check agrees the task is done, with parts, a turn limit, a check command, a budget and Keep improving.
+- Goals that keep working across turns until a separate check agrees the task is done, with parts, a turn limit, a check command, a budget and Keep improving. Persistent mode (off by default) starts such a goal for every new Code task on its own.
 - Approve phone control once per chat, set reminders, alarms and timers, and schedule a message from the chat itself.
 - Scheduled automations that run prompts daily, hourly or on demand.
 

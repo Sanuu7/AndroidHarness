@@ -49,6 +49,8 @@ data class GoalState(
     val waitForQuota: Boolean = true,
     /** Set while the goal waits for its provider's limit to reset. */
     val quotaWait: QuotaWait? = null,
+    /** Persistent mode started this goal for a task; a new task replaces it instead of /goal keeping it. */
+    val auto: Boolean = false,
 ) {
     @Serializable
     enum class Status { ACTIVE, BLOCKED, MET, LIMIT, PAUSED }

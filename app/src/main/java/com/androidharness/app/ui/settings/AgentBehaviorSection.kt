@@ -106,6 +106,7 @@ internal fun AgentBehaviorSection(
     onStreamFileWrites: (Boolean) -> Unit = {},
     onDeferTools: (Boolean) -> Unit = {},
     onComponentsOnDemand: (Boolean) -> Unit = {},
+    onPersistentMode: (Boolean) -> Unit = {},
     /**
      * Test/preview override for the device-owner check guarding full access.
      * Production callers leave this null so the real biometric/PIN prompt runs.
@@ -228,6 +229,21 @@ internal fun AgentBehaviorSection(
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = settings.componentsOnDemand, onCheckedChange = null)
+                }
+            }
+            BehaviorDivider()
+            SettingsAnchor(R.string.persistent_mode_title) {
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.Switch) { onPersistentMode(!settings.persistentMode) }.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.persistent_mode_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.persistent_mode_desc), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = settings.persistentMode, onCheckedChange = null)
                 }
             }
         }

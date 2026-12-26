@@ -1366,4 +1366,6 @@
     <string name="goal_none">"در این چت هدفی نیست. /goal و شکل تمام شدن را بنویسید، مثلاً /goal همه تست‌ها قبول شوند."</string>
     <string name="settings_agent_instructions_import">وارد کردن AGENTS.md از حافظه</string>
     <string name="settings_agent_instructions_importing">در حال خواندن فایل…</string>
+    <string name="persistent_mode_title">حالت پایدار</string>
+    <string name="persistent_mode_desc">کارهای کد نوبت به نوبت ادامه می‌یابند تا یک بررسی جداگانه بگوید انجام شده‌اند. با هر مدل دارای ابزار کار می‌کند و با انجام کار، تمام شدن بودجه یا توقف شما متوقف می‌شود.</string>
 </resources>

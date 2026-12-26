@@ -1392,4 +1392,6 @@
     <string name="goal_none">"В этом чате нет цели. Введите /goal и что значит «готово», например /goal все тесты проходят."</string>
     <string name="settings_agent_instructions_import">Импортировать AGENTS.md из хранилища</string>
     <string name="settings_agent_instructions_importing">Чтение файла…</string>
+    <string name="persistent_mode_title">Постоянный режим</string>
+    <string name="persistent_mode_desc">Задачи с кодом продолжаются ход за ходом, пока отдельная проверка не признает их выполненными. Работает с любой моделью с инструментами и останавливается, когда задача выполнена, бюджет закончился или вы его останавливаете.</string>
 </resources>

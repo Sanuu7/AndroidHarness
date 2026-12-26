@@ -2084,6 +2084,7 @@ private fun AgentSection(
         onStreamFileWrites = { scope.launch { container.settings.setStreamFileWritesAsText(it) } },
         onDeferTools = { scope.launch { container.settings.setDeferTools(it) } },
         onComponentsOnDemand = { scope.launch { container.settings.setComponentsOnDemand(it) } },
+        onPersistentMode = { scope.launch { container.settings.setPersistentMode(it) } },
     )
     if (showAgentsDialog) {
         AgentsInstructionsDialog(container, onDismiss = { showAgentsDialog = false })

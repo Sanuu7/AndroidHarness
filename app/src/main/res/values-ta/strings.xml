@@ -1366,4 +1366,6 @@
     <string name="goal_none">"இந்த அரட்டையில் இலக்கு இல்லை. /goal எனத் தட்டச்சு செய்து முடிந்ததன் அர்த்தத்தைச் சொல்லுங்கள், எ.கா. /goal எல்லா சோதனைகளும் வெற்றி."</string>
     <string name="settings_agent_instructions_import">சேமிப்பகத்திலிருந்து AGENTS.md ஐ இறக்குமதி செய்யவும்</string>
     <string name="settings_agent_instructions_importing">கோப்பு படிக்கப்படுகிறது…</string>
+    <string name="persistent_mode_title">தொடர் பயன்முறை</string>
+    <string name="persistent_mode_desc">குறியீட்டுப் பணிகள் தனி சரிபார்ப்பு முடிந்ததாகச் சொல்லும் வரை சுற்றுக்குச் சுற்று தொடரும். கருவிகளை ஆதரிக்கும் எந்த மாதிரியுடனும் வேலை செய்யும்; பணி முடிந்தால், நிதி முடிந்தால் அல்லது நீங்கள் நிறுத்தினால் நிற்கும்.</string>
 </resources>

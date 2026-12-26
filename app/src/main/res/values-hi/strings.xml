@@ -1366,4 +1366,6 @@
     <string name="goal_none">"इस चैट में कोई लक्ष्य नहीं है। /goal और पूरा होने का मतलब लिखें, जैसे /goal सभी टेस्ट पास हों।"</string>
     <string name="settings_agent_instructions_import">स्टोरेज से AGENTS.md आयात करें</string>
     <string name="settings_agent_instructions_importing">फ़ाइल पढ़ी जा रही है…</string>
+    <string name="persistent_mode_title">सतत मोड</string>
+    <string name="persistent_mode_desc">कोड कार्य एक के बाद एक चलते रहते हैं, जब तक कोई अलग जाँच यह न कहे कि वे पूरे हो गए हैं। हर टूल-सक्षम मॉडल के साथ काम करता है, और कार्य पूरा होने, बजट खत्म होने या आपके रोकने पर रुकता है।</string>
 </resources>
