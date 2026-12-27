@@ -114,7 +114,13 @@ class OpenAiResponsesProvider(
         // Stateless: we resend full history every request, so nothing is kept server-side.
         put("store", false)
         put("max_output_tokens", thinking.maxOutputTokens)
-        put("instructions", systemPrompt)
+        // GPT-6.2+ appends top-level instructions after input, outside the
+        // prompt-cache prefix, and bills them at the uncached input rate.
+        // Keep reusable developer guidance in the first developer message so
+        // it stays part of the cacheable prefix; history context notes remain
+        // later input items and never rewrite that leading message.
+        val developerInstructions = PromptCachePolicy.instructionsAsDeveloperMessage(config.model)
+        if (!developerInstructions) put("instructions", systemPrompt)
         options.cacheKey?.takeIf { PromptCachePolicy.supportsKey(config.baseUrl) }?.let { key ->
             val cleanKey = key.take(64)
             put("prompt_cache_key", cleanKey)
@@ -128,6 +134,17 @@ class OpenAiResponsesProvider(
             if (effort != "none") putJsonArray("include") { add(kotlinx.serialization.json.JsonPrimitive("reasoning.encrypted_content")) }
         }
         putJsonArray("input") {
+            if (developerInstructions && systemPrompt.isNotBlank()) {
+                add(buildJsonObject {
+                    put("role", "developer")
+                    putJsonArray("content") {
+                        add(buildJsonObject {
+                            put("type", "input_text")
+                            put("text", systemPrompt)
+                        })
+                    }
+                })
+            }
             messages.forEach { message -> serializeMessage(message, config).forEach { add(it) } }
         }
         if (tools.isNotEmpty()) {
