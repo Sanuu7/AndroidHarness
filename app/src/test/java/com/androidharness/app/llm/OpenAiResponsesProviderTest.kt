@@ -176,4 +176,53 @@ class OpenAiResponsesProviderTest {
         assertEquals("none", body["reasoning"]!!.jsonObject["effort"]!!.jsonPrimitive.content)
         assertNull(body["reasoning"]!!.jsonObject["summary"])
     }
+
+    @Test
+    fun `gpt-6_2 sends reusable instructions as the leading developer message`() {
+        val body = provider.buildRequestBody(
+            config = config.copy(model = "gpt-6.2-sol"),
+            systemPrompt = "You are helpful.",
+            messages = listOf(ChatMessage(role = Role.USER, text = "hi")),
+            tools = emptyList(),
+            options = RequestOptions(thinking = ThinkingLevel.HIGH),
+        )
+
+        assertFalse(body.containsKey("instructions"))
+        val input = body["input"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(2, input.size)
+        assertEquals("developer", input[0]["role"]!!.jsonPrimitive.content)
+        val parts = input[0]["content"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(1, parts.size)
+        assertEquals("input_text", parts[0]["type"]!!.jsonPrimitive.content)
+        assertEquals("You are helpful.", parts[0]["text"]!!.jsonPrimitive.content)
+        assertEquals("user", input[1]["role"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun `gpt-6_2 developer message stays a stable input prefix when context notes are appended`() {
+        val cachedConfig = config.copy(model = "gpt-6.2-astra")
+        val messages = listOf(
+            ChatMessage(role = Role.USER, text = "first"),
+            ChatMessage(role = Role.ASSISTANT, text = "answer"),
+        )
+        val first = provider.buildRequestBody(cachedConfig, "Stable instructions", messages, emptyList(), RequestOptions())
+        val second = provider.buildRequestBody(
+            cachedConfig,
+            "Stable instructions",
+            messages + ChatMessage(role = Role.SYSTEM, text = "[Harness context note: current task list]\n- item"),
+            emptyList(),
+            RequestOptions(),
+        )
+
+        val firstInput = first["input"]!!.jsonArray
+        val secondInput = second["input"]!!.jsonArray
+        assertTrue(firstInput.size >= 3)
+        assertEquals(firstInput, secondInput.take(firstInput.size))
+        val developer = secondInput.first().jsonObject
+        assertEquals("developer", developer["role"]!!.jsonPrimitive.content)
+        assertEquals(
+            "Stable instructions",
+            developer["content"]!!.jsonArray.single().jsonObject["text"]!!.jsonPrimitive.content,
+        )
+    }
 }

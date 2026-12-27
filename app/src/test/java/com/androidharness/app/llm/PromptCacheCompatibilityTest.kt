@@ -116,4 +116,13 @@ class PromptCacheCompatibilityTest {
             events.filterIsInstance<StreamEvent.Usage>().single())
         return checkNotNull(sentBody)
     }
+
+    @Test fun `only GPT-6_2 and newer move instructions into a developer message`() {
+        listOf("gpt-6.2", "gpt-6.2-sol", "gpt-6.2-astra", "openai/gpt-6.3-sol", "gpt-7").forEach { model ->
+            assertTrue(model, PromptCachePolicy.instructionsAsDeveloperMessage(model))
+        }
+        listOf("gpt-6.1-sol", "gpt-6-astra", "gpt-5.6", "o3", "account-model").forEach { model ->
+            assertFalse(model, PromptCachePolicy.instructionsAsDeveloperMessage(model))
+        }
+    }
 }

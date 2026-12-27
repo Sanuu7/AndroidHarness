@@ -43,6 +43,21 @@ class ChatGptProviderTest {
         assertEquals("function_call_output", body.getValue("input").jsonArray[2].jsonObject.getValue("type").jsonPrimitive.content)
     }
 
+    @Test fun `gpt-6_2 subscription request puts reusable instructions in a developer message`() {
+        val provider = provider("")
+        val body = provider.body(config.copy(model = "gpt-6.2-sol"), "Project instructions", listOf(ChatMessage(Role.USER, "Read a.kt"),
+            ChatMessage(Role.ASSISTANT, "", toolCalls = listOf(ToolCallData("call1", "read_file", "{}"))),
+            ChatMessage(Role.TOOL, "file content", toolCallId = "call1")), tools, RequestOptions(cacheKey = "session"))
+        assertFalse(body.containsKey("instructions"))
+        val input = body.getValue("input").jsonArray.map { it.jsonObject }
+        assertEquals("developer", input[0].getValue("role").jsonPrimitive.content)
+        assertEquals("Project instructions", input[0].getValue("content").jsonArray.single().jsonObject.getValue("text").jsonPrimitive.content)
+        assertEquals("user", input[1].getValue("role").jsonPrimitive.content)
+        assertEquals("harness", input[2].getValue("namespace").jsonPrimitive.content)
+        assertEquals("function_call_output", input[3].getValue("type").jsonPrimitive.content)
+        assertEquals("namespace", body.getValue("tools").jsonArray.single().jsonObject.getValue("type").jsonPrimitive.content)
+    }
+
     @Test fun `selected thinking is encoded with the same supported vocabulary as the picker`() {
         val provider = provider("")
         fun effort(model: String, level: com.androidharness.app.agent.ThinkingLevel) = provider.body(config.copy(model = model), "sys", emptyList(), emptyList(), RequestOptions(thinking = level))["reasoning"]?.jsonObject?.get("effort")?.jsonPrimitive?.content
